@@ -1,17 +1,176 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 
-/// Placeholder, replace with the real screen (Mohan).
-class SettingsScreen extends StatelessWidget {
+import '../../shell/application/admin_error_messages.dart';
+import '../../shell/application/admin_providers.dart';
+import '../application/settings_providers.dart';
+import '../application/settings_values.dart';
+
+/// Commission, deposit and the other admin-set values. Every change applies only to
+/// requests created after it. Owner: Mohan.
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final values = ref.watch(adminSettingsProvider);
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Platform settings',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const StatusChip(
+            label: HonestyTexts.appliesToNewRequests,
+            tone: StatusTone.info,
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: values.when(
+              loading: () => const LoadingView(message: 'Loading settings'),
+              error: (e, _) => ErrorState(
+                onRetry: () => ref.invalidate(adminSettingsProvider),
+              ),
+              data: (map) => ListView(
+                children: [
+                  for (final spec in settingSpecs)
+                    _SettingRow(
+                      key: ValueKey('${spec.key}-${map[spec.key]}'),
+                      spec: spec,
+                      value: map[spec.key],
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingRow extends ConsumerStatefulWidget {
+  const _SettingRow({required this.spec, required this.value, super.key});
+
+  final SettingSpec spec;
+  final Object? value;
+
+  @override
+  ConsumerState<_SettingRow> createState() => _SettingRowState();
+}
+
+class _SettingRowState extends ConsumerState<_SettingRow> {
+  late final TextEditingController _controller = TextEditingController(
+    text: formatSettingValue(widget.spec, widget.value),
+  );
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save(Object value) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(adminSettingsRepositoryProvider)
+          .update(widget.spec.key, value);
+      ref.invalidate(adminSettingsProvider);
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Saved. ${HonestyTexts.appliesToNewRequests}'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = adminErrorText(e);
+      });
+    }
+  }
+
+  void _saveText() {
+    try {
+      _save(parseSettingInput(widget.spec, _controller.text));
+    } on FormatException catch (e) {
+      setState(() => _error = e.message);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const PlaceholderView(
-      title: 'Platform settings',
-      owner: 'Mohan',
-      description:
-          'Commission rate, deposit rate and other app_settings keys. Shows: Applies to new requests from now on.',
+    final spec = widget.spec;
+    final isFlag = spec.kind == SettingKind.flag;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: isFlag
+            ? SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(spec.label),
+                subtitle: Text(spec.help),
+                value: widget.value == true,
+                onChanged: _busy ? null : _save,
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    spec.label,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    widget.value == null
+                        ? '${spec.help} Not set yet.'
+                        : spec.help,
+                    style: const TextStyle(color: BrandColors.textMuted),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 200,
+                        child: AppTextField(
+                          label: 'Value',
+                          controller: _controller,
+                          keyboardType: TextInputType.number,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 140,
+                        child: PrimaryButton(
+                          label: 'Save',
+                          loading: _busy,
+                          onPressed: _saveText,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      _error!,
+                      style: const TextStyle(color: BrandColors.danger),
+                    ),
+                  ],
+                ],
+              ),
+      ),
     );
   }
 }

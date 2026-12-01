@@ -1,0 +1,137 @@
+import 'package:rental_core/rental_core.dart';
+
+/// How a setting is typed and shown. Rates are typed as percent but stored as fractions.
+enum SettingKind { percent, wholeNpr, hours, days, multiplier, flag }
+
+class SettingSpec {
+  const SettingSpec(
+    this.key,
+    this.label,
+    this.help,
+    this.kind, {
+    this.minimum = 0,
+  });
+
+  final String key;
+  final String label;
+  final String help;
+  final SettingKind kind;
+
+  /// Smallest allowed number (expiry and legal period must be above 0).
+  final num minimum;
+}
+
+const List<SettingSpec> settingSpecs = [
+  SettingSpec(
+    SettingKeys.commissionRate,
+    'Commission rate (%)',
+    'Sapati share of the rental fee. The Renter pays no extra fee.',
+    SettingKind.percent,
+  ),
+  SettingSpec(
+    SettingKeys.depositRate,
+    'Security deposit rate (%)',
+    'Share of the declared value held as a refundable deposit.',
+    SettingKind.percent,
+  ),
+  SettingSpec(
+    SettingKeys.minDepositAmount,
+    'Minimum security deposit (NPR)',
+    'The deposit is never below this. Must not exceed the minimum declared value.',
+    SettingKind.wholeNpr,
+  ),
+  SettingSpec(
+    SettingKeys.minDeclaredValue,
+    'Minimum declared value (NPR)',
+    'Smallest declared value a listing may have.',
+    SettingKind.wholeNpr,
+  ),
+  SettingSpec(
+    SettingKeys.lateFeeMultiplier,
+    'Late fee multiplier',
+    'Stored now, not applied until the late-return policy is approved.',
+    SettingKind.multiplier,
+  ),
+  SettingSpec(
+    SettingKeys.returnGraceHours,
+    'Return grace (hours)',
+    'Time after the end date before a return counts as late.',
+    SettingKind.hours,
+  ),
+  SettingSpec(
+    SettingKeys.legalActionPeriodDays,
+    'Legal action period (days)',
+    'Days before a non-return case is marked escalated.',
+    SettingKind.days,
+    minimum: 1,
+  ),
+  SettingSpec(
+    SettingKeys.requestExpiryHours,
+    'Request expiry (hours)',
+    'An unanswered request expires after this time.',
+    SettingKind.hours,
+    minimum: 1,
+  ),
+  SettingSpec(
+    SettingKeys.autoApproveOrders,
+    'Auto approve orders',
+    'When both IDs are checked, skip the manual order approval.',
+    SettingKind.flag,
+  ),
+];
+
+/// Turns what the admin typed into the value the database stores.
+/// Throws a FormatException whose message is safe to show.
+num parseSettingInput(SettingSpec spec, String text) {
+  final raw = text.trim().replaceAll(',', '');
+  switch (spec.kind) {
+    case SettingKind.percent:
+      final p = double.tryParse(raw);
+      if (p == null) {
+        throw const FormatException('Enter a number, for example 10.');
+      }
+      final bps = (p * 100).round();
+      if ((p * 100 - bps).abs() > 1e-9) {
+        throw const FormatException('Use at most two decimals.');
+      }
+      if (bps < 0 || bps > 10000) {
+        throw const FormatException('Enter a value from 0 to 100.');
+      }
+      return bps / 10000;
+    case SettingKind.multiplier:
+      final m = double.tryParse(raw);
+      if (m == null || m < 0) {
+        throw const FormatException('Enter a number, zero or more.');
+      }
+      return (m * 100).round() / 100;
+    case SettingKind.wholeNpr:
+    case SettingKind.hours:
+    case SettingKind.days:
+      final n = int.tryParse(raw);
+      if (n == null) throw const FormatException('Enter a whole number.');
+      if (n < spec.minimum) {
+        throw FormatException('Enter ${spec.minimum} or more.');
+      }
+      return n;
+    case SettingKind.flag:
+      throw const FormatException('Use the switch.');
+  }
+}
+
+/// Text for the input box from a stored value.
+String formatSettingValue(SettingSpec spec, Object? value) {
+  if (value is! num) return '';
+  switch (spec.kind) {
+    case SettingKind.percent:
+      final bps = (value * 10000).round();
+      return bps % 100 == 0 ? '${bps ~/ 100}' : '${bps / 100}';
+    case SettingKind.multiplier:
+      return '$value';
+    case SettingKind.wholeNpr:
+    case SettingKind.hours:
+    case SettingKind.days:
+      return '${value.toInt()}';
+    case SettingKind.flag:
+      return '';
+  }
+}

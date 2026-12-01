@@ -17,6 +17,22 @@ final adminKycRepositoryProvider = Provider<AdminKycRepository>(
   (ref) => RentalBackend.adminKyc(),
 );
 
+final adminOrderRepositoryProvider = Provider<AdminOrderRepository>(
+  (ref) => RentalBackend.adminOrders(),
+);
+
+final adminPaymentRepositoryProvider = Provider<AdminPaymentRepository>(
+  (ref) => RentalBackend.adminPayments(),
+);
+
+final adminSettingsRepositoryProvider = Provider<AdminSettingsRepository>(
+  (ref) => RentalBackend.adminSettings(),
+);
+
+final adminTermsRepositoryProvider = Provider<AdminTermsRepository>(
+  (ref) => RentalBackend.adminTerms(),
+);
+
 /// Runs the router redirect again when the admin signs in or out.
 class AdminAuthRefresh extends ChangeNotifier {
   AdminAuthRefresh(Stream<String?> userIds) {

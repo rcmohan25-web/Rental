@@ -6,12 +6,12 @@ Photo carousel, condition, daily price, deposit shown separately, date picker wi
 
 Layout
 - `routes.dart`: `/item-details` and `/item-details/:id`.
-- `application/`: `itemDetailsProvider` (item, blocked dates, settings loaded together, never throws), friendly booking errors, idempotency key.
+- `application/`: `itemDetailsProvider` (item, blocked dates, settings loaded together, never throws), friendly error texts for every booking and payment error code (`friendlyBookingError`), idempotency key.
 - `presentation/`: the screen, `CostBreakdownCard`, `PhotoCarousel`.
 
 Money: every number comes from `Money` in `rental_core` (deposit = max(deposit rate x declared value, `min_deposit_amount`)). Nothing is calculated in a widget.
 ID gate: "Send rental request" calls `ensureIdSubmitted` (`shared/id_gate.dart`) first.
-Live backend: while bookings are still a fake (until Phase 2) `bookingRequestsEnabledProvider` is false and the screen shows a notice instead of the send button.
+Requests are live since Build 0.5: the button calls `create_booking_request` with a retry key (a double tap or a retry returns the same booking). Blocked dates come from `get_blocked_dates`; an overdue or disputed item is blocked from today on. `bookingRequestsEnabledProvider` is now `true` and only exists so tests can switch it off.
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,
 handle loading, empty and error states, edit only this folder (open an issue for anything else).

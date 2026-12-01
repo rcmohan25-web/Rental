@@ -11,7 +11,7 @@ Flutter-only frontend, Supabase backend, built for robustness at near-zero runni
 The full plan is in `docs/reference/Rental_by_Sapati_Final_Implementation_Plan.docx`. Decisions made with the supervisor after the plan are in `docs/business-rules.md` and win over the plan.
 
 ## Status
-Phase 0 is finished. Phase 1 (identity and listing) is in progress: Build 0.4 delivers auth, ID gate, admin ID queue, data layer and listings. See docs/BUILD_LOG.md.
+Phase 0 and Phase 1 are finished. **Phase 2 (request to payment) is in progress: Build 0.5** delivers live bookings, the Renter inbox with the terms tick, the payment screen with QR and proof upload, the admin order, payment, terms and settings screens, `admin_verify_payment`, the handover code and `get_blocked_dates`. See docs/BUILD_LOG.md and `docs/builds/build-0.5-*.md`.
 
 ## Quick start
 ```bash
@@ -21,6 +21,8 @@ cp env/dev.example.json env/dev.json     # fill in values (ask Srijan)
 cd apps/mobile && flutter run --dart-define-from-file=../../env/dev.json
 ```
 Use Flutter 3.47.3 (see `docs/setup/machine-setup.md`). New here? Read `docs/00-START-HERE.md`, then your own instruction file.
+Without the env file both apps run on in-memory fakes (one shared fake booking "database" per app), so the whole
+request-to-payment flow can be tried offline.
 
 ## Repository layout
 ```
@@ -29,7 +31,7 @@ apps/
   admin_web/     Flutter Web admin panel
 packages/
   rental_core/   theme, shared widgets, formatters, constants, money.dart, terms_checkbox
-  rental_data/   models, repositories (abstract, supabase/, fake/)
+  rental_data/   models, repositories (abstract, supabase/, fake/, phase2/ barrels per owner)
 supabase/        migrations, Edge Function, seed, pgTAP tests   (Srijan only)
 shared/          fixtures shared by Dart and SQL tests
 docs/            setup guides, business rules, contract, data model, security, state machine, tests, evidence
@@ -54,6 +56,7 @@ env/             example config (real *.json files are git-ignored)
 | Test a package | `cd packages/rental_core && flutter test` |
 | Run mobile | `cd apps/mobile && flutter run --dart-define-from-file=../../env/dev.json` |
 | Run admin | `cd apps/admin_web && flutter run -d chrome --dart-define-from-file=../../env/dev.json` |
+| SQL regression | `python -B supabase/tests/run_local_regression.py fresh` |
 | Release APK | `cd apps/mobile && flutter build apk --release --dart-define-from-file=../../env/demo.json` |
 | Build admin | `cd apps/admin_web && flutter build web --release --dart-define-from-file=../../env/demo.json` |
 | Create labels and issues | `node scripts/setup_github.mjs --mohan <u> --smaran <u> --srijan <u>` |

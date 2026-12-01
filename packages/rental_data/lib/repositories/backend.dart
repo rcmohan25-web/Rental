@@ -6,6 +6,7 @@ import 'fake/fakes.dart';
 import 'item_repository.dart';
 import 'kyc_repository.dart';
 import 'listing_repository.dart';
+import 'phase2/admin_ops.dart';
 import 'profile_repository.dart';
 import 'settings_repository.dart';
 import 'supabase/supabase_repositories.dart';
@@ -15,15 +16,21 @@ import 'supabase/supabase_repositories.dart';
 /// Supabase repositories after [initialize], or the in-memory fakes before it
 /// (no keys: the app still runs offline).
 ///
-/// Owner: Srijan. Bookings stay on the fake until Phase 2 (their RPCs are not
-/// all implemented yet), so there is no `bookings()` here: the booking provider
-/// in `catalog_providers.dart` keeps building the fake.
+/// Owner: Srijan. Build 0.5: Phase 2 admin factories use the fakes only (Mohan's stub). Srijan's build
+/// replaces this file and wires the Supabase repositories.
 abstract final class RentalBackend {
   static const Duration _fakeLatency = Duration(milliseconds: 300);
   static final FakeIdentityStore _identity = FakeIdentityStore();
   static final FakeListingRepository _fakeListings = FakeListingRepository(
     latency: _fakeLatency,
   );
+
+  /// One shared in-memory booking "database" for every fake of Phase 2.
+  static final FakeBookingStore _bookingStore = FakeBookingStore();
+  static final FakeAdminSettingsRepository _fakeAdminSettings =
+      FakeAdminSettingsRepository(latency: _fakeLatency);
+  static final FakeAdminTermsRepository _fakeAdminTerms =
+      FakeAdminTermsRepository(latency: _fakeLatency);
 
   static SupabaseClient? _client;
 
@@ -85,5 +92,29 @@ abstract final class RentalBackend {
   static ListingRepository listings() {
     final client = _client;
     return client == null ? _fakeListings : SupabaseListingRepository(client);
+  }
+
+  // ---------------------------------------------------------------- Phase 2
+
+  static AdminOrderRepository adminOrders() {
+    return FakeAdminOrderRepository(
+      store: _bookingStore,
+      latency: _fakeLatency,
+    );
+  }
+
+  static AdminPaymentRepository adminPayments() {
+    return FakeAdminPaymentRepository(
+      store: _bookingStore,
+      latency: _fakeLatency,
+    );
+  }
+
+  static AdminSettingsRepository adminSettings() {
+    return _fakeAdminSettings;
+  }
+
+  static AdminTermsRepository adminTerms() {
+    return _fakeAdminTerms;
   }
 }

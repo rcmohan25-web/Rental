@@ -35,7 +35,7 @@ Phase 1 gate: sign up, submit ID, renter lists an item, borrower sees it.
 
 Next (Build 0.5, Phase 2): request to payment. Booking and payment repositories live, renter inbox with the terms tick, borrower payment screen with QR and proof upload, admin order queue and payment verification, terms manager and platform settings screens, `admin_verify_payment` and the handover code RPCs.
 
-## Build 0.4 — Srijan (27 November 2026)
+## Build 0.4 ï¿½ Srijan (27 November 2026)
 
 - Integrated renter listing UI, repository implementations, Supabase migrations, seed data, and regression test files.
 - Flutter analysis: passed (no issues).
@@ -44,3 +44,14 @@ Next (Build 0.5, Phase 2): request to payment. Booking and payment repositories 
 - Full mobile widget test suite: renter-listing test appeared to hang; needs further investigation.
 - Phase 1 SQL regression suite: not yet executed.
 - API contract v1.1: proposal only, pending team review.
+
+## Build 0.5 (Phase 2: request to payment)
+
+| Item | State |
+| --- | --- |
+| Mohan: admin orders, payments, terms manager, settings screens; shared `FakeBookingStore`; admin repositories and fakes | delivered, not yet compiled in the build environment |
+| Smaran: live bookings and My bookings, booking detail, payment screen (QR, proof, borrower terms tick), handover code and contact cards | see build-0.5-smaran.md |
+| Srijan: migrations 20261127010000 to 010200, pgTAP phase2 suite (74 assertions), Supabase repositories, renter inbox with terms tick | see build-0.5-srijan.md |
+
+Phase 2 gate: request through `payment_verified` on two phones and Chrome.
+

@@ -9,7 +9,7 @@ Definition of done: works on a physical device, handles loading/empty/error stat
 cd packages\rental_core && flutter test      # money rules (reads shared/fixtures/money_cases.json), widgets
 cd packages\rental_data && flutter test      # models, fake repositories, Phase 2 fake flow
 cd apps\mobile && flutter test               # auth, profile, listings, Explore, Item details, payment, next step, inbox
-cd apps\admin_web && flutter test            # admin guard, ID queue, orders, payments, settings values
+cd apps\admin_web && flutter test            # admin guard, ID queue, orders, payments, settings values, cases, ledger, users
 flutter analyze
 dart format --output=none --set-exit-if-changed apps packages
 python -B supabase\tests\run_local_regression.py fresh   # SQL, Srijan (Docker + local Supabase)
@@ -32,6 +32,11 @@ python -B supabase\tests\run_local_regression.py fresh   # SQL, Srijan (Docker +
 | **Next step logic** (Build 0.5) | `apps/mobile/test/next_step_test.dart` | Every status has a next step, only awaiting payment offers Pay, a rejected payment explains why, an auto-declined request says the dates went elsewhere. |
 | **Payment screen** (Build 0.5) | `apps/mobile/test/payment_screen_test.dart` | Submit stays disabled until reference, photo and the terms tick are done, then the booking becomes payment_submitted. |
 | **Phase 2 SQL** (Build 0.5, Srijan) | `supabase/tests/phase2_regression.test.sql` | 74 assertions: retry key, accept and auto-decline, cancel, blocked dates, admin approve and decline, proof and channel, verify and reject, handover code (hash only, borrower only, reset), contact gate, read RPCs, audit. |
+| **Phase 3 fake flow** (Build 0.6) | `packages/rental_data/test/phase3_fakes_test.dart` | Code with five tries, lock and admin reset; receipt (a concern needs a note); return; settle; refund and payout marking; damage case with a deduction of the whole deposit and the claim above it; late return needs a decision; overdue case; users search and suspension; database ledger kinds and numeric strings parsed. |
+| **Borrower receipt and refund** (Build 0.6) | `apps/mobile/test/borrower_handover_test.dart` | Handed over asks to confirm receipt first; refund due, refunded (with reference) and "no refund" after a deduction; reporting a problem stores the note. |
+| **Renter handover and earnings** (Build 0.6) | `apps/mobile/test/renter_handover_test.dart` | Record handover stays disabled until photos, checklist and code are there; a wrong code shows "4 tries left" and changes nothing; the right code hands over; earnings show on hold, due and paid. |
+| **Admin cases, ledger, users** (Build 0.6) | `apps/admin_web/test/cases_ledger_users_test.dart` | The damage case shows ID and face photos and the Borrower concern and opens a dispute with a note; settling a smooth return makes earning and refund due; recording a payout needs a reference; suspending a user needs a reason. |
+| **Phase 3 SQL** (Build 0.6, Srijan) | `supabase/tests/phase3_regression.test.sql` | 129 assertions: handover evidence before code, wrong code counted and kept, lock at five, admin reset, single-use code, receipt, return (note for an issue), damage, settle and idempotent re-settle, dispute, escalation after the legal period, deduction limits, claim above the deposit, late return, overdue job, non-return, payout marking, read RPCs, privileges, audit. |
 
 ## Test log
 
@@ -46,6 +51,11 @@ python -B supabase\tests\run_local_regression.py fresh   # SQL, Srijan (Docker +
 | | Smaran | `dart format .`, `flutter analyze`, `flutter test` after applying Build 0.5 | **to do** |
 | | Srijan | `python -B supabase/tests/run_local_regression.py fresh` after the patch script (expect 101 + 85 + 40 + 74) | **to do** |
 | | All | Phase 2 gate on two phones and Chrome (live) | **to do** |
+| 2026-12-03 | Build 0.6 author (Claude) | All 28 migrations from scratch on PostgreSQL 16.15 + pgTAP 1.3 with a local stand-in for the Supabase auth, storage and extensions schemas; every suite through `check_tap()` | 423 assertions (101 + 79 + 40 + 74 + 129), 0 failures (`docs/evidence/build-0.6-sql-run.md`) |
+| 2026-12-03 | Build 0.6 author (Claude) | Dart of the three zips: syntax parse of every changed file (tree-sitter) | 0 syntax errors; **not compiled, analyzed, formatted or run** (no Flutter SDK in that environment) |
+| | Smaran | `dart format .`, `dart fix --apply`, `flutter analyze`, `flutter test` after applying Build 0.6 | **to do** |
+| | Srijan | `python -B supabase/tests/run_local_regression.py fresh` (expect 101 + 85 + 40 + 74 + 129) | **to do** |
+| | All | Phase 3 gate: full lifecycle with one damage case (live, two phones and Chrome) | **to do** |
 
 ## Manual checklist, Explore and Item details (fake data, then live)
 
@@ -77,3 +87,17 @@ Live mode (two phones and Chrome, keys set, seed and demo seed loaded):
 - [ ] Publish new borrower terms: an existing booking still shows its old version, a new request snapshots the new one.
 - [ ] Double tap on "Send rental request" and on "Submit payment proof" creates one request and one proof.
 - [ ] Slow network and airplane mode on the payment screen show an error, not a crash.
+
+## Manual checklist, Phase 3 (Build 0.6, live)
+
+- [ ] Admin verifies a payment; the Borrower sees the code; the Renter opens Listings > Handovers and returns > Hand over.
+- [ ] Record handover stays disabled until 1+ item photos, the face photo, the ID photo, all five checklist lines and six digits.
+- [ ] A wrong code shows the tries left; after five the Renter sees "Handover code locked" and the admin sees "Handover code locked" in Disputes > Handover and codes; Reset gives the Borrower a new code.
+- [ ] The right code moves the booking to Handed over on both phones; the Borrower then sees "Confirm receipt".
+- [ ] "Report a problem" needs a note and shows up in the admin case as a Borrower concern.
+- [ ] The Renter records the return: "There is an issue" needs a note, then offers Report damage (photos, amount).
+- [ ] A smooth on-time return appears in Settlement > Ready to settle; Settle makes earning and refund due; Record payout needs a reference; the Borrower sees "Deposit refunded" with the reference; the Renter sees Paid in Earnings.
+- [ ] A late return is refused by Settle and decided in Disputes (no deduction or an amount).
+- [ ] Damage case: Open dispute, compare photos, Close with a deduction of the whole deposit; the claim above the deposit shows as "Claim to recover offline"; the Borrower sees "No refund due" and the deducted amount, never the admin note.
+- [ ] Users: search, suspend with a reason; the suspended user cannot send a request; Reactivate.
+

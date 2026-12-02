@@ -32,6 +32,8 @@ const Map<String, String> _messages = {
   'IMAGE_TOO_LARGE': 'This photo is too large. Please choose a smaller one.',
   'UPLOAD_FAILED': 'The photo could not be uploaded. Please try again.',
   'NETWORK': 'No connection. Check your internet and try again.',
+  // Phase 3 (Build 0.6).
+  'NOTE_REQUIRED': 'Please describe the problem in a few words.',
 };
 
 /// Turns any error into text that is safe to show to the user.

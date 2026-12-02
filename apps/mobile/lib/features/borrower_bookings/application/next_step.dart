@@ -1,7 +1,7 @@
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
-enum NextAction { none, pay }
+enum NextAction { none, pay, confirmReceipt }
 
 /// What the Borrower should do next, in plain words. Pure logic, unit tested.
 class NextStep {
@@ -18,7 +18,14 @@ class NextStep {
   final NextAction action;
 }
 
-NextStep nextStepFor(Booking b, {PaymentRecord? payment}) {
+/// [receipt] and [settlement] are the Phase 3 facts of the booking when they are loaded (null
+/// otherwise; the step then falls back to the plain status text).
+NextStep nextStepFor(
+  Booking b, {
+  PaymentRecord? payment,
+  ReceiptRecord? receipt,
+  SettlementView? settlement,
+}) {
   switch (b.status) {
     case BookingStatus.requested:
       return const NextStep(
@@ -62,27 +69,78 @@ NextStep nextStepFor(Booking b, {PaymentRecord? payment}) {
         StatusTone.success,
       );
     case BookingStatus.handedOver:
-      return const NextStep(
+      if (receipt == null) {
+        return NextStep(
+          'Confirm receipt',
+          'Check the item now. Confirm it is fine, or report a problem so '
+              'Sapati knows before you use it. Return it by '
+              '${Formatters.date(b.endDate)}.',
+          StatusTone.warning,
+          action: NextAction.confirmReceipt,
+        );
+      }
+      return NextStep(
         'Item with you',
-        'Return it on time. Receipt confirmation opens in the next build.',
+        'Return it to the Renter by ${Formatters.date(b.endDate)}. The Renter '
+            'records the return with photos.',
         StatusTone.info,
       );
     case BookingStatus.returned:
-      return const NextStep(
+      return NextStep(
         'Return recorded',
-        'Sapati checks the return, then your deposit is settled.',
+        'Sapati checks the return, then your deposit refund of '
+            '${Formatters.npr(b.deposit)} becomes due.',
         StatusTone.info,
       );
     case BookingStatus.completed:
-      return const NextStep(
-        'Completed',
-        'This booking is finished.',
-        StatusTone.success,
+      final refund = settlement?.refund;
+      final deducted = settlement?.deductionAmount ?? 0;
+      if (refund == null) {
+        return const NextStep(
+          'Completed',
+          'This booking is finished.',
+          StatusTone.success,
+        );
+      }
+      final deductionText = deducted > 0
+          ? ' Sapati deducted ${Formatters.npr(deducted)} from your deposit '
+              'after checking the return.'
+          : '';
+      if (refund.amount == 0) {
+        return NextStep(
+          'Completed',
+          'No refund is due.$deductionText',
+          StatusTone.neutral,
+        );
+      }
+      if (refund.status == LedgerStatus.paid) {
+        return NextStep(
+          'Deposit refunded',
+          'Sapati refunded ${Formatters.npr(refund.amount)}'
+              '${refund.reference == null ? '' : ' (reference ${refund.reference})'}.'
+              '$deductionText',
+          StatusTone.success,
+        );
+      }
+      return NextStep(
+        'Refund on the way',
+        'Sapati owes you ${Formatters.npr(refund.amount)}. It is paid outside '
+            'the app (eSewa, Khalti or bank).$deductionText',
+        StatusTone.info,
       );
     case BookingStatus.disputed:
+      if (settlement?.isOverdue == true && settlement?.returnedAt == null) {
+        return const NextStep(
+          'Item overdue',
+          'The return date has passed. Return the item to the Renter now. '
+              'Sapati holds your deposit until this is settled.',
+          StatusTone.danger,
+        );
+      }
       return const NextStep(
         'In dispute',
-        'Sapati is looking at this booking.',
+        'Sapati is checking this booking. Your deposit is held until a '
+            'decision.',
         StatusTone.danger,
       );
     case BookingStatus.declined:

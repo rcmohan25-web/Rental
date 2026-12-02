@@ -104,13 +104,13 @@ void main() {
 class _VerifiedProfileRepository implements ProfileRepository {
   @override
   Future<Profile> getMyProfile() async => const Profile(
-        id: 'renter-test',
-        fullName: 'Prasanta Renter',
-        firstName: 'Prasanta',
-        role: UserRole.user,
-        kycStatus: KycStatus.verified,
-        createdAt: null,
-      );
+    id: 'renter-test',
+    fullName: 'Prasanta Renter',
+    firstName: 'Prasanta',
+    role: UserRole.user,
+    kycStatus: KycStatus.verified,
+    createdAt: null,
+  );
 
   @override
   Future<Profile> updateMyProfile({

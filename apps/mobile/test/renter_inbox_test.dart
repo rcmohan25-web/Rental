@@ -109,7 +109,7 @@ class _VerifiedProfileRepository implements ProfileRepository {
         firstName: 'Prasanta',
         role: UserRole.user,
         kycStatus: KycStatus.verified,
-        createdAt: null,
+        createdAt: DateTime(2024),
       );
 
   @override

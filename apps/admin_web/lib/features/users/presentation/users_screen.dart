@@ -163,7 +163,9 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                       Text(u.phone ?? '-'),
                       Text(u.area?.label ?? '-'),
                       StatusChip(
-                          label: _kycLabel(u.kyc), tone: _kycTone(u.kyc),),
+                        label: _kycLabel(u.kyc),
+                        tone: _kycTone(u.kyc),
+                      ),
                       StatusChip(
                         label: u.status == AccountStatus.active
                             ? 'Active'

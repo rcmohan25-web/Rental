@@ -43,8 +43,10 @@ const Map<String, String> _messages = {
 
 /// Text that is safe to show to an admin for any failed action. [overrides] replaces the text
 /// of some codes for one screen (for example INVALID_VALUE on the case screen).
-String adminErrorText(Object error,
-    {Map<String, String> overrides = const {},}) {
+String adminErrorText(
+  Object error, {
+  Map<String, String> overrides = const {},
+}) {
   if (error is AppException) {
     final code = error.code;
     if (code != null && overrides.containsKey(code)) return overrides[code]!;

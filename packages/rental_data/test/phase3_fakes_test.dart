@@ -37,7 +37,10 @@ void main() {
         'face':
             await renter.uploadEvidence(bookingId, _photo, EvidenceKind.face),
         'id': await renter.uploadEvidence(
-            bookingId, _photo, EvidenceKind.idPhoto,),
+          bookingId,
+          _photo,
+          EvidenceKind.idPhoto,
+        ),
       };
 
   Future<void> handOver(String bookingId, String code) async {
@@ -218,7 +221,9 @@ void main() {
 
   test('late return needs a decision; overdue can be opened', () async {
     await expectLater(
-        cases.settle('demo-late'), _code('LATE_RULE_NOT_APPROVED'),);
+      cases.settle('demo-late'),
+      _code('LATE_RULE_NOT_APPROVED'),
+    );
     final late = (await cases.listCases(CaseQueue.disputes))
         .firstWhere((c) => c.booking.id == 'demo-late');
     expect(late.flags, contains(CaseFlag.lateReturn));

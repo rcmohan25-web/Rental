@@ -475,8 +475,10 @@ class _RecordSection extends StatelessWidget {
       title: 'Case record (admins only)',
       children: [
         if (record.openedAt != null)
-          _kv('Dispute opened',
-              '${when(record.openedAt!)}: ${record.openNote ?? ''}',),
+          _kv(
+            'Dispute opened',
+            '${when(record.openedAt!)}: ${record.openNote ?? ''}',
+          ),
         if (record.escalatedAt != null)
           _kv(
             'Escalated',

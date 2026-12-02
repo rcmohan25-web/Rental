@@ -39,6 +39,7 @@ class FakeBorrowerHandoverRepository implements BorrowerHandoverRepository {
   Future<SettlementView> settlement(String bookingId) async {
     await Future<void>.delayed(latency);
     return SettlementView.fromJson(
-        store.settlementFor(bookingId, currentUserId),);
+      store.settlementFor(bookingId, currentUserId),
+    );
   }
 }

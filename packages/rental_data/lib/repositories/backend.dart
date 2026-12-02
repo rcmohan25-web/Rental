@@ -107,17 +107,23 @@ abstract final class RentalBackend {
 
   static BorrowerPaymentRepository borrowerPayments() {
     return FakeBorrowerPaymentRepository(
-        store: _bookingStore, latency: _fakeLatency,);
+      store: _bookingStore,
+      latency: _fakeLatency,
+    );
   }
 
   static AdminOrderRepository adminOrders() {
     return FakeAdminOrderRepository(
-        store: _bookingStore, latency: _fakeLatency,);
+      store: _bookingStore,
+      latency: _fakeLatency,
+    );
   }
 
   static AdminPaymentRepository adminPayments() {
     return FakeAdminPaymentRepository(
-        store: _bookingStore, latency: _fakeLatency,);
+      store: _bookingStore,
+      latency: _fakeLatency,
+    );
   }
 
   static AdminSettingsRepository adminSettings() {

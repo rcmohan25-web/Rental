@@ -61,7 +61,9 @@ void main() {
     );
     expect(store.byId(b.id).status, BookingStatus.paymentSubmitted);
     expect(
-        (await payments.latestPayment(b.id))!.channel, PaymentChannel.khalti,);
+      (await payments.latestPayment(b.id))!.channel,
+      PaymentChannel.khalti,
+    );
     expect(await errorCode(() => payments.handoverCode(b.id)), 'INVALID_STATE');
     expect((await payments.contact(b.id)).phone, isNull);
 

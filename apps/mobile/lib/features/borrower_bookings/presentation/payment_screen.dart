@@ -107,7 +107,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('Payment proof sent. An admin will check it.'),),
+          content: Text('Payment proof sent. An admin will check it.'),
+        ),
       );
       context.go('/bookings/${widget.bookingId}');
     } catch (e) {
@@ -192,8 +193,10 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Text('Payment channel',
-              style: Theme.of(context).textTheme.titleSmall,),
+          Text(
+            'Payment channel',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,

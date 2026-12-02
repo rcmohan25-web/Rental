@@ -6,11 +6,13 @@ import '../../models/models.dart';
 import '../booking_repository.dart';
 import '../item_repository.dart';
 import '../settings_repository.dart';
+import 'fake_booking_store.dart';
 import 'fake_data.dart';
 
 /// In-memory bookings that apply the same checks as `create_booking_request`
 /// (docs/api-contract.md section 6.1), so screens can be built and tested
-/// before the database exists.
+/// before the database exists. Since Build 0.5 the bookings live in a
+/// [FakeBookingStore] that the Renter and admin fakes share.
 class FakeBookingRepository implements BookingRepository {
   FakeBookingRepository({
     required this.items,
@@ -20,10 +22,10 @@ class FakeBookingRepository implements BookingRepository {
     List<Booking>? seedBookings,
     DateTime Function()? clock,
     this.latency = Duration.zero,
+    FakeBookingStore? store,
   })  : _clock = clock ?? DateTime.now,
-        _bookings = [],
-        _controller = StreamController<List<Booking>>.broadcast() {
-    _bookings.addAll(seedBookings ?? FakeData.seedBookings(_clock()));
+        _store = store ?? FakeBookingStore() {
+    _store.ensureSeeded(_clock(), seed: seedBookings);
   }
 
   final ItemRepository items;
@@ -36,9 +38,9 @@ class FakeBookingRepository implements BookingRepository {
   final KycStatus kycStatus;
   final Duration latency;
   final DateTime Function() _clock;
-  final List<Booking> _bookings;
-  final StreamController<List<Booking>> _controller;
-  int _counter = 0;
+  final FakeBookingStore _store;
+
+  List<Booking> get _bookings => _store.bookings;
 
   @override
   Future<Booking> createBookingRequest({
@@ -95,9 +97,8 @@ class FakeBookingRepository implements BookingRepository {
       minDepositAmount: minDeposit,
     );
     final now = _clock().toUtc();
-    _counter++;
     final booking = Booking(
-      id: 'fake-booking-$_counter',
+      id: _store.nextId(),
       itemId: item.id,
       lenderId: item.lenderId,
       borrowerId: currentUserId,
@@ -121,8 +122,7 @@ class FakeBookingRepository implements BookingRepository {
       createdAt: now,
       updatedAt: now,
     );
-    _bookings.add(booking);
-    _notify();
+    _store.add(booking);
     return booking;
   }
 
@@ -139,8 +139,7 @@ class FakeBookingRepository implements BookingRepository {
       status: BookingStatus.cancelled,
       updatedAt: _clock().toUtc(),
     );
-    _bookings[index] = updated;
-    _notify();
+    _store.replace(updated);
     return updated;
   }
 
@@ -164,7 +163,7 @@ class FakeBookingRepository implements BookingRepository {
   @override
   Stream<List<Booking>> watchMyBookings() async* {
     yield _mine();
-    yield* _controller.stream;
+    yield* _store.changes.map((_) => _mine());
   }
 
   @override
@@ -177,17 +176,13 @@ class FakeBookingRepository implements BookingRepository {
     ];
   }
 
-  /// Test helper: stop the stream controller.
-  Future<void> dispose() => _controller.close();
+  /// Test helper: stop the store's change stream.
+  Future<void> dispose() => _store.close();
 
   List<Booking> _mine() {
     final mine = _bookings.where((b) => b.borrowerId == currentUserId).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return mine;
-  }
-
-  void _notify() {
-    if (!_controller.isClosed) _controller.add(_mine());
   }
 
   DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);

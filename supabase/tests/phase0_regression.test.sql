@@ -106,7 +106,7 @@ RESET ROLE;
 
 SELECT set_config('request.jwt.claims','{"sub":"a2400000-0000-0000-0000-000000000001","role":"authenticated"}',TRUE);
 SET LOCAL ROLE authenticated;
-SELECT throws_ok($$SELECT public.admin_approve_order('c2400000-0000-0000-0000-000000000001',FALSE,'test')$$,'P0001','ORDER_REJECTION_NOT_APPROVED','undefined rejection is blocked');
+SELECT throws_ok($$SELECT public.admin_approve_order('c2400000-0000-0000-0000-000000000001',FALSE)$$,'P0001','REASON_REQUIRED','rejection needs a reason');
 SELECT lives_ok($$SELECT public.admin_approve_order('c2400000-0000-0000-0000-000000000001',TRUE)$$,'verified parties approved');
 SELECT lives_ok($$SELECT public.admin_publish_terms('renter','Replacement renter terms')$$,'new terms preserve history');
 SELECT lives_ok($$SELECT public.admin_update_setting('commission_rate','0.20')$$,'settings can change for future bookings');
@@ -118,8 +118,8 @@ SELECT set_config('request.jwt.claims','{"sub":"a2400000-0000-0000-0000-00000000
 SET LOCAL ROLE authenticated;
 SELECT is((SELECT count(*)::INTEGER FROM public.terms_documents WHERE audience='renter' AND status='archived'),1,'participant can reread archived terms');
 SELECT lives_ok($$INSERT INTO storage.objects(bucket_id,name) VALUES('payment-proof',auth.uid()::TEXT || '/c2400000-0000-0000-0000-000000000001/proof.jpg')$$,'borrower uploads proof to booking path');
-SELECT throws_ok($$SELECT public.submit_payment_proof('c2400000-0000-0000-0000-000000000001',TRUE,(SELECT terms_document_id FROM public.booking_terms WHERE booking_id='c2400000-0000-0000-0000-000000000001' AND audience='borrower'),'missing','ref','test')$$,'P0001','PROOF_MISSING','nonexistent proof rejected');
-SELECT lives_ok($$SELECT public.submit_payment_proof('c2400000-0000-0000-0000-000000000001',TRUE,(SELECT terms_document_id FROM public.booking_terms WHERE booking_id='c2400000-0000-0000-0000-000000000001' AND audience='borrower'),auth.uid()::TEXT || '/c2400000-0000-0000-0000-000000000001/proof.jpg','ref','test')$$,'proof and borrower acceptance recorded atomically');
+SELECT throws_ok($$SELECT public.submit_payment_proof('c2400000-0000-0000-0000-000000000001',TRUE,(SELECT terms_document_id FROM public.booking_terms WHERE booking_id='c2400000-0000-0000-0000-000000000001' AND audience='borrower'),'missing','ref','esewa','test')$$,'P0001','PROOF_MISSING','nonexistent proof rejected');
+SELECT lives_ok($$SELECT public.submit_payment_proof('c2400000-0000-0000-0000-000000000001',TRUE,(SELECT terms_document_id FROM public.booking_terms WHERE booking_id='c2400000-0000-0000-0000-000000000001' AND audience='borrower'),auth.uid()::TEXT || '/c2400000-0000-0000-0000-000000000001/proof.jpg','ref','esewa','test')$$,'proof and borrower acceptance recorded atomically');
 SELECT is((SELECT count(*)::INTEGER FROM public.booking_payments),1,'borrower reads own proof metadata');
 RESET ROLE;
 

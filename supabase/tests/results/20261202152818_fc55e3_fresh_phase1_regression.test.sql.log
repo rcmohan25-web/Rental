@@ -1,0 +1,71 @@
+database=rental_test_20261202152818_fc55e3
+BEGIN
+CREATE EXTENSION
+SET
+ok 1 - minimum applies: 20 percent of 2000 is 400, deposit is 1000
+ok 2 - minimum not needed
+ok 3 - worked example is unchanged by a small minimum
+ok 4 - 5-argument form means no minimum
+ok 5 - approved boundary still gives 1
+ok 6 - negative minimum rejected
+ok 7 - fractional minimum rejected
+ok 8 - NaN minimum rejected
+ok 9 - missing minimum rejected
+INSERT 0 4
+UPDATE 1
+UPDATE 2
+{"sub":"a3400000-0000-0000-0000-000000000001","role":"authenticated"}
+SET
+ok 10 - admin sets minimum declared value
+ok 11 - admin sets minimum deposit
+ok 12 - minimum deposit above minimum declared value rejected
+ok 13 - minimum declared value below minimum deposit rejected
+ok 14 - fractional minimum deposit rejected
+ok 15 - string minimum deposit rejected
+ok 16 - admin sets a non-public setting
+ok 17 - public settings include the minimum deposit
+ok 18 - public settings leave out internal keys
+RESET
+{"sub":"a3400000-0000-0000-0000-000000000003","role":"authenticated"}
+SET
+ok 19 - non-admin cannot change settings
+ok 20 - any signed-in user can read public settings
+RESET
+ok 21 - anon cannot read settings
+ok 22 - anon cannot delete items
+INSERT 0 2
+INSERT 0 3
+INSERT 0 1
+SET
+ok 23 - anon sees the two active cards only
+ok 24 - card shows the Renter first name only
+ok 25 - anon still cannot read profiles
+ok 26 - anon cannot read exact addresses
+RESET
+ok 27 - card view has no address, phone or full name
+{"sub":"a3400000-0000-0000-0000-000000000003","role":"authenticated"}
+SET
+ok 28 - only the owner can delete
+ok 29 - direct DELETE is not granted
+RESET
+INSERT 0 2
+{"sub":"a3400000-0000-0000-0000-000000000002","role":"authenticated"}
+SET
+ok 30 - accepted booking blocks deletion
+ok 31 - item with only a pending request can be deleted
+ok 32 - second delete refused
+ok 33 - owner no longer sees the deleted item
+RESET
+ok 34 - pending request auto-declined
+ok 35 - row kept as a soft delete
+SET
+ok 36 - deleted card leaves the public list
+RESET
+INSERT 0 1
+ok 37 - older bookings default to no minimum
+ok 38 - snapshot deposit below the stored minimum rejected
+INSERT 0 1
+ok 39 - snapshot with the minimum applied is accepted
+ok 40 - the stored minimum cannot be changed
+1..40
+ROLLBACK

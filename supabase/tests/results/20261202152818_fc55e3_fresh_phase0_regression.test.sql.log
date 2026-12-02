@@ -1,0 +1,175 @@
+database=rental_test_20261202152818_fc55e3
+BEGIN
+CREATE EXTENSION
+SET
+ok 1 - anon cannot truncate bookings
+ok 2 - client cannot create profile triggers
+ok 3 - client has no booking update grant
+ok 4 - role protected by column grants
+ok 5 - KYC protected by column grants
+ok 6 - anon cannot execute settings RPC
+ok 7 - internal helper not exposed
+ok 8 - job schema not exposed
+ok 9 - booking foreign keys retained
+ok 10 - composite owner FK retained
+ok 11 - overlap constraint retained
+ok 12 - four timestamp triggers installed
+INSERT 0 4
+ok 13 - signup ignores metadata role
+ok 14 - signup ignores metadata verification
+UPDATE 1
+INSERT 0 1
+SET
+{"sub":"a2400000-0000-0000-0000-000000000002","role":"authenticated"}
+ok 15 - ordinary user sees own profile only
+ok 16 - cannot self-promote
+ok 17 - publishing without KYC rejected
+ok 18 - non-admin settings write rejected
+ok 19 - owner can save private profile
+ok 20 - cannot write another private profile
+RESET
+{"sub":"a2400000-0000-0000-0000-000000000001","role":"authenticated"}
+SET
+ok 21 - admin can set test commission
+ok 22 - admin can set approved deposit
+ok 23 - admin can set test minimum
+ok 24 - admin can set test auto approval
+ok 25 - unknown settings rejected
+ok 26 - out of range rate rejected
+ok 27 - string boolean rejected
+ok 28 - rate cannot silently lose snapshot precision
+ok 29 - publish renter terms
+ok 30 - publish borrower terms
+ok 31 - publish general terms
+ok 32 - admin changes audited
+RESET
+UPDATE 1
+INSERT 0 1
+INSERT 0 2
+SET
+ok 33 - KYC rejection requires reason
+ok 34 - admin verifies pending KYC
+RESET
+UPDATE 1
+{"sub":"a2400000-0000-0000-0000-000000000002","role":"authenticated"}
+SET
+ok 35 - active listing requires metadata/photos
+INSERT 0 1
+ok 36 - eligible owner publishes complete listing
+ok 37 - owner saves pickup address
+RESET
+INSERT 0 1
+INSERT 0 3
+ok 38 - inclusive duration
+ok 39 - snapshot cannot change
+ok 40 - wrong item owner rejected
+ok 41 - self booking rejected
+SET
+ok 42 - accept requires checkbox
+ok 43 - lender accepts saved terms
+ok 44 - client cannot skip states
+RESET
+ok 45 - overlapping accepted booking rejected
+ok 46 - nonblocking request accepted
+{"sub":"a2400000-0000-0000-0000-000000000004","role":"authenticated"}
+SET
+ok 47 - stranger cannot read bookings
+ok 48 - stranger cannot read contacts/payouts
+ok 49 - stranger cannot read exact address
+ok 50 - stranger cannot read acceptances
+ok 51 - stranger cannot decide booking
+RESET
+{"sub":"a2400000-0000-0000-0000-000000000001","role":"authenticated"}
+SET
+ok 52 - rejection needs a reason
+ok 53 - verified parties approved
+ok 54 - new terms preserve history
+ok 55 - settings can change for future bookings
+RESET
+ok 56 - old rate unchanged
+ok 57 - historic terms immutable
+{"sub":"a2400000-0000-0000-0000-000000000003","role":"authenticated"}
+SET
+ok 58 - participant can reread archived terms
+ok 59 - borrower uploads proof to booking path
+ok 60 - nonexistent proof rejected
+ok 61 - proof and borrower acceptance recorded atomically
+ok 62 - borrower reads own proof metadata
+RESET
+UPDATE 1
+INSERT 0 3
+INSERT 0 1
+UPDATE 1
+SET
+ok 63 - borrower confirms receipt
+ok 64 - second receipt confirmation rejected
+RESET
+{"sub":"a2400000-0000-0000-0000-000000000002","role":"authenticated"}
+SET
+ok 65 - lender cannot read payment proof metadata
+ok 66 - lender cannot read proof objects
+ok 67 - lender uploads return evidence
+ok 68 - uploader cannot read admin-only evidence
+ok 69 - return records server timestamp
+RESET
+{"sub":"a2400000-0000-0000-0000-000000000001","role":"authenticated"}
+SET
+ok 70 - smooth settlement succeeds
+ok 71 - settlement retry succeeds without duplicate entries
+ok 72 - exactly two settlement entries
+ok 73 - earning matches immutable snapshot
+ok 74 - full smooth deposit refund
+ok 75 - undeclared retention decision blocked
+ok 76 - admin suspends ordinary account
+ok 77 - admin target protected
+RESET
+{"sub":"a2400000-0000-0000-0000-000000000002","role":"authenticated"}
+SET
+ok 78 - suspended upload blocked
+ok 79 - notifications are recipient-only
+RESET
+SET
+ok 80 - anon cannot read profiles
+ok 81 - anon can browse public listings
+ok 82 - anon can read published terms
+RESET
+ok 83 - private buckets remain private
+ok 84 - all buckets have limits
+ok 85 - both required acceptances recorded
+INSERT 0 1
+INSERT 0 3
+INSERT 0 2
+INSERT 0 4
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+{"sub":"a2400000-0000-0000-0000-000000000001","role":"authenticated"}
+SET
+ok 86 - late rule not guessed
+ok 87 - admin reactivates user
+RESET
+{"sub":"a2400000-0000-0000-0000-000000000002","role":"authenticated"}
+SET
+ok 88 - damage needs real linked evidence
+ok 89 - damage upload linked to returned booking
+ok 90 - lender records damage report
+ok 91 - lender report does not take admin transition
+ok 92 - unapproved review write contract stays disabled
+ok 93 - active user can report
+RESET
+{"sub":"a2400000-0000-0000-0000-000000000001","role":"authenticated"}
+SET
+ok 94 - damage blocks smooth settlement
+ok 95 - failed settlement writes no ledger
+RESET
+ok 96 - wrong accepted version rejected
+ok 97 - acceptance audit cannot be rewritten
+UPDATE 1
+ok 98 - expiry worker expires eligible request
+ok 99 - expiry worker is repeat-safe
+ok 100 - partial financial snapshot rejected
+ok 101 - inconsistent rental fee rejected
+SET CONSTRAINTS
+1..101
+ROLLBACK

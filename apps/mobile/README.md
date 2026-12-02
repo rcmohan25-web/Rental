@@ -10,7 +10,10 @@ flutter run --dart-define-from-file=../../env/dev.json
 Without the env file (or without the two keys) the app runs on the in-memory fakes, so every screen can be tried offline.
 In fake mode the seeded admin is admin@sapati.test / admin12345 and sign-up works in memory. The Borrower, Renter and
 payment fakes share one fake booking store: send a request in Explore, open Listings > Requests inbox (you act as the
-fake Renter), accept, then follow the booking in Bookings. The admin steps need the admin panel and the live backend.
+fake Renter), accept, then follow the booking in Bookings. The admin steps need the admin panel and the live backend. Since Build 0.6 the
+fake Renter has a booking ready to hand over (Listings > Handovers and returns) and demo earnings (Listings > Earnings).
+The Borrower of that seeded booking is another fake user, so to see a real code follow one booking end to end on the live
+backend.
 
 ## Structure
 ```
@@ -31,7 +34,8 @@ assets/payment_qr/               static eSewa, Khalti and bank QR images (see it
 ## Navigation
 `/splash` then `/welcome`, `/login`, `/sign-up`, `/sign-up/id` for signed-out users. After sign-in the bottom bar has Explore (`/explore`),
 Bookings (`/bookings`), Listings (`/listings`) and Profile (`/profile`). Detail and form screens (`/item-details/:id`, `/listings/new`,
-`/profile/verify-id`, `/bookings/:id`, `/bookings/:id/pay`, `/inbox`) hide the bar.
+`/profile/verify-id`, `/bookings/:id`, `/bookings/:id/pay`, `/inbox`, `/handover`, `/handover/:id`, `/handover/:id/return`,
+`/handover/:id/damage`, `/earnings`) hide the bar.
 
 ## Shared helpers (use them, do not copy them)
 - `ensureIdSubmitted(context, ref)` from `shared/id_gate.dart`: the ID gate dialog.

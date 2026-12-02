@@ -7,4 +7,7 @@ export 'repositories/fake/fakes.dart';
 export 'repositories/phase2/admin_ops.dart';
 export 'repositories/phase2/borrower_ops.dart';
 export 'repositories/phase2/renter_ops.dart';
+export 'repositories/phase3/admin_ops.dart';
+export 'repositories/phase3/borrower_ops.dart';
+export 'repositories/phase3/renter_ops.dart';
 export 'repositories/repositories.dart';

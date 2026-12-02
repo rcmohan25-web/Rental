@@ -76,3 +76,20 @@ Terms stay marked "Prototype terms, not legal advice" until Sapati's legal team 
 | Srijan | `app_settings` seed, `bookings.min_deposit_amount` snapshot column, SQL deposit function, validation in `admin_update_setting` |
 | Mohan | Platform settings screen field "Minimum security deposit (NPR)", QR assets, honesty texts |
 | Smaran + Srijan | Keep the minimum in `docs/api-contract.md` (done in v1.0) |
+
+## Phase 3 settlement rules (Build 0.6, team decision; confirm with the supervisor)
+
+The plan's settlement outcomes (Section 4.5) are implemented as follows. Changing them is a contract change.
+
+| Outcome | How it is decided | Money |
+| --- | --- | --- |
+| Smooth | Returned on or before the end date, "no issues", no Borrower concern, no damage report. Admin clicks **Settle**. | Renter earning = snapshot (fee minus commission); full deposit refund. Both **due**. |
+| Late | Returned after the end date. `settle_booking` refuses it while the late-fee formula is not approved (`LATE_RULE_NOT_APPROVED`). The admin decides in **Disputes**: no deduction, or a deduction they choose. | The deduction moves from the deposit refund to the Renter earning. No automatic late fee. |
+| Damage or concern | Return with an issue, a damage report, or a Borrower concern at pickup. Admin opens a dispute, compares pickup and return photos, then closes **with or without a deduction**. | Deduction 1 to the deposit, moved to the Renter earning. A claim above the deposit is recorded as `recoverable_amount` for an offline process; the app charges nothing. |
+| Non-return | Past the end date + `return_grace_hours` with no return: the overdue job (Phase 4) or an admin opens the case; earning stays on hold. After `legal_action_period_days` from the due date the admin may **escalate** (offline legal process) and then close with a deduction (for example the whole deposit). | `recoverable_amount` = declared value minus the deduction, recorded only. |
+
+- Sapati's commission is always the snapshot amount; deductions never change it.
+- Every decision needs a note and is in the audit log. Parties see the decision and the amount, never the note.
+- Payouts and refunds are paid **outside the app**; the admin records each with its eSewa, Khalti or bank reference, and the payee is notified.
+- The handover code locks after five wrong tries; only an admin can reset it (new code for the Borrower).
+

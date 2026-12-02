@@ -28,41 +28,13 @@ class _TermsManagerScreenState extends ConsumerState<TermsManagerScreen> {
   bool _busy = false;
 
   Future<void> _publish(TermsDocument? active) async {
-    final controller = TextEditingController(text: active?.body ?? '');
     final body = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('New ${_audienceLabel(_audience)} terms'),
-        content: SizedBox(
-          width: 560,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                '${HonestyTexts.termsTemplate} ${HonestyTexts.appliesToNewRequests}',
-              ),
-              const SizedBox(height: 12),
-              TextField(controller: controller, maxLines: 12),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              final text = controller.text.trim();
-              if (text.isNotEmpty) Navigator.of(dialogContext).pop(text);
-            },
-            child: const Text('Publish new version'),
-          ),
-        ],
+      builder: (_) => _PublishTermsDialog(
+        title: 'New ${_audienceLabel(_audience)} terms',
+        initialText: active?.body ?? '',
       ),
     );
-    controller.dispose();
     if (body == null) return;
     setState(() => _busy = true);
     try {
@@ -200,6 +172,62 @@ class _TermsManagerScreenState extends ConsumerState<TermsManagerScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Publish dialog. Owns its controller and disposes it after the closing animation.
+class _PublishTermsDialog extends StatefulWidget {
+  const _PublishTermsDialog({required this.title, required this.initialText});
+
+  final String title;
+  final String initialText;
+
+  @override
+  State<_PublishTermsDialog> createState() => _PublishTermsDialogState();
+}
+
+class _PublishTermsDialogState extends State<_PublishTermsDialog> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initialText);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: SizedBox(
+        width: 560,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '${HonestyTexts.termsTemplate} ${HonestyTexts.appliesToNewRequests}',
+            ),
+            const SizedBox(height: 12),
+            TextField(controller: _controller, maxLines: 12),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () {
+            final text = _controller.text.trim();
+            if (text.isNotEmpty) Navigator.of(context).pop(text);
+          },
+          child: const Text('Publish new version'),
+        ),
+      ],
     );
   }
 }

@@ -10,6 +10,9 @@ import 'listing_repository.dart';
 import 'phase2/admin_ops.dart';
 import 'phase2/borrower_ops.dart';
 import 'phase2/renter_ops.dart';
+import 'phase3/admin_ops.dart';
+import 'phase3/borrower_ops.dart';
+import 'phase3/renter_ops.dart';
 import 'profile_repository.dart';
 import 'settings_repository.dart';
 import 'supabase/supabase_repositories.dart';
@@ -20,6 +23,8 @@ import 'supabase/supabase_repositories.dart';
 /// (no keys: the app still runs offline).
 ///
 /// Owner: Srijan. Build 0.5: every Phase 2 factory is wired to Supabase when live, fakes otherwise.
+/// Build 0.6 (Mohan's zip): the Phase 3 factories exist and return the fakes. Srijan's Build 0.6
+/// zip replaces this file and wires them to Supabase when live.
 abstract final class RentalBackend {
   static const Duration _fakeLatency = Duration(milliseconds: 300);
   static final FakeIdentityStore _identity = FakeIdentityStore();
@@ -159,4 +164,27 @@ abstract final class RentalBackend {
         ? _fakeAdminTerms
         : SupabaseAdminTermsRepository(client);
   }
+
+  // ---------------------------------------------------------------- Phase 3
+  // Fakes only in this interim version (see the class comment).
+  static AdminCaseRepository adminCases() =>
+      FakeAdminCaseRepository(store: _bookingStore, latency: _fakeLatency);
+
+  static AdminLedgerRepository adminLedger() =>
+      FakeAdminLedgerRepository(store: _bookingStore, latency: _fakeLatency);
+
+  static AdminUserRepository adminUsers() =>
+      FakeAdminUserRepository(identity: _identity, latency: _fakeLatency);
+
+  static BorrowerHandoverRepository borrowerHandover() =>
+      FakeBorrowerHandoverRepository(
+        store: _bookingStore,
+        latency: _fakeLatency,
+      );
+
+  static RenterHandoverRepository renterHandover() =>
+      FakeRenterHandoverRepository(
+        store: _bookingStore,
+        latency: _fakeLatency,
+      );
 }

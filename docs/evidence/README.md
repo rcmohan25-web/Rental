@@ -1,1 +1,7 @@
-Screenshots, logs and recordings go here as work completes. Use fake or consented data only.
+PS C:\Users\pcand\StudioProjects\Rental-build04> python -B supabase/tests/run_local_regression.py fresh
+isolated database=rental_test_20261202152818_fc55e3
+mode=fresh database=rental_test_20261202152818_fc55e3 suite=phase0_regression.test.sql assertions=101 failures=0 log=C:\Users\pcand\StudioProjects\Rental-build04\supabase\tests\results\20261202152818_fc55e3_fresh_phase0_regression.test.sql.log
+mode=fresh database=rental_test_20261202152818_fc55e3 suite=corrections_regression.test.sql assertions=85 failures=0 log=C:\Users\pcand\StudioProjects\Rental-build04\supabase\tests\results\20261202152818_fc55e3_fresh_corrections_regression.test.sql.log
+mode=fresh database=rental_test_20261202152818_fc55e3 suite=phase1_regression.test.sql assertions=40 failures=0 log=C:\Users\pcand\StudioProjects\Rental-build04\supabase\tests\results\20261202152818_fc55e3_fresh_phase1_regression.test.sql.log
+mode=fresh database=rental_test_20261202152818_fc55e3 suite=phase2_regression.test.sql assertions=74 failures=0 log=C:\Users\pcand\StudioProjects\Rental-build04\supabase\tests\results\20261202152818_fc55e3_fresh_phase2_regression.test.sql.log
+Isolated test database retained; no database was reset or deleted.

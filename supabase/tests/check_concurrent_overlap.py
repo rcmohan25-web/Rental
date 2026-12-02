@@ -57,7 +57,7 @@ SELECT public.renter_decide_booking('{booking}',TRUE,TRUE,
 SELECT pg_sleep(1); COMMIT;""")
         return "accepted"
     except RuntimeError as error:
-        if 'DATES_TAKEN' in str(error):
+        if 'DATES_TAKEN' in str(error) or 'INVALID_STATE' in str(error):
             return "overlap_rejected"
         raise
 

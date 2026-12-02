@@ -9,6 +9,7 @@ import 'kyc_repository.dart';
 import 'listing_repository.dart';
 import 'phase2/admin_ops.dart';
 import 'phase2/borrower_ops.dart';
+import 'phase2/renter_ops.dart';
 import 'profile_repository.dart';
 import 'settings_repository.dart';
 import 'supabase/supabase_repositories.dart';
@@ -18,7 +19,7 @@ import 'supabase/supabase_repositories.dart';
 /// Supabase repositories after [initialize], or the in-memory fakes before it
 /// (no keys: the app still runs offline).
 ///
-/// Owner: Srijan. Build 0.5: Borrower factories added (fakes only). Srijan's build wires Supabase.
+/// Owner: Srijan. Build 0.5: every Phase 2 factory is wired to Supabase when live, fakes otherwise.
 abstract final class RentalBackend {
   static const Duration _fakeLatency = Duration(milliseconds: 300);
   static final FakeIdentityStore _identity = FakeIdentityStore();
@@ -97,40 +98,65 @@ abstract final class RentalBackend {
 
   // ---------------------------------------------------------------- Phase 2
   static BookingRepository bookings() {
-    return FakeBookingRepository(
-      items: items(),
-      settings: settings(),
-      store: _bookingStore,
-      latency: _fakeLatency,
-    );
+    final client = _client;
+    return client == null
+        ? FakeBookingRepository(
+            items: items(),
+            settings: settings(),
+            store: _bookingStore,
+            latency: _fakeLatency,
+          )
+        : SupabaseBookingRepository(client);
   }
 
   static BorrowerPaymentRepository borrowerPayments() {
-    return FakeBorrowerPaymentRepository(
-      store: _bookingStore,
-      latency: _fakeLatency,
-    );
+    final client = _client;
+    return client == null
+        ? FakeBorrowerPaymentRepository(
+            store: _bookingStore,
+            latency: _fakeLatency,
+          )
+        : SupabaseBorrowerPaymentRepository(client);
+  }
+
+  static RenterBookingRepository renterBookings() {
+    final client = _client;
+    return client == null
+        ? FakeRenterBookingRepository(
+            store: _bookingStore,
+            latency: _fakeLatency,
+          )
+        : SupabaseRenterBookingRepository(client);
   }
 
   static AdminOrderRepository adminOrders() {
-    return FakeAdminOrderRepository(
-      store: _bookingStore,
-      latency: _fakeLatency,
-    );
+    final client = _client;
+    return client == null
+        ? FakeAdminOrderRepository(store: _bookingStore, latency: _fakeLatency)
+        : SupabaseAdminOrderRepository(client);
   }
 
   static AdminPaymentRepository adminPayments() {
-    return FakeAdminPaymentRepository(
-      store: _bookingStore,
-      latency: _fakeLatency,
-    );
+    final client = _client;
+    return client == null
+        ? FakeAdminPaymentRepository(
+            store: _bookingStore,
+            latency: _fakeLatency,
+          )
+        : SupabaseAdminPaymentRepository(client);
   }
 
   static AdminSettingsRepository adminSettings() {
-    return _fakeAdminSettings;
+    final client = _client;
+    return client == null
+        ? _fakeAdminSettings
+        : SupabaseAdminSettingsRepository(client);
   }
 
   static AdminTermsRepository adminTerms() {
-    return _fakeAdminTerms;
+    final client = _client;
+    return client == null
+        ? _fakeAdminTerms
+        : SupabaseAdminTermsRepository(client);
   }
 }

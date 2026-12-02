@@ -41,3 +41,5 @@ supabase/functions/**/.env
 # Backups and evidence with real data
 *.dump
 *.sql.gz
+
+supabase/tests/results/

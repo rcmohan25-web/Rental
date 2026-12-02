@@ -41,6 +41,24 @@ final handoverCodeProvider = FutureProvider.autoDispose.family<String, String>(
       ref.watch(borrowerPaymentRepositoryProvider).handoverCode(bookingId),
 );
 
+// ---------------------------------------------------------------- Phase 3 (Build 0.6)
+final borrowerHandoverRepositoryProvider = Provider<BorrowerHandoverRepository>(
+  (ref) => RentalBackend.borrowerHandover(),
+);
+
+/// The Borrower's receipt confirmation, null until confirmed.
+final receiptProvider =
+    FutureProvider.autoDispose.family<ReceiptRecord?, BookingKey>(
+  (ref, key) => ref.watch(borrowerHandoverRepositoryProvider).receipt(key.id),
+);
+
+/// Deposit, refund row and Sapati's decision for a returned, disputed or completed booking.
+final settlementProvider =
+    FutureProvider.autoDispose.family<SettlementView, BookingKey>(
+  (ref, key) =>
+      ref.watch(borrowerHandoverRepositoryProvider).settlement(key.id),
+);
+
 /// The item name for a booking card. Falls back to "Item" when the item is not public any more.
 final itemTitleProvider = FutureProvider.autoDispose.family<String, String>(
   (ref, itemId) async {

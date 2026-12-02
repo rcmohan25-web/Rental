@@ -9,8 +9,10 @@ import '../../item_details/application/booking_error_messages.dart';
 import '../application/booking_providers.dart';
 import '../application/next_step.dart';
 import 'widgets/booking_cards.dart';
+import 'widgets/handover_cards.dart';
 
-/// One booking: status, next step, cost, contact, handover code and progress. Owner: Smaran.
+/// One booking: status, next step, cost, contact, handover code, receipt confirmation, deposit
+/// refund and progress. Owner: Smaran.
 class BookingDetailScreen extends ConsumerStatefulWidget {
   const BookingDetailScreen({required this.bookingId, super.key});
 
@@ -94,7 +96,26 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
             .watch(latestPaymentProvider((id: b.id, status: b.status)))
             .maybeWhen(data: (p) => p, orElse: () => null)
         : null;
-    final step = nextStepFor(b, payment: payment);
+    final key = (id: b.id, status: b.status);
+    final receipt = b.status == BookingStatus.handedOver
+        ? ref
+            .watch(receiptProvider(key))
+            .maybeWhen(data: (r) => r, orElse: () => null)
+        : null;
+    final showMoney = b.status == BookingStatus.returned ||
+        b.status == BookingStatus.disputed ||
+        b.status == BookingStatus.completed;
+    final settlement = showMoney
+        ? ref
+            .watch(settlementProvider(key))
+            .maybeWhen(data: (s) => s, orElse: () => null)
+        : null;
+    final step = nextStepFor(
+      b,
+      payment: payment,
+      receipt: receipt,
+      settlement: settlement,
+    );
     final showContact = b.status != BookingStatus.declined &&
         b.status != BookingStatus.cancelled &&
         b.status != BookingStatus.expired;
@@ -116,6 +137,14 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         const SizedBox(height: 12),
         if (b.status == BookingStatus.paymentVerified) ...[
           HandoverCodeCard(bookingId: b.id),
+          const SizedBox(height: 12),
+        ],
+        if (b.status == BookingStatus.handedOver) ...[
+          ReceiptCard(booking: b),
+          const SizedBox(height: 12),
+        ],
+        if (showMoney) ...[
+          RefundCard(booking: b),
           const SizedBox(height: 12),
         ],
         BookingCostCard(booking: b),

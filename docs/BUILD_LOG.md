@@ -55,3 +55,17 @@ Next (Build 0.5, Phase 2): request to payment. Booking and payment repositories 
 
 Phase 2 gate: request through `payment_verified` on two phones and Chrome.
 
+
+## Build 0.6, Phase 3: handover, return and settlement (three zips, one per member)
+Merge order: **Mohan first**, then **Smaran** and **Srijan** (those two do not depend on each other; Srijan's `backend.dart` replaces Mohan's interim one, so if both are open, merge Srijan's last).
+Most of the build is in Mohan's zip (the admin screens and the whole Phase 3 data seam: interfaces, fakes and the shared fake store for all three actors). Smaran's and Srijan's zips hold only their own parts.
+
+- **Mohan** (`build-0.6-mohan.zip`): admin **Disputes** (queues and the case page: evidence, code state, decisions, code reset), **Settlement and ledger** (settle, record payouts and refunds with a reference), **Users** (search, suspend, reactivate); the Phase 3 data seam (`AdminCase`, `AdminLedger`, `AdminUser`, `BorrowerHandover`, `RenterHandover` repositories and fakes, `ledger_kind.dart`, `FakeBookingStore` with the Phase 3 rules and demo cases, `phase3/` barrels, interim `backend.dart`); honesty texts for legal and claims; settlement rules in `docs/business-rules.md`; READMEs. Manifest: `docs/builds/build-0.6-mohan.md`.
+- **Smaran** (`build-0.6-smaran.zip`): Borrower **receipt confirmation** (OK or a problem with a note), **deposit refund card** (held, due, refunded with reference, deduction), next steps for Phase 3, error texts, test plan. Manifest: `docs/builds/build-0.6-smaran.md`.
+- **Srijan** (`build-0.6-srijan.zip`): migrations `20261203010000` and `20261203010100` (`record_handover` with counted attempts, `admin_resolve_case`, `admin_mark_ledger_paid`, case, settlement, earnings and users reads), `phase3_regression.test.sql` (129 assertions), Supabase repositories for Phase 3, final `backend.dart`, Renter **handover** (ID check, photos, checklist, code), **return**, **damage report**, **earnings**; inbox and listings links; data model, security, state machine, contract v1.3 proposal, SQL evidence. Manifest: `docs/builds/build-0.6-srijan.md`.
+
+Checked in the build environment: all 28 migrations from scratch on PostgreSQL 16 + pgTAP, 423 assertions, 0 failures. All changed Dart files parse; **no Dart was compiled, analyzed, formatted or run** (no Flutter SDK).
+
+Phase 3 gate: full lifecycle including one damage case (request to payout) on two phones and Chrome.
+
+Next (Build 0.7, Phase 4): pg_cron jobs (request expiry, overdue, reminders, retention), notifications centre, analytics and audit log (Smaran), reviews, account deletion, payout proof upload, overview counts, RLS and storage review, backups, error and offline states.

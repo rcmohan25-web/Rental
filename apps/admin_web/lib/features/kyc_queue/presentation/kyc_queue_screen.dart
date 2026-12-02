@@ -5,6 +5,7 @@ import 'package:rental_data/rental_data.dart';
 
 import '../../shell/application/admin_providers.dart';
 import '../application/kyc_queue_providers.dart';
+import '../../shell/presentation/ask_reason_dialog.dart';
 
 /// ID verification queue: compare the ID photo with the face photo, then
 /// approve or reject with a reason. "Verified" means checked by an admin.
@@ -111,36 +112,12 @@ class _PendingCardState extends ConsumerState<_PendingCard> {
     }
   }
 
-  Future<String?> _askReason() {
-    final controller = TextEditingController();
-    return showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Why is this ID rejected?'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLines: 3,
-          decoration: const InputDecoration(
-            hintText: 'The user sees this and can submit again.',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              final text = controller.text.trim();
-              if (text.isNotEmpty) Navigator.of(dialogContext).pop(text);
-            },
-            child: const Text('Reject'),
-          ),
-        ],
-      ),
-    ).whenComplete(controller.dispose);
-  }
+  Future<String?> _askReason() => askReason(
+        context,
+        title: 'Why is this ID rejected?',
+        hint: 'The user sees this and can submit again.',
+        confirmLabel: 'Reject',
+      );
 
   @override
   Widget build(BuildContext context) {

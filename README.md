@@ -11,7 +11,7 @@ Flutter-only frontend, Supabase backend, built for robustness at near-zero runni
 The full plan is in `docs/reference/Rental_by_Sapati_Final_Implementation_Plan.docx`. Decisions made with the supervisor after the plan are in `docs/business-rules.md` and win over the plan.
 
 ## Status
-Phase 0 and Phase 1 are finished. **Phase 2 (request to payment) is in progress: Build 0.5** delivers live bookings, the Renter inbox with the terms tick, the payment screen with QR and proof upload, the admin order, payment, terms and settings screens, `admin_verify_payment`, the handover code and `get_blocked_dates`. See docs/BUILD_LOG.md and `docs/builds/build-0.5-*.md`.
+Phases 0 to 2 are merged. **Phase 3 (handover, return and settlement) is Build 0.6:** handover with evidence and the six-digit code (five tries, admin reset), receipt confirmation, return with photos, damage report, admin disputes and case decisions (dispute, deduction from the deposit, escalation), smooth settlement, the payout and refund ledger, the Users screen, Renter earnings and the Borrower refund status. See docs/BUILD_LOG.md and `docs/builds/build-0.6-*.md`.
 
 ## Quick start
 ```bash
@@ -22,7 +22,7 @@ cd apps/mobile && flutter run --dart-define-from-file=../../env/dev.json
 ```
 Use Flutter 3.47.3 (see `docs/setup/machine-setup.md`). New here? Read `docs/00-START-HERE.md`, then your own instruction file.
 Without the env file both apps run on in-memory fakes (one shared fake booking "database" per app), so the whole
-request-to-payment flow can be tried offline.
+request-to-payment flow can be tried offline, and the admin panel starts with one demo case per Phase 3 queue.
 
 ## Repository layout
 ```

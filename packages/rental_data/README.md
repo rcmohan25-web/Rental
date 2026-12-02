@@ -15,3 +15,8 @@ Rules
 - Frontends code against the abstract interfaces with the **fake** implementation until the RPCs land.
 - No `freezed`, no `build_runner`, no generated files in git. Use `equatable` and hand-written `fromJson` / `toJson`.
 - One file per actor in `repositories/` so two people never edit the same file.
+
+## Phase barrels (one per owner, so nobody edits a shared barrel)
+- `repositories/phase2/` (Build 0.5) and `repositories/phase3/` (Build 0.6): `admin_ops.dart` (Mohan), `borrower_ops.dart` (Smaran), `renter_ops.dart` (Srijan).
+- Build 0.6 adds `AdminCaseRepository`, `AdminLedgerRepository`, `AdminUserRepository`, `BorrowerHandoverRepository`, `RenterHandoverRepository`, their fakes (all on the shared `FakeBookingStore`, which now also applies the Phase 3 rules), `ledger_kind.dart` (`ledgerTypeFromDb`: the database kind `lender_earning` is the model's `renter_earning`), and the Supabase implementations (Srijan).
+

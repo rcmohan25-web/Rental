@@ -37,4 +37,15 @@ abstract final class HonestyTexts {
       'Your ID photo is stored privately. Only Sapati admins can see it, to '
       'check your identity. It is kept only as long as needed for that check '
       'and for any open case.';
+
+  /// Shown on the dispute screens (plan Section 2: legal action is offline).
+  static const String legalOffline =
+      'Legal action is an offline process. The app records evidence, '
+      'deadlines and the case status. It files nothing and enforces nothing.';
+
+  /// Shown where a deduction or a recoverable claim is decided.
+  static const String claimsRecorded =
+      'Deductions come only from the deposit Sapati holds. Anything above the '
+      'deposit is recorded as a claim to recover offline, never charged by the '
+      'app.';
 }

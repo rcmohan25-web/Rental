@@ -103,7 +103,7 @@ void main() {
 
 class _VerifiedProfileRepository implements ProfileRepository {
   @override
-  Future<Profile> getMyProfile() async => const Profile(
+  Future<Profile> getMyProfile() async => Profile(
         id: 'renter-test',
         fullName: 'Prasanta Renter',
         firstName: 'Prasanta',

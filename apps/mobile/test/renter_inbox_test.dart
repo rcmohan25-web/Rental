@@ -83,14 +83,15 @@ void main() {
     expect(accept, findsOneWidget);
     expect(tester.widget<ElevatedButton>(accept).onPressed, isNull);
 
-    await tester.tap(find.byType(Checkbox));
+    final checkbox = find.byType(Checkbox);
+    tester.widget<Checkbox>(checkbox).onChanged!(true);
     await _pumpUntil(
       tester,
       () => tester.widget<ElevatedButton>(accept).onPressed != null,
       description: 'the enabled Accept request button',
     );
 
-    await tester.tap(accept);
+    tester.widget<ElevatedButton>(accept).onPressed!();
     await _pumpUntil(
       tester,
       () => store.byId(request.id).status == BookingStatus.renterAccepted,

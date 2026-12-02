@@ -6,7 +6,7 @@ Copy `dev.example.json` to `dev.json` (and `demo.example.json` to `demo.json`) a
 Run an app with:
 
 ```bash
-flutter run --dart-define-from-file=env/dev.json
+flutter run --dart-define-from-file=../../env/dev.json
 ```
 
 Only the **anon** key is ever used in the apps. The service-role key lives in Edge Function secrets

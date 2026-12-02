@@ -2,11 +2,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'admin_kyc_repository.dart';
 import 'auth_repository.dart';
+import 'booking_repository.dart';
 import 'fake/fakes.dart';
 import 'item_repository.dart';
 import 'kyc_repository.dart';
 import 'listing_repository.dart';
 import 'phase2/admin_ops.dart';
+import 'phase2/borrower_ops.dart';
 import 'profile_repository.dart';
 import 'settings_repository.dart';
 import 'supabase/supabase_repositories.dart';
@@ -16,8 +18,7 @@ import 'supabase/supabase_repositories.dart';
 /// Supabase repositories after [initialize], or the in-memory fakes before it
 /// (no keys: the app still runs offline).
 ///
-/// Owner: Srijan. Build 0.5: Phase 2 admin factories use the fakes only (Mohan's stub). Srijan's build
-/// replaces this file and wires the Supabase repositories.
+/// Owner: Srijan. Build 0.5: Borrower factories added (fakes only). Srijan's build wires Supabase.
 abstract final class RentalBackend {
   static const Duration _fakeLatency = Duration(milliseconds: 300);
   static final FakeIdentityStore _identity = FakeIdentityStore();
@@ -95,6 +96,21 @@ abstract final class RentalBackend {
   }
 
   // ---------------------------------------------------------------- Phase 2
+  static BookingRepository bookings() {
+    return FakeBookingRepository(
+      items: items(),
+      settings: settings(),
+      store: _bookingStore,
+      latency: _fakeLatency,
+    );
+  }
+
+  static BorrowerPaymentRepository borrowerPayments() {
+    return FakeBorrowerPaymentRepository(
+      store: _bookingStore,
+      latency: _fakeLatency,
+    );
+  }
 
   static AdminOrderRepository adminOrders() {
     return FakeAdminOrderRepository(

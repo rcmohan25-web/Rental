@@ -1,0 +1,138 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rental_core/rental_core.dart';
+import 'package:rental_data/rental_data.dart';
+
+import '../../explore/application/catalog_providers.dart';
+import '../../item_details/application/booking_error_messages.dart';
+import '../application/booking_providers.dart';
+import '../application/next_step.dart';
+import 'widgets/booking_cards.dart';
+
+/// One booking: status, next step, cost, contact, handover code and progress. Owner: Smaran.
+class BookingDetailScreen extends ConsumerStatefulWidget {
+  const BookingDetailScreen({required this.bookingId, super.key});
+
+  final String bookingId;
+
+  @override
+  ConsumerState<BookingDetailScreen> createState() =>
+      _BookingDetailScreenState();
+}
+
+class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
+  bool _cancelling = false;
+
+  Future<void> _cancel(Booking booking) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Cancel this booking?'),
+        content: const Text(
+          'Nothing has been charged. You can send a new request later.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: const Text('Keep it'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: const Text('Cancel booking'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _cancelling = true);
+    try {
+      await ref.read(bookingRepositoryProvider).cancelBooking(booking.id);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(friendlyBookingError(e))));
+    } finally {
+      if (mounted) setState(() => _cancelling = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bookings = ref.watch(myBookingsProvider);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Booking')),
+      body: bookings.when(
+        loading: () => const LoadingView(message: 'Loading booking'),
+        error: (e, _) => ErrorState(
+          onRetry: () => ref.invalidate(myBookingsProvider),
+        ),
+        data: (list) {
+          final matches = list.where((b) => b.id == widget.bookingId);
+          if (matches.isEmpty) {
+            return EmptyState(
+              title: 'Booking not found',
+              icon: Icons.search_off,
+              action: SecondaryButton(
+                label: 'My bookings',
+                onPressed: () => context.go('/bookings'),
+              ),
+            );
+          }
+          return _body(context, matches.first);
+        },
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, Booking b) {
+    final title = ref
+        .watch(itemTitleProvider(b.itemId))
+        .maybeWhen(data: (t) => t, orElse: () => 'Item');
+    final payment = b.status == BookingStatus.awaitingPayment
+        ? ref
+            .watch(latestPaymentProvider((id: b.id, status: b.status)))
+            .maybeWhen(data: (p) => p, orElse: () => null)
+        : null;
+    final step = nextStepFor(b, payment: payment);
+    final showContact = b.status != BookingStatus.declined &&
+        b.status != BookingStatus.cancelled &&
+        b.status != BookingStatus.expired;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(title, style: Theme.of(context).textTheme.titleLarge),
+        Text(Formatters.dateRange(b.startDate, b.endDate)),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: StatusChip(label: b.status.label, tone: b.status.tone),
+        ),
+        const SizedBox(height: 12),
+        NextStepBanner(
+          step: step,
+          onAction: () => context.push('/bookings/${b.id}/pay'),
+        ),
+        const SizedBox(height: 12),
+        if (b.status == BookingStatus.paymentVerified) ...[
+          HandoverCodeCard(bookingId: b.id),
+          const SizedBox(height: 12),
+        ],
+        BookingCostCard(booking: b),
+        const SizedBox(height: 12),
+        if (showContact) ...[
+          ContactCard(booking: b),
+          const SizedBox(height: 12),
+        ],
+        BookingTimeline(status: b.status),
+        if (b.status.borrowerCanCancel) ...[
+          const SizedBox(height: 16),
+          SecondaryButton(
+            label: 'Cancel booking',
+            onPressed: _cancelling ? null : () => _cancel(b),
+          ),
+        ],
+      ],
+    );
+  }
+}

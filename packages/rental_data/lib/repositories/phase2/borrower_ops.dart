@@ -1,3 +1,3 @@
-// Placeholder from Build 0.5 (Mohan's zip). Smaran's zip replaces this file with the
-// exports of the Borrower payment repository and its fake.
-library;
+// Phase 2 Borrower repositories (owner: Smaran): interface and fake.
+export '../borrower_payment_repository.dart';
+export '../fake/fake_borrower_payment_repository.dart';

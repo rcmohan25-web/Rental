@@ -2,6 +2,7 @@
 // apps never do.
 
 export 'supabase_admin_case_repository.dart';
+export 'supabase_admin_insight_repositories.dart';
 export 'supabase_admin_kyc_repository.dart';
 export 'supabase_admin_ledger_repository.dart';
 export 'supabase_admin_order_repository.dart';
@@ -13,6 +14,7 @@ export 'supabase_auth_repository.dart';
 export 'supabase_booking_repository.dart';
 export 'supabase_borrower_handover_repository.dart';
 export 'supabase_borrower_payment_repository.dart';
+export 'supabase_engagement_repositories.dart';
 export 'supabase_item_repository.dart';
 export 'supabase_kyc_repository.dart';
 export 'supabase_listing_repository.dart';

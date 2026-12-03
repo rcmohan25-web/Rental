@@ -17,3 +17,8 @@ Rules shown to the admin
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,
 handle loading, empty and error states, edit only this folder (open an issue for anything else).
+
+## Build 0.7
+**Record payout** now opens a dialog with the transfer reference (required) and an optional screenshot of the transfer
+(`payout_proof_picker.dart`, browser file picker, JPEG, PNG or WebP up to 5 MB). The file goes to the private
+`payment-proof/<admin>/payouts/` folder and its path is stored on the ledger row.

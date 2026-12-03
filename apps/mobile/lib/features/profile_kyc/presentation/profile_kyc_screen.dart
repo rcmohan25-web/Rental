@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
+import '../../../shared/notification_bell.dart';
 import '../../auth/application/auth_error_messages.dart';
 import '../../auth/application/auth_providers.dart';
 import '../application/profile_providers.dart';
@@ -17,7 +18,10 @@ class ProfileKycScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(myProfileProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(
+        title: const Text('Profile'),
+        actions: const [NotificationBell()],
+      ),
       body: profile.when(
         loading: () => const LoadingView(message: 'Loading profile'),
         error: (e, _) =>
@@ -144,12 +148,39 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
           ),
         ),
         const SizedBox(height: 24),
+        // Build 0.7.
+        Card(
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.favorite_border),
+                title: const Text('Saved listings'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/profile/saved'),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.notifications_none),
+                title: const Text('Notifications'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/notifications'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
         SecondaryButton(
           label: 'Sign out',
           icon: Icons.logout,
           onPressed: () => ref.read(authRepositoryProvider).signOut(),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: () => context.push('/profile/delete-account'),
+          style: TextButton.styleFrom(foregroundColor: BrandColors.danger),
+          child: const Text('Delete my account'),
+        ),
+        const SizedBox(height: 8),
         const Text(
           '${AppConstants.appName} is run by ${AppConstants.companyName}. '
           'Support: ${AppConstants.supportEmail}',

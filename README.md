@@ -11,7 +11,8 @@ Flutter-only frontend, Supabase backend, built for robustness at near-zero runni
 The full plan is in `docs/reference/Rental_by_Sapati_Final_Implementation_Plan.docx`. Decisions made with the supervisor after the plan are in `docs/business-rules.md` and win over the plan.
 
 ## Status
-Phases 0 to 2 are merged. **Phase 3 (handover, return and settlement) is Build 0.6:** handover with evidence and the six-digit code (five tries, admin reset), receipt confirmation, return with photos, damage report, admin disputes and case decisions (dispute, deduction from the deposit, escalation), smooth settlement, the payout and refund ledger, the Users screen, Renter earnings and the Borrower refund status. See docs/BUILD_LOG.md and `docs/builds/build-0.6-*.md`.
+Phases 0 to 3 are merged (Build 0.6: handover with evidence and the six-digit code, receipt, return, damage, disputes, settlement, payout ledger, Users, earnings, refund status).
+**Phase 4 (automation and hardening) is Build 0.7**, delivered as one zip by Mohan: scheduled jobs with pg_cron (request expiry, overdue, reminders, escalation notice) and "Run checks now", the in-app notification centre with a live bell, ratings and reviews, reports of listings and people with an admin Reports screen, saved listings, the admin overview, analytics and audit log, payout screenshots, account deletion (soft delete with the `delete-user` Edge Function), retention of handover ID photos (`purge-identity-photos` Edge Function and a daily GitHub Action), an offline bar in the app, the late-fee rule approved by the supervisor on 3 Dec 2026 (applied automatically at settlement), and 153 new SQL assertions. See `docs/BUILD_LOG.md` and `docs/builds/build-0.7-mohan.md`.
 
 ## Quick start
 ```bash
@@ -56,13 +57,14 @@ env/             example config (real *.json files are git-ignored)
 | Test a package | `cd packages/rental_core && flutter test` |
 | Run mobile | `cd apps/mobile && flutter run --dart-define-from-file=../../env/dev.json` |
 | Run admin | `cd apps/admin_web && flutter run -d chrome --dart-define-from-file=../../env/dev.json` |
-| SQL regression | `python -B supabase/tests/run_local_regression.py fresh` |
+| SQL regression | `python -B supabase/tests/run_local_regression.py fresh` (expects 101, 85, 40, 74, 129, 153) |
+| Deploy Edge Functions | `supabase functions deploy delete-user` and `supabase functions deploy purge-identity-photos` (see their READMEs) |
 | Release APK | `cd apps/mobile && flutter build apk --release --dart-define-from-file=../../env/demo.json` |
 | Build admin | `cd apps/admin_web && flutter build web --release --dart-define-from-file=../../env/demo.json` |
 | Create labels and issues | `node scripts/setup_github.mjs --mohan <u> --smaran <u> --srijan <u>` |
 
 ## Build phases
-0 Skeleton and contracts, 1 Identity and listing, 2 Request to payment, 3 Handover, return and settlement, 4 Automation and hardening, 5 Release.
+0 Skeleton and contracts, 1 Identity and listing, 2 Request to payment, 3 Handover, return and settlement, 4 Automation and hardening (Build 0.7), 5 Release (next).
 
 ## Rules in one minute
 One owner per folder, `main` is protected, squash merge, keep PRs under about 400 lines, run `dart format .` before every push, never commit secrets.

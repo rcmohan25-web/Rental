@@ -12,9 +12,9 @@
 // - Deposit = max( round_half_up(declared value x deposit rate), minimum deposit ).
 //   The minimum (`min_deposit_amount`) is a whole-NPR admin setting for
 //   low-value items (supervisor decision, 23 Nov 2026). Zero means no minimum.
-// - APPROVED: 20% deposit, 10% commission, 1.5x multiplier.
-//   NOT approved: grace period, late-day rounding, cap and deduction rules.
-//   lateDays and lateFee below are PROVISIONAL until they are.
+// - APPROVED: 20% deposit, 10% commission, 1.5x multiplier. The late rule (grace period,
+//   late-day rounding, cap at the deposit, fee paid to the Renter) was approved by the
+//   supervisor on 3 Dec 2026; the SQL mirror is rental_private.late_fee (Build 0.7).
 //
 // The SQL function rental_private.calculate_money gives exactly the same
 // numbers. Both sides are tested with shared/fixtures/money_cases.json. Do not
@@ -138,8 +138,7 @@ abstract final class Money {
     );
   }
 
-  /// PROVISIONAL (grace period and late-day rounding are not approved yet).
-  /// Whole days late. The item is on time until the end of the end date plus
+  /// Approved 3 Dec 2026. Whole days late. The item is on time until the end of the end date plus
   /// `graceHours`. Any part of a day after that counts as one full day.
   static int lateDays(DateTime endDate, DateTime returnedAt, int graceHours) {
     if (graceHours < 0) {
@@ -156,8 +155,7 @@ abstract final class Money {
     return (minutesLate + 1439) ~/ 1440;
   }
 
-  /// PROVISIONAL (the cap and deposit deduction are not approved yet).
-  /// Late fee = late days x daily price x multiplier, never more than the
+  /// Approved 3 Dec 2026. Late fee = late days x daily price x multiplier, never more than the
   /// deposit. `multiplierX100` of 150 means 1.5x. No commission is taken on it.
   static int lateFee({
     required int dailyPrice,

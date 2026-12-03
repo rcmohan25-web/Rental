@@ -23,13 +23,13 @@ const Map<String, String> _messages = {
   'OPEN_CASE_EXISTS':
       'This booking has an issue (damage, a return issue or a Borrower '
           'concern). Decide it in Disputes instead of settling it.',
+  // No longer raised since Build 0.7 (late fee approved); kept for older servers.
   'LATE_RULE_NOT_APPROVED':
-      'This item came back late. The late-fee rule is not approved yet, so '
-          'decide the booking in Disputes (no deduction, or a deduction you '
-          'choose).',
+      'This server does not apply the late fee yet. Decide the booking in '
+          'Disputes.',
   'SETTING_UNAVAILABLE':
-      'A platform setting is missing (return grace hours or legal action '
-          'period). Set it in Platform settings first.',
+      'A platform setting is missing (return grace hours, late fee multiplier '
+          'or legal action period). Set it in Platform settings first.',
   'CANNOT_TARGET_ADMIN': 'Admin accounts cannot be suspended here.',
   'PAYMENT_NOT_VERIFIED':
       'The payment of this booking is not verified correctly. Check it first.',
@@ -39,6 +39,10 @@ const Map<String, String> _messages = {
   'LEDGER_MISMATCH':
       'The ledger of this booking does not match. Do not pay; tell the lead.',
   'PROOF_MISSING': 'The payout proof file was not found. Upload it again.',
+  // Phase 4 (Build 0.7).
+  'IMAGE_TOO_LARGE': 'That file is larger than 5 MB. Choose a smaller one.',
+  'UPLOAD_FAILED': 'The file could not be uploaded. Please try again.',
+  'UNSUPPORTED_FILE': 'Use a JPEG, PNG or WebP image.',
 };
 
 /// Text that is safe to show to an admin for any failed action. [overrides] replaces the text

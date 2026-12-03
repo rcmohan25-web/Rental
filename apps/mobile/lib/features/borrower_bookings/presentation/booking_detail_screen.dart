@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
+import '../../../shared/report_dialog.dart';
 import '../../explore/application/catalog_providers.dart';
 import '../../item_details/application/booking_error_messages.dart';
+import '../../reviews/presentation/widgets/review_widgets.dart';
 import '../application/booking_providers.dart';
 import '../application/next_step.dart';
 import 'widgets/booking_cards.dart';
@@ -147,6 +149,11 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           RefundCard(booking: b),
           const SizedBox(height: 12),
         ],
+        // Build 0.7: rate the Renter once Sapati completes the booking.
+        if (b.status == BookingStatus.completed) ...[
+          ReviewPromptCard(bookingId: b.id, otherPartyLabel: 'Renter'),
+          const SizedBox(height: 12),
+        ],
         BookingCostCard(booking: b),
         const SizedBox(height: 12),
         if (showContact) ...[
@@ -161,6 +168,19 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
             onPressed: _cancelling ? null : () => _cancel(b),
           ),
         ],
+        const SizedBox(height: 8),
+        Center(
+          child: TextButton.icon(
+            onPressed: () => showReportDialog(
+              context,
+              ref,
+              userId: b.lenderId,
+              targetName: 'the Renter',
+            ),
+            icon: const Icon(Icons.flag_outlined),
+            label: const Text('Report a problem with the Renter'),
+          ),
+        ),
       ],
     );
   }

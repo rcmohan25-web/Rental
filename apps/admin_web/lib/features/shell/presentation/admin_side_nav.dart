@@ -21,6 +21,7 @@ const List<_Destination> _destinations = [
     '/settlement',
   ),
   _Destination('Disputes', Icons.gavel_outlined, '/disputes'),
+  _Destination('Reports', Icons.flag_outlined, '/reports'),
   _Destination('Terms manager', Icons.description_outlined, '/terms'),
   _Destination('Platform settings', Icons.tune, '/settings'),
   _Destination('Analytics', Icons.bar_chart, '/analytics'),

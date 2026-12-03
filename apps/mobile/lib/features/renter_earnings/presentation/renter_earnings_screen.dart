@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
@@ -158,6 +159,16 @@ class _EarningTile extends StatelessWidget {
                 'Reference ${line.reference}'
                 '${line.paidAt == null ? '' : ', ${Formatters.date(line.paidAt!.toLocal())}'}',
                 style: const TextStyle(color: BrandColors.textMuted),
+              ),
+            // Build 0.7: rate the Borrower once the booking is completed.
+            if (line.bookingStatus == BookingStatus.completed)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => context.push('/reviews/${line.bookingId}'),
+                  icon: const Icon(Icons.star_outline),
+                  label: const Text('Rate the Borrower'),
+                ),
               ),
           ],
         ),

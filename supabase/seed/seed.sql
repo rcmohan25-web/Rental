@@ -9,7 +9,8 @@ INSERT INTO public.app_settings(key, value) VALUES
     ('request_expiry_hours', '48'),
     ('min_declared_value', '2000'),
     ('min_deposit_amount', '1000'),      -- illustrative, docs/business-rules.md
-    ('auto_approve_orders', 'true')
+    ('auto_approve_orders', 'true'),
+    ('id_photo_retention_days', '30')   -- Phase 4 retention job, 30 days approved 3 Dec 2026
 ON CONFLICT (key) DO NOTHING;
 
 -- One published, active terms version per audience so create_booking_request

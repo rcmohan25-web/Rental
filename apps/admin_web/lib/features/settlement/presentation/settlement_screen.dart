@@ -8,8 +8,8 @@ import '../../disputes/application/case_providers.dart';
 import '../../disputes/presentation/widgets/case_card.dart';
 import '../../shell/application/admin_error_messages.dart';
 import '../../shell/application/admin_providers.dart';
-import '../../shell/presentation/ask_reason_dialog.dart';
 import '../application/ledger_providers.dart';
+import 'payout_dialog.dart';
 
 /// Settlement and ledger: settle smooth returns, then record every payout (Renter earning) and
 /// refund (Borrower deposit) that an admin made OUTSIDE the app, with its reference.
@@ -222,18 +222,18 @@ class _LedgerListState extends ConsumerState<_LedgerList> {
     final what = row.kind == LedgerEntryType.depositRefund
         ? 'refund to ${row.userName}'
         : 'payout to ${row.userName}';
-    final reference = await askReason(
+    final input = await askPayout(
       context,
       title: 'Record the $what (${Formatters.npr(row.amount)})',
-      hint: 'eSewa, Khalti or bank reference of the transfer you made',
-      confirmLabel: 'Record as paid',
     );
-    if (reference == null || !mounted) return;
+    if (input == null || !mounted) return;
     setState(() => _busy.add(row.id));
     try {
-      await ref
-          .read(adminLedgerRepositoryProvider)
-          .markPaid(entryId: row.id, reference: reference);
+      await ref.read(adminLedgerRepositoryProvider).markPaid(
+            entryId: row.id,
+            reference: input.reference,
+            proof: input.proof,
+          );
       ref
         ..invalidate(adminLedgerProvider(LedgerStatus.due))
         ..invalidate(adminLedgerProvider(LedgerStatus.paid));

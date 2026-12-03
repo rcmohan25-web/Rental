@@ -14,6 +14,10 @@ abstract final class SettingKeys {
   static const String minDeclaredValue = 'min_declared_value';
   static const String autoApproveOrders = 'auto_approve_orders';
 
+  /// Days after an undisputed completion before the handover ID and face photos are deleted
+  /// (Build 0.7 retention job). 30 days, approved by the supervisor on 3 Dec 2026.
+  static const String idPhotoRetentionDays = 'id_photo_retention_days';
+
   static const List<String> all = [
     commissionRate,
     depositRate,
@@ -24,5 +28,6 @@ abstract final class SettingKeys {
     requestExpiryHours,
     minDeclaredValue,
     autoApproveOrders,
+    idPhotoRetentionDays,
   ];
 }

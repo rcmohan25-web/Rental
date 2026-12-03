@@ -101,3 +101,24 @@ Live mode (two phones and Chrome, keys set, seed and demo seed loaded):
 - [ ] Damage case: Open dispute, compare photos, Close with a deduction of the whole deposit; the claim above the deposit shows as "Claim to recover offline"; the Borrower sees "No refund due" and the deducted amount, never the admin note.
 - [ ] Users: search, suspend with a reason; the suspended user cannot send a request; Reactivate.
 
+## Automated, Build 0.7 (Phase 4)
+
+- `supabase/tests/phase4_regression.test.sql` (153 assertions, including the shared late-fee fixtures): jobs (expiry, reminders and their idempotency, overdue, escalation due), notification centre, reviews, reports, favourites, overview, analytics, audit log, account deletion, retention, privileges.
+- `packages/rental_data/test/phase4_test.dart`: JSON of every Phase 4 RPC shape and the rules of every Phase 4 fake.
+- `apps/admin_web/test/phase4_admin_test.dart`: overview and "Run checks now", report decision with pausing, analytics, audit log, payout with screenshot.
+- `apps/mobile/test/phase4_mobile_test.dart`: notification text and routes, notification centre "Mark all read", rating a completed booking, reporting a listing, account deletion confirmation and refusal.
+
+## Manual checklist, Phase 4 (Build 0.7, live)
+
+- [ ] Admin overview shows "Runs automatically (pg_cron)" on Supabase and the last run of each check within the hour.
+- [ ] Make a request and wait past `request_expiry_hours` (or set it to 1 for the test): the request becomes Expired on both phones and both get a notification.
+- [ ] A handed-over booking ending tomorrow: both phones get "Return due tomorrow" once (Run checks now twice: still one).
+- [ ] The bell shows the unread count and updates live when a status changes; Mark all read clears it.
+- [ ] Complete a booking: the Borrower rates the Renter and the Renter rates the Borrower (Earnings > Rate the Borrower); a second rating is refused; the item shows the average and the first name.
+- [ ] Report a listing from item details; the admin sees it in Reports, actions it with "Pause the listing"; the listing leaves Explore; the reporter gets "Report reviewed"; the owner sees nothing about who reported.
+- [ ] Save a listing with the heart; it appears in Profile > Saved listings; pause it as the Renter: it disappears.
+- [ ] Delete account with a booking in progress: refused with the reason. Without one (and no payout due): signed out; the admin sees "Deleted user" in Users; the ID photos are gone from the `kyc` bucket; the auth user is gone.
+- [ ] Settle a smooth booking, set the ledger `created_at` back (SQL editor, test project only) or wait the retention period, run the Retention job workflow: the face and ID photos are deleted from the `handover` bucket; the admin case page shows them as not loadable; the overview lists the purge run.
+- [ ] Record a payout with a screenshot: the file is in `payment-proof/<admin>/payouts/`.
+- [ ] Late return (approved rule): a booking returned 10 hours after end date + grace appears in Settle flagged late; Settle moves one day's fee (daily price x 1.5, at most the deposit) from the Borrower refund to the Renter earning; the Borrower sees the deducted amount.
+- [ ] Airplane mode on a tab screen: the orange "You are offline" bar appears within about 15 seconds and disappears when back online.

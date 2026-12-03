@@ -37,8 +37,20 @@ Role, account status, KYC status and every money column are never client-writabl
 ## Not implemented yet (do not assume)
 
 - The code secret is stored in `rental_private`, not in Supabase Vault. Move it to Vault before real users.
-- Account deletion and retention jobs: Phase 4. The request expiry and overdue jobs exist as functions (`rental_private.expire_requests`, `rental_private.flag_overdue_bookings`) but are **not scheduled** yet (pg_cron, Phase 4). Until then an admin opens an overdue case by hand (Disputes).
+- ~~Account deletion and retention jobs~~: done in Build 0.7 (see "Phase 4" below). The jobs are scheduled with pg_cron on Supabase; on a database without pg_cron they run only through "Run checks now" (`admin_run_jobs`).
 
 ## Security test evidence
 
 Run `python -B supabase/tests/run_local_regression.py fresh` (needs the local Supabase Docker stack) and keep the log from `supabase/tests/results/` in `docs/evidence/`. Manual checks to add to the log before Phase 2 ends: open another user's payment proof URL, read the handover code as the Renter and as an admin, read a Renter's exact address before verification, call `admin_verify_payment` as a Borrower, send a request twice with the same retry key. **Build 0.6 (covered by `phase3_regression.test.sql`):** guess the handover code five times, hand over without the ID photo, record a return as the Borrower, read `booking_cases` as a party, settle or resolve as a non-admin, mark a payout twice.
+
+## Phase 4 (Build 0.7)
+
+- **Service-role-only functions.** `service_identity_photos_due` and `service_mark_identity_purged` are granted to `service_role` only **and** check the JWT role inside (`rental_private.require_service_role`). An admin token is refused (`NOT_ALLOWED`). The service-role key lives only in Edge Function secrets.
+- **Edge Functions.** `delete-user` calls `request_account_deletion` with the **caller's own token** (so the database decides, with RLS and the caller's id), and only then uses the service role to remove that caller's KYC files and auth user. `purge-identity-photos` needs the `x-cron-secret` header (Edge Function secret `CRON_SECRET`, compared in constant time) and deletes only what `service_identity_photos_due` returns.
+- **Account deletion is a soft delete.** The `profiles -> auth.users` cascade is dropped so deleting the auth user can never delete booking, ledger or audit history. The profile is anonymised; ID submissions, phone, area, payout details, pickup addresses, favourites and notifications are removed; listings are soft-deleted. Refused while a booking is in progress, a case is open or Sapati still owes the user money (`PAYOUT_PENDING`).
+- **Retention.** Handover ID and face photos of undisputed bookings are deleted `id_photo_retention_days` after settlement (Storage API, because Supabase blocks direct deletes from `storage.objects`). Bookings that had a case, a damage report, a receipt concern or an overdue flag keep their evidence.
+- **Reports** are visible only to the reporter (own rows) and admins; the reported person never learns who reported them. A trigger refuses a second open report on the same target from the same person.
+- **Reviews** cannot be written directly (no INSERT grant); `submit_review` checks the booking is completed and that the caller is a party. Item reviews expose only the reviewer's first name.
+- **Notifications** are read and marked only for the caller (`auth.uid()`), also through the RPCs.
+- **Job log** (`rental_private.job_runs`) is in the private schema; admins see it only through `admin_overview`.
+- Covered by `supabase/tests/phase4_regression.test.sql` (139 assertions): anon and client privileges of every new function and table, a stranger reading notifications or booking reviews, direct review writes, report visibility, every deletion refusal, the profile surviving the auth user, retention with an admin token and with the service role.

@@ -4,8 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
+import '../../../shared/favourite_button.dart';
 import '../../../shared/id_gate.dart';
+import '../../../shared/report_dialog.dart';
 import '../../explore/application/catalog_providers.dart';
+import '../../reviews/presentation/widgets/review_widgets.dart';
 import '../application/booking_error_messages.dart';
 import '../application/idempotency.dart';
 import '../application/item_details_provider.dart';
@@ -112,8 +115,37 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
     }
 
     final details = ref.watch(itemDetailsProvider(itemId));
+    final loaded = details.value?.item;
     return Scaffold(
-      appBar: AppBar(title: const Text('Item details')),
+      appBar: AppBar(
+        title: const Text('Item details'),
+        // Build 0.7: save the listing, report it or its Renter.
+        actions: loaded == null
+            ? null
+            : [
+                FavouriteButton(itemId: loaded.id),
+                PopupMenuButton<String>(
+                  tooltip: 'More',
+                  onSelected: (choice) => showReportDialog(
+                    context,
+                    ref,
+                    itemId: choice == 'item' ? loaded.id : null,
+                    userId: choice == 'renter' ? loaded.lenderId : null,
+                    targetName: loaded.lenderFirstName ?? 'the Renter',
+                  ),
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(
+                      value: 'item',
+                      child: Text('Report this listing'),
+                    ),
+                    PopupMenuItem(
+                      value: 'renter',
+                      child: Text('Report the Renter'),
+                    ),
+                  ],
+                ),
+              ],
+      ),
       body: details.when(
         loading: () => const LoadingView(message: 'Loading item'),
         error: (error, stack) => ErrorState(
@@ -205,6 +237,8 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 12),
+              ItemRatingSection(itemId: item.id),
               const SizedBox(height: 20),
               Text('Choose your dates', style: textTheme.titleMedium),
               const SizedBox(height: 8),

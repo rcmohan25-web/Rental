@@ -48,4 +48,29 @@ abstract final class HonestyTexts {
       'Deductions come only from the deposit Sapati holds. Anything above the '
       'deposit is recorded as a claim to recover offline, never charged by the '
       'app.';
+
+  // Build 0.7 (Phase 4).
+
+  /// Shown above ratings and on the review form.
+  static const String reviewsHonest =
+      'Ratings come only from the two people of a completed booking, one '
+      'each, and cannot be changed later. Report a review that breaks the '
+      'terms to Sapati support.';
+
+  /// Shown on the account deletion screen.
+  static const String deletionKeepsRecords =
+      'Your name, phone, area, payout details and ID photos are erased and '
+      'your listings are removed. Booking, payment and ledger records stay, '
+      'under "Deleted user", because Sapati must keep them.';
+
+  /// Shown in the notification centre.
+  static const String notificationsInApp =
+      'Notifications appear here while you use the app. Phone push '
+      'notifications are future work.';
+
+  /// Shown on the admin overview next to the job status.
+  static const String jobsAutomatic =
+      'Request expiry, overdue checks, reminders and escalation notices run '
+      'on a schedule in the database. Escalating a case and every money '
+      'decision stay with an admin.';
 }

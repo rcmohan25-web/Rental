@@ -69,3 +69,43 @@ Checked in the build environment: all 28 migrations from scratch on PostgreSQL 1
 Phase 3 gate: full lifecycle including one damage case (request to payout) on two phones and Chrome.
 
 Next (Build 0.7, Phase 4): pg_cron jobs (request expiry, overdue, reminders, retention), notifications centre, analytics and audit log (Smaran), reviews, account deletion, payout proof upload, overview counts, RLS and storage review, backups, error and offline states.
+
+## Build 0.7, Phase 4: automation and hardening (one zip, Mohan)
+Mohan implemented the whole phase from his own machine, including the parts that the plan gives to Smaran (notifications, reviews,
+analytics, audit log) and Srijan (migrations, jobs, Edge Functions, Supabase repositories, pgTAP). **No Smaran or Srijan zip this
+build**: they review the PR as CODEOWNERS of their folders and run the checks listed in `docs/builds/build-0.7-mohan.md`.
+
+- **Database** (3 migrations `20261210010000` to `010200`): pg_cron jobs (request expiry every 15 minutes, overdue hourly, reminders
+  hourly, escalation notice daily) with a job log and `admin_run_jobs`; notification centre RPCs; reviews (1 to 5 stars), reports
+  with admin decisions, favourites; `admin_overview`, `admin_analytics`, `admin_list_audit_log`; `request_account_deletion` (soft
+  delete, `profiles -> auth.users` cascade dropped); retention of handover ID photos (service-role functions); setting
+  `id_photo_retention_days`. Details: `supabase/PHASE4_STATUS.md`.
+- **Edge Functions:** `delete-user` and `purge-identity-photos`; workflow `retention.yml` (daily).
+- **Admin web:** Overview (counts and scheduled checks), Reports, Analytics, Audit log, payout screenshot in Settlement, retention
+  setting in Platform settings.
+- **Mobile:** notification centre and bell on every tab, rating after completion (Borrower booking, Renter earnings), item ratings,
+  report a listing or a person, saved listings, delete account, offline bar.
+- **Data layer:** `phase4/` barrels, 9 interfaces with fakes and Supabase implementations; `markPaid` takes an optional proof.
+- **Tests:** `phase4_regression.test.sql` (139), `rental_data/test/phase4_test.dart`, `admin_web/test/phase4_admin_test.dart`,
+  `mobile/test/phase4_mobile_test.dart`; `admin_web/test/widget_test.dart` updated for the real overview.
+
+Checked in the build environment: all 31 migrations from scratch on PostgreSQL 16 with a pgTAP-compatible shim, **568 assertions, 0
+failures**; every Dart file parses (tree-sitter). **No Dart was compiled, analyzed, formatted or run, and the TypeScript functions
+were not run** (no Flutter SDK or Deno here).
+
+Phase 4 gate: jobs run on their own on Supabase, notifications and ratings on two phones, a report actioned in Chrome, an account
+deleted, a retention run logged.
+
+Next (Phase 5, release): full test pass on devices, release APK and deployed admin web, documentation and demo rehearsal. Open
+decisions: late-fee policy, retention period (Sapati legal), Vault for the handover code secret.
+
+### Build 0.7 update 2 (3 December 2026): supervisor approvals and test fixes (Mohan, changed files only)
+- Supervisor approved the late-return policy, the reminder timing, the 30-day retention of handover ID photos and the account
+  deletion refusal rules.
+- Late fee implemented: migration `20261210010300` (snapshot of multiplier and grace per booking, `rental_private.late_fee` equal
+  to `Money.lateDays`/`lateFee`, `settle_booking` applies it, late-only returns in Settle, `get_late_fee_preview`). Fake store,
+  texts and docs updated. Old assertions expecting `LATE_RULE_NOT_APPROVED` updated (phase0, phase3 SQL; `phase3_fakes_test`,
+  `cases_ledger_users_test`).
+- Test fixes from the first run: admin `widget_test` (card below the test surface), `phase4_admin_test` and `phase4_mobile_test`
+  (awaited fakes inside `testWidgets` hung; now `tester.runAsync`).
+- SQL here: 32 migrations, 582 assertions, 0 failures. Dart parses; not compiled here.

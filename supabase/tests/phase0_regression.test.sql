@@ -208,7 +208,8 @@ VALUES ('c2400000-0000-0000-0000-000000000009','return','a2400000-0000-0000-0000
  ARRAY['a2400000-0000-0000-0000-000000000002/c2400000-0000-0000-0000-000000000009/late.jpg'],TRUE);
 SELECT set_config('request.jwt.claims','{"sub":"a2400000-0000-0000-0000-000000000001","role":"authenticated"}',TRUE);
 SET LOCAL ROLE authenticated;
-SELECT throws_ok($$SELECT public.settle_booking('c2400000-0000-0000-0000-000000000009')$$,'P0001','LATE_RULE_NOT_APPROVED','late rule not guessed');
+-- Build 0.7: the late rule is approved; without return_grace_hours and late_fee_multiplier it is still never guessed.
+SELECT throws_ok($$SELECT public.settle_booking('c2400000-0000-0000-0000-000000000009')$$,'P0001','SETTING_UNAVAILABLE','late rule not guessed without its settings');
 SELECT lives_ok($$SELECT public.admin_set_user_status('a2400000-0000-0000-0000-000000000002','active','test restoration')$$,'admin reactivates user');
 RESET ROLE;
 SELECT set_config('request.jwt.claims','{"sub":"a2400000-0000-0000-0000-000000000002","role":"authenticated"}',TRUE);

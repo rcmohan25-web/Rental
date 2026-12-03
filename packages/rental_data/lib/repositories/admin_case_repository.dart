@@ -474,8 +474,9 @@ abstract class AdminCaseRepository {
   /// `admin_get_case` with signed evidence URLs.
   Future<AdminCaseDetail> getCase(String bookingId);
 
-  /// `settle_booking`: the smooth path only. OPEN_CASE_EXISTS when there is a flag,
-  /// LATE_RULE_NOT_APPROVED for a late return (decide those with [resolve]).
+  /// `settle_booking`: on-time and late returns without other issues. A late return gets the late
+  /// fee approved on 3 Dec 2026 (taken from the deposit, capped, paid to the Renter). OPEN_CASE_EXISTS
+  /// when there is another flag; SETTING_UNAVAILABLE when a late return lacks the late-rule settings.
   Future<void> settle(String bookingId);
 
   /// `admin_resolve_case`. A [note] is always required. [deductionAmount] only with

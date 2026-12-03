@@ -1,5 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'connectivity.dart';
 
 class _Tab {
   const _Tab(this.label, this.icon, this.path);
@@ -16,18 +19,32 @@ const List<_Tab> _tabs = [
 ];
 
 /// Bottom navigation for the signed-in app. The bar only shows on the four
-/// tab screens, so forms and detail screens get the full height.
-class MainShell extends StatelessWidget {
+/// tab screens, so forms and detail screens get the full height. Build 0.7: an offline bar on top
+/// while the backend cannot be reached.
+class MainShell extends ConsumerWidget {
   const MainShell({required this.location, required this.child, super.key});
 
   final String location;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final index = _tabs.indexWhere((t) => t.path == location);
+    final online = ref.watch(onlineProvider).value ?? true;
     return Scaffold(
-      body: child,
+      // Same tree online and offline (the banner is only added), so the tab keeps its state.
+      body: Column(
+        children: [
+          if (!online) const OfflineBanner(),
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: !online,
+              child: child,
+            ),
+          ),
+        ],
+      ),
       bottomNavigationBar: index == -1
           ? null
           : NavigationBar(

@@ -24,6 +24,16 @@ class RenterListingsScreen extends ConsumerWidget {
             icon: const Icon(Icons.inbox_outlined),
             onPressed: () => context.push('/inbox'),
           ),
+          IconButton(
+            tooltip: 'Handovers and returns',
+            icon: const Icon(Icons.handshake_outlined),
+            onPressed: () => context.push('/handover'),
+          ),
+          IconButton(
+            tooltip: 'Earnings',
+            icon: const Icon(Icons.account_balance_wallet_outlined),
+            onPressed: () => context.push('/earnings'),
+          ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(

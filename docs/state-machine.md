@@ -15,13 +15,14 @@ The contract (`docs/api-contract.md`) is the source of truth. If this file and t
 | 8 | awaiting_payment | `submit_payment_proof` | payment_submitted | Borrower; borrower terms ticked; proof, reference and channel |
 | 9 | payment_submitted | `admin_verify_payment` (approve) | payment_verified | Admin; amount equals fee + deposit; handover code prepared; contact details unlock |
 | 10 | payment_submitted | `admin_verify_payment` (reject) | awaiting_payment | Admin with reason; Borrower may resubmit |
-| 11 | payment_verified | `record_handover` | handed_over | Renter; correct unused code; evidence photos, checklist, Borrower face and ID photo |
+| 11 | payment_verified | `record_handover` | handed_over | Renter; evidence first (1 to 5 item photos, checklist, Borrower face and ID photo), then the correct unused code; a wrong code is counted (returned, not raised), five lock it |
 | 12 | handed_over | `confirm_receipt` | handed_over | Borrower confirms or flags a concern |
-| 13 | handed_over | `record_return` | returned | Renter; return photos; no-issues flag |
-| 14 | handed_over | scheduled job | disputed | System after `end_date + return_grace_hours` with no return; sets the overdue flag |
+| 13 | handed_over | `record_return` | returned | Renter; return photos; no-issues flag, a note when there is an issue. On an overdue `disputed` booking without a return it records the return and the booking stays `disputed` |
+| 14 | handed_over | scheduled job, or `admin_resolve_case` (`open_dispute`) | disputed | System (or an admin) after the end date + `return_grace_hours` with no return; sets the overdue flag. The job body exists (`rental_private.flag_overdue_bookings`); scheduling is Phase 4 |
 | 15 | returned | `report_damage` | returned | Renter files an open damage report |
 | 16 | returned | `admin_resolve_case` (`open_dispute`) | disputed | Admin |
 | 17 | returned | `settle_booking` | completed | Admin; no open case; returned on time; two ledger entries |
-| 18 | returned / disputed | `admin_resolve_case` (`no_deduction`, `deduct`, `escalate`) | completed or escalated | Admin |
+| 18 | returned / disputed | `admin_resolve_case` (`no_deduction`, `deduct`) | completed | Admin with a note; deduction 1 to the deposit, moved from the refund to the Renter earning; writes the two ledger rows. A booking without a return can be closed only after escalation |
+| 19 | disputed | `admin_resolve_case` (`escalate`) | disputed (case escalated) | Admin with a note, from the due date + `legal_action_period_days`; open damage reports become escalated |
 
-Overdue is a derived flag set by a scheduled job, not a status. Escalated is a timestamp on the case, not a status.
+Overdue is a derived flag set by a scheduled job (or by an admin opening the case), not a status. Escalated is a timestamp on the case (`booking_cases.escalated_at`), not a status. A late return (after the end date) is not settled by `settle_booking` while the late-fee rule is not approved: the admin decides it with `admin_resolve_case`.

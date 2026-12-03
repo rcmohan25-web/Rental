@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
@@ -53,8 +54,24 @@ String _statusNote(BookingStatus s) => switch (s) {
       BookingStatus.paymentSubmitted =>
         'The payment is being checked by Sapati.',
       BookingStatus.paymentVerified =>
-        'Payment verified. Handover opens in the next build.',
+        'Payment verified. Meet the Borrower and hand the item over with the '
+            'six-digit code.',
+      BookingStatus.handedOver =>
+        'With the Borrower. Record the return when it is back.',
+      BookingStatus.returned =>
+        'Returned. Sapati settles it, then your earning becomes due.',
+      BookingStatus.disputed =>
+        'Sapati is deciding this booking. Your earning is on hold.',
+      BookingStatus.completed => 'Completed. See Earnings for the payout.',
       _ => '',
+    };
+
+/// The Phase 3 step screen for a status, with its button label (Build 0.6).
+(String, String)? _nextScreen(Booking b) => switch (b.status) {
+      BookingStatus.paymentVerified => ('Hand over', '/handover/${b.id}'),
+      BookingStatus.handedOver => ('Record return', '/handover/${b.id}/return'),
+      BookingStatus.returned => ('Report damage', '/handover/${b.id}/damage'),
+      _ => null,
     };
 
 class _RequestCard extends ConsumerStatefulWidget {
@@ -97,33 +114,11 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
   }
 
   Future<void> _decline() async {
-    final controller = TextEditingController();
-    final go = await showDialog<bool>(
+    final reason = await showDialog<String>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        title: const Text('Decline this request?'),
-        content: TextField(
-          controller: controller,
-          maxLines: 2,
-          decoration: const InputDecoration(
-            hintText: 'Reason (optional, the Borrower sees it)',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: const Text('Keep it'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: const Text('Decline'),
-          ),
-        ],
-      ),
+      builder: (_) => const _DeclineDialog(),
     );
-    final reason = controller.text;
-    controller.dispose();
-    if (go != true || !mounted) return;
+    if (reason == null || !mounted) return;
     setState(() => _busy = true);
     try {
       await ref.read(renterBookingRepositoryProvider).decline(
@@ -179,6 +174,16 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
               const SizedBox(height: 8),
               Text(note),
             ],
+            if (_nextScreen(b) case (final label, final path)) ...[
+              const SizedBox(height: 12),
+              SecondaryButton(
+                label: label,
+                onPressed: () async {
+                  await context.push(path);
+                  if (mounted) ref.invalidate(incomingRequestsProvider);
+                },
+              ),
+            ],
             if (b.declineReason != null &&
                 b.status == BookingStatus.declined) ...[
               const SizedBox(height: 8),
@@ -212,6 +217,49 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Decline dialog: returns the reason ('' when none), or null when the Renter keeps the request.
+/// Owns its controller and disposes it after the closing animation.
+class _DeclineDialog extends StatefulWidget {
+  const _DeclineDialog();
+
+  @override
+  State<_DeclineDialog> createState() => _DeclineDialogState();
+}
+
+class _DeclineDialogState extends State<_DeclineDialog> {
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Decline this request?'),
+      content: TextField(
+        controller: _controller,
+        maxLines: 2,
+        decoration: const InputDecoration(
+          hintText: 'Reason (optional, the Borrower sees it)',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Keep it'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: const Text('Decline'),
+        ),
+      ],
     );
   }
 }

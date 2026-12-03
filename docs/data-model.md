@@ -1,6 +1,6 @@
 # Data model
 
-**Owner: Srijan.** Matches the migrations up to `20261127010200` (Build 0.5) and `docs/api-contract.md` v1.0 plus the pending v1.2 proposal. Column notes list only what is not obvious from the SQL.
+**Owner: Srijan.** Matches the migrations up to `20261203010100` (Build 0.6) and `docs/api-contract.md` v1.0 plus the pending v1.2 and v1.3 proposals. Column notes list only what is not obvious from the SQL.
 
 ```mermaid
 erDiagram
@@ -19,6 +19,7 @@ erDiagram
     bookings ||--o{ damage_reports : ""
     bookings ||--o| receipt_confirmations : ""
     bookings ||--o{ ledger_entries : "2 per settled booking"
+    bookings ||--o| booking_cases : "dispute, escalation, decision"
     profiles ||--o{ idempotency_keys : "retry keys"
     profiles ||--o{ notifications : recipient
     profiles ||--o{ reports : reporter
@@ -41,7 +42,11 @@ erDiagram
 | **`idempotency_keys`** (Build 0.5) | `(user_id, operation, key)` with the stored result. Used by `create_booking_request` so a retry returns the same booking. No client access. |
 | `app_settings` | Admin-only table. Public read through `get_public_settings()`. Keys: commission_rate, deposit_rate, min_deposit_amount, late_fee_multiplier, return_grace_hours, legal_action_period_days, request_expiry_hours, min_declared_value, auto_approve_orders. |
 | `terms_documents`, `booking_terms`, `terms_acceptances` | Three audiences, one active published version each; published text is immutable; acceptance rows are immutable. |
-| `handover_records`, `damage_reports`, `receipt_confirmations`, `ledger_entries` | Evidence and money records, see `docs/api-contract.md` section 2. |
+| `handover_records` | `stage` pickup or return. Pickup: 1 to 5 item photos, a non-empty `checklist`, the Borrower face and original-ID photos (two different files). Return: 1 to 5 photos, `no_issues`, a `note` when there is an issue. Written only by `record_handover` and `record_return`. Admin read only. Files at `handover/<renter id>/<booking id>/`. |
+| `damage_reports` | Renter claim after the return: description, 1 to 5 photos, `claimed_amount`, `status` open, escalated or resolved, **`escalated_at` (Build 0.6)**. One open (or escalated) report per booking. Admin read only. |
+| `receipt_confirmations` | One per booking: `condition_ok`, `note` (required when not OK). Readable by the booking parties. |
+| **`booking_cases`** (Build 0.6) | One row per booking that needed an admin: `opened_*` (dispute), `escalated_*` (legal process), `decision` (no_deduction or deduct), `deduction_amount`, `recoverable_amount` (what is above the deposit, recorded for offline recovery), `resolution_note`, `resolved_by`, `resolved_at`. **Admin read only**; the parties see only the decision and the amount through `get_booking_settlement`. |
+| `ledger_entries` | Two rows per completed booking: `lender_earning` (Renter) and `deposit_refund` (Borrower). `status` due or paid (a 0 amount is written as paid with reference `NOTHING_DUE`). `reference`, `paid_at` and **`proof_path` (Build 0.6)** are set by `admin_mark_ledger_paid`. Owner and admin read. The Dart model calls `lender_earning` `renter_earning`: read it with `ledgerTypeFromDb`. |
 | `notifications`, `reports`, `reviews`, `audit_log` | Recipient-only notifications (realtime), user reports, private review foundation, append-through-RPC audit. |
 
 ## Views and functions

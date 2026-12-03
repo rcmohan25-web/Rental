@@ -15,6 +15,7 @@ class FakeAdminSettingsRepository implements AdminSettingsRepository {
           SettingKeys.requestExpiryHours: 48,
           SettingKeys.minDeclaredValue: 2000,
           SettingKeys.autoApproveOrders: true,
+          SettingKeys.idPhotoRetentionDays: 30,
         };
 
   final Duration latency;

@@ -219,21 +219,23 @@ void main() {
     expect(refund.status, LedgerStatus.paid);
   });
 
-  test('late return needs a decision; overdue can be opened', () async {
-    await expectLater(
-      cases.settle('demo-late'),
-      _code('LATE_RULE_NOT_APPROVED'),
-    );
-    final late = (await cases.listCases(CaseQueue.disputes))
+  test('late return is settled with the late fee; overdue can be opened',
+      () async {
+    // Build 0.7: the late rule is approved, so a late return waits in Settle, not Disputes.
+    final late = (await cases.listCases(CaseQueue.settle))
         .firstWhere((c) => c.booking.id == 'demo-late');
     expect(late.flags, contains(CaseFlag.lateReturn));
     expect(late.lateDays, greaterThan(0));
-    await cases.resolve(
-      bookingId: 'demo-late',
-      decision: CaseDecision.noDeduction,
-      note: 'Agreed with the Renter',
-    );
+    final b = store.byId('demo-late');
+    await cases.settle('demo-late');
     expect(store.byId('demo-late').status, BookingStatus.completed);
+    final rows = store.ledger.where((e) => e.bookingId == 'demo-late');
+    final earning = rows.singleWhere((e) => e.kind == 'lender_earning').amount;
+    final refund = rows.singleWhere((e) => e.kind == 'deposit_refund').amount;
+    // The fee moves from the refund to the earning; nothing is lost.
+    expect(earning + refund, b.renterEarning + b.deposit);
+    expect(earning, greaterThan(b.renterEarning));
+    expect(store.cases['demo-late']!.decision, 'deduct');
 
     await cases.resolve(
       bookingId: 'demo-overdue',

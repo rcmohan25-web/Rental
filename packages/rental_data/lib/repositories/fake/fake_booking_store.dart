@@ -670,9 +670,12 @@ class FakeBookingStore {
       final include = switch (queue) {
         'handover' => b.status == BookingStatus.paymentVerified ||
             b.status == BookingStatus.handedOver,
-        'settle' => b.status == BookingStatus.returned && flags.isEmpty,
+        // Build 0.7: a late return alone is settled with the approved late fee.
+        'settle' => b.status == BookingStatus.returned &&
+            flags.every((f) => f == 'late_return'),
         'disputes' => b.status == BookingStatus.disputed ||
-            (b.status == BookingStatus.returned && flags.isNotEmpty) ||
+            (b.status == BookingStatus.returned &&
+                flags.any((f) => f != 'late_return')) ||
             (b.status == BookingStatus.handedOver && pastGrace(b)),
         'closed' => b.status == BookingStatus.completed,
         _ => _fail('INVALID_VALUE'),
@@ -717,7 +720,8 @@ class FakeBookingStore {
     };
   }
 
-  /// `settle_booking` (smooth path only).
+  /// `settle_booking`: on time, or late with the late fee approved on 3 Dec 2026 (same rule as
+  /// `rental_private.late_fee` and `Money.lateDays` / `Money.lateFee`).
   void settle(String bookingId) {
     final b = byId(bookingId);
     if (b.status == BookingStatus.completed) return;
@@ -734,8 +738,31 @@ class FakeBookingStore {
         (damage[b.id] ?? const []).isNotEmpty) {
       _fail('OPEN_CASE_EXISTS');
     }
-    if (flags.contains('late_return')) _fail('LATE_RULE_NOT_APPROVED');
-    _writeLedger(b, b.renterEarning, b.deposit);
+    final back = returnedAt[b.id] ?? DateTime.now();
+    final grace = b.returnGraceHours ?? returnGraceHours;
+    final multiplier = b.lateFeeMultiplierX100 ?? 150;
+    final days = Money.lateDays(b.endDate, back, grace);
+    final fee = Money.lateFee(
+      dailyPrice: b.dailyPrice,
+      lateDays: days,
+      multiplierX100: multiplier,
+      deposit: b.deposit,
+    );
+    if (fee > 0) {
+      final uncapped = Money.lateFee(
+        dailyPrice: b.dailyPrice,
+        lateDays: days,
+        multiplierX100: multiplier,
+        deposit: 1 << 30,
+      );
+      cases.putIfAbsent(b.id, FakeCase.new)
+        ..decision = 'deduct'
+        ..deduction = fee
+        ..recoverable = uncapped - fee
+        ..resolutionNote = 'Late return: $days day(s), late fee NPR $fee.'
+        ..resolvedAt = DateTime.now();
+    }
+    _writeLedger(b, b.renterEarning + fee, b.deposit - fee);
     replace(
       b.copyWith(
         status: BookingStatus.completed,

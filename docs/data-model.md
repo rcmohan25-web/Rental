@@ -48,6 +48,11 @@ erDiagram
 | **`booking_cases`** (Build 0.6) | One row per booking that needed an admin: `opened_*` (dispute), `escalated_*` (legal process), `decision` (no_deduction or deduct), `deduction_amount`, `recoverable_amount` (what is above the deposit, recorded for offline recovery), `resolution_note`, `resolved_by`, `resolved_at`. **Admin read only**; the parties see only the decision and the amount through `get_booking_settlement`. |
 | `ledger_entries` | Two rows per completed booking: `lender_earning` (Renter) and `deposit_refund` (Borrower). `status` due or paid (a 0 amount is written as paid with reference `NOTHING_DUE`). `reference`, `paid_at` and **`proof_path` (Build 0.6)** are set by `admin_mark_ledger_paid`. Owner and admin read. The Dart model calls `lender_earning` `renter_earning`: read it with `ledgerTypeFromDb`. |
 | `notifications`, `reports`, `reviews`, `audit_log` | Recipient-only notifications (realtime), user reports, private review foundation, append-through-RPC audit. |
+| **Build 0.7** `reviews` | Adds `rating` (1 to 5), `reviewer_role` (borrower or renter); `comment` optional (1 to 500). One per party per completed booking, written only by `submit_review`. |
+| **Build 0.7** `reports` | Adds `status` (open, dismissed, actioned), `resolution_note`, `resolved_by`, `resolved_at`. Triggers: no duplicate open report from the same person on the same target; admins notified. |
+| **Build 0.7** `favourites` | `(user_id, item_id)` primary key, `created_at`. Own rows readable; written only by `toggle_favourite`. |
+| **Build 0.7** `profiles.deleted_at`, `handover_records.identity_purged_at` | Account deletion time; time the handover ID and face photos were deleted by the retention job. The `profiles -> auth.users` foreign key is dropped. |
+| **Build 0.7** `rental_private.job_runs` | One row per scheduled job run: job, start, end, rows changed, error, who triggered it (null = pg_cron). Pruned after 30 days. |
 
 ## Views and functions
 
@@ -55,3 +60,4 @@ erDiagram
 - `get_public_settings()`, `delete_item(...)` (Build 0.4).
 - **Build 0.5:** `get_blocked_dates(item)`, `cancel_booking`, `get_booking_contact`, `get_active_terms`, `list_renter_inbox`, `admin_list_bookings`, `admin_verify_payment`, `get_handover_code`, `admin_reset_handover_code`; `create_booking_request` is now a public wrapper (retry key, open-ended block) around `rental_private.create_booking_request` (the Phase 1 function, moved unchanged).
 - `rental_private.calculate_money(..., p_min_deposit)`: `deposit = max(round_half_up(declared x rate), minimum)`.
+- **Build 0.7:** `admin_run_jobs`, `list_my_notifications`, `mark_notifications_read`, `count_unread_notifications`, `submit_review`, `get_booking_reviews`, `get_item_reviews`, `get_user_rating`, `submit_report`, `admin_list_reports`, `admin_resolve_report`, `toggle_favourite`, `admin_overview`, `admin_analytics`, `admin_list_audit_log`, `request_account_deletion`, `service_identity_photos_due`, `service_mark_identity_purged` (service role). Jobs in `rental_private`: `run_job`, `run_all_jobs`, `send_reminders`, `flag_escalation_due`, `flag_overdue_bookings` (now notifies admins). New setting key `id_photo_retention_days`. See `supabase/PHASE4_STATUS.md`.

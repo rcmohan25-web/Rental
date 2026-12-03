@@ -13,6 +13,8 @@ import 'phase2/renter_ops.dart';
 import 'phase3/admin_ops.dart';
 import 'phase3/borrower_ops.dart';
 import 'phase3/renter_ops.dart';
+import 'phase4/admin_ops.dart';
+import 'phase4/app_ops.dart';
 import 'profile_repository.dart';
 import 'settings_repository.dart';
 import 'supabase/supabase_repositories.dart';
@@ -24,6 +26,8 @@ import 'supabase/supabase_repositories.dart';
 ///
 /// Owner: Srijan. Build 0.5: every Phase 2 factory is wired to Supabase when live, fakes otherwise.
 /// Build 0.6: every Phase 3 factory is wired to Supabase when live (Srijan's zip), fakes otherwise.
+/// Build 0.7 (Mohan): the Phase 4 factories (notifications, reviews, reports, favourites, account,
+/// admin overview, analytics, audit log, reports) are wired the same way.
 abstract final class RentalBackend {
   static const Duration _fakeLatency = Duration(milliseconds: 300);
   static final FakeIdentityStore _identity = FakeIdentityStore();
@@ -37,6 +41,21 @@ abstract final class RentalBackend {
       FakeAdminSettingsRepository(latency: _fakeLatency);
   static final FakeAdminTermsRepository _fakeAdminTerms =
       FakeAdminTermsRepository(latency: _fakeLatency);
+
+  // Phase 4 fakes that keep state for the whole app session. The ones that existing screens read
+  // in the background (bell, ratings, saved heart) answer without latency, so widget tests of those
+  // screens never leave a pending timer.
+  static final FakeJobLog _fakeJobs = FakeJobLog();
+  static final FakeNotificationRepository _fakeNotifications =
+      FakeNotificationRepository(store: _bookingStore);
+  static final FakeReviewRepository _fakeReviews =
+      FakeReviewRepository(store: _bookingStore);
+  static final FakeReportRepository _fakeReports =
+      FakeReportRepository(latency: _fakeLatency);
+  static final FakeFavouriteRepository _fakeFavourites =
+      FakeFavouriteRepository();
+  static final FakeAdminReportRepository _fakeAdminReports =
+      FakeAdminReportRepository(latency: _fakeLatency);
 
   static SupabaseClient? _client;
 
@@ -204,5 +223,77 @@ abstract final class RentalBackend {
             latency: _fakeLatency,
           )
         : SupabaseRenterHandoverRepository(client);
+  }
+
+  // ---------------------------------------------------------------- Phase 4
+  static NotificationRepository notifications() {
+    final client = _client;
+    return client == null
+        ? _fakeNotifications
+        : SupabaseNotificationRepository(client);
+  }
+
+  static ReviewRepository reviews() {
+    final client = _client;
+    return client == null ? _fakeReviews : SupabaseReviewRepository(client);
+  }
+
+  static ReportRepository reports() {
+    final client = _client;
+    return client == null ? _fakeReports : SupabaseReportRepository(client);
+  }
+
+  static FavouriteRepository favourites() {
+    final client = _client;
+    return client == null
+        ? _fakeFavourites
+        : SupabaseFavouriteRepository(client);
+  }
+
+  static AccountRepository account() {
+    final client = _client;
+    return client == null
+        ? FakeAccountRepository(
+            identity: _identity,
+            store: _bookingStore,
+            latency: _fakeLatency,
+          )
+        : SupabaseAccountRepository(client);
+  }
+
+  static AdminOverviewRepository adminOverview() {
+    final client = _client;
+    return client == null
+        ? FakeAdminOverviewRepository(
+            store: _bookingStore,
+            identity: _identity,
+            jobs: _fakeJobs,
+            latency: _fakeLatency,
+          )
+        : SupabaseAdminOverviewRepository(client);
+  }
+
+  static AdminAnalyticsRepository adminAnalytics() {
+    final client = _client;
+    return client == null
+        ? FakeAdminAnalyticsRepository(
+            store: _bookingStore,
+            latency: _fakeLatency,
+          )
+        : SupabaseAdminAnalyticsRepository(client);
+  }
+
+  static AdminAuditRepository adminAudit() {
+    final client = _client;
+    return client == null
+        ? FakeAdminAuditRepository(latency: _fakeLatency)
+        : SupabaseAdminAuditRepository(client);
+  }
+
+  static AdminReportRepository adminReports() {
+    final client = _client;
+    return client == null
+        ? _fakeAdminReports
+        : SupabaseAdminReportRepository(client);
   }
 }

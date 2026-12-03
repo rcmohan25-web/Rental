@@ -17,3 +17,10 @@ The ID gate for other features lives in `apps/mobile/lib/shared/id_gate.dart`:
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,
 handle loading, empty and error states, edit only this folder (open an issue for anything else).
+
+## Build 0.7
+- Profile has the notification bell, **Saved listings** (`/profile/saved`, the heart on item details), a link to
+  Notifications and **Delete my account** (`/profile/delete-account`).
+- Delete account explains what is erased and what Sapati keeps, needs DELETE typed, and calls the `delete-user` Edge Function
+  (`AccountRepository`). It is refused with a clear reason while a booking is in progress, a case is open or a payout is
+  still due. On success the user is signed out.

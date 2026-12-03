@@ -5,6 +5,7 @@ import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
 import '../../../shared/id_gate.dart';
+import '../../../shared/notification_bell.dart';
 import '../application/listing_error_messages.dart';
 import '../application/listing_providers.dart';
 
@@ -19,6 +20,7 @@ class RenterListingsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('My listings'),
         actions: [
+          const NotificationBell(),
           IconButton(
             tooltip: 'Requests inbox',
             icon: const Icon(Icons.inbox_outlined),

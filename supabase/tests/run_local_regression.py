@@ -17,7 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTAINER = "supabase_db_Rental"
 RESULTS = ROOT / "supabase" / "tests" / "results"
 EXPECTED = {"phase0_regression.test.sql": 101, "corrections_regression.test.sql": 85,
-            "legacy_after_corrections.test.sql": 10, "phase1_regression.test.sql": 40, "phase2_regression.test.sql": 74, "phase3_regression.test.sql": 129}
+            "legacy_after_corrections.test.sql": 10, "phase1_regression.test.sql": 40, "phase2_regression.test.sql": 74, "phase3_regression.test.sql": 129,
+            "phase4_regression.test.sql": 153}
 
 
 def command(args, sql=None):
@@ -44,7 +45,7 @@ def check_tap(output, expected):
 
 def run(mode):
     migrations = sorted((ROOT / "supabase" / "migrations").glob("*.sql"))
-    suites = ["legacy_after_corrections.test.sql"] if mode == "legacy" else ["phase0_regression.test.sql", "corrections_regression.test.sql", "phase1_regression.test.sql", "phase2_regression.test.sql", "phase3_regression.test.sql"]
+    suites = ["legacy_after_corrections.test.sql"] if mode == "legacy" else ["phase0_regression.test.sql", "corrections_regression.test.sql", "phase1_regression.test.sql", "phase2_regression.test.sql", "phase3_regression.test.sql", "phase4_regression.test.sql"]
     run_id = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S") + "_" + uuid.uuid4().hex[:6]
     RESULTS.mkdir(exist_ok=True)
     database = "postgres"

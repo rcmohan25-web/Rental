@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
+import '../../../shared/notification_bell.dart';
 import '../application/explore_controller.dart';
 import 'filter_sheet.dart';
 
@@ -54,7 +55,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final controller = ref.read(exploreControllerProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Explore')),
+      appBar: AppBar(
+        title: const Text('Explore'),
+        actions: const [NotificationBell()],
+      ),
       body: Column(
         children: [
           Padding(

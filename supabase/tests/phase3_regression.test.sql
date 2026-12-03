@@ -253,13 +253,15 @@ SELECT pg_temp.ev((SELECT id FROM ids WHERE name='b3'), ARRAY['return1.jpg']);
 SELECT is(public.record_return((SELECT id FROM ids WHERE name='b3'),ARRAY['a6300000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b3') || '/return1.jpg'],TRUE)->>'status','returned','a late return is recorded');
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000001');
 SET LOCAL ROLE authenticated;
-SELECT throws_ok($$SELECT public.settle_booking((SELECT id FROM ids WHERE name='b3'))$$,'P0001','LATE_RULE_NOT_APPROVED','smooth settlement refuses a late return');
-SELECT ok((SELECT r->'flags' FROM jsonb_array_elements(public.admin_list_cases('disputes')) r WHERE r->'booking'->>'id'=(SELECT id FROM ids WHERE name='b3')::TEXT) ? 'late_return','the dispute queue flags the late return');
-SELECT is((SELECT (r->>'late_days')::INTEGER FROM jsonb_array_elements(public.admin_list_cases('disputes')) r WHERE r->'booking'->>'id'=(SELECT id FROM ids WHERE name='b3')::TEXT),(SELECT (NOW() AT TIME ZONE 'Asia/Kathmandu')::DATE - end_date FROM public.bookings WHERE id=(SELECT id FROM ids WHERE name='b3')),'and how many days late (Kathmandu calendar)');
+-- Build 0.7: the late rule is approved (supervisor, 3 Dec 2026), so a late return without other issues is settled
+-- with the late fee instead of LATE_RULE_NOT_APPROVED (migration 20261210010300). Same number of assertions.
+SELECT ok((SELECT r->'flags' FROM jsonb_array_elements(public.admin_list_cases('settle')) r WHERE r->'booking'->>'id'=(SELECT id FROM ids WHERE name='b3')::TEXT) ? 'late_return','a late return waits in the settle queue, flagged');
+SELECT is((SELECT (r->>'late_days')::INTEGER FROM jsonb_array_elements(public.admin_list_cases('settle')) r WHERE r->'booking'->>'id'=(SELECT id FROM ids WHERE name='b3')::TEXT),(SELECT (NOW() AT TIME ZONE 'Asia/Kathmandu')::DATE - end_date FROM public.bookings WHERE id=(SELECT id FROM ids WHERE name='b3')),'and how many days late (Kathmandu calendar)');
 SELECT throws_ok($$SELECT public.admin_resolve_case((SELECT id FROM ids WHERE name='b3'),'no_deduction',5,'x')$$,'P0001','INVALID_VALUE','no deduction means no amount');
-SELECT is(public.admin_resolve_case((SELECT id FROM ids WHERE name='b3'),'no_deduction',NULL,'Late, but agreed with the Renter')->>'status','completed','admin closes the late return without a deduction');
+SELECT is(public.settle_booking((SELECT id FROM ids WHERE name='b3'))->>'late_fee','400','settlement takes the late fee, capped at the deposit');
+SELECT is(public.settle_booking((SELECT id FROM ids WHERE name='b3'))->>'already_settled','true','settling the late return again is harmless');
 RESET ROLE;
-SELECT is((SELECT string_agg(kind || ':' || amount::INTEGER, ',' ORDER BY kind) FROM public.ledger_entries WHERE booking_id=(SELECT id FROM ids WHERE name='b3')),'deposit_refund:400,lender_earning:180','snapshot amounts when nothing is deducted');
+SELECT is((SELECT string_agg(kind || ':' || amount::INTEGER, ',' ORDER BY kind) FROM public.ledger_entries WHERE booking_id=(SELECT id FROM ids WHERE name='b3')),'deposit_refund:0,lender_earning:580','the late fee moves from the refund to the Renter earning');
 
 -- ---------------------------------------------------------------- D. overdue and non-return
 INSERT INTO ids VALUES ('b4', pg_temp.verified_booking('b6300000-0000-0000-0000-000000000001', CURRENT_DATE+10, CURRENT_DATE+11));
@@ -325,7 +327,7 @@ SELECT ok(NOT has_function_privilege('anon','public.list_my_earnings()','EXECUTE
 SELECT ok(NOT has_function_privilege('authenticated','rental_private.flag_overdue_bookings()','EXECUTE'),'clients cannot run the overdue job');
 SELECT ok(NOT has_function_privilege('authenticated','rental_private.case_row(public.bookings)','EXECUTE'),'clients cannot call the case helper');
 SELECT ok(NOT has_table_privilege('authenticated','public.booking_cases','INSERT'),'clients cannot write cases');
-SELECT is((SELECT count(*)::INTEGER FROM public.audit_log WHERE action IN ('open_dispute','escalate_case','resolve_case')),7,'every case decision is audited');
+SELECT is((SELECT count(*)::INTEGER FROM public.audit_log WHERE action IN ('open_dispute','escalate_case','resolve_case')),6,'every case decision is audited (the late return is settled, not decided)');
 
 SELECT * FROM finish();
 ROLLBACK;

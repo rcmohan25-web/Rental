@@ -64,11 +64,17 @@ void main() {
         FakeAdminLedgerRepository(store: store),
       ),
     ]);
+    // Build 0.7: the late return (late fee approved) is ready to settle too.
+    expect(find.text('Settle'), findsNWidgets(2));
+    await tester.tap(find.text('Settle').first);
+    await tester.pumpAndSettle();
     expect(find.text('Settle'), findsOneWidget);
     await tester.tap(find.text('Settle'));
     await tester.pumpAndSettle();
 
     expect(store.byId('demo-returned').status, BookingStatus.completed);
+    expect(store.byId('demo-late').status, BookingStatus.completed);
+    expect(store.cases['demo-late']!.decision, 'deduct');
     expect(
       store.ledger
           .where((e) => e.bookingId == 'demo-returned' && e.status == 'due')

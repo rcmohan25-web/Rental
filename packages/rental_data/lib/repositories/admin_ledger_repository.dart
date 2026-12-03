@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../models/json_helpers.dart';
 import '../models/models.dart';
+import 'image_upload.dart';
 import 'ledger_kind.dart';
 
 /// One payout (Renter earning) or refund (Borrower deposit) for the admin ledger screen.
@@ -96,6 +97,11 @@ abstract class AdminLedgerRepository {
   Future<List<AdminLedgerRow>> listLedger({LedgerStatus? status});
 
   /// Records a payout or refund made outside the app. REASON_REQUIRED without a [reference],
-  /// INVALID_STATE when the row is not due (already paid, or nothing to pay).
-  Future<void> markPaid({required String entryId, required String reference});
+  /// INVALID_STATE when the row is not due (already paid, or nothing to pay). [proof] (Build 0.7) is an
+  /// optional screenshot of the transfer, stored privately under `payment-proof/<admin>/payouts/`.
+  Future<void> markPaid({
+    required String entryId,
+    required String reference,
+    ImageUpload? proof,
+  });
 }

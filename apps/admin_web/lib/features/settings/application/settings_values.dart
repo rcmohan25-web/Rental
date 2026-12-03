@@ -49,13 +49,14 @@ const List<SettingSpec> settingSpecs = [
   SettingSpec(
     SettingKeys.lateFeeMultiplier,
     'Late fee multiplier',
-    'Stored now, not applied until the late-return policy is approved.',
+    'Late fee per late day = daily price x this, taken from the deposit (never more) '
+        'and paid to the Renter. Applies to new requests.',
     SettingKind.multiplier,
   ),
   SettingSpec(
     SettingKeys.returnGraceHours,
     'Return grace (hours)',
-    'Time after the end date before a return counts as late.',
+    'Time after the end date before a return counts as late. Applies to new requests.',
     SettingKind.hours,
   ),
   SettingSpec(
@@ -70,6 +71,14 @@ const List<SettingSpec> settingSpecs = [
     'Request expiry (hours)',
     'An unanswered request expires after this time.',
     SettingKind.hours,
+    minimum: 1,
+  ),
+  SettingSpec(
+    SettingKeys.idPhotoRetentionDays,
+    'Keep handover ID photos (days)',
+    'Borrower face and ID photos of an undisputed booking are deleted this many '
+        'days after it is completed (30 approved). Disputed bookings keep their evidence.',
+    SettingKind.days,
     minimum: 1,
   ),
   SettingSpec(

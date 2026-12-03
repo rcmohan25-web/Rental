@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:rental_core/rental_core.dart';
 
 import '../features/analytics/routes.dart';
 import '../features/audit_log/routes.dart';
 import '../features/disputes/routes.dart';
 import '../features/kyc_queue/routes.dart';
 import '../features/orders/routes.dart';
+import '../features/overview/routes.dart';
 import '../features/payments/routes.dart';
+import '../features/reports/routes.dart';
 import '../features/settings/routes.dart';
 import '../features/settlement/routes.dart';
 import '../features/shell/application/admin_guard.dart';
@@ -39,20 +40,14 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) =>
             AdminShell(location: state.uri.path, child: child),
         routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, state) => const PlaceholderView(
-              title: 'Admin overview',
-              owner: 'Mohan',
-              description: 'Counts of pending IDs, payments and open cases.',
-            ),
-          ),
+          ...overviewRoutes,
           ...usersRoutes,
           ...kycQueueRoutes,
           ...ordersRoutes,
           ...paymentsRoutes,
           ...settlementRoutes,
           ...disputesRoutes,
+          ...reportsRoutes,
           ...termsManagerRoutes,
           ...settingsRoutes,
           ...analyticsRoutes,

@@ -1,0 +1,16 @@
+# Cloudflare Pages response headers for the Rental Admin panel (Build 0.8).
+# Flutter copies this file into build/web; Cloudflare Pages applies it on deploy.
+# No Content-Security-Policy yet: Flutter web needs a tested policy (future work, docs/security.md).
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  X-Robots-Tag: noindex, nofollow
+  Strict-Transport-Security: max-age=31536000
+
+/index.html
+  Cache-Control: no-cache
+
+/flutter_service_worker.js
+  Cache-Control: no-cache

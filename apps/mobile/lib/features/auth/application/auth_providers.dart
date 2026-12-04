@@ -34,13 +34,19 @@ final authRefreshProvider = Provider<AuthRefresh>((ref) {
 const Set<String> _signedOutPaths = {
   '/splash',
   '/welcome',
+  '/onboarding',
   '/login',
   '/sign-up',
 };
 
 /// Screens a signed-in user is moved away from. '/sign-up' is not listed so the
 /// optional ID step right after sign-up is not skipped.
-const Set<String> _leaveWhenSignedIn = {'/splash', '/welcome', '/login'};
+const Set<String> _leaveWhenSignedIn = {
+  '/splash',
+  '/welcome',
+  '/onboarding',
+  '/login',
+};
 
 /// Auth guard for the mobile router. Returns the path to go to, or null.
 String? mobileRedirect({required String? userId, required String location}) {

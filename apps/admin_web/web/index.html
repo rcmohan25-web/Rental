@@ -20,6 +20,8 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Rental Admin, the Sapati admin panel for the Rental app.">
   <meta name="theme-color" content="#0F1B3D">
+  <!-- Build 0.8: the admin panel is never listed by search engines. -->
+  <meta name="robots" content="noindex, nofollow">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -32,8 +34,43 @@
 
   <title>Rental Admin</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Build 0.8: link preview card (shared links in chat apps). The page itself stays noindex. -->
+  <meta property="og:title" content="Rental Admin">
+  <meta property="og:description" content="Sapati operations for the Rental app: IDs, payments, settlements.">
+  <meta property="og:image" content="og_image.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Build 0.8: brand loading screen while Flutter starts (removed on the first Flutter frame). -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #0F1B3D; }
+    #rental-loading {
+      position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #1B2B5E 0%, #0F1B3D 70%);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #AEB8DA;
+      transition: opacity 300ms ease-out;
+    }
+    #rental-loading img { width: 96px; height: 96px; border-radius: 22px; animation: rental-pulse 1.4s ease-in-out infinite; }
+    #rental-loading p { margin-top: 20px; font-size: 14px; letter-spacing: 1px; }
+    #rental-loading.done { opacity: 0; pointer-events: none; }
+    @keyframes rental-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    @media (prefers-reduced-motion: reduce) { #rental-loading img { animation: none; } }
+  </style>
 </head>
 <body>
+  <div id="rental-loading" role="status" aria-label="Loading Rental Admin">
+    <img src="icons/Icon-192.png" alt="">
+    <p>Rental Admin</p>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('rental-loading');
+      if (!el) return;
+      el.classList.add('done');
+      setTimeout(function () { el.remove(); }, 350);
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

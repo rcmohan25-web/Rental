@@ -122,3 +122,26 @@ Live mode (two phones and Chrome, keys set, seed and demo seed loaded):
 - [ ] Record a payout with a screenshot: the file is in `payment-proof/<admin>/payouts/`.
 - [ ] Late return (approved rule): a booking returned 10 hours after end date + grace appears in Settle flagged late; Settle moves one day's fee (daily price x 1.5, at most the deposit) from the Borrower refund to the Renter earning; the Borrower sees the deducted amount.
 - [ ] Airplane mode on a tab screen: the orange "You are offline" bar appears within about 15 seconds and disappears when back online.
+
+## Automated, Build 0.8 (Phase 5, release)
+
+| Area | File | What it proves |
+| --- | --- | --- |
+| Release SQL | `supabase/tests/phase5_release.test.sql` (69) | Privileges of the new functions; the handover secret from the table, from a stand-in Vault (same codes and verifiers), Vault winning, Vault alone, none (`CODE_SECRET_MISSING`); `min_app_version` and `service_notice` validation, audit and `get_app_status` (anon); "My accepted terms" for each party, filter, outsider and signed-out refusals, archived text kept after a new version; legal review rules and audit; the go-live checklist and that each check detects a planted fault |
+| Security | `supabase/tests/security_regression.test.sql` (74) | The plan's whole section 14 security list, run as the real `anon` and `authenticated` roles (see `docs/security.md`, "Security test suite") |
+| Standalone SQL runner | `tools/sql_standalone/run_standalone.py` | All 33 migrations from scratch and all 8 suites on plain PostgreSQL: 725 assertions |
+| Release data layer | `packages/rental_data/test/phase5_release_test.dart` | Version comparison, `needsUpdate`, JSON of the three new RPCs, fake release rules, terms history per role, the shared fake status |
+| Whole lifecycle | `packages/rental_data/test/release_lifecycle_test.dart` | Request to payout on one store through the repository calls of the three apps: both ticks, approval, wrong amount refused, code, handover evidence, receipt, return, settlement with two ledger lines, payouts recorded, both ratings, accepted terms, notifications |
+| Mobile | `apps/mobile/test/phase5_mobile_test.dart` | Update bar for an old build, notice bar, a failing status call shows nothing; accepted terms list and empty state; `pdfSafe`; the PDF starts with `%PDF-`; About |
+| Admin | `apps/admin_web/test/phase5_admin_test.dart` | Release checks summary and lines; recording a legal review; minimum version validated and saved |
+| Integration (device) | `apps/mobile/integration_test/app_smoke_test.dart` | The real app on a phone in fake mode: log in, Explore, item, every tab, About, Terms you accepted |
+
+```
+cd apps/mobile && flutter test integration_test/app_smoke_test.dart -d <device id>
+python3 -B tools/sql_standalone/run_standalone.py --seed        # plain PostgreSQL, no Docker
+```
+
+## Manual checklist, release (Build 0.8)
+
+The full release matrix (35 rows, two phones and Chrome) is `docs/release/test-log.md`; it replaces the per-phase
+lists above for the final pass.

@@ -169,6 +169,16 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           ),
         ],
         const SizedBox(height: 8),
+        // Build 0.8: re-read (and save as PDF) the exact terms ticked for this booking.
+        // (Enum order: payment_submitted and every later status.)
+        if (b.status.index >= BookingStatus.paymentSubmitted.index)
+          Center(
+            child: TextButton.icon(
+              onPressed: () => context.push('/profile/terms?booking=${b.id}'),
+              icon: const Icon(Icons.description_outlined),
+              label: const Text('Terms you accepted'),
+            ),
+          ),
         Center(
           child: TextButton.icon(
             onPressed: () => showReportDialog(

@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launch splash: Rental brand navy. Add a logo bitmap item below when the logo exists. -->
+<!-- Native launch screen (Android 7 to 11): brand navy with the white R in the middle. Flutter then draws the
+     animated splash (features/auth/presentation/splash_screen.dart), which starts from this same picture. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/brand_navy" />
-
-    <!-- <item>
-        <bitmap
-            android:gravity="center"
-            android:src="@mipmap/launch_image" />
-    </item> -->
+    <item
+        android:width="144dp"
+        android:height="144dp"
+        android:gravity="center">
+        <bitmap android:src="@drawable/splash_mark" />
+    </item>
 </layer-list>

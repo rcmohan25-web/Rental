@@ -1,7 +1,9 @@
-# Weekly pg_dump of the dev/demo database (the free tier has no backups).
-# Secret: SUPABASE_DB_URL = the Session pooler connection string (IPv4 friendly).
-# The dump is stored as a private workflow artifact for 30 days.
-# TODO(Mohan): test a restore once (see docs/setup/github-setup-mohan.md).
+# Weekly backup of the DEMO database (the free tier has no backups). Build 0.8: the three-file Supabase CLI
+# dump (roles, schema, data, as in Supabase's "Backup and restore using the CLI" guide), so a restore
+# also brings back auth.users, the rental_private schema and storage metadata, followed by a sanity check
+# of the files. Stored as a private workflow artifact for 30 days. Restore procedure and the restore test
+# record: docs/release/backup-and-restore.md.
+# Secret: SUPABASE_DB_URL = the Session pooler connection string of the demo project (IPv4 friendly).
 name: Backup database
 
 on:
@@ -15,18 +17,41 @@ jobs:
     env:
       DB_URL: ${{ secrets.SUPABASE_DB_URL }}
     steps:
-      - name: Dump
+      - name: Not configured
+        if: env.DB_URL == ''
+        run: echo "SUPABASE_DB_URL secret not set, skipping backup."
+      - uses: supabase/setup-cli@v3
+        if: env.DB_URL != ''
+        with:
+          version: latest
+      - name: Dump roles, schema and data
         if: env.DB_URL != ''
         run: |
-          docker run --rm postgres:17 pg_dump "$DB_URL" \
-            --no-owner --no-privileges --schema=public > rental-backup.sql
-          gzip rental-backup.sql
+          set -euo pipefail
+          mkdir backup
+          supabase db dump --db-url "$DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --db-url "$DB_URL" -f backup/schema.sql
+          supabase db dump --db-url "$DB_URL" -f backup/data.sql --use-copy --data-only
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > backup/taken_at.txt
+      - name: Check the dump
+        if: env.DB_URL != ''
+        run: |
+          set -euo pipefail
+          for f in roles schema data; do
+            test -s "backup/$f.sql" || { echo "::error::backup/$f.sql is empty"; exit 1; }
+          done
+          grep -q 'CREATE TABLE IF NOT EXISTS "public"."bookings"\|CREATE TABLE "public"."bookings"\|CREATE TABLE public.bookings' backup/schema.sql \
+            || { echo "::error::bookings table missing from schema.sql"; exit 1; }
+          grep -q 'rental_private' backup/schema.sql || { echo "::error::rental_private schema missing"; exit 1; }
+          grep -q '"public"."bookings"\|public.bookings' backup/data.sql || { echo "::error::no booking data section"; exit 1; }
+          grep -q '"auth"."users"\|auth.users' backup/data.sql || echo "::warning::auth.users not in data.sql; see backup-and-restore.md"
+          wc -c backup/*.sql
+      - name: Compress
+        if: env.DB_URL != ''
+        run: tar czf rental-backup.tar.gz backup
       - uses: actions/upload-artifact@v7
         if: env.DB_URL != ''
         with:
           name: rental-db-backup-${{ github.run_id }}
-          path: rental-backup.sql.gz
+          path: rental-backup.tar.gz
           retention-days: 30
-      - name: Not configured
-        if: env.DB_URL == ''
-        run: echo "SUPABASE_DB_URL secret not set, skipping backup."

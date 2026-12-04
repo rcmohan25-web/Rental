@@ -1,0 +1,25 @@
+# Standalone SQL checks (no Docker)
+
+Runs every migration in `supabase/migrations/` and every pgTAP suite in `supabase/tests/` on a plain PostgreSQL 15+
+server. Added in Build 0.8 so the SQL can be checked where the Supabase CLI stack is not available (the build
+environment, a laptop without Docker, the fast CI job in `.github/workflows/db-ci.yml`).
+
+| File | What it is |
+| --- | --- |
+| `supabase_standin.sql` | Minimal stand-in for the Supabase service schemas: roles `anon`, `authenticated`, `service_role`; `auth.users`, `auth.uid()`, `auth.jwt()`; `storage.buckets`, `storage.objects` (RLS on) and `storage.foldername()`; `extensions` with pgcrypto and uuid-ossp; the `supabase_realtime` publication. Never used in a deployment. |
+| `pgtap_shim.sql` | A pgTAP-compatible shim with only the functions the suites use (`plan`, `no_plan`, `ok`, `is`, `isnt`, `matches`, `lives_ok`, `throws_ok`, `has_fk`, `finish`) and the same TAP output. Installed as an extension named `pgtap` only when real pgTAP is missing. |
+| `run_standalone.py` | Creates a new database `rental_standalone_<timestamp>`, applies the stand-in, then each migration in its own transaction, then the suites (the shared money fixtures are appended to the corrections suite exactly as `supabase/tests/run_local_regression.py` does), checks the TAP output and the expected counts, and drops the database again. |
+
+```bash
+# PostgreSQL superuser connection through the usual variables
+export PGHOST=localhost PGUSER=postgres PGPASSWORD=...
+python3 -B tools/sql_standalone/run_standalone.py --install-shim   # first time on a scratch server
+python3 -B tools/sql_standalone/run_standalone.py                  # later runs
+python3 -B tools/sql_standalone/run_standalone.py --seed --keep    # also apply seed.sql and keep the database
+```
+
+Expected (Build 0.8): 34 migrations, 101 + 85 + 40 + 74 + 129 + 153 + 69 + 74 = **725 assertions, 0 failures**.
+
+**What this does not check:** pg_cron, Supabase Vault (simulated inside `phase5_release.test.sql`), Storage HTTP,
+Realtime, Auth and the Edge Functions. The reference run stays `supabase/tests/run_local_regression.py fresh` on the
+Supabase Docker stack with real pgTAP.

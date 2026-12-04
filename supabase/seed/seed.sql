@@ -10,7 +10,9 @@ INSERT INTO public.app_settings(key, value) VALUES
     ('min_declared_value', '2000'),
     ('min_deposit_amount', '1000'),      -- illustrative, docs/business-rules.md
     ('auto_approve_orders', 'true'),
-    ('id_photo_retention_days', '30')   -- Phase 4 retention job, 30 days approved 3 Dec 2026
+    ('id_photo_retention_days', '30'),  -- Phase 4 retention job, 30 days approved 3 Dec 2026
+    ('min_app_version', '"1.0.0"'),     -- Build 0.8: older apps are asked to update
+    ('service_notice', '""')            -- Build 0.8: empty = no notice banner
 ON CONFLICT (key) DO NOTHING;
 
 -- One published, active terms version per audience so create_booking_request

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 
+import '../../../config/brand_assets.dart';
 import '../application/admin_providers.dart';
 import 'admin_side_nav.dart';
 
@@ -20,7 +21,20 @@ class AdminShell extends ConsumerWidget {
     final nav = AdminSideNav(location: location);
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppConstants.adminTitle),
+        // Build 0.8: the brand R tile next to the title.
+        title: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image(
+              image: AssetImage(AdminBrandAssets.sidebarMark),
+              width: 32,
+              height: 32,
+              excludeFromSemantics: true,
+            ),
+            SizedBox(width: 12),
+            Text(AppConstants.adminTitle),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: 'Sign out',

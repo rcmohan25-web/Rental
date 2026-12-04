@@ -2,12 +2,32 @@ name: Database CI
 
 on:
   pull_request:
-    paths: ["supabase/**", "shared/**", ".github/workflows/db-ci.yml"]
+    paths: ["supabase/**", "shared/**", "tools/sql_standalone/**", ".github/workflows/db-ci.yml"]
   push:
     branches: [main]
-    paths: ["supabase/**", "shared/**"]
+    paths: ["supabase/**", "shared/**", "tools/sql_standalone/**"]
 
 jobs:
+  # Build 0.8: fast check on the runner's own PostgreSQL (no Docker): every migration from scratch and every
+  # suite, with the counts of tools/sql_standalone/run_standalone.py. The Supabase stack job below stays the
+  # reference (real pgTAP, lint).
+  standalone:
+    name: Migrations and suites on plain PostgreSQL
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start PostgreSQL
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'ci-only'"
+      - name: Run
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: ci-only
+        run: sudo -E python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed
+
+
   db:
     name: Migrations, lint and pgTAP
     runs-on: ubuntu-latest

@@ -1,6 +1,6 @@
 # Data model
 
-**Owner: Srijan.** Matches the migrations up to `20261203010100` (Build 0.6) and `docs/api-contract.md` v1.0 plus the pending v1.2 and v1.3 proposals. Column notes list only what is not obvious from the SQL.
+**Owner: Srijan.** Matches the migrations up to `20261217010000` (Build 0.8; Phase 4 and 5 rows marked) and `docs/api-contract.md` v1.0 plus the pending v1.2 and v1.3 proposals. Column notes list only what is not obvious from the SQL.
 
 ```mermaid
 erDiagram
@@ -52,6 +52,9 @@ erDiagram
 | **Build 0.7** `reports` | Adds `status` (open, dismissed, actioned), `resolution_note`, `resolved_by`, `resolved_at`. Triggers: no duplicate open report from the same person on the same target; admins notified. |
 | **Build 0.7** `favourites` | `(user_id, item_id)` primary key, `created_at`. Own rows readable; written only by `toggle_favourite`. |
 | **Build 0.7** `profiles.deleted_at`, `handover_records.identity_purged_at` | Account deletion time; time the handover ID and face photos were deleted by the retention job. The `profiles -> auth.users` foreign key is dropped. |
+| **Build 0.8** `terms_documents.reviewed_by`, `reviewed_at`, `review_note` | Legal sign-off of a published version, written only by `admin_record_terms_review` (active version only; never changes the text). Both or neither set. |
+| **Build 0.8** `app_settings` keys `min_app_version` (text `1.2.3`), `service_notice` (text, at most 280 characters, empty = none) | Read by everyone, also signed out, through `get_app_status()`. |
+| **Build 0.8** handover code secret | In Supabase Vault (`vault.decrypted_secrets`, name `rental_handover_code_secret`) when Vault exists; the migration copies the existing secret, checks it and empties `rental_private.handover_code_secret`. Without Vault (plain PostgreSQL) the table keeps it. Read only through `rental_private.handover_secret()`. |
 | **Build 0.7** `rental_private.job_runs` | One row per scheduled job run: job, start, end, rows changed, error, who triggered it (null = pg_cron). Pruned after 30 days. |
 
 ## Views and functions
@@ -60,4 +63,5 @@ erDiagram
 - `get_public_settings()`, `delete_item(...)` (Build 0.4).
 - **Build 0.5:** `get_blocked_dates(item)`, `cancel_booking`, `get_booking_contact`, `get_active_terms`, `list_renter_inbox`, `admin_list_bookings`, `admin_verify_payment`, `get_handover_code`, `admin_reset_handover_code`; `create_booking_request` is now a public wrapper (retry key, open-ended block) around `rental_private.create_booking_request` (the Phase 1 function, moved unchanged).
 - `rental_private.calculate_money(..., p_min_deposit)`: `deposit = max(round_half_up(declared x rate), minimum)`.
+- **Build 0.8:** `get_app_status` (anon and signed in), `get_my_terms_acceptances`, `admin_record_terms_review`, `admin_release_status`; `rental_private.handover_secret()`, `rental_private.anon_allowed_functions()`. The exact list of every function with its arguments and grants: `docs/rpc-reference.md` (generated).
 - **Build 0.7:** `admin_run_jobs`, `list_my_notifications`, `mark_notifications_read`, `count_unread_notifications`, `submit_review`, `get_booking_reviews`, `get_item_reviews`, `get_user_rating`, `submit_report`, `admin_list_reports`, `admin_resolve_report`, `toggle_favourite`, `admin_overview`, `admin_analytics`, `admin_list_audit_log`, `request_account_deletion`, `service_identity_photos_due`, `service_mark_identity_purged` (service role). Jobs in `rental_private`: `run_job`, `run_all_jobs`, `send_reminders`, `flag_escalation_due`, `flag_overdue_bookings` (now notifies admins). New setting key `id_photo_retention_days`. See `supabase/PHASE4_STATUS.md`.

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_status.dart';
 import 'connectivity.dart';
 
 class _Tab {
@@ -20,7 +21,7 @@ const List<_Tab> _tabs = [
 
 /// Bottom navigation for the signed-in app. The bar only shows on the four
 /// tab screens, so forms and detail screens get the full height. Build 0.7: an offline bar on top
-/// while the backend cannot be reached.
+/// while the backend cannot be reached. Build 0.8: "please update" and service notice banners.
 class MainShell extends ConsumerWidget {
   const MainShell({required this.location, required this.child, super.key});
 
@@ -31,15 +32,17 @@ class MainShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final index = _tabs.indexWhere((t) => t.path == location);
     final online = ref.watch(onlineProvider).value ?? true;
+    final status = AppStatusBanners.visible(ref);
     return Scaffold(
       // Same tree online and offline (the banner is only added), so the tab keeps its state.
       body: Column(
         children: [
           if (!online) const OfflineBanner(),
+          if (online && status) const AppStatusBanners(),
           Expanded(
             child: MediaQuery.removePadding(
               context: context,
-              removeTop: !online,
+              removeTop: !online || status,
               child: child,
             ),
           ),

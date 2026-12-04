@@ -1,7 +1,7 @@
 name: rental_admin
 description: Rental Admin, Flutter Web panel for Sapati staff.
 publish_to: none
-version: 0.1.0+1
+version: 1.0.0+1
 resolution: workspace
 environment:
   sdk: ^3.6.0
@@ -26,3 +26,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/brand/

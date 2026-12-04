@@ -134,7 +134,11 @@ class FakeReviewRepository implements ReviewRepository {
   final FakeBookingStore store;
   final String currentUserId;
   final Duration latency;
-  final List<_FakeReview> _reviews = [];
+
+  /// Reviews live with the shared [FakeBookingStore] (like rows in one database), so the Borrower's
+  /// and the Renter's repositories built on the same store see each other's reviews.
+  static final Expando<List<_FakeReview>> _byStore = Expando('fakeReviews');
+  List<_FakeReview> get _reviews => _byStore[store] ??= <_FakeReview>[];
 
   static const List<(int, String?, String)> _demo = [
     (5, 'Exactly as described, easy pickup.', 'Anisha'),

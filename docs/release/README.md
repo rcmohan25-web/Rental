@@ -1,7 +1,7 @@
-# Release pack (Phase 5, Build 0.8)
+# Release pack (version 1.0.0)
 
 Everything needed to ship Rental 1.0.0 (prototype), run the demo and write the report. Owner: Mohan; each member
-completes their own code explanation and their rows of the test log.
+checks their own code explanation (`docs/team/<member>/README.md`) and fills in their rows of the test log.
 
 | Document | Use it for |
 | --- | --- |
@@ -13,7 +13,7 @@ completes their own code explanation and their rows of the test log.
 | [limitations-and-future-work.md](limitations-and-future-work.md) | The report section that separates built, manual and planned items |
 | [release-notes.md](release-notes.md) | What is in 1.0.0, known issues, upgrade notes |
 | [user-guide.md](user-guide.md) | How Borrowers, Renters and admins use the app (screenshots go in the report) |
-| [code-explanations/](code-explanations/) | One guide per member: the files to explain, the questions examiners ask, short answers |
+| [../team/](../team/) | One folder per member: the files to explain, the questions examiners ask, short answers, build log, evidence |
 
 ## Plan deliverables (section 15) and where they are
 
@@ -22,10 +22,10 @@ completes their own code explanation and their rows of the test log.
 | APK | GitHub release `v1.0.0` (signed by `.github/workflows/release.yml`); install steps in the runbook |
 | Hosted admin web | Cloudflare Pages project `rental-admin` (`deploy-admin.yml`); zip also on the release |
 | Repository with README and setup guide | `README.md`, `docs/00-START-HERE.md`, `docs/setup/` |
-| SQL migrations and seed | `supabase/migrations/` (33), `supabase/seed/seed.sql`, `demo_seed.sql`, `demo_scenario.sql` |
+| SQL migrations and seed | `supabase/migrations/` (34), `supabase/seed/seed.sql`, `demo_seed.sql`, `demo_scenario.sql` |
 | Architecture, data model and lifecycle diagrams | `docs/architecture.md`, `docs/data-model.md`, `docs/state-machine.md` |
-| Test plan with results and security tests | `docs/test-plan.md`, `docs/release/test-log.md`, `supabase/tests/security_regression.test.sql`, `docs/evidence/` |
+| Test plan with results and security tests | `docs/test-plan.md`, `docs/release/test-log.md`, `supabase/tests/security_regression.test.sql`, `docs/team/*/EVIDENCE.md` |
 | Figma updated to the brand theme | Team Figma file (not in the repo); the app theme is `packages/rental_core/lib/theme/` |
-| Demo video | Recorded with `rehearsal-and-recording.md`; store the link in `docs/evidence/README.md` |
-| Individual code explanations | `docs/release/code-explanations/` |
+| Demo video | Recorded with `rehearsal-and-recording.md`; store the link in `docs/team/mohan/EVIDENCE.md` |
+| Individual code explanations | `docs/team/<member>/README.md` |
 | Limitations and Future Work | `docs/release/limitations-and-future-work.md` |

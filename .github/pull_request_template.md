@@ -11,7 +11,7 @@
 - [ ] `dart format .` and `flutter analyze` show no warnings
 - [ ] Tests added or updated and passing
 - [ ] No secrets, keys or real personal data committed
-- [ ] Docs and README updated if behaviour or setup changed
+- [ ] Docs updated: feature or package README, `docs/BUILD_LOG.md`, my `docs/team/<member>/BUILD_LOG.md` and `EVIDENCE.md` (and `docs/api-contract.md` with `contract-change`)
 - [ ] Honesty rules respected (manual payment label, "verified = checked by an admin", template terms)
 
 ## Screenshots or recording

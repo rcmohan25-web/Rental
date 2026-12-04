@@ -2,12 +2,12 @@
 
 **Owner: Smaran**
 
-My bookings, booking detail with the next-step banner, payment screen (QR, proof upload, borrower terms tick), contact and handover code cards, **receipt confirmation and deposit refund status (Build 0.6)**. Updates live.
+My bookings, booking detail with the next-step banner, payment screen (QR, proof upload, borrower terms tick), contact and handover code cards, receipt confirmation, deposit refund status (with any late fee or deduction), rating prompt, "Terms you accepted" link, "Report a problem with the Renter". Updates live.
 
 Layout
 - `routes.dart`: `/bookings`, `/bookings/:id`, `/bookings/:id/pay`.
 - `application/booking_providers.dart`: `myBookingsProvider` (stream), payment record, contact, borrower terms, handover code and item title providers. The booking status is part of the key of the payment and contact providers, so they refetch when the booking moves on.
-- `application/booking_providers.dart` (Build 0.6): `borrowerHandoverRepositoryProvider`, `receiptProvider`, `settlementProvider`.
+- Also in `booking_providers.dart`: `borrowerHandoverRepositoryProvider`, `receiptProvider`, `settlementProvider`.
 - `application/next_step.dart`: `nextStepFor` (now also takes the receipt and the settlement: Confirm receipt, Refund on the way, Deposit refunded, Item overdue) and `timelineIndex` (pure logic, unit tested).
 - `presentation/borrower_bookings_screen.dart`, `booking_detail_screen.dart`, `payment_screen.dart`, `widgets/booking_cards.dart`, `widgets/handover_cards.dart` (`ReceiptCard`, `RefundCard`).
 

@@ -1,6 +1,6 @@
 # renter_handover_return
 
-**Owner: Srijan** (Build 0.6, Phase 3)
+**Owner: Srijan** (built by Mohan in Build 0.6)
 
 Handover with evidence and the Borrower's six-digit code, return with photos, damage report.
 

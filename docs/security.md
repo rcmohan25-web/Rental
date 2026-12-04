@@ -34,14 +34,17 @@ Role, account status, KYC status and every money column are never client-writabl
 - A failed attempt must not be rolled back with its counter: `record_handover` (Build 0.6) **returns** `{error: CODE_INVALID or CODE_LOCKED, attempts_left}` for a wrong code instead of raising, so the attempt counter and the 5-try lock persist. Evidence is checked **before** the code, so a missing photo never costs an attempt. The fifth wrong code locks and notifies the admins; only `admin_reset_handover_code` unlocks.
 - Case decisions (`admin_resolve_case`) need a note, are audited with before and after values, and can never deduct more than the deposit. Anything above the deposit is written as `recoverable_amount` for an offline process; the app charges nothing.
 
-## Not implemented yet (do not assume)
+## Not implemented (do not assume)
 
-- ~~The code secret is stored in `rental_private`, not in Supabase Vault~~: moved to Vault in Build 0.8 where Vault exists (see "Phase 5" below).
-- ~~Account deletion and retention jobs~~: done in Build 0.7 (see "Phase 4" below). The jobs are scheduled with pg_cron on Supabase; on a database without pg_cron they run only through "Run checks now" (`admin_run_jobs`).
+- No idempotency key on `submit_payment_proof` (a second submit fails with `INVALID_STATE`).
+- No separate general-terms acceptance row; no `avatars` bucket; no review moderation.
+- No content security policy on the admin web (other security headers are set in `web/_headers`).
+- On a database without pg_cron the jobs run only through "Run checks now" (`admin_run_jobs`); without Vault the code
+  secret stays in `rental_private` (both reported by Release checks).
 
 ## Security test evidence
 
-Run `python -B supabase/tests/run_local_regression.py fresh` (needs the local Supabase Docker stack) and keep the log from `supabase/tests/results/` in `docs/evidence/`. Manual checks to add to the log before Phase 2 ends: open another user's payment proof URL, read the handover code as the Renter and as an admin, read a Renter's exact address before verification, call `admin_verify_payment` as a Borrower, send a request twice with the same retry key. **Build 0.6 (covered by `phase3_regression.test.sql`):** guess the handover code five times, hand over without the ID photo, record a return as the Borrower, read `booking_cases` as a party, settle or resolve as a non-admin, mark a payout twice.
+Run `python -B supabase/tests/run_local_regression.py fresh` (needs the local Supabase Docker stack) and record the result in `docs/team/srijan/EVIDENCE.md`. Manual checks to add to the log before Phase 2 ends: open another user's payment proof URL, read the handover code as the Renter and as an admin, read a Renter's exact address before verification, call `admin_verify_payment` as a Borrower, send a request twice with the same retry key. **Build 0.6 (covered by `phase3_regression.test.sql`):** guess the handover code five times, hand over without the ID photo, record a return as the Borrower, read `booking_cases` as a party, settle or resolve as a non-admin, mark a payout twice.
 
 ## Phase 4 (Build 0.7)
 
@@ -92,4 +95,4 @@ notifications or address; uploading into another user's ID folder; requesting wi
 your own item; skipping either terms tick or ticking the wrong version; a proof from another folder; contact before
 verification; the admin or the Renter reading the code; guessing the code; handover without the ID photo; every admin
 function as a user; the wrong amount; out-of-range rates; the snapshot rule; booking taken dates. Results:
-`docs/evidence/build-0.8-sql-run.md`.
+`docs/team/mohan/EVIDENCE.md`.

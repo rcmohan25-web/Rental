@@ -38,8 +38,16 @@ supabase/.temp/
 supabase/.env
 supabase/functions/**/.env
 
+# Python caches
+__pycache__/
+*.pyc
+
 # Backups and evidence with real data
 *.dump
 *.sql.gz
 
 supabase/tests/results/
+
+# Local AI context files (kept in the Claude project, not in the repo)
+AGENTS.md
+CLAUDE.md

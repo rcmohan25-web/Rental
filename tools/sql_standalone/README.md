@@ -8,6 +8,7 @@ environment, a laptop without Docker, the fast CI job in `.github/workflows/db-c
 | --- | --- |
 | `supabase_standin.sql` | Minimal stand-in for the Supabase service schemas: roles `anon`, `authenticated`, `service_role`; `auth.users`, `auth.uid()`, `auth.jwt()`; `storage.buckets`, `storage.objects` (RLS on) and `storage.foldername()`; `extensions` with pgcrypto and uuid-ossp; the `supabase_realtime` publication. Never used in a deployment. |
 | `pgtap_shim.sql` | A pgTAP-compatible shim with only the functions the suites use (`plan`, `no_plan`, `ok`, `is`, `isnt`, `matches`, `lives_ok`, `throws_ok`, `has_fk`, `finish`) and the same TAP output. Installed as an extension named `pgtap` only when real pgTAP is missing. |
+| `rpc_reference.py` | Rewrites Appendix A of `docs/api-contract.md` from a database kept with `--keep`: `python3 -B tools/sql_standalone/rpc_reference.py rental_standalone_<timestamp>`. |
 | `run_standalone.py` | Creates a new database `rental_standalone_<timestamp>`, applies the stand-in, then each migration in its own transaction, then the suites (the shared money fixtures are appended to the corrections suite exactly as `supabase/tests/run_local_regression.py` does), checks the TAP output and the expected counts, and drops the database again. |
 
 ```bash
@@ -18,7 +19,7 @@ python3 -B tools/sql_standalone/run_standalone.py                  # later runs
 python3 -B tools/sql_standalone/run_standalone.py --seed --keep    # also apply seed.sql and keep the database
 ```
 
-Expected (Build 0.8): 34 migrations, 101 + 85 + 40 + 74 + 129 + 153 + 69 + 74 = **725 assertions, 0 failures**.
+Expected (version 1.0.0): 34 migrations, 101 + 85 + 40 + 74 + 129 + 153 + 69 + 74 = **725 assertions, 0 failures**.
 
 **What this does not check:** pg_cron, Supabase Vault (simulated inside `phase5_release.test.sql`), Storage HTTP,
 Realtime, Auth and the Edge Functions. The reference run stays `supabase/tests/run_local_regression.py fresh` on the

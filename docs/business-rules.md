@@ -1,29 +1,108 @@
+# Business rules
 
+The decisions taken with the supervisor and the team. Where this file differs from the implementation plan, **this file
+wins**; `docs/api-contract.md` turns each rule into exact fields and RPCs. Restored in Build 0.9: the Phase 0 to 3 rules
+below had been overwritten by mistake in Build 0.7 (the file then held only the late-return rule).
 
-### Late-return rule (approved by the supervisor on 3 December 2026)
+## 1. Supervisor decisions (23 Nov 2026)
+
+| # | Question | Decision |
+| --- | --- | --- |
+| 1 | Mandated backend or architecture? Admin panel? | No backend is mandated (we use Flutter + Supabase). An admin panel **is** needed. |
+| 2 | Commission, deposit, late fee, legal period | All are **admin-set values** in `app_settings`. The deposit is a **percentage of the declared value** (`deposit_rate`) with a **fixed minimum** (`min_deposit_amount`). |
+| 3 | Does the Renter pay a fee? | **No.** Sapati earns `commission_rate` of the rental fee. |
+| 4 | Payment channels and account | **eSewa, Khalti or bank transfer**, one **static QR** each, always to the **Sapati company account** (also in the demo). |
+| 5 | ID before the first request? | **Yes, for everyone.** Submit, an admin verifies or declines, the request moves ahead once both parties are verified. |
+| 6 | Who reviews the terms wording? | **Sapati's legal team.** |
+
+## 2. Approved values
+
+| Setting | Value | Approved |
+| --- | --- | --- |
+| `deposit_rate` | 20% (`0.2000`) | team, 24 Nov 2026 |
+| `commission_rate` | 10% (`0.1000`) | team, 24 Nov 2026 |
+| `late_fee_multiplier` | 1.5 | team 24 Nov; applied since the supervisor approved the late rule on 3 Dec 2026 |
+| `id_photo_retention_days` | 30 | supervisor, 3 Dec 2026 |
+| Reminder timing | pay within 12 hours of approval; request expiry warning 6 hours before | supervisor, 3 Dec 2026 |
+
+Every other setting is set by an admin (dev and demo values in `supabase/seed/seed.sql`). Changes apply to new requests only.
+
+## 3. Money
+
+```
+days = end - start + 1 (inclusive, Kathmandu dates)      rental_fee = days x daily_price
+deposit    = max( round_half_up(declared_value x deposit_rate), min_deposit_amount )
+commission = round_half_up(rental_fee x commission_rate)
+renter_earning = rental_fee - commission                  borrower_pays = rental_fee + deposit
+```
+
+Example: 3 days at NPR 3,500 (fee 10,500), declared value 160,000 (deposit 32,000), commission 1,050, the Renter earns
+9,450 and the Borrower pays **42,500**. With an illustrative minimum of NPR 1,000, an item declared at 2,000 has a deposit
+of 1,000 (20% would be 400). `min_deposit_amount` may not exceed `min_declared_value` (`admin_update_setting` refuses).
+The formula lives only in `packages/rental_core/lib/money/money.dart` and the SQL calculator, checked on shared fixtures.
+
+## 4. Payments
+
+The Borrower scans the static QR, pays `fee + deposit`, picks the channel, uploads the screenshot and reference, and ticks
+the borrower terms. An admin compares the amount with the snapshot and verifies or rejects with a reason. QR images are
+in `apps/mobile/assets/payment_qr/`. Every payment screen shows `HonestyTexts.manualPayment`.
+
+## 5. ID rule
+
+An ID must be **submitted** before a Borrower's first request, before a Renter publishes a listing or accepts a request
+(`KYC_REQUIRED`). An admin verifies or declines it; a declined user sees the reason and may resubmit. A booking reaches
+payment **only when both parties are verified**. At handover the Renter compares the Borrower's original ID and
+photographs it; the terms state that misusing another person's ID is punishable by law (wording reviewed by Sapati legal).
+
+## 6. Privacy
+
+Phone numbers and exact pickup addresses stay hidden until the payment is verified (server-gated). The handover code has
+six digits, is shown only to the Borrower and locks after five wrong tries.
+
+## 7. Settlement (team decision, Build 0.6; late rule approved 3 Dec 2026)
+
+| Outcome | How it is decided | Money |
+| --- | --- | --- |
+| Smooth | Returned by the deadline, no issues, no concern, no damage report. Admin clicks **Settle**. | Renter earning = snapshot; full deposit refund. Both **due**. |
+| Late | Returned after the deadline. `settle_booking` applies the late-return rule (section 8). | Fee moves from the refund to the Renter earning. |
+| Damage or concern | Admin opens a dispute, compares pickup and return evidence, closes **with or without a deduction**. | Deduction 1 to the deposit, to the Renter. Above the deposit is `recoverable_amount`, recorded only. |
+| Non-return | The overdue job sets `disputed` after the end date + grace; earning on hold. After `legal_action_period_days` the admin may **escalate** (offline legal process) and close with a deduction. | `recoverable_amount` = declared value minus the deduction, recorded only. |
+
+- Sapati's commission is always the snapshot amount; deductions never change it.
+- Every decision needs a note and is audited; the parties see the decision and amount, never the note.
+- Payouts and refunds are paid **outside the app**; the admin records the reference (and optionally a screenshot) and the payee is notified.
+
+## 8. Late-return rule (approved by the supervisor on 3 Dec 2026)
 
 | Part | Rule |
 | --- | --- |
-| Deadline | End of the end date in Kathmandu + `return_grace_hours` (24). Back at or before it: not late, no fee. |
-| Late days | Every started 24 hours after the deadline counts as one day (10 hours late = 1 day; 24 h 1 min = 2 days). |
-| Fee | late days x agreed daily price x `late_fee_multiplier` (1.5), rounded half up to whole NPR. |
-| Cap | Never more than the deposit. What the uncapped fee is above the deposit is recorded as `recoverable_amount` for an offline process, never charged. |
-| Where it goes | Taken from the deposit refund, added to the Renter earning. Sapati's commission does not change. |
-| Snapshot | `late_fee_multiplier` and `return_grace_hours` are copied into each new booking; later changes apply to new requests only. Older bookings use the current setting. |
-| Who | `settle_booking` (admin clicks **Settle**); recorded as a `deduct` decision with a note, so both parties see the amount. A late return with damage or a concern still goes to Disputes. |
+| Deadline | End of the end date in Kathmandu + `return_grace_hours` (24). Back by then: not late. |
+| Late days | Every started 24 hours after the deadline is one day (10 hours = 1; 24 h 1 min = 2). |
+| Fee | late days x agreed daily price x `late_fee_multiplier` (1.5), half up to whole NPR. |
+| Cap | Never more than the deposit; the excess is `recoverable_amount`, never charged. |
+| Where it goes | From the deposit refund to the Renter earning. |
+| Snapshot | Multiplier and grace are copied into each new booking. |
+| Who | `settle_booking` (admin clicks Settle), recorded as a `deduct` decision with a note. A late return with damage or a concern still goes to Disputes. |
 
-Same numbers in Dart (`Money.lateDays`, `Money.lateFee`), SQL (`rental_private.late_fee`) and the shared fixtures.
+Same numbers in Dart (`Money.lateDays`, `Money.lateFee`), SQL (`rental_private.late_fee`) and the fixtures.
 
-### Also confirmed on 3 December 2026
-Reminder timing (pay within 12 hours of approval, request warning 6 hours before expiry), the 30-day retention period for
-handover ID photos, and the account deletion refusal rules (booking in progress, open case, payout or refund still due).
+## 9. Account deletion (approved 3 Dec 2026)
 
-## Release rules (Build 0.8, team decisions)
+Refused while a booking is in progress (accepted to returned), a case is open, or a payout or refund is due or on hold.
+Otherwise the profile is anonymised ("Deleted user"), private data and ID files are erased, listings are soft-deleted;
+bookings, ledger and audit rows are kept. Admins cannot delete themselves.
+
+## 10. Release rules (Build 0.8)
 
 | Rule | Decision |
 | --- | --- |
-| Minimum app version | Setting `min_app_version` (`1.2.3`). Apps older than it show a red "please update" bar on every tab; they keep working (the database rules protect the data either way). Raised by an admin right after publishing an APK that the database needs. Seeded `1.0.0`. |
-| Service notice | Setting `service_notice` (at most 280 characters, empty = none), shown to every user as a blue bar, also before sign-in in About. For pauses in payment checks or maintenance. |
-| Legal review of terms | Sapati's legal team approves each published version; an admin records it with a note (Release checks). Until then the release check shows a warning, accepted for the prototype. Users still see "Prototype terms, not legal advice". |
-| Accepted terms | Each user can re-read, share as PDF and print the exact versions they accepted, also after a newer version replaced them. |
-| Release channel | Signed APKs on the GitHub release page; the admin panel on Cloudflare Pages. Google Play is future work. |
+| Minimum app version | `min_app_version`; older apps show a red "please update" bar but keep working. Seeded `1.0.0`. |
+| Service notice | `service_notice` (≤ 280 characters, empty = none), a blue bar for every user. |
+| Legal review | Sapati legal approves each published terms version; an admin records it in Release checks. Users still see "Prototype terms, not legal advice". |
+| Accepted terms | Users can re-read, share as PDF and print the exact versions they accepted. |
+| Release channel | Signed APKs on the GitHub release page; admin panel on Cloudflare Pages. Google Play is future work. |
+
+## 11. Still team decisions
+
+Escalation stays a manual admin decision; ratings are final once sent; e-mail confirmation stays off for the demo
+(built-in Supabase e-mail is rate-limited).

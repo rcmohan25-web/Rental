@@ -16,7 +16,6 @@ export 'widgets/empty_state.dart';
 export 'widgets/error_state.dart';
 export 'widgets/item_card.dart';
 export 'widgets/loading_view.dart';
-export 'widgets/placeholder_view.dart';
 export 'widgets/primary_button.dart';
 export 'widgets/rental_mark.dart';
 export 'widgets/status_chip.dart';

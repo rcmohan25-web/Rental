@@ -37,7 +37,7 @@ timer. Record the backup video during the second rehearsal.
 - Record each step of the script as its own clip (`01-explore.mp4` ...), 1080p, no notifications from other apps.
 - Edit with any free editor (Clipchamp, iMovie, DaVinci Resolve): phone clip and the matching Chrome clip side by side,
   a title card per step, captions with the "Say" line. Target 8 to 10 minutes.
-- Export H.264 MP4. Keep it on the laptop, a USB stick and the team drive; put the link in `docs/evidence/README.md`.
+- Export H.264 MP4. Keep it on the laptop, a USB stick and the team drive; put the link in `docs/team/mohan/EVIDENCE.md` ("Demo video").
 
 ## Rehearsal log
 

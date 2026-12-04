@@ -17,7 +17,6 @@
 /apps/mobile/lib/app.dart           @rcmohan25-web @Smaran-Aryal
 /apps/mobile/lib/router/            @rcmohan25-web @Smaran-Aryal
 /apps/mobile/lib/config/            @rcmohan25-web @Smaran-Aryal
-/apps/mobile/lib/skeleton/          @rcmohan25-web @Smaran-Aryal
 /apps/mobile/android/               @rcmohan25-web @Smaran-Aryal
 /apps/mobile/lib/shared/            @rcmohan25-web @Smaran-Aryal
 
@@ -53,7 +52,6 @@
 # Backend (Srijan only writes migrations)
 /supabase/                          @SRIJAN191 @rcmohan25-web
 /shared/fixtures/money_cases.json   @Smaran-Aryal @SRIJAN191
-/shared/fixtures/status_transitions.json @SRIJAN191 @Smaran-Aryal
 
 # Docs: each owner for their own files
 /docs/                              @rcmohan25-web @Smaran-Aryal
@@ -62,3 +60,6 @@
 /docs/security.md                   @SRIJAN191 @rcmohan25-web
 /docs/state-machine.md              @SRIJAN191 @rcmohan25-web
 /docs/test-plan.md                  @Smaran-Aryal @SRIJAN191
+/docs/team/mohan/                   @rcmohan25-web @Smaran-Aryal
+/docs/team/smaran/                  @Smaran-Aryal @rcmohan25-web
+/docs/team/srijan/                  @SRIJAN191 @rcmohan25-web

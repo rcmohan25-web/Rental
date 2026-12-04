@@ -54,7 +54,7 @@ const issues = [
 
 - [ ] Smaran and Srijan accepted the collaborator invitation (Write)
 - [ ] .github/CODEOWNERS has the real usernames and shows no error banner
-- [ ] Ruleset imported from .github/rulesets/main-protection.json (or created by hand, see docs/setup/github-setup-mohan.md)
+- [ ] Ruleset imported from .github/rulesets/main-protection.json (or created by hand, see docs/team/mohan/README.md, "Repository administration")
 - [ ] Required check "Analyze and test" is listed
 - [ ] Squash merge only, delete branch on merge
 - [ ] Labels and Project board created`,
@@ -116,7 +116,7 @@ Done when: money_cases.json has the worked example (declared 160,000, daily 3,50
     owner: 'srijan',
     labels: ['task', 'phase-0'],
     title: '[Phase 0] Supabase projects, supabase init and first migration',
-    body: `Owner: Srijan (single writer for supabase/). Guide: docs/setup/supabase-setup-srijan.md.
+    body: `Owner: Srijan (single writer for supabase/). Guide: supabase/README.md.
 
 - [ ] Projects rental-dev and rental-demo created
 - [ ] supabase init in supabase/, local stack runs with Docker

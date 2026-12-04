@@ -1,6 +1,6 @@
 # Data model
 
-**Owner: Srijan.** Matches the migrations up to `20261217010000` (Build 0.8; Phase 4 and 5 rows marked) and `docs/api-contract.md` v1.0 plus the pending v1.2 and v1.3 proposals. Column notes list only what is not obvious from the SQL.
+**Owner: Srijan.** Matches all 34 migrations (up to `20261217020000`, Build 0.8 and its Vault fix; Phase 4 and 5 rows marked) and `docs/api-contract.md` v2.1. Column notes list only what is not obvious from the SQL.
 
 ```mermaid
 erDiagram
@@ -63,5 +63,5 @@ erDiagram
 - `get_public_settings()`, `delete_item(...)` (Build 0.4).
 - **Build 0.5:** `get_blocked_dates(item)`, `cancel_booking`, `get_booking_contact`, `get_active_terms`, `list_renter_inbox`, `admin_list_bookings`, `admin_verify_payment`, `get_handover_code`, `admin_reset_handover_code`; `create_booking_request` is now a public wrapper (retry key, open-ended block) around `rental_private.create_booking_request` (the Phase 1 function, moved unchanged).
 - `rental_private.calculate_money(..., p_min_deposit)`: `deposit = max(round_half_up(declared x rate), minimum)`.
-- **Build 0.8:** `get_app_status` (anon and signed in), `get_my_terms_acceptances`, `admin_record_terms_review`, `admin_release_status`; `rental_private.handover_secret()`, `rental_private.anon_allowed_functions()`. The exact list of every function with its arguments and grants: `docs/rpc-reference.md` (generated).
-- **Build 0.7:** `admin_run_jobs`, `list_my_notifications`, `mark_notifications_read`, `count_unread_notifications`, `submit_review`, `get_booking_reviews`, `get_item_reviews`, `get_user_rating`, `submit_report`, `admin_list_reports`, `admin_resolve_report`, `toggle_favourite`, `admin_overview`, `admin_analytics`, `admin_list_audit_log`, `request_account_deletion`, `service_identity_photos_due`, `service_mark_identity_purged` (service role). Jobs in `rental_private`: `run_job`, `run_all_jobs`, `send_reminders`, `flag_escalation_due`, `flag_overdue_bookings` (now notifies admins). New setting key `id_photo_retention_days`. See `supabase/PHASE4_STATUS.md`.
+- **Build 0.8:** `get_app_status` (anon and signed in), `get_my_terms_acceptances`, `admin_record_terms_review`, `admin_release_status`; `rental_private.handover_secret()`, `rental_private.anon_allowed_functions()`. The exact list of every function with its arguments and grants: `docs/api-contract.md`, Appendix A (generated).
+- **Build 0.7:** `admin_run_jobs`, `list_my_notifications`, `mark_notifications_read`, `count_unread_notifications`, `submit_review`, `get_booking_reviews`, `get_item_reviews`, `get_user_rating`, `submit_report`, `admin_list_reports`, `admin_resolve_report`, `toggle_favourite`, `admin_overview`, `admin_analytics`, `admin_list_audit_log`, `request_account_deletion`, `service_identity_photos_due`, `service_mark_identity_purged` (service role). Jobs in `rental_private`: `run_job`, `run_all_jobs`, `send_reminders`, `flag_escalation_due`, `flag_overdue_bookings` (now notifies admins). New setting key `id_photo_retention_days`.

@@ -1,8 +1,26 @@
-# Brand assets (Build 0.8)
+# Brand
 
+## Identity and colours
+- App name **Rental** (launcher label, splash, admin title **Rental Admin**), owned and operated by **Sapati**
+  (sapati.com). Android package id `com.sapati.rental`. Support e-mail on sapati.com (for example support@sapati.com).
+
+| Token | Value |
+| --- | --- |
+| Primary (navy) | `#0F1B3D`, white text on it |
+| Button (hot pink) | `#FF3D8B`, white **bold** label, 16 sp or larger |
+| Background | `#F7F8FC` |
+| Surface | `#FFFFFF` |
+| Navy gradient (brand surfaces) | `#1B2B5E` to `#0F1B3D`; muted text on navy `#AEB8DA` |
+| Illustrations (onboarding) | `#E8ECFA`, `#C9D2F0`, `#FFD6E7`, success green `#1FA971` |
+
+White on pink is only about 3.3:1, so never small text on pink. Status chips are colour + icon + text. Light theme
+first. All values live in `packages/rental_core/lib/theme/`. The R mark is one geometry everywhere (512 box, 56 px
+round strokes, white or navy stem and bowl, hot pink leg); in Flutter it is `RentalMark` (`rental_core`). Files marked
+PREVIEW ONLY are design references and are never shipped.
+
+## Brand pack (applied in Build 0.8)
 Originals from Sapati's brand pack are in `source/` (SVG where the designer supplied one, PNG otherwise). The apps use
-copies sized for their job; regenerate them with `tools/brand/make_icons.py` (icons) after replacing a source file.
-Colours and type rules: `docs/branding.md`.
+copies sized for their job; regenerate them with `tools/brand/make_icons.py` after replacing a source file.
 
 ![Splash motion](splash_motion.gif)
 

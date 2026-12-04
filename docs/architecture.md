@@ -1,7 +1,7 @@
 # Architecture
 
-**Owner: Mohan.** State at Build 0.8 (Phase 5, release). For the report: this file plus `docs/data-model.md` (tables and
-ER diagram), `docs/state-machine.md` (lifecycle), `docs/security.md` and `docs/rpc-reference.md` (generated list of
+**Owner: Mohan.** State at version 1.0.0 (Builds 0.8 and 0.9). For the report: this file plus `docs/data-model.md` (tables and
+ER diagram), `docs/state-machine.md` (lifecycle), `docs/security.md` and `docs/api-contract.md` (every RPC; Appendix A is the generated list of
 every database function) describe the whole system. Diagrams are Mermaid: GitHub renders them, and
 https://mermaid.live exports them as PNG or SVG for the report.
 

@@ -1,8 +1,8 @@
 # renter_earnings
 
-**Owner: Srijan** (Build 0.6, Phase 3)
+**Owner: Srijan** (built by Mohan in Build 0.6)
 
-Earnings screen: totals on hold, due and paid, and one line per booking.
+Earnings screen: totals on hold, due and paid, and one line per booking; "Rate the Borrower" on completed bookings.
 
 Layout
 - `routes.dart`: `/earnings` (from the Listings tab and the Handovers screen).

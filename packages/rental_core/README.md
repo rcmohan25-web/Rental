@@ -1,23 +1,25 @@
 # rental_core
 
-Shared UI and helpers used by **both** apps. Dependencies on Supabase are NOT allowed here.
+Shared UI and helpers used by **both** apps. No Supabase dependency is allowed here.
+Import everything with `import 'package:rental_core/rental_core.dart';`.
 
 | Folder | Owner | Contents |
 | --- | --- | --- |
-| `lib/theme/` | Mohan | Brand colours and the one Material 3 theme |
-| `lib/widgets/` | Mohan | Buttons, fields, status chip, item card, empty/error/loading, admin table |
-| `lib/widgets/terms_checkbox.dart` | Smaran | Reusable "I have read and accept" checkbox (stub) |
-| `lib/money/money.dart` | Smaran | fee, deposit, commission, late fee, days (stub). Must mirror SQL |
-| `lib/formatters/`, `lib/errors/` | Mohan | NPR and date formatting, AppException |
-| `lib/constants/` | Mohan | `AppConstants`, `HonestyTexts`, `SettingKeys` (app_settings keys), `PaymentChannel` (eSewa, Khalti, bank, static QR asset paths) |
+| `lib/theme/` | Mohan | `BrandColors` and the one Material 3 theme (light first) |
+| `lib/widgets/` | Mohan | `PrimaryButton`, `AppTextField`, `StatusChip`, `ItemCard`, `EmptyState`, `ErrorState`, `LoadingView`, `AdminDataTable`, `RentalMark` (the brand R, animatable) |
+| `lib/widgets/terms_checkbox.dart` | Smaran | `TermsCheckbox`: "I have read and accept" with the honesty line; used by the Renter accept sheet and the payment screen |
+| `lib/money/money.dart` | Smaran | `Money`: days, fee, deposit with the minimum, commission, earning, total, late days and late fee (approved rule); basis-point conversion. Mirrors SQL, checked on `shared/fixtures/money_cases.json` |
+| `lib/formatters/`, `lib/errors/` | Mohan | NPR and date formatting (Kathmandu), `AppException` |
+| `lib/constants/` | Mohan | `AppConstants`, `HonestyTexts`, `SettingKeys`, `PaymentChannel` (eSewa, Khalti, bank and their QR assets) |
 
-Import everything with `import 'package:rental_core/rental_core.dart';`.
+Tests: `money_test.dart`, `terms_checkbox_test.dart`, `theme_test.dart`, `constants_and_widgets_test.dart`,
+`rental_mark_test.dart` (`cd packages/rental_core && flutter test`).
 
-## Brand rules (see `docs/branding.md`)
-- Primary navy `#0F1B3D`, buttons hot pink `#FF3D8B` with **white bold labels, 16 sp or larger**.
-- Never put small text on pink (white on pink is only about 3.3:1).
-- Status chips are always colour **plus** text plus icon.
+## Brand rules (`docs/brand/README.md`)
+- Navy `#0F1B3D` with white text; buttons hot pink `#FF3D8B` with **white bold labels, 16 sp or larger**.
+- Never small text on pink (white on pink is about 3.3:1). Status chips are colour **plus** icon plus text.
+- No colour literals outside `lib/theme/`.
 
-## Business rules that touch this package
-See `docs/business-rules.md`. The deposit is `max(declared value x deposit_rate, min_deposit_amount)`, both set by an admin.
-That formula lives in `money.dart` (Smaran) and in SQL (Srijan), never in screens.
+## Money rule
+`deposit = max(round_half_up(declared value x deposit_rate), min_deposit_amount)`; every money number in a screen comes
+from `Money`, never from arithmetic in a widget (`docs/business-rules.md`).

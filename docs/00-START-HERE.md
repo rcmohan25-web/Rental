@@ -1,33 +1,30 @@
 # Start here
 
-> **Release (Build 0.8, December 2026):** the project is at Phase 5. For the release, the demo and the report start
-> with `docs/release/README.md`; for how the system works start with `docs/architecture.md`. The Phase 0 notes below
-> are kept for history.
+Rental 1.0.0 is built (Phases 0 to 5). Use this page to get running and to find the right document.
 
-## Phase 0 (history)
+## 1. Set up your machine
+Follow `docs/setup/machine-setup.md` (Flutter 3.47.3, Android Studio or a phone, Docker and the Supabase CLI for the
+database). Then:
+```bash
+flutter pub get
+cp env/dev.example.json env/dev.json     # URL and anon key of rental-dev
+cd apps/mobile && flutter run --dart-define-from-file=../../env/dev.json
+```
 
-Phase 0 is finished when the **repository, the contract and the first migration are merged**, CI is green and every folder exists.
-Rules decided with the supervisor are in `docs/business-rules.md`. Read it before you code.
+## 2. Read in this order
+1. `README.md` and `CONTRIBUTING.md`: what the system does, its status and the team rules.
+2. `docs/business-rules.md` and `docs/honesty-rules.md`: what the product promises.
+3. `docs/architecture.md`, then `docs/api-contract.md` for the exact RPCs.
+4. Your own folder in `docs/team/` (README, CONTRIBUTING, BUILD_LOG, EVIDENCE).
 
-## Status
-| Item | State |
+## 3. Common jobs
+| Job | Where |
 | --- | --- |
-| Skeleton, CI, theme and shared widgets (Mohan) | Done (Builds 0.1 and 0.2) |
-| Repository settings, protection, labels, issues (Mohan) | Follow `docs/setup/github-setup-mohan.md` |
-| Money library and fixtures (Smaran) | Open |
-| Models and API contract (Smaran + Srijan) | Open |
-| Supabase projects and first migration (Srijan) | Open |
-
-## Order of work
-| Step | Who | What | Instruction file |
-| --- | --- | --- | --- |
-| 1 | Mohan | Protect `main`, run `scripts/setup_github.mjs`, invite the team | `docs/setup/github-setup-mohan.md` |
-| 2 | Smaran, Srijan | Install tools, clone repo, run the apps | `docs/setup/machine-setup.md` |
-| 3 | Srijan | Two Supabase projects, `supabase init`, first migration | `docs/setup/supabase-setup-srijan.md` |
-| 4 | Smaran + Srijan | Write `docs/api-contract.md` and shared models, then freeze | `docs/api-contract.md` |
-| 5 | Smaran | `money.dart`, `money_cases.json` and unit tests (with the minimum deposit rule) | `docs/business-rules.md` |
-| 6 | All | Agree the status machine and settings keys | `docs/state-machine.md` |
+| Change a screen | the feature's `README.md` in `apps/*/lib/features/<feature>/` |
+| Change the database | `supabase/README.md`, `docs/team/srijan/CONTRIBUTING.md` |
+| Run every test | `docs/test-plan.md` |
+| Prepare the demo or a release | `docs/release/README.md` |
+| Set up a Supabase project from zero | `docs/release/release-runbook.md`, part 1 |
 
 ## Daily habits
-10-minute check-in, rebase on `main` daily, PR reviews within 24 hours, evidence into `docs/evidence/`.
-See `CONTRIBUTING.md`. Your tasks are also GitHub issues (label `phase-0`).
+10-minute check-in, rebase on `main` daily, PR reviews within 24 hours, test runs recorded in your `EVIDENCE.md`.

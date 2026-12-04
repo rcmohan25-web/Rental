@@ -47,7 +47,7 @@ backups and point-in-time recovery) or a Storage copy job: listed in `limitation
 
 ## Restore test record
 
-The plan asks to test a restore once. Fill this in when it is done and keep the screenshots in `docs/evidence/`.
+The plan asks to test a restore once. Fill this in when it is done and note the run in `docs/team/mohan/EVIDENCE.md` (keep screenshots on the team drive).
 
 | Date | Backup (run id) | Restored into | Rows checked (profiles, items, bookings, ledger) | App sign-in works | Who | Result |
 | --- | --- | --- | --- | --- | --- | --- |

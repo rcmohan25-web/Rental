@@ -48,4 +48,20 @@ Real payment gateway (eSewa or Khalti merchant API) with automatic payouts and r
 automated KYC with face matching and liveness checks; push notifications (Firebase Cloud Messaging); Nepali language
 toggle; iOS release and Google Play listing; in-app chat; map of pickup areas (OpenStreetMap); Supabase Pro for daily
 backups and point-in-time recovery; custom SMTP sender on sapati.com; crash reporting (Sentry free tier); a content
-security policy for the admin panel; disputes with partial refunds paid through the gateway.
+security policy for the admin panel; disputes with partial refunds paid through the gateway; a retry key for the payment
+proof, a separate general-terms acceptance record, profile photos and review moderation (API contract section 13).
+
+## Roadmap (priority order)
+
+| Priority | Item | Notes |
+| --- | --- | --- |
+| 1 | Payment gateway (eSewa or Khalti merchant API) | replaces QR + proof; automatic verification, payouts and refunds; the ledger stays the record |
+| 1 | Push notifications (Firebase Cloud Messaging) | notification table and events exist; add device tokens and an Edge Function sender |
+| 1 | Custom SMTP on sapati.com | turn e-mail confirmation back on |
+| 2 | Retry key for the payment proof; general-terms acceptance row | API contract section 13 |
+| 2 | Profile photos and a separate verified legal name | API contract section 13 |
+| 2 | Review moderation; crash reporting (Sentry); admin content security policy | |
+| 2 | Supabase Pro: daily backups, point-in-time recovery, no pausing | |
+| 3 | Automated KYC with face matching and liveness | today "verified" means checked by an admin |
+| 3 | Escrow, insurance, partial refunds through the gateway | |
+| 3 | Nepali language, iOS build, Google Play listing, in-app chat, pickup map | |

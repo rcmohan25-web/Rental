@@ -1,4 +1,4 @@
-# Order status machine (matches API contract v1.0, section 4)
+# Order status machine (matches API contract v2.1, section 4)
 
 **Owners: Srijan (final), reviewed by all.** Every transition is an RPC or a scheduled job that checks caller role and current status; the app never writes status directly.
 The contract (`docs/api-contract.md`) is the source of truth. If this file and the contract differ, the contract wins.

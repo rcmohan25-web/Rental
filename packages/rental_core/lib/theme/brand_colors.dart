@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Brand colours from the business notes (see docs/branding.md).
+/// Brand colours from the business notes (see docs/brand/README.md).
 abstract final class BrandColors {
   static const Color navy = Color(0xFF0F1B3D);
   static const Color hotPink = Color(0xFFFF3D8B);

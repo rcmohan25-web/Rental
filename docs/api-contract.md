@@ -1,46 +1,32 @@
-# Rental by Sapati — Shared API Contract
+# Rental by Sapati: API contract
 
-**Version:** v2.0 (release, Build 0.8): v1.0 frozen on 2026-11-26 plus the merged proposals v1.1 to v1.4 and section 15
-**Frozen on:** 2026-11-26 (date of the merge of the freeze PR; update if merged later)
-**Owners:** Smaran (models, money, Borrower) · Srijan (Supabase, RPCs, Renter) · Mohan (lead, auth/ID, admin panel)
-**Approved by:** see section 14
-**Basis:** Final Implementation Plan (21 Nov 2026) · supervisor decisions (23 Nov 2026, `docs/business-rules.md`) · Contract v0.3 (financial rules approved) · Mohan's reply to v0.2 (agreed by all three) · `supabase/IMPLEMENTATION_STATUS.md` (25 Nov 2026) for what already exists on `srijan/backend`.
+**Version 2.1** (5 Dec 2026, Build 0.9 documentation release). This is the **only** API contract in the repository. It
+replaces contract v2.0, the four phase proposals (v1.1 to v1.4) and the separate generated RPC reference, which are now
+merged into this file (the generated signatures are Appendix A).
 
-## Release status (v2.0, read this first)
+| | |
+| --- | --- |
+| Owners | Smaran (models, money, Borrower) · Srijan (Supabase, RPCs, Renter) · Mohan (lead, identity, admin, release) |
+| Precedence | supervisor decisions (`docs/business-rules.md`) > this contract > the implementation plan |
+| Matches | the 34 migrations in `supabase/migrations/` (up to `20261217020000_phase5_vault_move_fix.sql`) and `packages/rental_data` |
+| Proof | 725 SQL assertions, 0 failures (`docs/team/mohan/EVIDENCE.md`); Appendix A is generated from the migrations |
 
-- **Every RPC, table and rule named in this contract is IMPLEMENTED** in `supabase/migrations/` (33 files) and covered by
-  the SQL suites (725 assertions, `docs/evidence/build-0.8-sql-run.md`). The status words PLANNED and DELTA in the tables
-  below are historical (the state on 26 Nov 2026); the proposals in `docs/proposals/contract-v1.1` to `v1.4` describe
-  what each phase added and are merged into this version.
-- **The exact signature, result type and grants of every function** are generated from the migrations into
-  `docs/rpc-reference.md` (`tools/sql_standalone/rpc_reference.py`). Where a table below and the reference differ in
-  an argument list, the reference is right and this file is fixed.
-- Decisions that replaced v1.0 text: the late-fee rule is approved and applied by `settle_booking` (section 13 item no
-  longer deferred; `docs/business-rules.md`, "Late-return rule"); the handover code secret is in Supabase Vault
-  (section 8, Build 0.8); `request_account_deletion` also refuses `PAYOUT_PENDING` (v1.4).
-- Section 15 lists the Phase 5 additions. All of them are additive: the major number marks the release consolidation, not a
-  breaking change (no argument, result or error code of v1.x changed).
+## 0. How this contract changes
 
-## 0. What "frozen" means
-
-- This file and the models in `packages/rental_data/lib/models` are the single shared interface. Flutter code is written against it; SQL must match it.
-- **To change it:** open a PR labelled `contract-change`, get **all three** approvals, bump the version, add a change-log row (section 14). No one edits it as a side effect of another PR.
-- **Versions:** `v1.0.x` wording or clarification with no behaviour change; `v1.1` additive (new RPC, new optional field); `v2.0` breaking.
-- **Precedence:** supervisor decisions (`docs/business-rules.md`) > this contract > the plan.
-- **Status legend** used in every table:
-  - **IMPLEMENTED**: exists in the migrations on `srijan/backend` and passed the local SQL tests of 25 Nov 2026. Not yet merged to `main` and not yet exercised through a real API client.
-  - **DELTA**: implemented, but differs from this contract. The fix is listed in section 12.
-  - **PLANNED**: agreed here, not implemented yet.
-  - **DEFERRED**: intentionally postponed (section 13).
-- A name in this file is final even when its status is PLANNED. Argument names, return keys and error codes may not change without a contract change.
+- This file and the models in `packages/rental_data/lib/models/` are the shared interface. Dart is written against it; SQL must match it.
+- **To change it:** a PR labelled `contract-change`, approved by all three members, a version bump and a change-log row (section 14).
+- **Versions:** `2.1.x` wording only; `2.2` additive (new RPC, new optional field); `3.0` breaking (argument, result or error code changes).
+- After any migration that adds or changes a function, regenerate Appendix A:
+  `python3 -B tools/sql_standalone/run_standalone.py --keep`, then `python3 -B tools/sql_standalone/rpc_reference.py <database>`.
+- Where a table in sections 5 to 9 and Appendix A disagree on an argument list, Appendix A is right and the table is fixed.
+- Items marked **NOT BUILT** are agreed names that do not exist yet. Never call them.
 
 ## 1. Conventions
 
-- **Naming:** UI **Renter** = lends the item; UI **Borrower** = takes it. Database and JSON: `lender_id`, `borrower_id`. One account can act as both.
-- **Stack:** Flutter/Dart + Supabase/PostgreSQL. Hand-written immutable Dart models (`equatable`, `fromJson`/`toJson`, no generated code). Every repository has an abstract interface, a fake and a Supabase implementation.
-- **Casing and types:** SQL and wire JSON `snake_case`; Dart `camelCase`. IDs are UUID. Timestamps are `timestamptz` in ISO-8601 UTC. Booking dates are `YYYY-MM-DD`, interpreted in **Asia/Kathmandu**, start and end **inclusive**: `days = end − start + 1`.
-- **Existing column names are kept** (`daily_rate`, `pickup_area`, `status`, `display_name`, `content`, text `version`). Dart models map them. No renames.
-- **Money is whole NPR.** Percentage rates are stored as fractional `NUMERIC(5,4)` (`0.2000`). Inside Dart, parse each rate into **integer basis points** (`0.2000` → `2000`) and never multiply doubles. Conversion happens only at the repository boundary.
+- **Roles:** UI **Renter** lends the item; UI **Borrower** takes it. Database and JSON use `lender_id` and `borrower_id`. One account can act as both. Admins are Sapati staff (`profiles.role = 'admin'`, set only by hand in SQL).
+- **Casing:** SQL and wire JSON `snake_case`; Dart `camelCase`. Only `fromJson`/`toJson` know database names (section 1.1).
+- **Types:** IDs are UUID; timestamps `timestamptz`, ISO-8601 UTC. Booking dates are `YYYY-MM-DD` in **Asia/Kathmandu**, both ends **inclusive**: `days = end - start + 1`.
+- **Money is whole NPR.** Rates are stored as fractional `NUMERIC(5,4)` (`0.2000`). Dart converts them to **integer basis points** (2000) and the late multiplier to x100 (150) at the repository boundary only (`Money.bpsFromRate`, `Money.multiplierX100FromFactor`). Never multiply doubles.
 - **Formulas (approved):**
 
 ```
@@ -48,342 +34,432 @@ days               = end_date - start_date + 1
 rental_fee         = days x agreed_daily_rate
 deposit_amount     = max( round_half_up(declared_value_snapshot x deposit_rate), min_deposit_amount )
 commission_amount  = round_half_up(rental_fee x commission_rate)
-lender_earning     = rental_fee - commission_amount
+lender_earning     = rental_fee - commission_amount          (Dart: renterEarning)
 borrower_pays      = rental_fee + deposit_amount
+late_fee           = min( round_half_up(late_days x agreed_daily_rate x late_fee_multiplier), deposit_amount )
 ```
 
-  - `round_half_up` rounds to **whole NPR**, including exact `.5`. PostgreSQL `round(x, 0)` on non-negative numeric does this. In Dart use integer arithmetic: `(amount * rateBps + 5000) ~/ 10000`.
-  - `min_deposit_amount` is admin-set (supervisor decision). `admin_update_setting` must reject a value above `min_declared_value`.
-  - The Renter pays **no fee**. Sapati earns only `commission_amount`.
-  - Negative, fractional, NaN or out-of-range inputs are rejected with `INVALID_MONEY`.
-  - The server calculates every amount. A total sent by the client is never trusted.
-- **Snapshot rule:** `create_booking_request` copies `commission_rate`, `deposit_rate`, `min_deposit_amount`, the agreed daily rate, the declared value, all computed amounts and the three terms versions into the booking. Later setting, price or terms changes never alter that booking.
-- **Late fee: DEFERRED** (section 13). The `1.5` multiplier is approved as a setting, but no late-fee amount is calculated until the late-return policy is approved.
-- **Safety:** only controlled, authorised RPCs change booking status, money, settings, ledger status or privileged profile columns. SQL constraints and RLS are defence in depth. Every state-changing RPC checks identity, account status, role and current state, runs atomically, and returns only fields the caller may see. No RPC returns secrets, ID documents, code hashes or another person's private details.
-- **Payment honesty:** payments are manual (eSewa, Khalti or bank, by static QR, to the Sapati company account). Every payment screen shows **"Manual payment (prototype)"**. No gateway, escrow or insurance. An admin records payouts and refunds; the app executes none.
-- **Audit:** every admin change to settings, terms, users, KYC, orders and cases writes `audit_log` with actor, action, target, before and after.
-- **Error transport:** a failed RPC raises `RAISE EXCEPTION '<CODE>'` (SQLSTATE `P0001`), so the **message is the symbolic code** from section 11. Dart maps the message to `AppException(code)`. PostgREST delivery to a real client still needs one integration test before Phase 2 ends (section 12, item 13).
-- **Retry safety:** `create_booking_request` and `submit_payment_proof` accept an optional `p_idempotency_key uuid`. A repeat with the same key by the same caller and operation returns the original result. PLANNED for Phase 2 (section 12, item 12).
+  `round_half_up` rounds to whole NPR including `.5`; in Dart `(amount * bps + 5000) ~/ 10000`. The Renter pays no fee.
+  Negative, fractional, NaN or out-of-range inputs fail with `INVALID_MONEY`. The server computes every amount; a total sent by a client is never trusted.
+- **Snapshot:** `create_booking_request` copies `commission_rate`, `deposit_rate`, `min_deposit_amount`, `late_fee_multiplier`, `return_grace_hours`, the agreed daily rate, the declared value, every computed amount and the three active terms versions into the booking. Later changes never alter it (`SNAPSHOT_IMMUTABLE`).
+- **Safety:** only RPCs (and scheduled jobs) change status, money, settings, ledger or privileged profile columns. Every RPC is `SECURITY DEFINER` with an empty `search_path`, checks the caller, account status, role and current state first, runs atomically and returns only fields the caller may see. Nothing returns secrets, ID documents, code hashes or another person's private details.
+- **Errors:** a failed RPC raises `RAISE EXCEPTION '<CODE>'` (SQLSTATE `P0001`), so the message is the symbolic code of section 11. `supabase_helpers.dart` maps it to `AppException(code)`; each screen has friendly text. Exception: a wrong handover code is **returned**, not raised (section 8).
+- **Retry safety:** `create_booking_request` takes an optional `p_idempotency_key uuid`; the same key from the same user returns the original booking. `submit_payment_proof` has **no** key (NOT BUILT): a second submit returns `INVALID_STATE`, which the app explains.
+- **Payment honesty:** payments, payouts and refunds are manual (static eSewa, Khalti or bank QR to the Sapati account). Every payment screen shows "Manual payment (prototype)" (`docs/honesty-rules.md`).
+- **Audit:** every admin change (settings, terms, users, KYC, orders, payments, cases, ledger, reports, jobs, terms review) writes `audit_log` with actor, action, target, before and after.
+
+### 1.1 Dart mapping
+
+| Wire | Dart | Note |
+| --- | --- | --- |
+| `profiles.display_name` | `Profile.fullName`, `firstName` (first word) | role, status and KYC default to the least privilege |
+| `items.daily_rate`, `pickup_area` | `Item.dailyPrice`, `pickupArea` | `declared_value` null reads as 0 |
+| `bookings.lender_earning` | `Booking.renterEarning` | snapshot columns as section 2.2 |
+| `ledger_entries.kind = 'lender_earning'` | `LedgerType.renterEarning` | read with `ledgerTypeFromDb` |
+| `app_settings` rows | `AppSettings.fromRows` | a missing required key throws; no silent defaults |
+| `terms_documents.content` | `TermsDocument.body` | |
+| status text | `BookingStatus.fromWire` | rejects anything outside the 12 values |
+
+Models are hand-written with `equatable` (no `freezed`, no `build_runner`). Phase 3 to 5 types live next to their repository interfaces, not in the frozen `models/` folder.
 
 ## 2. Data model
 
+Full column notes and the ER diagram: `docs/data-model.md`.
+
 ### 2.1 Tables
 
-| Table | Purpose | Status |
-| --- | --- | --- |
-| `profiles` | Public-facing account state: `id`, `display_name`, `role` (`user`/`admin`), `status` (`active`/`suspended`/`deleted`), `kyc_status` (`none`/`pending`/`verified`/`rejected`), timestamps. `id` references `auth.users`. | IMPLEMENTED (+ DELTA: FK, `avatar_path`) |
-| `profile_private` | Owner and admin only: `user_id`, `phone`, `area`, `payout_details` (jsonb). | IMPLEMENTED (+ PLANNED `full_name`) |
-| `kyc_submissions` | `id_path`, `face_path`, `status`, `reason`, `reviewed_by`, timestamps. Admin read only. | IMPLEMENTED |
-| `items` | `id`, `lender_id`, `title`, `description`, `daily_rate`, `declared_value`, `pickup_area`, `status` (`draft`/`active`/`paused`), `category`, `condition`, `rules`, `photo_paths text[]` (1 to 5). | IMPLEMENTED (+ PLANNED `deleted_at`) |
-| `item_pickup_details` | Exact address and instructions. Owner and admin only until the booking gate opens. | IMPLEMENTED |
-| `bookings` | See 2.2. | IMPLEMENTED (+ DELTA `min_deposit_amount`) |
-| `terms_documents` | `audience`, `title`, `version`, `content`, `status`, `is_active`, `published_at`, `archived_at`. | IMPLEMENTED (+ PLANNED `reviewed_by`, `reviewed_at`) |
-| `booking_terms` | The three terms versions snapshotted on a booking: `(booking_id, audience, terms_document_id)`, one row per audience. | IMPLEMENTED |
-| `terms_acceptances` | `booking_id`, `user_id`, `role`, `terms_document_id`, `accepted_version`, `accepted_at` (server), `app_version`. Immutable. | IMPLEMENTED (+ DELTA: general terms row) |
-| `booking_payments` | `proof_path`, `reference`, `status` (`submitted`/`verified`/`rejected`), `amount_received`, `reason`, reviewer. | IMPLEMENTED (+ DELTA `channel`) |
-| `handover_records` | `stage` (`pickup`/`return`), item photos, checklist, borrower face and ID photo paths, `no_issues`, `note`. Admin read only. | IMPLEMENTED |
-| `booking_handover_codes` | `booking_id`, `nonce`, `code_hash`, `attempts`, `locked_at`, `used_at`, `reset_count`. Table name proposed; RPC behaviour in section 8 is the contract. | PLANNED |
-| `receipt_confirmations` | Borrower receipt and condition note. | IMPLEMENTED |
-| `damage_reports` | Renter claim: description, photo paths, `claimed_amount`, `status` (`open`/`resolved`/`escalated`), `escalated_at`. | IMPLEMENTED (+ PLANNED `escalated_at`) |
-| `ledger_entries` | `kind` (`lender_earning`/`deposit_refund`), `amount`, `status` (`on_hold`/`due`/`paid`), `reference`, `paid_at`. | IMPLEMENTED |
-| `app_settings` | `key`, `value jsonb`. Admin write through RPC only. | IMPLEMENTED (+ DELTA new key) |
-| `notifications` | Recipient-only `event`, `booking_id`, `read_at`; realtime. | IMPLEMENTED |
-| `audit_log` | Append through RPCs; admin read. | IMPLEMENTED |
-| `reports` | Reports against an item or user. | IMPLEMENTED |
-| `reviews` | Private foundation only; write contract is DEFERRED. | IMPLEMENTED (read only) |
-| `idempotency_keys` | `user_id`, `operation`, `key`, `result`. | PLANNED |
+| Table | Purpose and access |
+| --- | --- |
+| `profiles` | `display_name`, `role` (`user`/`admin`), `status` (`active`/`suspended`/`deleted`), `kyc_status` (`none`/`pending`/`verified`/`rejected`), `deleted_at`. Not cascaded from `auth.users`. |
+| `profile_private` | Owner and admin: `phone`, `area`, `payout_details` (jsonb). |
+| `kyc_submissions` | ID and face photo paths, status, reason, reviewer. Admin read only. |
+| `items` | Listing: title, description, `daily_rate`, `declared_value`, `pickup_area`, `status` (`draft`/`active`/`paused`), `category`, `condition`, `rules`, `photo_paths` (1 to 5), `deleted_at` (soft delete). |
+| `item_pickup_details` | Exact address and instructions. Owner and admin; parties only through `get_booking_contact` after payment verification. |
+| `bookings` | Section 2.2. No client update grant. |
+| `terms_documents` | `audience` (`general`/`borrower`/`renter`), text `version`, `content`, `status`, `is_active`, `published_at`, `archived_at`, `reviewed_by`, `reviewed_at`, `review_note`. Published text is immutable. |
+| `booking_terms` | The three versions snapshotted on a booking, one row per audience. |
+| `terms_acceptances` | Immutable tick record: booking, user, role, terms id, accepted version, server time, `app_version`. |
+| `booking_payments` | Proof path, reference, `channel` (`esewa`/`khalti`/`bank`), status (`submitted`/`verified`/`rejected`), amount received, reason, reviewer. |
+| `booking_handover_codes` | Nonce, `code_hash`, `attempts`, `locked_at`, `used_at`, `reset_count`. No client access. |
+| `handover_records` | `stage` (`pickup`/`return`), item photos, checklist, Borrower face and ID photo paths, `no_issues`, note, `identity_purged_at`. Admin read only. |
+| `receipt_confirmations` | Borrower receipt and condition note. |
+| `damage_reports` | Description, photos, `claimed_amount`, status (`open`/`resolved`/`escalated`), `escalated_at`. |
+| `booking_cases` | Admin decision per booking: decision, deduction, recoverable amount, note. Admin read only. |
+| `ledger_entries` | `kind` (`lender_earning`/`deposit_refund`), amount, status (`on_hold`/`due`/`paid`), reference, `paid_at`, `proof_path`. |
+| `app_settings` | `key`, `value jsonb`; written only by `admin_update_setting`, checked by the `validate_setting` trigger. |
+| `notifications` | Recipient-only `event`, `booking_id`, `read_at`; in the realtime publication. |
+| `reviews` | 1 to 5 `rating`, optional comment (1 to 500), `reviewer_role`; one per person per completed booking; written only through `submit_review`. |
+| `reports` | Item or user target, reason, status (`open`/`dismissed`/`actioned`), resolution note, resolver. |
+| `favourites` | Saved listings; own rows readable; written only through `toggle_favourite`. |
+| `audit_log` | Append through RPCs; admin read. |
+| `idempotency_keys` | Retry keys of `create_booking_request`. No client access. |
+| `rental_private.*` | Not exposed: `job_runs`, the handover code secret fallback, internal helpers. |
 
-Helpers and views: `is_admin()`, `is_active_user()`, `can_rent()`, `item_is_public(item_id)`, view `admin_booking_attention`. They are policy helpers, not data projections.
+Views: `public_items` (public cards with `lender_first_name`, never the address; Explore and Item details read it), `admin_booking_attention`.
 
-### 2.2 `bookings` columns
+### 2.2 `bookings`
 
-Identity and dates: `id`, `item_id`, `lender_id`, `borrower_id`, `start_date`, `end_date`, `rental_days` (generated), `status` (one of the 12 below).
-
-Snapshot (all set together or all null): `commission_rate`, `deposit_rate`, `min_deposit_amount` (DELTA), `agreed_daily_rate`, `declared_value_snapshot`, `rental_fee`, `deposit_amount`, `commission_amount`, `lender_earning`, `snapshot_recorded_at`. Immutable after creation. Legacy rows without a snapshot are never back-filled.
-
-Workflow: `expires_at`, `receipt_confirmed_at`, `returned_at`, `decline_reason`, `is_overdue` (derived flag set by a job, not a status), `terms_version_ids uuid[]` (kept for compatibility, validated against `booking_terms`).
+Identity and dates: `id`, `item_id`, `lender_id`, `borrower_id`, `start_date`, `end_date`, `rental_days` (generated), `status`.
+Snapshot (all set together): `commission_rate`, `deposit_rate`, `min_deposit_amount`, `late_fee_multiplier`, `return_grace_hours`, `agreed_daily_rate`, `declared_value_snapshot`, `rental_fee`, `deposit_amount`, `commission_amount`, `lender_earning`, `snapshot_recorded_at`.
+Workflow: `expires_at`, `receipt_confirmed_at`, `returned_at`, `decline_reason`, `is_overdue` (flag, not a status), `terms_version_ids` (compatibility only; `booking_terms` is canonical).
 
 **The 12 statuses** (no others): `requested`, `declined`, `expired`, `cancelled`, `renter_accepted`, `awaiting_payment`, `payment_submitted`, `payment_verified`, `handed_over`, `returned`, `completed`, `disputed`.
 
-## 3. Business rules
+## 3. Settings and rules
 
-### 3.1 Settings (`app_settings`, admin-set, never hard-coded)
+### 3.1 Settings (`app_settings`, admin-set)
 
-| Key | Type | Meaning | Initial value |
+| Key | Type | Meaning | Seed (dev and demo) |
 | --- | --- | --- | --- |
-| `commission_rate` | number 0–1, 4 dp | Sapati share of the rental fee | **0.1000** (approved) |
-| `deposit_rate` | number 0–1, 4 dp | Deposit as a share of declared value | **0.2000** (approved) |
-| `min_deposit_amount` | whole NPR ≥ 0 | Fixed minimum deposit for low-value items. Must be ≤ `min_declared_value`. | set by admin; not seeded |
-| `late_fee_multiplier` | number ≥ 0 | Late fee multiplier | **1.5** (approved; not applied yet) |
-| `return_grace_hours` | number ≥ 0 | Grace after `end_date` before a return is late or non-return | set by admin |
-| `legal_action_period_days` | number > 0 | Days before a non-return case is marked escalated | set by admin |
-| `request_expiry_hours` | number > 0 | Time before an unanswered request expires | set by admin |
-| `min_declared_value` | whole NPR ≥ 0 | Smallest declared value allowed for a listing | set by admin |
-| `auto_approve_orders` | boolean | Move to `awaiting_payment` automatically when both IDs are verified | set by admin |
+| `commission_rate` | 0 to 1, 4 dp | Sapati share of the rental fee | **0.1000** (approved, also in the migrations) |
+| `deposit_rate` | 0 to 1, 4 dp | Deposit share of the declared value | **0.2000** (approved, also in the migrations) |
+| `late_fee_multiplier` | number ≥ 0 | Late fee multiplier | **1.5** (approved, also in the migrations) |
+| `min_deposit_amount` | whole NPR ≥ 0, ≤ `min_declared_value` | Minimum deposit for low-value items | 1000 |
+| `min_declared_value` | whole NPR ≥ `min_deposit_amount` | Smallest declared value for a listing | 2000 |
+| `return_grace_hours` | number ≥ 0 | Grace after the end date | 24 |
+| `legal_action_period_days` | number > 0 | Days before a non-return case may be escalated | 14 |
+| `request_expiry_hours` | number > 0 | Unanswered request lifetime | 48 |
+| `auto_approve_orders` | boolean | Approve automatically when both IDs are verified | true |
+| `id_photo_retention_days` | whole days > 0 | Days after an undisputed settlement before handover ID photos are deleted | 30 (approved) |
+| `min_app_version` | string `"1.2.3"` | Older apps show "please update" | `"1.0.0"` |
+| `service_notice` | string ≤ 280, `""` = none | Banner for every user | `""` |
 
-- Migrations seed only the three approved values. Anything unset makes the dependent RPC fail with `SETTING_UNAVAILABLE`; it never falls back to `0`.
-- Dev and demo databases may set the rest in `supabase/seed/seed.sql` (suggested: grace 24 h, legal period 14 days, expiry 48 h, minimum declared value 2,000, auto-approve on). Migrations must not.
-- Changes apply only to bookings created afterwards.
+- Migrations seed only the three approved financial values; the rest come from `supabase/seed/seed.sql` or the admin panel. A missing setting makes the dependent RPC fail with `SETTING_UNAVAILABLE`; it never falls back to 0.
+- Changes apply to bookings created afterwards. `get_public_settings` returns the booking-related keys only (not retention, version or notice; those come from `get_app_status`).
 
-### 3.2 ID verification gate (supervisor decision)
-
-ID is required for everyone before the first request. The user submits an ID, an admin verifies or declines it, and once verified the request moves ahead.
+### 3.2 ID gate
 
 | Moment | Rule |
 | --- | --- |
-| No ID submitted (`kyc_status = none`) | Blocks `create_booking_request`, publishing a listing and `renter_decide_booking` accept, with `KYC_REQUIRED`. |
-| ID submitted (`pending`) | The request can be created and the Renter can accept it. The order waits in the admin ID queue. No payment instructions are shown. |
-| Admin verifies | `admin_review_kyc` sets `verified`. When **both** parties are verified, the order moves to `awaiting_payment` (automatically if `auto_approve_orders` is on, otherwise through `admin_approve_order`). |
-| Admin declines | `admin_review_kyc` sets `rejected` with a reason. The user sees the reason and may resubmit. The order stays where it is and cannot reach payment. |
-| Stuck order | An admin may decline a waiting order with a reason (`admin_approve_order` with `p_approve = false`, result `cancelled`). |
+| `kyc_status = none` | `create_booking_request`, publishing a listing and accepting a request fail with `KYC_REQUIRED`. |
+| `pending` | Requests and accepts work; the order waits in the admin ID queue; no payment instructions. |
+| Both parties `verified` | The order moves to `awaiting_payment` (automatic with `auto_approve_orders`, else `admin_approve_order`). |
+| `rejected` | The user sees the reason and may resubmit. |
 
-"Verified" always means "checked by an admin". No automatic face matching is claimed.
+"Verified" always means checked by an admin. No automatic face matching.
 
 ### 3.3 Payments
 
-- Channels: `esewa`, `khalti`, `bank`. The app shows a **static QR** for each; every payment goes to the Sapati company account, also in the demo.
-- The Borrower pays `rental_fee + deposit_amount`, uploads a screenshot and a payment reference, and selects the channel.
-- The admin compares the amount with the snapshot (`AMOUNT_MISMATCH` otherwise) and verifies or rejects with a reason. A rejected Borrower may resubmit.
+Channels `esewa`, `khalti`, `bank`, each a static QR to the Sapati account. The Borrower pays `rental_fee + deposit_amount`, uploads a screenshot and reference, picks the channel and ticks the borrower terms. The admin types the amount received; anything but the exact snapshot total fails with `AMOUNT_MISMATCH`. A rejected payment returns the booking to `awaiting_payment` with a reason.
 
-### 3.4 Shared money fixtures (`shared/fixtures/money_cases.json`)
+### 3.4 Shared money fixtures
 
-Dart `money.dart` and the SQL calculator must both match every row. Rates are given as basis points.
+`shared/fixtures/money_cases.json` is read by `money_test.dart` and, through `supabase/tests/approved_money_cases.json` and the regression runners, by the SQL suites. Both implementations must match every case, including the late-fee cases and the invalid inputs.
 
-| Case | Days | Daily | Declared | Comm bps | Dep bps | Min deposit | Fee | Deposit | Commission | Earning | Borrower pays |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| approved_three_days | 3 | 3,500 | 160,000 | 1000 | 2000 | 0 | 10,500 | 32,000 | 1,050 | 9,450 | 42,500 |
-| low_value_min_applies | 1 | 100 | 2,000 | 1000 | 2000 | 1,000 | 100 | 1,000 | 10 | 90 | 1,100 |
-| low_value_min_not_needed | 1 | 100 | 2,000 | 1000 | 2000 | 300 | 100 | 400 | 10 | 90 | 500 |
-| approved_boundary | 1 | 5 | 5 | 1000 | 2000 | 0 | 5 | 1 | 1 | 4 | 6 |
-| below_half | 1 | 4 | 2 | 1000 | 2000 | 0 | 4 | 0 | 0 | 4 | 4 |
-| above_half | 1 | 6 | 3 | 1000 | 2000 | 0 | 6 | 1 | 1 | 5 | 7 |
-
-Also required: invalid cases (zero days, negative, fractional, rate above 100%, overflow) must be rejected by both implementations. Late-fee cases are added when the policy is approved.
+| Case | Days | Daily | Declared | Min deposit | Fee | Deposit | Commission | Earning | Borrower pays |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| approved_three_days | 3 | 3,500 | 160,000 | 0 | 10,500 | 32,000 | 1,050 | 9,450 | 42,500 |
+| low_value_min_applies | 1 | 100 | 2,000 | 1,000 | 100 | 1,000 | 10 | 90 | 1,100 |
+| low_value_min_not_needed | 1 | 100 | 2,000 | 300 | 100 | 400 | 10 | 90 | 500 |
+| approved_boundary | 1 | 5 | 5 | 0 | 5 | 1 | 1 | 4 | 6 |
 
 ## 4. Booking lifecycle
 
-Every transition is an RPC (or a scheduled job) that checks caller, current status and guards. The app never writes `status` directly.
+Diagram: `docs/state-machine.md`. Every change is an RPC or a scheduled job; the app never writes `status`.
 
-| # | From | Trigger | To | Caller and guards | Status |
-| --- | --- | --- | --- | --- | --- |
-| 1 | new | `create_booking_request` | `requested` | Borrower; ID submitted (`pending` or `verified`), not suspended; item active; not own item; dates free; settings and terms available; snapshot taken | IMPLEMENTED |
-| 2 | `requested` | `renter_decide_booking` (decline) | `declined` | Renter | IMPLEMENTED |
-| 3 | `requested` | scheduled expiry | `expired` | System after `request_expiry_hours` | IMPLEMENTED (job not scheduled) |
-| 4 | `requested` / `renter_accepted` / `awaiting_payment` | `cancel_booking` | `cancelled` | Borrower, before payment is submitted | PLANNED |
-| 5 | `requested` | `renter_decide_booking` (accept) | `renter_accepted` | Renter ID submitted; renter terms ticked and version matches snapshot; dates still free. Overlapping pending requests are auto-declined with reason `dates_taken`. | IMPLEMENTED (+ DELTA auto-decline) |
-| 6 | `renter_accepted` | auto-approval or `admin_approve_order` (approve) | `awaiting_payment` | Both IDs `verified`; neither user suspended | IMPLEMENTED |
-| 7 | `renter_accepted` | `admin_approve_order` (decline) | `cancelled` | Admin with reason | DELTA |
-| 8 | `awaiting_payment` | `submit_payment_proof` | `payment_submitted` | Borrower; borrower terms ticked and matching; proof file, reference and channel | IMPLEMENTED (+ DELTA `p_channel`) |
-| 9 | `payment_submitted` | `admin_verify_payment` (approve) | `payment_verified` | Admin; amount equals `rental_fee + deposit_amount`; handover code prepared; contact details unlock for the two parties | PLANNED |
-| 10 | `payment_submitted` | `admin_verify_payment` (reject) | `awaiting_payment` | Admin with reason; Borrower may resubmit | PLANNED |
-| 11 | `payment_verified` | `record_handover` | `handed_over` | Renter; correct unused code; item photos, checklist, Borrower face photo and original ID photo | PLANNED |
-| 12 | `handed_over` | `confirm_receipt` | stays `handed_over` | Borrower confirms or flags a concern to admin | IMPLEMENTED |
-| 13 | `handed_over` | `record_return` | `returned` | Renter; return photos; no-issues flag | IMPLEMENTED |
-| 14 | `handed_over` | scheduled job | `disputed` | System after `end_date + return_grace_hours` with no return; sets `is_overdue`; earning on hold | PLANNED |
-| 15 | `returned` | `report_damage` | stays `returned` | Renter files an open damage report with evidence; it appears in `admin_booking_attention` | IMPLEMENTED |
-| 16 | `returned` | `admin_resolve_case` (`open_dispute`) | `disputed` | Admin starts the review | PLANNED |
-| 17 | `returned` | `settle_booking` | `completed` | Admin; verified payment, evidence and terms present; no open case; returned on or before `end_date`; writes 2 ledger entries; idempotent | IMPLEMENTED (late returns return `LATE_RULE_NOT_APPROVED`) |
-| 18 | `returned` / `disputed` | `admin_resolve_case` (`no_deduction`, `deduct`, `escalate`) | `completed`, or case escalated | Admin decides a deduction up to the deposit; excess is a recoverable claim handled offline; `escalate` sets `escalated_at` after `legal_action_period_days` | PLANNED |
-
-**Overdue** is a derived flag, never a status. **Escalated** is a timestamp on the case, never a status.
-
-## 5. RPC specification
-
-Parameter names use the `p_` prefix. Every RPC is `SECURITY DEFINER` with an empty `search_path`, granted to `authenticated` only (never `anon`), and returns a narrow JSON object.
-
-### 5.1 The 16 plan RPCs
-
-| RPC | Caller | Arguments | Returns | Errors | Status |
-| --- | --- | --- | --- | --- | --- |
-| `create_booking_request` | Borrower | `p_item_id uuid`, `p_start_date date`, `p_end_date date`, `p_idempotency_key uuid?` | Booking summary with snapshots | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `KYC_REQUIRED`, `OWN_ITEM`, `ITEM_UNAVAILABLE`, `INVALID_DATES`, `DATES_TAKEN`, `DUPLICATE_REQUEST`, `SETTING_UNAVAILABLE`, `TERMS_UNAVAILABLE`, `INVALID_MONEY` | IMPLEMENTED (+ DELTA idempotency, min deposit, open-ended availability) |
-| `renter_decide_booking` | Renter of the booking | `p_booking_id uuid`, `p_accept boolean`, `p_terms_accepted boolean`, `p_terms_id uuid?`, `p_reason text?`, `p_app_version text?` | `{id, status}` | `NOT_ALLOWED`, `INVALID_STATE`, `KYC_REQUIRED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `DATES_TAKEN`, `ITEM_UNAVAILABLE` | IMPLEMENTED |
-| `admin_approve_order` | Admin | `p_booking_id uuid`, `p_approve boolean`, `p_reason text?` | `{id, status}` | `NOT_ADMIN`, `INVALID_STATE`, `KYC_NOT_VERIFIED`, `REASON_REQUIRED` | DELTA (decline path) |
-| `submit_payment_proof` | Borrower | `p_booking_id uuid`, `p_terms_accepted boolean`, `p_terms_id uuid`, `p_proof_path text`, `p_reference text`, `p_channel text`, `p_app_version text?`, `p_idempotency_key uuid?` | `{id, status, payment_id}` | `NOT_ALLOWED`, `INVALID_STATE`, `KYC_NOT_VERIFIED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `PROOF_MISSING`, `INVALID_VALUE` | DELTA (`p_channel`) |
-| `admin_verify_payment` | Admin | `p_booking_id uuid`, `p_approve boolean`, `p_amount_received integer`, `p_reason text?` | `{id, status, payment_status}`; never the code | `NOT_ADMIN`, `INVALID_STATE`, `AMOUNT_MISMATCH`, `REASON_REQUIRED` | PLANNED |
-| `record_handover` | Renter of the booking | `p_booking_id uuid`, `p_code text`, `p_item_photo_paths text[]`, `p_checklist jsonb`, `p_borrower_face_path text`, `p_borrower_id_photo_path text` | `{id, status, handover_id}` | `NOT_ALLOWED`, `INVALID_STATE`, `CODE_INVALID`, `CODE_LOCKED`, `CODE_USED`, `EVIDENCE_MISSING` | PLANNED |
-| `confirm_receipt` | Borrower | `p_booking_id uuid`, `p_ok boolean`, `p_note text?` | `{id, status, receipt_confirmed_at, condition_ok}` | `NOT_ALLOWED`, `INVALID_STATE`, `NOTE_REQUIRED`, `INVALID_VALUE` | IMPLEMENTED |
-| `record_return` | Renter | `p_booking_id uuid`, `p_return_photo_paths text[]`, `p_no_issues boolean`, `p_note text?` | `{id, status, returned_at}` | `NOT_ALLOWED`, `INVALID_STATE`, `EVIDENCE_MISSING` | IMPLEMENTED |
-| `report_damage` | Renter | `p_booking_id uuid`, `p_description text`, `p_photo_paths text[]`, `p_claimed_amount integer` | `{report_id, status, booking_status}` | `NOT_ALLOWED`, `INVALID_STATE`, `EVIDENCE_MISSING`, `INVALID_VALUE` | IMPLEMENTED |
-| `settle_booking` | Admin | `p_booking_id uuid` | `{id, status, already_settled, ledger[]}` | `NOT_ADMIN`, `INVALID_STATE`, `OPEN_CASE_EXISTS`, `PAYMENT_NOT_VERIFIED`, `HANDOVER_MISSING`, `RETURN_EVIDENCE_MISSING`, `TERMS_NOT_ACCEPTED`, `LATE_RULE_NOT_APPROVED`, `LEDGER_MISMATCH` | IMPLEMENTED |
-| `admin_resolve_case` | Admin | `p_booking_id uuid`, `p_decision text` (`open_dispute`, `no_deduction`, `deduct`, `escalate`), `p_deduction_amount integer?`, `p_note text` | Decision, booking status, ledger summary | `NOT_ADMIN`, `INVALID_STATE`, `INVALID_VALUE`, `NOTE_REQUIRED` | PLANNED |
-| `admin_review_kyc` | Admin | `p_user_id uuid`, `p_decision text` (`verified`/`rejected`), `p_reason text?` | `{user_id, kyc_status}` | `NOT_ADMIN`, `INVALID_VALUE`, `REASON_REQUIRED`, `INVALID_STATE`, `EVIDENCE_MISSING` | IMPLEMENTED |
-| `admin_update_setting` | Admin | `p_key text`, `p_value jsonb` | `{key, previous_value, value}` | `NOT_ADMIN`, `INVALID_KEY`, `INVALID_VALUE` | IMPLEMENTED (+ DELTA `min_deposit_amount`) |
-| `admin_publish_terms` | Admin | `p_audience text`, `p_body text` | `{id, version, audience}` | `NOT_ADMIN`, `INVALID_VALUE` | IMPLEMENTED |
-| `admin_set_user_status` | Admin | `p_user_id uuid`, `p_status text` (`active`/`suspended`), `p_reason text` | `{user_id, status}` | `NOT_ADMIN`, `CANNOT_TARGET_ADMIN`, `REASON_REQUIRED`, `INVALID_STATE`, `INVALID_VALUE` | IMPLEMENTED |
-| `request_account_deletion` | Account owner | none | `{ok: true}` | `NOT_AUTHENTICATED`, `ACTIVE_BOOKINGS_EXIST`, `OPEN_CASE_EXISTS` | PLANNED |
-
-### 5.2 Supplemental RPCs (approved names)
-
-| RPC | Caller | Arguments | Returns | Status |
+| # | From | Trigger | To | Caller and guards |
 | --- | --- | --- | --- | --- |
-| `submit_kyc` | User | `p_id_path text`, `p_face_path text` | `{submission_id, kyc_status}`. Both files must be the caller's own uploads in the `kyc` bucket and different from each other. | IMPLEMENTED |
-| `get_my_kyc_status` | User | none | `{kyc_status, reason, submitted_at, reviewed_at}`; never file paths; `reason` only when rejected | IMPLEMENTED |
-| `cancel_booking` | Borrower | `p_booking_id uuid`, `p_reason text?` | `{id, status}` | PLANNED |
-| `get_blocked_dates` | Signed-in user | `p_item_id uuid` | Unavailable ranges `[{start_date, end_date}]` plus `blocked_from date?` for the open-ended case (section 6). No user ids. | PLANNED |
-| `get_booking_contact` | Booking parties, admin | `p_booking_id uuid` | `{first_name, area, unlocked, phone?, exact_address?}`. Always returns first name and area; phone and address are null until `payment_verified`. No `CONTACT_LOCKED` error here. | PLANNED |
-| `get_active_terms` | Signed-in user | `p_audience text` | `{id, audience, version, content, published_at}` | PLANNED |
-| `get_handover_code` | Borrower only | `p_booking_id uuid` | `{code}` six digits; only in `payment_verified`, not used, not locked | PLANNED |
-| `admin_reset_handover_code` | Admin | `p_booking_id uuid`, `p_reason text` | `{booking_id, reset_count}` | PLANNED |
-| `admin_mark_ledger_paid` | Admin | `p_ledger_entry_id uuid`, `p_reference text`, `p_proof_path text?` | `{id, status, paid_at}` | PLANNED |
-| `get_public_settings` | Signed-in user | none | Whitelisted keys only: `commission_rate`, `deposit_rate`, `min_deposit_amount`, `late_fee_multiplier`, `return_grace_hours`, `request_expiry_hours`, `min_declared_value` | PLANNED |
+| 1 | new | `create_booking_request` | `requested` | Borrower; ID submitted; active; item public and not own; dates free (also the open-ended block, section 6); settings and terms present; snapshot taken |
+| 2 | `requested` | `renter_decide_booking` (decline) | `declined` | Renter, optional reason |
+| 3 | `requested` | job `expire_requests` | `expired` | after `request_expiry_hours` |
+| 4 | `requested`, `renter_accepted`, `awaiting_payment` | `cancel_booking` | `cancelled` | Borrower |
+| 5 | `requested` | `renter_decide_booking` (accept) | `renter_accepted` | Renter ID submitted; renter terms ticked, version equals the snapshot; overlapping pending requests auto-declined (`dates_taken`) |
+| 6 | `renter_accepted` | auto approval or `admin_approve_order` (approve) | `awaiting_payment` | both IDs verified, neither suspended |
+| 7 | `renter_accepted` | `admin_approve_order` (decline) | `cancelled` | admin with reason |
+| 8 | `awaiting_payment` | `submit_payment_proof` | `payment_submitted` | Borrower; terms tick; proof, reference, channel |
+| 9 | `payment_submitted` | `admin_verify_payment` (approve) | `payment_verified` | exact amount; both IDs verified; both ticks present; handover code issued; contact unlocked |
+| 10 | `payment_submitted` | `admin_verify_payment` (reject) | `awaiting_payment` | admin with reason |
+| 11 | `payment_verified` | `record_handover` | `handed_over` | Renter; evidence first, then the correct unused code |
+| 12 | `handed_over` | `confirm_receipt` | stays | Borrower OK, or a concern with a note |
+| 13 | `handed_over` (or overdue `disputed` without return) | `record_return` | `returned` (stays `disputed`) | Renter; 1 to 5 photos; an issue needs a note |
+| 14 | `handed_over` | job `flag_overdue_bookings` | `disputed` + `is_overdue` | after end date + grace without a return; admins notified |
+| 15 | `returned` / `disputed` with return | `report_damage` | stays | Renter; one open report at a time |
+| 16 | `returned`, or `handed_over` past grace | `admin_resolve_case` (`open_dispute`) | `disputed` | admin with note |
+| 17 | `returned` | `settle_booking` | `completed` | admin; no open case; writes two ledger rows; a late return is settled with the late fee; idempotent |
+| 18 | `returned` / `disputed` | `admin_resolve_case` (`no_deduction`, `deduct`) | `completed` | admin with note; deduction 1 to the deposit, moved to the Renter earning; excess is `recoverable_amount` |
+| 19 | `disputed` | `admin_resolve_case` (`escalate`) | stays, case escalated | after due date + `legal_action_period_days` |
 
-### 5.3 Direct reads (RLS, no RPC)
+Overdue is a flag and escalated is a timestamp; neither is a status.
 
-| Read | Who | Notes |
+## 5. RPCs by area
+
+All RPCs are granted to `authenticated` only, except `get_app_status` and the internal helper `item_is_public` (also `anon`). Exact signatures: Appendix A.
+
+### 5.1 Identity and accounts
+
+| RPC | Caller | Returns | Errors |
+| --- | --- | --- | --- |
+| `submit_kyc(p_id_path, p_face_path)` | user | `{submission_id, kyc_status}`; two different own files in `kyc` | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `EVIDENCE_MISSING`, `INVALID_VALUE` |
+| `get_my_kyc_status()` | user | `{kyc_status, reason, submitted_at, reviewed_at}`; never paths | |
+| `admin_review_kyc(p_user_id, p_decision, p_reason)` | admin | `{user_id, kyc_status}`; `verified`/`rejected` | `NOT_ADMIN`, `INVALID_VALUE`, `REASON_REQUIRED`, `INVALID_STATE` |
+| `admin_set_user_status(p_user_id, p_status, p_reason)` | admin | `{user_id, status}`; `active`/`suspended` | `NOT_ADMIN`, `CANNOT_TARGET_ADMIN`, `REASON_REQUIRED`, `INVALID_STATE`, `INVALID_VALUE` |
+| `admin_list_users(p_search)` | admin | `{id, display_name, role, status, kyc_status, created_at, phone, area, open_bookings}[]` | `NOT_ADMIN` |
+| `request_account_deletion()` | owner (through the `delete-user` Edge Function) | `{ok, user_id, kyc_paths}`; anonymises ("Deleted user"), erases phone, area, payout details, KYC rows, addresses, favourites, notifications; soft-deletes listings; ends pending requests | `NOT_AUTHENTICATED`, `INVALID_STATE`, `CANNOT_TARGET_ADMIN`, `OPEN_CASE_EXISTS`, `ACTIVE_BOOKINGS_EXIST`, `PAYOUT_PENDING` |
+
+Helpers `is_admin()`, `is_active_user()`, `can_rent()`, `item_is_public()`, `item_photo_is_referenced()` are policy helpers, not data reads.
+
+### 5.2 Listings and catalogue
+
+| RPC or read | Caller | Returns | Errors |
+| --- | --- | --- | --- |
+| `public_items` view | anyone | public cards with `lender_first_name` | |
+| `items` (RLS) | owner | own rows, write through the table with the publish checks | `KYC_REQUIRED`, `INVALID_VALUE` |
+| `delete_item(p_item_id)` | owner | `{id, deleted: true}`; soft delete; pending requests declined `item_deleted` | `ACCOUNT_RESTRICTED`, `NOT_ALLOWED`, `ACTIVE_BOOKINGS_EXIST` |
+| `get_public_settings()` | signed in | booking-related settings (section 3.1) | |
+| `get_blocked_dates(p_item_id)` | signed in | `{ranges: [{start_date, end_date}], blocked_from}`; no user ids | |
+| `toggle_favourite(p_item_id)` | signed in | `{item_id, favourite}` | `ITEM_UNAVAILABLE` |
+
+### 5.3 Request to payment
+
+| RPC | Caller | Returns | Errors |
+| --- | --- | --- | --- |
+| `create_booking_request(p_item_id, p_start_date, p_end_date, p_idempotency_key?)` | Borrower | booking summary with the snapshot | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `KYC_REQUIRED`, `OWN_ITEM`, `ITEM_UNAVAILABLE`, `INVALID_DATES`, `DATES_TAKEN`, `DUPLICATE_REQUEST`, `SETTING_UNAVAILABLE`, `TERMS_UNAVAILABLE`, `INVALID_MONEY` |
+| `renter_decide_booking(p_booking_id, p_accept, p_terms_accepted, p_terms_id?, p_reason?, p_app_version?)` | Renter | `{id, status}` | `NOT_ALLOWED`, `INVALID_STATE`, `KYC_REQUIRED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `DATES_TAKEN`, `ITEM_UNAVAILABLE` |
+| `list_renter_inbox()` | Renter | `{booking, item_title, borrower_first_name}[]` | |
+| `admin_list_bookings(p_statuses)` | admin | `{booking, item_title, lender_name, borrower_name, lender_kyc, borrower_kyc, payment}[]` | `NOT_ADMIN` |
+| `admin_approve_order(p_booking_id, p_approve, p_reason?)` | admin | `{id, status}` | `NOT_ADMIN`, `INVALID_STATE`, `KYC_NOT_VERIFIED`, `REASON_REQUIRED` |
+| `cancel_booking(p_booking_id, p_reason?)` | Borrower | `{id, status}` | `NOT_ALLOWED`, `INVALID_STATE` |
+| `get_active_terms(p_audience)` | signed in | `{id, audience, version, content, published_at}` | `TERMS_UNAVAILABLE` |
+| `submit_payment_proof(p_booking_id, p_terms_accepted, p_terms_id, p_proof_path, p_reference, p_channel, p_app_version)` | Borrower | `{id, status, payment_id}` | `NOT_ALLOWED`, `INVALID_STATE`, `KYC_NOT_VERIFIED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `PROOF_MISSING`, `INVALID_VALUE` |
+| `admin_verify_payment(p_booking_id, p_approve, p_amount_received, p_reason?)` | admin | `{id, status, payment_status}`; never the code | `NOT_ADMIN`, `INVALID_STATE`, `AMOUNT_MISMATCH`, `KYC_NOT_VERIFIED`, `REASON_REQUIRED` |
+| `get_booking_contact(p_booking_id)` | parties, admin | `{first_name, area, unlocked, phone, exact_address}`; phone and address null before `payment_verified`; the Renter never gets an address | `NOT_ALLOWED` |
+
+### 5.4 Handover, return and settlement
+
+| RPC | Caller | Returns | Errors |
+| --- | --- | --- | --- |
+| `get_handover_code(p_booking_id)` | Borrower | `{code}` (six digits), only in `payment_verified` | `NOT_ALLOWED`, `INVALID_STATE`, `CODE_USED`, `CODE_LOCKED`, `CODE_SECRET_MISSING` |
+| `get_handover_check(p_booking_id)` | Renter | `{booking_id, item_title, borrower_name, borrower_verified, attempts_left, locked, used}` | `NOT_ALLOWED`, `INVALID_STATE` |
+| `record_handover(p_booking_id, p_code, p_item_photo_paths, p_checklist, p_borrower_face_path, p_borrower_id_photo_path)` | Renter | `{id, status, handover_id}`, or **returned** `{id, status, error: CODE_INVALID or CODE_LOCKED, attempts_left}` | raised: `NOT_ALLOWED`, `INVALID_STATE`, `EVIDENCE_MISSING`, `CODE_USED`, `CODE_LOCKED` (already locked) |
+| `admin_reset_handover_code(p_booking_id, p_reason)` | admin | `{booking_id, reset_count}` | `NOT_ADMIN`, `INVALID_STATE`, `REASON_REQUIRED` |
+| `confirm_receipt(p_booking_id, p_ok, p_note?)` | Borrower | `{id, status, receipt_confirmed_at, condition_ok}` | `NOT_ALLOWED`, `INVALID_STATE`, `NOTE_REQUIRED` |
+| `record_return(p_booking_id, p_return_photo_paths, p_no_issues, p_note?)` | Renter | `{id, status, returned_at}` | `NOT_ALLOWED`, `INVALID_STATE`, `EVIDENCE_MISSING`, `NOTE_REQUIRED` |
+| `report_damage(p_booking_id, p_description, p_photo_paths, p_claimed_amount)` | Renter | `{report_id, status, booking_status}` | `NOT_ALLOWED`, `INVALID_STATE`, `EVIDENCE_MISSING`, `INVALID_VALUE` |
+| `get_late_fee_preview(p_booking_id)` | parties, admin | `{late_days, fee, uncapped_fee, multiplier, grace_hours, deadline}` | `NOT_ALLOWED`, `SETTING_UNAVAILABLE` |
+| `settle_booking(p_booking_id)` | admin | `{id, status, already_settled, ledger[], late_days, late_fee, recoverable_amount}` | `NOT_ADMIN`, `INVALID_STATE`, `OPEN_CASE_EXISTS`, `PAYMENT_NOT_VERIFIED`, `HANDOVER_MISSING`, `RETURN_EVIDENCE_MISSING`, `TERMS_NOT_ACCEPTED`, `LEDGER_MISMATCH`, `SETTING_UNAVAILABLE` |
+| `admin_resolve_case(p_booking_id, p_decision, p_deduction_amount?, p_note)` | admin | `{id, decision, status, deduction_amount?, recoverable_amount?, ledger?, escalated?}` | `NOT_ADMIN`, `INVALID_STATE`, `INVALID_VALUE`, `NOTE_REQUIRED`, `SETTING_UNAVAILABLE`, `PAYMENT_NOT_VERIFIED`, `HANDOVER_MISSING`, `LEDGER_MISMATCH` |
+| `admin_list_cases(p_queue)` | admin | `handover`, `settle`, `disputes`, `closed`; booking rows plus `flags`, `late_days`, `decision`, `deduction_amount`, `recoverable_amount` | `NOT_ADMIN` |
+| `admin_get_case(p_booking_id)` | admin | case row plus pickup, return, receipt, damage, case, code state (never the code or hash), ledger, settings | `NOT_ADMIN` |
+| `get_booking_settlement(p_booking_id)` | parties, admin | `{status, deposit_amount, lender_earning, decision, deduction_amount, in_dispute, escalated, entries}`; never admin notes | `NOT_ALLOWED` |
+| `list_my_earnings()` | Renter | ledger rows plus `on_hold` rows for unsettled bookings | |
+| `admin_list_ledger(p_status)` | admin | ledger rows with payee name, phone and payout details | `NOT_ADMIN` |
+| `admin_mark_ledger_paid(p_ledger_entry_id, p_reference, p_proof_path?)` | admin | `{id, status, paid_at}`; payee notified | `NOT_ADMIN`, `INVALID_STATE`, `REASON_REQUIRED`, `PROOF_MISSING` |
+
+A 0 NPR ledger row is written as `paid` with reference `NOTHING_DUE`.
+
+### 5.5 Engagement
+
+| RPC | Caller | Returns | Errors |
+| --- | --- | --- | --- |
+| `list_my_notifications(p_limit = 50, p_before?)` | signed in | `{id, event, booking_id, item_title, created_at, read_at, role}[]` (≤ 100) | |
+| `mark_notifications_read(p_ids?)` | signed in | integer; null marks all | |
+| `count_unread_notifications()` | signed in | integer | |
+| `submit_review(p_booking_id, p_rating, p_comment?)` | party of a completed booking | `{id, booking_id, rating, reviewer_role}` | `INVALID_VALUE`, `NOT_ALLOWED`, `INVALID_STATE`, `ALREADY_REVIEWED`, `ACCOUNT_RESTRICTED` |
+| `get_booking_reviews(p_booking_id)` | parties, admin | `{booking_id, status, can_review, mine?, theirs?}` | `NOT_ALLOWED` |
+| `get_item_reviews(p_item_id)` | signed in | `{item_id, average, count, reviews[]}` (newest 20, first names only) | |
+| `get_user_rating(p_user_id)` | signed in | `{user_id, average, count}` | |
+| `submit_report(p_item_id?, p_user_id?, p_reason)` | signed in, active | `{id, status}`; exactly one target | `INVALID_VALUE`, `REASON_REQUIRED`, `ITEM_UNAVAILABLE`, `NOT_ALLOWED`, `CANNOT_TARGET_ADMIN`, `ALREADY_REPORTED` |
+| `admin_list_reports(p_status = 'open')` | admin | report rows with reporter, target, resolver, `other_open_reports` | `NOT_ADMIN` |
+| `admin_resolve_report(p_report_id, p_outcome, p_note, p_pause_item = false)` | admin | `{id, status, item_paused}` | `NOT_ADMIN`, `INVALID_VALUE`, `NOTE_REQUIRED`, `INVALID_STATE` |
+
+Notification events: `booking_<status>`, `receipt_disagreement`, `return_issue`, `damage_report`, `handover_code_locked`, `payout_paid`, `refund_paid`, `booking_overdue`, `case_escalation_due`, `report_submitted`, `report_reviewed`, `review_received`, `reminder_return_tomorrow`, `reminder_return_today`, `reminder_pickup_today`, `reminder_pay_now`, `reminder_request_expiring`. Apps show a readable fallback for unknown events.
+
+### 5.6 Admin operations and release
+
+| RPC | Caller | Returns | Errors |
+| --- | --- | --- | --- |
+| `admin_update_setting(p_key, p_value)` | admin | `{key, previous_value, value}` | `NOT_ADMIN`, `INVALID_KEY`, `INVALID_VALUE` |
+| `admin_publish_terms(p_audience, p_body)` | admin | `{id, version, audience}`; archives the previous version | `NOT_ADMIN`, `INVALID_VALUE` |
+| `admin_record_terms_review(p_terms_id, p_note)` | admin | `{id, audience, version, reviewed}` | `NOT_ADMIN`, `NOTE_REQUIRED`, `INVALID_VALUE`, `NOT_FOUND`, `INVALID_STATE` |
+| `admin_overview()` | admin | `{counts, jobs[], scheduler (pg_cron or manual), generated_at}` | `NOT_ADMIN` |
+| `admin_analytics(p_days = 30)` | admin | `{days, from, to, totals, daily[], status_counts, by_category[], by_area[], people}`; 7 to 365 days | `NOT_ADMIN` |
+| `admin_list_audit_log(p_action?, p_limit = 100, p_before_id?)` | admin | `{entries[], actions[]}` | `NOT_ADMIN` |
+| `admin_run_jobs()` | admin | rows changed per job (-1 = failed); audited `run_jobs` | `NOT_ADMIN` |
+| `admin_release_status()` | admin | `{generated_at, checks[{key, label, level, detail}], terms[], app}`; checks `settings`, `terms_active`, `terms_reviewed`, `admins`, `buckets`, `rls`, `definer_path`, `anon_surface`, `jobs`, `code_secret`, `app_version` | `NOT_ADMIN` |
+| `get_app_status()` | anyone, also signed out | `{min_app_version, service_notice}` | |
+| `get_my_terms_acceptances(p_booking_id?)` | signed in | own acceptances with the full accepted text, item and dates | `NOT_AUTHENTICATED`, `NOT_ALLOWED` |
+
+### 5.7 Service role only
+
+`service_identity_photos_due(p_limit = 100)` and `service_mark_identity_purged(p_handover_ids)` are granted to `service_role` only and are called by the `purge-identity-photos` Edge Function. `check_evidence_paths` is an internal helper.
+
+### 5.8 Edge Functions
+
+| Function | Auth | Result |
 | --- | --- | --- |
-| `items` | Anyone: active items of active, eligible owners. Owner: own items. Admin: all. | Never includes the exact pickup address. |
-| `bookings` | Borrower, Renter of the booking, admin | Own bookings only. Phone and address come only from `get_booking_contact`. |
-| `booking_terms`, `terms_acceptances`, `terms_documents` | Parties of the booking and admin; anyone for published terms | Parties can re-read the version they accepted, including archived text. |
-| `profile_private` | Owner and admin | Never another user's. |
-| `notifications` | Recipient only (`read_at` writable) | Realtime. |
-| `ledger_entries` | Entry owner and admin | |
-| `booking_payments` | The Borrower who submitted and admin | The Renter never sees payment proof. |
-| `reports` | Reporter (insert, read own) and admin | |
+| `delete-user` | the user's own JWT | `200 {ok, warnings}` or `409 {error: CODE}` with the code from `request_account_deletion` |
+| `purge-identity-photos` | anon key plus `x-cron-secret` (GitHub secret `RETENTION_CRON_SECRET`) | `{ok, due, purged, ...}` |
 
-Admin SELECT policies (through `is_admin()`) exist for profiles, profile_private, kyc_submissions, items, bookings, booking_payments, handover_records, damage_reports, ledger_entries, app_settings, terms_documents, audit_log and reports. Admin writes go only through RPCs.
+## 6. Availability
 
-## 6. Availability rules
+- `prevent_double_booking` (GiST exclusion) blocks overlapping ranges of one item in `renter_accepted` through `returned` and `disputed`. `requested`, `declined`, `expired`, `cancelled` and `completed` do not block.
+- The first accept wins and auto-declines overlapping pending requests (`dates_taken`); a concurrent loser sees `INVALID_STATE`.
+- **Open-ended block:** while an item has an overdue `handed_over` or any `disputed` booking it is unavailable from today on (`create_booking_request` and `get_blocked_dates`).
+- Pausing blocks new requests only. Deleting is soft and refused while an accepted-or-later booking exists.
 
-- `prevent_double_booking` (GiST exclusion) is kept exactly as committed. It blocks overlapping inclusive ranges for the same item in `renter_accepted`, `awaiting_payment`, `payment_submitted`, `payment_verified`, `handed_over`, `returned` and `disputed`. `requested`, `declined`, `expired`, `cancelled` and `completed` do not block.
-- `returned` keeps blocking its original dates until the admin completes the booking. `completed` releases them.
-- Many `requested` bookings may coexist. The first accept wins; accepting one auto-declines overlapping pending requests with reason `dates_taken`, and a second accept fails with `DATES_TAKEN`.
-- **Open-ended block:** the constraint cannot say "from today onward". So `create_booking_request` and `get_blocked_dates` also treat an item as unavailable from today while it has an overdue `handed_over` booking or any `disputed` booking.
-- Pausing an item blocks new requests only. Existing accepted bookings continue.
-- Deleting an item is a soft delete (`deleted_at`). It is refused while an accepted-or-later booking exists; pending requests are auto-declined.
-- **Cancellation:** the Borrower may cancel from `requested`, `renter_accepted` and `awaiting_payment`, never from `payment_submitted`. The Renter may decline only from `requested`.
+## 7. Terms
 
-## 7. Terms acceptance
-
-- Three audiences: `general`, `borrower`, `renter`. Exactly **one published and active version per audience** (partial unique index). Publishing a new version archives the previous one. Published and archived text is immutable.
-- `create_booking_request` snapshots the three active versions into `booking_terms` (one row per audience). This is the canonical snapshot; `terms_version_ids` remains only for compatibility.
-- **Renter tick:** inside `renter_decide_booking` (accept), after tapping Accept. **Borrower tick:** inside `submit_payment_proof`, before the proof is accepted. Each tick is one checkbox covering the role terms and the general terms.
-- Each tick records an immutable `terms_acceptances` row with user, booking, terms id, accepted version, server time and app version. The server rejects the step when the flag is false or the document id is not the one snapshotted on the booking.
-- A tick is a recorded acceptance, not a certified e-signature.
-- Sapati's legal team reviews wording. `reviewed_by` and `reviewed_at` on `terms_documents` record the sign-off; terms stay labelled "Prototype terms, not legal advice" until then.
+- Three audiences, exactly one active published version each; publishing archives the previous one; published text is immutable.
+- `create_booking_request` snapshots the three versions in `booking_terms`.
+- **Renter tick** inside `renter_decide_booking` (accept); **Borrower tick** inside `submit_payment_proof`. Each writes one immutable `terms_acceptances` row with the role version, server time and app version. A false flag or a version other than the snapshot is refused.
+- The general terms are snapshotted and shown with each tick but **no separate general-terms acceptance row is written** (NOT BUILT; section 13).
+- A tick is a recorded acceptance, not a certified e-signature. Sapati legal's review is recorded with `admin_record_terms_review`; users still see "Prototype terms, not legal advice".
 
 ## 8. Handover code
 
-- Generated when the admin approves a payment. The six-digit code is **derived**: `HMAC-SHA256(secret, booking_id || nonce)` read as a decimal number modulo 1,000,000, zero-padded. The secret lives in Supabase Vault and is readable only by security-definer functions. The plaintext code is never stored.
-- `booking_handover_codes` stores the `nonce`, a `code_hash` (verifier), `attempts`, `locked_at`, `used_at` and `reset_count`.
-- `get_handover_code` is callable only by the Borrower of the booking, only in `payment_verified`, and returns the derived code. The admin has no way to read it.
-- `record_handover` recomputes and compares in constant time. A wrong code increments `attempts`; the fifth failure sets `locked_at` and returns `CODE_LOCKED`. Success sets `used_at`; a second use returns `CODE_USED`.
-- `admin_reset_handover_code` rotates the nonce, clears `attempts` and `locked_at`, increments `reset_count` and audits the action.
-- pgTAP must cover: wrong code, lock at five, reuse rejected, admin cannot read the code, non-Borrower cannot read it.
+- Issued when the admin verifies the payment. Six digits derived as `HMAC-SHA256(secret, booking_id || nonce)` mod 1,000,000; only a verifier hash is stored.
+- The secret is read only through `rental_private.handover_secret()`: Supabase Vault (`rental_handover_code_secret`) first, the private table only where Vault does not exist. Migrations `20261217010000` and `20261217020000` move it; issued codes stay valid.
+- `get_handover_code`: Borrower only. Admins have no way to read a code.
+- `record_handover` checks the evidence first, then the code in constant time. A wrong code is counted and **returned** (so the counter survives); the fifth locks the code and notifies the admins. Success marks it used.
+- `admin_reset_handover_code` rotates the nonce, clears attempts and the lock, and is audited.
 
 ## 9. Account deletion and retention
 
-- `profiles.id → auth.users ON DELETE CASCADE` is **dropped** in a follow-up migration so deleting the auth user cannot delete the profile.
-- `request_account_deletion` refuses with `ACTIVE_BOOKINGS_EXIST` or `OPEN_CASE_EXISTS`. Otherwise it **anonymises** the profile: `display_name` becomes "Deleted user"; name, phone, area, avatar, payout details and KYC paths are cleared; KYC files are removed; items are soft-deleted; `status` becomes `deleted`.
-- The `delete-user` Edge Function then deletes the auth user, using the service-role key from Edge Function secrets only.
-- Bookings, ledger entries and audit rows keep pointing at the anonymised profile id.
-- Handover ID and face photos follow the retention job (deleted a set number of days after an undisputed completion, never while a case is open). Sapati's legal team confirms the periods.
-- Admin accounts cannot self-delete.
+- `profiles` is not cascaded from `auth.users`; deleting the auth user keeps the anonymised profile so bookings, ledger and audit rows stay valid.
+- `request_account_deletion` refusals: admin, open case, a booking from `renter_accepted` to `returned`, a payout or refund due or on hold.
+- Handover ID and face photos of undisputed bookings are deleted `id_photo_retention_days` after settlement by `purge-identity-photos` (daily `retention.yml`). Disputed evidence is kept.
 
 ## 10. Storage and privacy
 
 | Bucket | Visibility | Rule |
 | --- | --- | --- |
-| `item-photos` | public read | Path `<user_id>/<file>`; images only, under 5 MB; owner writes; referenced photos cannot be overwritten or deleted. |
-| `avatars` | public read | PLANNED. Owner folder write, small images. |
-| `kyc` | private | Path `<user_id>/<file>`; owner uploads; **admin read only**. |
-| `handover` | private | Path `<uploader_id>/<booking_id>/<file>`; the Renter uploads during `payment_verified` or later; **admin read only**. Damage photos use the same bucket under a `damage/` file prefix. |
-| `payment-proof` | private | Path `<borrower_id>/<booking_id>/<file>`; the Borrower uploads while `awaiting_payment` or `payment_submitted`; readable by the uploader and admin, never the Renter. |
+| `item-photos` | public read | `<user_id>/<file>`; owner writes; referenced photos cannot be replaced or deleted |
+| `kyc` | private | `<user_id>/<file>`; owner uploads; admin reads |
+| `handover` | private | `<renter_id>/<booking_id>/<file>` (damage photos too); admin reads |
+| `payment-proof` | private | `<borrower_id>/<booking_id>/<file>`, payout screenshots `<admin_id>/payouts/<file>`; uploader and admin read; never the Renter |
 
-- All buckets accept JPEG, PNG and WebP only, 5 MiB maximum.
-- Private files are served only by short-lived signed URLs. Location metadata is stripped before upload.
-- Phone numbers and exact pickup addresses are **server-gated** until `payment_verified`, for the two parties and admins only. Hiding widgets is never enough.
-- Until `payment_verified`: the Borrower sees the item, its area and the Renter's first name; the Renter sees the Borrower's first name.
-- Secrets: the apps use only the anon key. The service-role key exists only in Edge Function secrets and the lead's password manager.
+JPEG, PNG and WebP only, under 5 MiB. Private files are served by short-lived signed URLs; the app strips location data before upload. Phone and exact address are server-gated until `payment_verified`. The apps hold only the anon key.
 
 ## 11. Error codes
 
 | Code | Meaning |
 | --- | --- |
-| `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED` | Not signed in / suspended or deleted account |
-| `NOT_ALLOWED`, `NOT_ADMIN`, `CANNOT_TARGET_ADMIN` | Not a party / not an admin / admin target forbidden |
-| `KYC_REQUIRED`, `KYC_NOT_VERIFIED` | No ID submitted / not both verified |
-| `INVALID_STATE`, `ITEM_UNAVAILABLE`, `OWN_ITEM` | Wrong status for the action / item not bookable / own item |
-| `INVALID_DATES`, `DATES_TAKEN`, `DUPLICATE_REQUEST` | Bad range / dates reserved / identical live request |
-| `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `TERMS_UNAVAILABLE` | Tick missing / not the snapshotted version / no published terms |
-| `PROOF_MISSING`, `AMOUNT_MISMATCH` | No proof file / amount differs from the snapshot |
-| `CODE_INVALID`, `CODE_LOCKED`, `CODE_USED` | Wrong, locked or already-used handover code |
-| `EVIDENCE_MISSING`, `NOTE_REQUIRED`, `REASON_REQUIRED` | Required files or text missing |
-| `OPEN_CASE_EXISTS`, `ACTIVE_BOOKINGS_EXIST` | Settlement or deletion blocked |
-| `CONTACT_LOCKED` | Reserved. Direct address or phone requests before the gate opens. |
-| `INVALID_KEY`, `INVALID_VALUE`, `INVALID_MONEY`, `SETTING_UNAVAILABLE` | Bad setting, input or money value / required setting missing |
+| `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED` | not signed in / suspended or deleted |
+| `NOT_ALLOWED`, `NOT_ADMIN`, `CANNOT_TARGET_ADMIN`, `NOT_FOUND` | not a party / not an admin / admin target / no such row |
+| `KYC_REQUIRED`, `KYC_NOT_VERIFIED` | no ID submitted / not both verified |
+| `INVALID_STATE`, `ITEM_UNAVAILABLE`, `OWN_ITEM` | wrong status / not bookable / own item |
+| `INVALID_DATES`, `DATES_TAKEN`, `DUPLICATE_REQUEST` | bad range / reserved / identical live request |
+| `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `TERMS_UNAVAILABLE` | no tick / not the snapshot / no published terms |
+| `PROOF_MISSING`, `AMOUNT_MISMATCH` | no proof file / amount differs from the snapshot |
+| `CODE_INVALID`, `CODE_LOCKED`, `CODE_USED`, `CODE_SECRET_MISSING` | handover code problems |
+| `EVIDENCE_MISSING`, `NOTE_REQUIRED`, `REASON_REQUIRED` | required files or text missing |
+| `OPEN_CASE_EXISTS`, `ACTIVE_BOOKINGS_EXIST`, `PAYOUT_PENDING` | settlement, deletion or delete-item blocked |
+| `ALREADY_REVIEWED`, `ALREADY_REPORTED` | duplicate review or open report |
+| `INVALID_KEY`, `INVALID_VALUE`, `INVALID_MONEY`, `SETTING_UNAVAILABLE` | bad setting, input or money / setting missing |
+| `CONTACT_LOCKED` | reserved, not raised |
 
-Internal integrity codes may also appear. Clients show a generic message for them and log the code: `INVALID_SNAPSHOT`, `SNAPSHOT_IMMUTABLE`, `TERMS_SNAPSHOT_INCOMPLETE`, `TERMS_IMMUTABLE`, `LEGACY_RECONCILIATION_REQUIRED`, `PAYMENT_NOT_VERIFIED`, `HANDOVER_MISSING`, `RETURN_EVIDENCE_MISSING`, `LEDGER_MISMATCH`, `LATE_RULE_NOT_APPROVED`.
+Integrity codes (generic message in the app, code logged): `INVALID_SNAPSHOT`, `SNAPSHOT_REQUIRED`, `SNAPSHOT_IMMUTABLE`, `TERMS_SNAPSHOT_INCOMPLETE`, `TERMS_IMMUTABLE`, `LEGACY_RECONCILIATION_REQUIRED`, `PAYMENT_NOT_VERIFIED`, `HANDOVER_MISSING`, `RETURN_EVIDENCE_MISSING`, `LEDGER_MISMATCH`.
+Client-side codes (Auth, Storage, network): `INVALID_CREDENTIALS`, `EMAIL_TAKEN`, `WEAK_PASSWORD`, `EMAIL_NOT_CONFIRMED`, `NETWORK`, `IMAGE_TOO_LARGE`, `UPLOAD_FAILED`, `UNKNOWN`.
+Retired (only in superseded function bodies of old migrations): `ORDER_REJECTION_NOT_APPROVED`, `DELETION_NOT_APPROVED`, `LATE_RULE_NOT_APPROVED`.
 
-`ORDER_REJECTION_NOT_APPROVED` and `DELETION_NOT_APPROVED` exist in the current SQL and are **retired** by section 12 items 2 and 9.
+## 12. Dart repositories
 
-## 12. Implementation deltas to close (Srijan unless stated)
+Every interface has a fake (`repositories/fake/`) and a Supabase implementation (`repositories/supabase/`). `RentalBackend` (`backend.dart`) is the only place that picks one: Supabase when the build has `SUPABASE_URL` and `SUPABASE_ANON_KEY`, fakes otherwise. Barrels per owner: `phase2/`, `phase3/` (`admin_ops`, `borrower_ops`, `renter_ops`), `phase4/` (`admin_ops`, `app_ops`), `phase5/release_ops.dart`.
 
-The target is this contract. These changes bring the code on `srijan/backend` into line. Each becomes a follow-up migration or test; the initial migration is never edited.
+## 13. Not built yet (agreed names only)
 
-| # | Delta | Owner |
-| --- | --- | --- |
-| 1 | Add `min_deposit_amount` to the `app_settings` whitelist, to `calculate_money`, to the booking snapshot columns and validity check, and add the rule `min_deposit_amount ≤ min_declared_value` in `admin_update_setting`. | Srijan |
-| 2 | `admin_approve_order` with `p_approve = false`: cancel the booking with the reason instead of `ORDER_REJECTION_NOT_APPROVED`. | Srijan |
-| 3 | `submit_payment_proof`: add `p_channel` and `booking_payments.channel` (`esewa`/`khalti`/`bank`). | Srijan |
-| 4 | Record the general-terms acceptance with the same tick (second `terms_acceptances` row, role-compatible). | Srijan |
-| 5 | Open-ended availability check in `create_booking_request` and the new `get_blocked_dates`; auto-decline overlapping requests on accept. | Srijan |
-| 6 | Implement `admin_verify_payment`, the handover code table and RPCs (section 8), and `record_handover`. | Srijan |
-| 7 | Implement `admin_resolve_case` (`open_dispute`, `no_deduction`, `deduct`, `escalate`) and `damage_reports.escalated_at`. | Srijan |
-| 8 | Implement `cancel_booking`, `get_booking_contact`, `get_active_terms`, `admin_mark_ledger_paid`, `get_public_settings`. | Srijan |
-| 9 | Drop the `profiles` → `auth.users` cascade and implement `request_account_deletion`. | Srijan |
-| 10 | Scheduled jobs: expire requests, flag overdue, `handed_over → disputed` after grace, retention. | Srijan |
-| 11 | Add `items.deleted_at`, `profiles.avatar_path`, `profile_private.full_name`, `terms_documents.reviewed_by` and `reviewed_at`, and the `avatars` bucket. | Srijan |
-| 12 | Add `idempotency_keys` and the optional key arguments (Phase 2). | Srijan |
-| 13 | Test error delivery through a real PostgREST client and confirm the message-equals-code convention. | Srijan + Smaran |
-| 14 | Models and repository interfaces for Booking, Item, Profile, Ledger and Terms matching sections 2 to 5; `money.dart` and `money_cases.json` matching 1 and 3.4. | Smaran |
-| 15 | Admin gate, ID queue, settings and terms screens built on the repository interfaces, with a "Minimum security deposit (NPR)" field. | Mohan |
-
-## 13. Deferred (not part of the freeze)
-
-- **Late-return policy:** late-day calculation, grace interaction, fee cap and where the fee goes. Proposed only: `late_days x agreed_daily_rate x late_fee_multiplier`, rounded half up, capped at the deposit, deducted from the deposit and paid entirely to the Renter. Needs supervisor approval. Until then `settle_booking` rejects late returns. Add the cases to the fixtures when approved (contract change, v1.1).
-- **Reviews:** rating scale, public visibility and the write contract.
-- **Notifications beyond booking events**, reminders and push.
-- **Real payment gateway, escrow, insurance, automated KYC**, in-app chat, Nepali language, iOS release (future work in the report).
-
-## 15. Phase 5 additions (v2.0, Build 0.8)
-
-| RPC | Caller | Arguments | Returns | Errors |
-| --- | --- | --- | --- | --- |
-| `get_app_status` | anyone, also signed out | none | `{min_app_version, service_notice}`, each text or null | none |
-| `get_my_terms_acceptances` | signed in | `p_booking_id uuid?` | array, newest first, of `{acceptance_id, booking_id, item_title, start_date, end_date, role, accepted_at, app_version, terms: {id, audience, title, version, content, status, created_at, published_at, archived}}`; only the caller's own rows | `NOT_AUTHENTICATED`, `NOT_ALLOWED` (not a party of `p_booking_id`) |
-| `admin_record_terms_review` | admin | `p_terms_id uuid`, `p_note text` (1 to 500) | `{id, audience, version, reviewed}` | `NOT_ADMIN`, `NOTE_REQUIRED`, `INVALID_VALUE`, `NOT_FOUND`, `INVALID_STATE` (not the active published version) |
-| `admin_release_status` | admin | none | `{generated_at, checks: [{key, label, level ok/warn/fail, detail}], terms: [{id, audience, version, published_at, reviewed_at, review_note, reviewed_by_name}], app: get_app_status()}`; check keys `settings`, `terms_active`, `terms_reviewed`, `admins`, `buckets`, `rls`, `definer_path`, `anon_surface`, `jobs`, `code_secret`, `app_version` | `NOT_ADMIN` |
-
-- New setting keys (through `admin_update_setting`, validated by the `validate_setting` trigger): `min_app_version`
-  (JSON string `"1.2.3"`), `service_notice` (JSON string, at most 280 characters, trimmed; `""` = none). Both are read
-  publicly only through `get_app_status`; `get_public_settings` is unchanged.
-- New columns: `terms_documents.reviewed_by`, `reviewed_at`, `review_note` (both or neither of the first two).
-- Section 8 update: the secret is read only through `rental_private.handover_secret()` (Vault first, the private table
-  where Vault does not exist); codes issued before the move stay valid.
-- Dart: `AppStatusRepository`, `TermsHistoryRepository`, `AdminReleaseRepository` (`packages/rental_data/lib/repositories/release_repositories.dart`) with fakes and Supabase implementations; `RentalBackend.appStatus()`, `termsHistory()`, `adminRelease()`. No frozen model changed.
-
-## 14. Ownership, approval and change log
-
-| Owner | Responsibility under this contract |
+| Item | Note |
 | --- | --- |
-| **Srijan** | Section 12 items 1 to 13 on `srijan/backend`; pgTAP and security tests; `docs/data-model.md`, `docs/security.md`, `docs/state-machine.md`. |
-| **Smaran** | Models, repository interfaces, `money.dart`, `shared/fixtures/money_cases.json`; Borrower features on fakes until RPCs are merged; do not call PLANNED RPCs as live. |
-| **Mohan** | Auth, profile and ID gate, admin panel; CODEOWNERS and merge gates; freeze process. |
+| `p_idempotency_key` on `submit_payment_proof` | a retry now returns `INVALID_STATE` |
+| General-terms acceptance row | second `terms_acceptances` row per tick |
+| `avatars` bucket, `profiles.avatar_path`, `profile_private.full_name` | profile photos and a separate legal name |
+| Hide a single review (admin) | moderation |
+| Push notifications | in-app only today |
+| Payment gateway, automatic payouts, escrow, insurance, automated KYC | `docs/release/limitations-and-future-work.md` |
 
-### Freeze approval
-
-- [ ] Mohan approves
-- [ ] Smaran approves
-- [ ] Srijan approves
-- [ ] Tag `api-contract-v1.0` created after merge
-
-### Change log
+## 14. Change log
 
 | Version | Date | Change | Approval |
 | --- | --- | --- | --- |
-| v0.1 | 2026-11-24 | Smaran's draft | Draft |
-| v0.2 | 2026-11-24 | Reconciled with the plan and the committed SQL (Srijan) | Reviewed |
-| v0.3 | 2026-11-24 | Financial rules approved: 20% deposit, 10% commission, 1.5x multiplier, basis points in Dart, half-up whole-NPR rounding | Mohan |
-| **v1.0** | 2026-11-26 | Frozen. Adds minimum deposit, ID gate, payment channel, handover code design, availability, deletion and retention, terms, supplemental RPCs, error transport, implementation deltas; deferred late-fee policy. | Pending the three approvals above |
-| v1.1 to v1.4 | 2026-11-27 to 2026-12-03 | Phase 1 to 4 proposals (`docs/proposals/`): listings and public settings, request to payment, handover to settlement, automation, notifications, reviews, reports, deletion, retention, late fee | Merged with each phase's PR |
-| **v2.0** | 2026-12-04 | Release: every item implemented; proposals merged; section 15 (app status, accepted terms, terms review, release checks); Vault for the code secret; generated `docs/rpc-reference.md` | Mohan; Smaran and Srijan approve the Build 0.8 PR |
+| v0.1 to v0.3 | 24 Nov 2026 | Drafts; financial rules approved (20% deposit, 10% commission, 1.5x, basis points, half-up rounding) | Mohan |
+| v1.0 | 26 Nov 2026 | Frozen: minimum deposit, ID gate, channels, handover code design, availability, deletion, terms | All three |
+| v1.1 | 27 Nov 2026 | Phase 1: `delete_item`, `public_items`, `get_public_settings`, `min_deposit_amount`, client codes | With the Build 0.4 PRs |
+| v1.2 | 30 Nov 2026 | Phase 2: channel, idempotent request, order decline, handover code, contact gate, reads | With the Build 0.5 PRs |
+| v1.3 | 3 Dec 2026 | Phase 3: returned code result, case resolution, payout marking, case and earnings reads | With the Build 0.6 PRs |
+| v1.4 | 3 Dec 2026 | Phase 4: jobs, notifications, reviews, reports, favourites, admin reads, deletion, retention, approved late fee | With the Build 0.7 PR |
+| v2.0 | 4 Dec 2026 | Release: app status, accepted terms, terms review, release checks, Vault | With the Build 0.8 PR |
+| **v2.1** | 5 Dec 2026 | Documentation consolidation: one contract with the proposals merged, the generated reference as Appendix A, accurate NOT BUILT list, Vault fix migration noted. No behaviour change. | Build 0.9 PR (all three) |
+
+## Appendix A. Generated function reference
+
+<!-- BEGIN GENERATED RPC REFERENCE -->
+Generated by `tools/sql_standalone/rpc_reference.py` from the 34 migrations in `supabase/migrations/`.
+Do not edit this block by hand: rerun the tool after a migration. Trigger functions and the `btree_gist` extension
+functions are left out. "Executable by" is the EXECUTE privilege; every function also checks the caller itself.
+
+### A.1 Callable by the apps (61)
+
+| Function | Arguments | Returns | Security definer | Executable by |
+| --- | --- | --- | --- | --- |
+| `admin_analytics` | `p_days integer` | `jsonb` | yes | authenticated, service_role |
+| `admin_approve_order` | `p_booking_id uuid, p_approve boolean, p_reason text` | `jsonb` | yes | authenticated, service_role |
+| `admin_get_case` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_audit_log` | `p_action text, p_limit integer, p_before_id bigint` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_bookings` | `p_statuses text[]` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_cases` | `p_queue text` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_ledger` | `p_status text` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_reports` | `p_status text` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_users` | `p_search text` | `jsonb` | yes | authenticated, service_role |
+| `admin_mark_ledger_paid` | `p_ledger_entry_id uuid, p_reference text, p_proof_path text` | `jsonb` | yes | authenticated, service_role |
+| `admin_overview` | `-` | `jsonb` | yes | authenticated, service_role |
+| `admin_publish_terms` | `p_audience text, p_body text` | `jsonb` | yes | authenticated, service_role |
+| `admin_record_terms_review` | `p_terms_id uuid, p_note text` | `jsonb` | yes | authenticated, service_role |
+| `admin_release_status` | `-` | `jsonb` | yes | authenticated, service_role |
+| `admin_reset_handover_code` | `p_booking_id uuid, p_reason text` | `jsonb` | yes | authenticated, service_role |
+| `admin_resolve_case` | `p_booking_id uuid, p_decision text, p_deduction_amount integer, p_note text` | `jsonb` | yes | authenticated, service_role |
+| `admin_resolve_report` | `p_report_id uuid, p_outcome text, p_note text, p_pause_item boolean` | `jsonb` | yes | authenticated, service_role |
+| `admin_review_kyc` | `p_user_id uuid, p_decision text, p_reason text` | `jsonb` | yes | authenticated, service_role |
+| `admin_run_jobs` | `-` | `jsonb` | yes | authenticated, service_role |
+| `admin_set_user_status` | `p_user_id uuid, p_status text, p_reason text` | `jsonb` | yes | authenticated, service_role |
+| `admin_update_setting` | `p_key text, p_value jsonb` | `jsonb` | yes | authenticated, service_role |
+| `admin_verify_payment` | `p_booking_id uuid, p_approve boolean, p_amount_received integer, p_reason text` | `jsonb` | yes | authenticated, service_role |
+| `can_rent` | `-` | `boolean` | yes | authenticated, service_role |
+| `cancel_booking` | `p_booking_id uuid, p_reason text` | `jsonb` | yes | authenticated, service_role |
+| `confirm_receipt` | `p_booking_id uuid, p_ok boolean, p_note text` | `jsonb` | yes | authenticated, service_role |
+| `count_unread_notifications` | `-` | `integer` | yes | authenticated, service_role |
+| `create_booking_request` | `p_item_id uuid, p_start_date date, p_end_date date, p_idempotency_key uuid` | `jsonb` | yes | authenticated, service_role |
+| `delete_item` | `p_item_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `get_active_terms` | `p_audience text` | `jsonb` | yes | authenticated, service_role |
+| `get_app_status` | `-` | `jsonb` | yes | anon, authenticated, service_role |
+| `get_blocked_dates` | `p_item_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `get_booking_contact` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `get_booking_reviews` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `get_booking_settlement` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `get_handover_check` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `get_handover_code` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `get_item_reviews` | `p_item_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `get_late_fee_preview` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `get_my_kyc_status` | `-` | `jsonb` | yes | authenticated, service_role |
+| `get_my_terms_acceptances` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `get_public_settings` | `-` | `jsonb` | yes | authenticated, service_role |
+| `get_user_rating` | `p_user_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `is_active_user` | `-` | `boolean` | yes | authenticated, service_role |
+| `is_admin` | `-` | `boolean` | yes | authenticated, service_role |
+| `item_is_public` | `p_item_id uuid` | `boolean` | yes | anon, authenticated, service_role |
+| `item_photo_is_referenced` | `p_path text` | `boolean` | yes | authenticated, service_role |
+| `list_my_earnings` | `-` | `jsonb` | yes | authenticated, service_role |
+| `list_my_notifications` | `p_limit integer, p_before timestamp with time zone` | `jsonb` | yes | authenticated, service_role |
+| `list_renter_inbox` | `-` | `jsonb` | yes | authenticated, service_role |
+| `mark_notifications_read` | `p_ids uuid[]` | `integer` | yes | authenticated, service_role |
+| `record_handover` | `p_booking_id uuid, p_code text, p_item_photo_paths text[], p_checklist jsonb, p_borrower_face_path text, p_borrower_id_photo_path text` | `jsonb` | yes | authenticated, service_role |
+| `record_return` | `p_booking_id uuid, p_return_photo_paths text[], p_no_issues boolean, p_note text` | `jsonb` | yes | authenticated, service_role |
+| `renter_decide_booking` | `p_booking_id uuid, p_accept boolean, p_terms_accepted boolean, p_terms_id uuid, p_reason text, p_app_version text` | `jsonb` | yes | authenticated, service_role |
+| `report_damage` | `p_booking_id uuid, p_description text, p_photo_paths text[], p_claimed_amount integer` | `jsonb` | yes | authenticated, service_role |
+| `request_account_deletion` | `-` | `jsonb` | yes | authenticated, service_role |
+| `settle_booking` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `submit_kyc` | `p_id_path text, p_face_path text` | `jsonb` | yes | authenticated, service_role |
+| `submit_payment_proof` | `p_booking_id uuid, p_terms_accepted boolean, p_terms_id uuid, p_proof_path text, p_reference text, p_channel text, p_app_version text` | `jsonb` | yes | authenticated, service_role |
+| `submit_report` | `p_item_id uuid, p_user_id uuid, p_reason text` | `jsonb` | yes | authenticated, service_role |
+| `submit_review` | `p_booking_id uuid, p_rating integer, p_comment text` | `jsonb` | yes | authenticated, service_role |
+| `toggle_favourite` | `p_item_id uuid` | `jsonb` | yes | authenticated, service_role |
+
+### A.2 Not callable by the apps (3)
+
+Service-role functions (called by the Edge Functions with the service key) and owner-only helpers.
+
+| Function | Arguments | Returns | Security definer | Executable by |
+| --- | --- | --- | --- | --- |
+| `check_evidence_paths` | `p_booking_id uuid, p_paths text[]` | `void` | yes | service_role |
+| `service_identity_photos_due` | `p_limit integer` | `jsonb` | yes | service_role |
+| `service_mark_identity_purged` | `p_handover_ids uuid[]` | `integer` | yes | service_role |
+<!-- END GENERATED RPC REFERENCE -->

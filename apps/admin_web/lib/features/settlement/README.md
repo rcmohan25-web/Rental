@@ -11,14 +11,13 @@ Layout
 
 Rules shown to the admin
 - "Payouts and refunds are recorded here, but paid outside the app by an admin."
-- Late returns and returns with an issue never appear in Ready: the server refuses them (`LATE_RULE_NOT_APPROVED`, `OPEN_CASE_EXISTS`); they are decided in Disputes.
+- A late return with no other issue appears in Ready and is settled with the approved late fee (taken from the refund, added to the Renter earning). Returns with an issue, a concern or a damage report never appear in Ready (`OPEN_CASE_EXISTS`); they are decided in Disputes.
 - A 0 NPR row (whole deposit deducted) is already marked paid with reference NOTHING_DUE.
-- Payout proof upload: the RPC accepts it; the screen records the reference only (Phase 4 adds the upload).
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,
 handle loading, empty and error states, edit only this folder (open an issue for anything else).
 
-## Build 0.7
-**Record payout** now opens a dialog with the transfer reference (required) and an optional screenshot of the transfer
+## Payout screenshot
+**Record payout** opens a dialog with the transfer reference (required) and an optional screenshot of the transfer
 (`payout_proof_picker.dart`, browser file picker, JPEG, PNG or WebP up to 5 MB). The file goes to the private
 `payment-proof/<admin>/payouts/` folder and its path is stored on the ledger row.

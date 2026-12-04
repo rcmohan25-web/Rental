@@ -12,7 +12,8 @@ cd apps\mobile && flutter test               # auth, profile, listings, Explore,
 cd apps\admin_web && flutter test            # admin guard, ID queue, orders, payments, settings values, cases, ledger, users
 flutter analyze
 dart format --output=none --set-exit-if-changed apps packages
-python -B supabase\tests\run_local_regression.py fresh   # SQL, Srijan (Docker + local Supabase)
+python -B supabase\tests\run_local_regression.py fresh   # SQL on the Supabase Docker stack (Srijan)
+python3 -B tools/sql_standalone/run_standalone.py --seed  # SQL on plain PostgreSQL, no Docker (725 assertions)
 ```
 
 ## Test inventory
@@ -38,24 +39,10 @@ python -B supabase\tests\run_local_regression.py fresh   # SQL, Srijan (Docker +
 | **Admin cases, ledger, users** (Build 0.6) | `apps/admin_web/test/cases_ledger_users_test.dart` | The damage case shows ID and face photos and the Borrower concern and opens a dispute with a note; settling a smooth return makes earning and refund due; recording a payout needs a reference; suspending a user needs a reason. |
 | **Phase 3 SQL** (Build 0.6, Srijan) | `supabase/tests/phase3_regression.test.sql` | 129 assertions: handover evidence before code, wrong code counted and kept, lock at five, admin reset, single-use code, receipt, return (note for an issue), damage, settle and idempotent re-settle, dispute, escalation after the legal period, deduction limits, claim above the deposit, late return, overdue job, non-return, payout marking, read RPCs, privileges, audit. |
 
-## Test log
+## Where results are recorded
 
-| Date | Who | What | Result |
-| --- | --- | --- | --- |
-| 2026-11-25 | Smaran | Money logic and fixtures on the Dart SDK outside Flutter (15 cases, v0.3 rules) | 0 failures |
-| 2026-11-26 | Smaran | `flutter test` in `apps/mobile` on Flutter 3.47.3: 5 passed, 3 failed (small test screen, fixed with a tall test surface) | fix to be re-run |
-| 2026-11-27 | Build 0.4 author (Claude) | Money rules with minimum deposit through `money.dart` on the plain Dart SDK (34 checks) and through SQL `calculate_money` on PostgreSQL 16 | 0 failures, 0 mismatches |
-| 2026-11-28 | Smaran | `flutter analyze` after merging Mohan's phase 1 PR | No issues found |
-| 2026-11-30 | Build 0.5 author (Claude) | Phase 2 migrations and `phase2_regression.test.sql` on PostgreSQL 16 with pgTAP against a **reduced stub** of the earlier schema | 74 of 74 pass; the older suites and the real Phase 0 to 1 chain were **not** run |
-| 2026-11-30 | Build 0.5 author (Claude) | Dart of the three zips | **not compiled, not formatted**: no Flutter or Dart SDK in that environment |
-| | Smaran | `dart format .`, `flutter analyze`, `flutter test` after applying Build 0.5 | **to do** |
-| | Srijan | `python -B supabase/tests/run_local_regression.py fresh` after the patch script (expect 101 + 85 + 40 + 74) | **to do** |
-| | All | Phase 2 gate on two phones and Chrome (live) | **to do** |
-| 2026-12-03 | Build 0.6 author (Claude) | All 28 migrations from scratch on PostgreSQL 16.15 + pgTAP 1.3 with a local stand-in for the Supabase auth, storage and extensions schemas; every suite through `check_tap()` | 423 assertions (101 + 79 + 40 + 74 + 129), 0 failures (`docs/evidence/build-0.6-sql-run.md`) |
-| 2026-12-03 | Build 0.6 author (Claude) | Dart of the three zips: syntax parse of every changed file (tree-sitter) | 0 syntax errors; **not compiled, analyzed, formatted or run** (no Flutter SDK in that environment) |
-| | Smaran | `dart format .`, `dart fix --apply`, `flutter analyze`, `flutter test` after applying Build 0.6 | **to do** |
-| | Srijan | `python -B supabase/tests/run_local_regression.py fresh` (expect 101 + 85 + 40 + 74 + 129) | **to do** |
-| | All | Phase 3 gate: full lifecycle with one damage case (live, two phones and Chrome) | **to do** |
+- Dated test runs: each member's `docs/team/<member>/EVIDENCE.md` (the old log of this file moved there in Build 0.9).
+- Release manual matrix and automated summary: `docs/release/test-log.md`.
 
 ## Manual checklist, Explore and Item details (fake data, then live)
 
@@ -129,7 +116,7 @@ Live mode (two phones and Chrome, keys set, seed and demo seed loaded):
 | --- | --- | --- |
 | Release SQL | `supabase/tests/phase5_release.test.sql` (69) | Privileges of the new functions; the handover secret from the table, from a stand-in Vault (same codes and verifiers), Vault winning, Vault alone, none (`CODE_SECRET_MISSING`); `min_app_version` and `service_notice` validation, audit and `get_app_status` (anon); "My accepted terms" for each party, filter, outsider and signed-out refusals, archived text kept after a new version; legal review rules and audit; the go-live checklist and that each check detects a planted fault |
 | Security | `supabase/tests/security_regression.test.sql` (74) | The plan's whole section 14 security list, run as the real `anon` and `authenticated` roles (see `docs/security.md`, "Security test suite") |
-| Standalone SQL runner | `tools/sql_standalone/run_standalone.py` | All 33 migrations from scratch and all 8 suites on plain PostgreSQL: 725 assertions |
+| Standalone SQL runner | `tools/sql_standalone/run_standalone.py` | All 34 migrations from scratch and all 8 suites on plain PostgreSQL: 725 assertions |
 | Release data layer | `packages/rental_data/test/phase5_release_test.dart` | Version comparison, `needsUpdate`, JSON of the three new RPCs, fake release rules, terms history per role, the shared fake status |
 | Whole lifecycle | `packages/rental_data/test/release_lifecycle_test.dart` | Request to payout on one store through the repository calls of the three apps: both ticks, approval, wrong amount refused, code, handover evidence, receipt, return, settlement with two ledger lines, payouts recorded, both ratings, accepted terms, notifications |
 | Mobile | `apps/mobile/test/phase5_mobile_test.dart` | Update bar for an old build, notice bar, a failing status call shows nothing; accepted terms list and empty state; `pdfSafe`; the PDF starts with `%PDF-`; About |

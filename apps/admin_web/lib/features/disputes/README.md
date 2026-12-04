@@ -15,7 +15,7 @@ Rules shown to the admin
 - Every decision needs a note; it is audited and only admins see it.
 - Deductions come only from the deposit; anything above it is recorded as a claim to recover offline (`HonestyTexts.claimsRecorded`).
 - "Legal action is an offline process. The app records evidence, deadlines and the case status. It files nothing and enforces nothing." (`HonestyTexts.legalOffline`).
-- The late-fee rule is not approved: for a late return the admin chooses no deduction or an amount.
+- A late return without other issues is settled in Settlement with the approved late fee; here the admin decides only late returns that also have damage, a concern or an overdue case.
 - Evidence photos are private (admin-only bucket) and load through signed URLs that expire: reload the case if a photo stops loading.
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,

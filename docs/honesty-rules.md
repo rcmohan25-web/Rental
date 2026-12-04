@@ -10,3 +10,7 @@
 8. The identity-misuse clause is a template. Name no specific law or penalty until Sapati's legal team confirms it.
 
 Ready-made strings: `packages/rental_core/lib/constants/honesty_texts.dart`.
+
+Build 0.8: the About screen (Profile > About Rental) lists rules 1 to 6 in the app; the accepted-terms PDF carries
+"Prototype terms, not legal advice" and "Ticking this box records your acceptance. It is not a certified electronic
+signature." on its first page. Recording a legal review in the admin panel does not remove the prototype label.

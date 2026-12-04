@@ -165,6 +165,21 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/notifications'),
               ),
+              // Build 0.8.
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.description_outlined),
+                title: const Text('Terms you accepted'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/profile/terms'),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.info_outline),
+                title: const Text('About ${AppConstants.appName}'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/profile/about'),
+              ),
             ],
           ),
         ),

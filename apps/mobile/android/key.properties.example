@@ -1,0 +1,7 @@
+# Copy to android/key.properties (git-ignored) on the machine that builds the release APK.
+# storeFile is relative to android/app/. Never commit the real file or the .jks keystore.
+# See docs/release/release-runbook.md, "Create the upload key".
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=rental-upload
+storeFile=rental-upload.jks

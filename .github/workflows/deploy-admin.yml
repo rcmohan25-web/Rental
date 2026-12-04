@@ -1,11 +1,21 @@
-# Manual deploy of the admin web to Cloudflare Pages.
+# Deploy of the admin web to Cloudflare Pages (project rental-admin).
 # Needs repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID,
-# SUPABASE_URL, SUPABASE_ANON_KEY. After the first successful run you can
-# add `push: branches: [main]` under `on:` to deploy automatically.
+# SUPABASE_URL, SUPABASE_ANON_KEY (the DEMO project; anon key only).
+# Build 0.8: runs by hand and on every release tag; Flutter is pinned like CI; the build carries the
+# version; web/_headers (security headers, no caching of index.html) is deployed with it.
 name: Deploy admin web
 
 on:
   workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+env:
+  FLUTTER_VERSION: "3.47.3"
+
+concurrency:
+  group: deploy-admin
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -16,22 +26,26 @@ jobs:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
       - run: flutter pub get
       - name: Build web
         working-directory: apps/admin_web
         run: |
+          version=$(grep -E '^version:' pubspec.yaml | awk '{print $2}')
           flutter build web --release \
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
-            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+            --dart-define=APP_VERSION=$version
+          test -f build/web/_headers || { echo "::error::web/_headers missing from the build"; exit 1; }
       - name: Deploy to Cloudflare Pages
         if: env.CF_TOKEN != ''
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy apps/admin_web/build/web --project-name=rental-admin
+          command: pages deploy apps/admin_web/build/web --project-name=rental-admin --branch=main
       - name: Missing token
         if: env.CF_TOKEN == ''
         run: echo "CLOUDFLARE_API_TOKEN secret not set, built only."

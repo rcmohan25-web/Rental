@@ -3,6 +3,36 @@
 **Owners: Srijan (final), reviewed by all.** Every transition is an RPC or a scheduled job that checks caller role and current status; the app never writes status directly.
 The contract (`docs/api-contract.md`) is the source of truth. If this file and the contract differ, the contract wins.
 
+## Diagram (Build 0.8)
+
+```mermaid
+stateDiagram-v2
+    [*] --> requested: create_booking_request (Borrower, ID submitted, snapshot)
+    requested --> declined: Renter declines, or overlap auto-decline
+    requested --> expired: job, request_expiry_hours
+    requested --> cancelled: Borrower
+    requested --> renter_accepted: Renter accepts + renter terms tick
+    renter_accepted --> awaiting_payment: auto-approval or admin (both IDs verified)
+    renter_accepted --> cancelled: admin declines, or Borrower
+    awaiting_payment --> cancelled: Borrower
+    awaiting_payment --> payment_submitted: proof + borrower terms tick
+    payment_submitted --> awaiting_payment: admin rejects (reason)
+    payment_submitted --> payment_verified: admin verifies exact amount (code, contacts unlock)
+    payment_verified --> handed_over: Renter, evidence + correct code
+    handed_over --> returned: Renter records the return
+    handed_over --> disputed: job, overdue after grace (or admin)
+    returned --> completed: settle_booking (late fee if late)
+    returned --> disputed: admin opens a dispute
+    disputed --> completed: admin decides (no deduction or deduct)
+    declined --> [*]
+    expired --> [*]
+    cancelled --> [*]
+    completed --> [*]
+```
+
+`confirm_receipt` and `report_damage` keep the status (they add records the admin sees); escalation is a timestamp on
+the case, not a state.
+
 | # | From | Trigger | To | Caller and guards |
 | --- | --- | --- | --- | --- |
 | 1 | new | `create_booking_request` | requested | Borrower; ID submitted; item active; dates free; rates and terms snapshotted |

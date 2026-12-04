@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 
+import '../../../shared/auth_header.dart';
 import '../application/auth_error_messages.dart';
 import '../application/auth_providers.dart';
 
@@ -58,6 +59,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
+            // Build 0.8: brand header.
+            const AuthHeader(),
+            const SizedBox(height: 20),
             Form(
               key: _formKey,
               child: Column(

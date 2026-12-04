@@ -15,6 +15,7 @@ import 'phase3/borrower_ops.dart';
 import 'phase3/renter_ops.dart';
 import 'phase4/admin_ops.dart';
 import 'phase4/app_ops.dart';
+import 'phase5/release_ops.dart';
 import 'profile_repository.dart';
 import 'settings_repository.dart';
 import 'supabase/supabase_repositories.dart';
@@ -28,6 +29,7 @@ import 'supabase/supabase_repositories.dart';
 /// Build 0.6: every Phase 3 factory is wired to Supabase when live (Srijan's zip), fakes otherwise.
 /// Build 0.7 (Mohan): the Phase 4 factories (notifications, reviews, reports, favourites, account,
 /// admin overview, analytics, audit log, reports) are wired the same way.
+/// Build 0.8 (Mohan): the Phase 5 factories (app status, accepted terms, admin release checks).
 abstract final class RentalBackend {
   static const Duration _fakeLatency = Duration(milliseconds: 300);
   static final FakeIdentityStore _identity = FakeIdentityStore();
@@ -56,6 +58,12 @@ abstract final class RentalBackend {
       FakeFavouriteRepository();
   static final FakeAdminReportRepository _fakeAdminReports =
       FakeAdminReportRepository(latency: _fakeLatency);
+
+  // Phase 5: one app status shared by the admin fake (writes) and the apps (reads).
+  static final FakeAppStatusRepository _fakeAppStatus =
+      FakeAppStatusRepository();
+  static final FakeAdminReleaseRepository _fakeAdminRelease =
+      FakeAdminReleaseRepository(appStatus: _fakeAppStatus);
 
   static SupabaseClient? _client;
 
@@ -295,5 +303,30 @@ abstract final class RentalBackend {
     return client == null
         ? _fakeAdminReports
         : SupabaseAdminReportRepository(client);
+  }
+
+  // ---------------------------------------------------------------- Phase 5
+  static AppStatusRepository appStatus() {
+    final client = _client;
+    return client == null
+        ? _fakeAppStatus
+        : SupabaseAppStatusRepository(client);
+  }
+
+  static TermsHistoryRepository termsHistory() {
+    final client = _client;
+    return client == null
+        ? FakeTermsHistoryRepository(
+            store: _bookingStore,
+            latency: _fakeLatency,
+          )
+        : SupabaseTermsHistoryRepository(client);
+  }
+
+  static AdminReleaseRepository adminRelease() {
+    final client = _client;
+    return client == null
+        ? _fakeAdminRelease
+        : SupabaseAdminReleaseRepository(client);
   }
 }

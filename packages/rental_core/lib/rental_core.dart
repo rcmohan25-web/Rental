@@ -18,5 +18,6 @@ export 'widgets/item_card.dart';
 export 'widgets/loading_view.dart';
 export 'widgets/placeholder_view.dart';
 export 'widgets/primary_button.dart';
+export 'widgets/rental_mark.dart';
 export 'widgets/status_chip.dart';
 export 'widgets/terms_checkbox.dart';

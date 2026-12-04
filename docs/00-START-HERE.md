@@ -1,4 +1,10 @@
-# Start here (Phase 0)
+# Start here
+
+> **Release (Build 0.8, December 2026):** the project is at Phase 5. For the release, the demo and the report start
+> with `docs/release/README.md`; for how the system works start with `docs/architecture.md`. The Phase 0 notes below
+> are kept for history.
+
+## Phase 0 (history)
 
 Phase 0 is finished when the **repository, the contract and the first migration are merged**, CI is green and every folder exists.
 Rules decided with the supervisor are in `docs/business-rules.md`. Read it before you code.

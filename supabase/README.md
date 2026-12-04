@@ -1,6 +1,6 @@
 # supabase/
 
-**Owner: Srijan.** Phases 3 and 4 (Builds 0.6 backend and 0.7) were written by Mohan, who took over this role with access to
+**Owner: Srijan.** Phases 3 to 5 (Builds 0.6 backend, 0.7 and 0.8) were written by Mohan, who took over this role with access to
 Srijan's Supabase project; the single-writer rule for migrations still holds (one person per build).
 
 ```
@@ -11,12 +11,27 @@ supabase/
                             then removes the KYC files and the auth user with the service role)
   functions/purge-identity-photos/  Edge Function: retention of handover ID and face photos (daily, GitHub Action)
   functions/_shared/        helpers shared by the functions
-  seed/                     seed.sql (dev) and demo_seed.sql (demo project)
+  seed/                     seed.sql (dev), demo_seed.sql (demo accounts and listings),
+                            demo_scenario.sql (Build 0.8: six bookings, one per stage, for the demo)
   tests/                    pgTAP: state machine, RLS, money, overlap, settlement, Phase 4 (jobs, notifications,
-                            reviews, reports, favourites, admin reads, deletion, retention)
+                            reviews, reports, favourites, admin reads, deletion, retention), Phase 5
+                            (phase5_release: Vault, app status, accepted terms, terms review, release checks) and
+                            security_regression (the plan's whole security list as real client roles)
   PHASE4_STATUS.md          what Build 0.7 adds to the database and how the jobs run
+  PHASE5_STATUS.md          what Build 0.8 adds (release)
 ```
 
 Others ask for changes with a GitHub issue labelled `backend-request`.
 Secrets: the service-role key exists only in Edge Function secrets and Mohan's password manager.
 See `docs/setup/supabase-setup-srijan.md`.
+
+## Checking the SQL
+
+| Where | Command | Expected (Build 0.8) |
+| --- | --- | --- |
+| Supabase Docker stack (reference, real pgTAP) | `python -B supabase/tests/run_local_regression.py fresh` | 101, 85, 40, 74, 129, 153, 69, 74 |
+| Plain PostgreSQL, no Docker | `python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed` | 725 assertions, 0 failures |
+| CI | `.github/workflows/db-ci.yml` runs both on every PR that touches `supabase/` | green |
+
+The full function list with arguments and grants: `docs/rpc-reference.md` (regenerate with
+`tools/sql_standalone/rpc_reference.py` after a migration).

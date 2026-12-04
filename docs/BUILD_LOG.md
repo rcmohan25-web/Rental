@@ -109,3 +109,57 @@ decisions: late-fee policy, retention period (Sapati legal), Vault for the hando
 - Test fixes from the first run: admin `widget_test` (card below the test surface), `phase4_admin_test` and `phase4_mobile_test`
   (awaited fakes inside `testWidgets` hung; now `tester.runAsync`).
 - SQL here: 32 migrations, 582 assertions, 0 failures. Dart parses; not compiled here.
+
+## Build 0.8, Phase 5: release, version 1.0.0 (one zip, Mohan)
+Mohan implemented the whole phase from his own machine, including the parts of the plan for Smaran (integration test,
+test log, accessibility rows) and Srijan (migration, security tests, seed, contract and data docs). **No Smaran or
+Srijan zip this build**: they review the PR as CODEOWNERS and do the team checks in `docs/builds/build-0.8-mohan.md`.
+
+- **Database** (migration `20261217010000_phase5_release.sql`, `supabase/PHASE5_STATUS.md`): handover code secret moved
+  into Supabase Vault (same secret, issued codes stay valid; plain table only where Vault does not exist); settings
+  `min_app_version` and `service_notice` with `get_app_status()` (the only new anon function); `get_my_terms_acceptances`;
+  legal review of terms (`reviewed_*` columns, `admin_record_terms_review`); `admin_release_status` (go-live checklist).
+- **Tests:** `phase5_release.test.sql` (69), `security_regression.test.sql` (74: the plan's whole security list as real
+  client roles); `tools/sql_standalone/` runs every migration and suite on plain PostgreSQL (725 assertions) and is a
+  new fast job in `db-ci.yml`; `rental_data/test/phase5_release_test.dart`, `release_lifecycle_test.dart` (request to
+  payout on fakes), `mobile/test/phase5_mobile_test.dart`, `admin_web/test/phase5_admin_test.dart`,
+  `mobile/integration_test/app_smoke_test.dart` (on a device).
+- **Mobile:** Terms you accepted (list, full text, Share as PDF, Print), About Rental, update-required and service
+  notice bars on the tabs, "Terms you accepted" on the Borrower booking, version 1.0.0+1, brand icon and splash,
+  release signing from `android/key.properties`. New packages `pdf`, `printing`; dev `integration_test`.
+- **Admin web:** Release checks (go-live checklist, record the legal review, minimum version and notice), version in the
+  side navigation, brand icons, `_headers`, `robots.txt`, `noindex`.
+- **Data layer:** `phase5/release_ops.dart`; `AppStatusRepository`, `TermsHistoryRepository`, `AdminReleaseRepository`
+  with fakes and Supabase implementations; three `RentalBackend` factories. No frozen model changed.
+- **CI and tools:** `release.yml` (tag `v*`: tests, signed obfuscated APKs, admin zip, checksums, draft release),
+  `deploy-admin.yml` on tags with Flutter pinned, `backup-db.yml` with the three-file CLI dump and checks,
+  `tools/release_check.sh`, `tools/create_demo_users.mjs`, `tools/brand/make_icons.py`,
+  `tools/sql_standalone/rpc_reference.py`; seed `demo_scenario.sql` (six bookings, one per stage).
+- **Docs:** `docs/architecture.md` (diagrams), `docs/rpc-reference.md` (generated), API contract v2.0, `docs/release/`
+  (runbook, backup and restore, demo script, rehearsal and recording, test log, limitations and future work, release
+  notes, user guide, code explanations), updated state machine (diagram), data model, security, business rules, test
+  plan, READMEs.
+
+Checked in the build environment: 33 migrations from scratch on PostgreSQL 16 with the committed stand-in and pgTAP shim,
+**725 assertions, 0 failures**; seed, demo seed and demo scenario applied (twice). Every Dart file parses (tree-sitter).
+**No Dart was compiled, analyzed, formatted or run here** (no Flutter SDK), and no APK or web build was made.
+
+Phase 5 gate (release): CI green; `v1.0.0` draft release with a Sapati-signed APK; admin panel deployed; Release checks
+with no red line on the demo project; the test log matrix filled in on two phones and Chrome; two timed rehearsals and
+the backup recording; restore test recorded.
+
+### Build 0.8 update 1 (4 December 2026): brand pack applied (Mohan)
+Sapati's brand files (launcher icon, logos, splash and landing designs, onboarding illustrations, auth banner, admin
+hero and mark, og image, README banner) are in `docs/brand/source/` and applied (`docs/brand/README.md`):
+- **Mobile:** launcher icon from `ic_launcher_512` (square, round, adaptive with monochrome layer), native launch screen
+  and Android 12+ splash in brand navy with the white R, an **animated splash** drawn in code (halo, the R draws itself
+  on, "Rental", "from Sapati"; reduced motion respected), the welcome screen rebuilt on the landing design,
+  **How Rental works** (`/onboarding`, three illustrated pages), the auth header banner on Log in and Create account.
+- **Admin web:** logo in the side navigation, R tile in the app bar and login card, login hero on wide screens, brand
+  icons and favicon, `og:image`, brand loading screen until Flutter starts.
+- **Shared:** `RentalMark` (rental_core) draws the R from the brand geometry, animatable.
+- **Docs and tools:** README banner, `docs/brand/README.md`, `docs/brand/splash_motion.mp4` and `.gif` (the splash as a
+  video for slides and the demo), `tools/brand/make_icons.py` (regenerates everything from the source files),
+  `tools/brand/render_splash_video.py`.
+- **Tests:** `rental_core/test/rental_mark_test.dart`, `mobile/test/branding_test.dart`; `auth_redirect_test.dart`
+  allows `/onboarding`. New asset folders in both pubspecs; no new package.

@@ -17,3 +17,13 @@ Same numbers in Dart (`Money.lateDays`, `Money.lateFee`), SQL (`rental_private.l
 ### Also confirmed on 3 December 2026
 Reminder timing (pay within 12 hours of approval, request warning 6 hours before expiry), the 30-day retention period for
 handover ID photos, and the account deletion refusal rules (booking in progress, open case, payout or refund still due).
+
+## Release rules (Build 0.8, team decisions)
+
+| Rule | Decision |
+| --- | --- |
+| Minimum app version | Setting `min_app_version` (`1.2.3`). Apps older than it show a red "please update" bar on every tab; they keep working (the database rules protect the data either way). Raised by an admin right after publishing an APK that the database needs. Seeded `1.0.0`. |
+| Service notice | Setting `service_notice` (at most 280 characters, empty = none), shown to every user as a blue bar, also before sign-in in About. For pauses in payment checks or maintenance. |
+| Legal review of terms | Sapati's legal team approves each published version; an admin records it with a note (Release checks). Until then the release check shows a warning, accepted for the prototype. Users still see "Prototype terms, not legal advice". |
+| Accepted terms | Each user can re-read, share as PDF and print the exact versions they accepted, also after a newer version replaced them. |
+| Release channel | Signed APKs on the GitHub release page; the admin panel on Cloudflare Pages. Google Play is future work. |

@@ -9,7 +9,7 @@ abstract final class AppEnv {
   /// Recorded with every terms tick (`app_version`). Keep equal to pubspec.yaml,
   /// or pass --dart-define=APP_VERSION=... in release builds.
   static const String appVersion =
-      String.fromEnvironment('APP_VERSION', defaultValue: '0.1.0+1');
+      String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0+1');
 
   static bool get isConfigured =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;

@@ -1,10 +1,25 @@
 # Rental by Sapati — Shared API Contract
 
-**Version:** v1.0 — **FROZEN**
+**Version:** v2.0 (release, Build 0.8): v1.0 frozen on 2026-11-26 plus the merged proposals v1.1 to v1.4 and section 15
 **Frozen on:** 2026-11-26 (date of the merge of the freeze PR; update if merged later)
 **Owners:** Smaran (models, money, Borrower) · Srijan (Supabase, RPCs, Renter) · Mohan (lead, auth/ID, admin panel)
 **Approved by:** see section 14
 **Basis:** Final Implementation Plan (21 Nov 2026) · supervisor decisions (23 Nov 2026, `docs/business-rules.md`) · Contract v0.3 (financial rules approved) · Mohan's reply to v0.2 (agreed by all three) · `supabase/IMPLEMENTATION_STATUS.md` (25 Nov 2026) for what already exists on `srijan/backend`.
+
+## Release status (v2.0, read this first)
+
+- **Every RPC, table and rule named in this contract is IMPLEMENTED** in `supabase/migrations/` (33 files) and covered by
+  the SQL suites (725 assertions, `docs/evidence/build-0.8-sql-run.md`). The status words PLANNED and DELTA in the tables
+  below are historical (the state on 26 Nov 2026); the proposals in `docs/proposals/contract-v1.1` to `v1.4` describe
+  what each phase added and are merged into this version.
+- **The exact signature, result type and grants of every function** are generated from the migrations into
+  `docs/rpc-reference.md` (`tools/sql_standalone/rpc_reference.py`). Where a table below and the reference differ in
+  an argument list, the reference is right and this file is fixed.
+- Decisions that replaced v1.0 text: the late-fee rule is approved and applied by `settle_booking` (section 13 item no
+  longer deferred; `docs/business-rules.md`, "Late-return rule"); the handover code secret is in Supabase Vault
+  (section 8, Build 0.8); `request_account_deletion` also refuses `PAYOUT_PENDING` (v1.4).
+- Section 15 lists the Phase 5 additions. All of them are additive: the major number marks the release consolidation, not a
+  breaking change (no argument, result or error code of v1.x changed).
 
 ## 0. What "frozen" means
 
@@ -330,6 +345,23 @@ The target is this contract. These changes bring the code on `srijan/backend` in
 - **Notifications beyond booking events**, reminders and push.
 - **Real payment gateway, escrow, insurance, automated KYC**, in-app chat, Nepali language, iOS release (future work in the report).
 
+## 15. Phase 5 additions (v2.0, Build 0.8)
+
+| RPC | Caller | Arguments | Returns | Errors |
+| --- | --- | --- | --- | --- |
+| `get_app_status` | anyone, also signed out | none | `{min_app_version, service_notice}`, each text or null | none |
+| `get_my_terms_acceptances` | signed in | `p_booking_id uuid?` | array, newest first, of `{acceptance_id, booking_id, item_title, start_date, end_date, role, accepted_at, app_version, terms: {id, audience, title, version, content, status, created_at, published_at, archived}}`; only the caller's own rows | `NOT_AUTHENTICATED`, `NOT_ALLOWED` (not a party of `p_booking_id`) |
+| `admin_record_terms_review` | admin | `p_terms_id uuid`, `p_note text` (1 to 500) | `{id, audience, version, reviewed}` | `NOT_ADMIN`, `NOTE_REQUIRED`, `INVALID_VALUE`, `NOT_FOUND`, `INVALID_STATE` (not the active published version) |
+| `admin_release_status` | admin | none | `{generated_at, checks: [{key, label, level ok/warn/fail, detail}], terms: [{id, audience, version, published_at, reviewed_at, review_note, reviewed_by_name}], app: get_app_status()}`; check keys `settings`, `terms_active`, `terms_reviewed`, `admins`, `buckets`, `rls`, `definer_path`, `anon_surface`, `jobs`, `code_secret`, `app_version` | `NOT_ADMIN` |
+
+- New setting keys (through `admin_update_setting`, validated by the `validate_setting` trigger): `min_app_version`
+  (JSON string `"1.2.3"`), `service_notice` (JSON string, at most 280 characters, trimmed; `""` = none). Both are read
+  publicly only through `get_app_status`; `get_public_settings` is unchanged.
+- New columns: `terms_documents.reviewed_by`, `reviewed_at`, `review_note` (both or neither of the first two).
+- Section 8 update: the secret is read only through `rental_private.handover_secret()` (Vault first, the private table
+  where Vault does not exist); codes issued before the move stay valid.
+- Dart: `AppStatusRepository`, `TermsHistoryRepository`, `AdminReleaseRepository` (`packages/rental_data/lib/repositories/release_repositories.dart`) with fakes and Supabase implementations; `RentalBackend.appStatus()`, `termsHistory()`, `adminRelease()`. No frozen model changed.
+
 ## 14. Ownership, approval and change log
 
 | Owner | Responsibility under this contract |
@@ -353,3 +385,5 @@ The target is this contract. These changes bring the code on `srijan/backend` in
 | v0.2 | 2026-11-24 | Reconciled with the plan and the committed SQL (Srijan) | Reviewed |
 | v0.3 | 2026-11-24 | Financial rules approved: 20% deposit, 10% commission, 1.5x multiplier, basis points in Dart, half-up whole-NPR rounding | Mohan |
 | **v1.0** | 2026-11-26 | Frozen. Adds minimum deposit, ID gate, payment channel, handover code design, availability, deletion and retention, terms, supplemental RPCs, error transport, implementation deltas; deferred late-fee policy. | Pending the three approvals above |
+| v1.1 to v1.4 | 2026-11-27 to 2026-12-03 | Phase 1 to 4 proposals (`docs/proposals/`): listings and public settings, request to payment, handover to settlement, automation, notifications, reviews, reports, deletion, retention, late fee | Merged with each phase's PR |
+| **v2.0** | 2026-12-04 | Release: every item implemented; proposals merged; section 15 (app status, accepted terms, terms review, release checks); Vault for the code secret; generated `docs/rpc-reference.md` | Mohan; Smaran and Srijan approve the Build 0.8 PR |

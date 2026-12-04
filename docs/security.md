@@ -1,6 +1,6 @@
 # Security notes
 
-**Owner: Srijan.** State after Build 0.6. Details of each rule are in the migrations and `docs/api-contract.md` sections 5 and 10.
+**Owner: Srijan.** State after Build 0.8 (Phase 4 and 5 sections at the end). Details of each rule are in the migrations and `docs/api-contract.md` sections 5 and 10.
 
 ## Who can read and write what
 
@@ -36,7 +36,7 @@ Role, account status, KYC status and every money column are never client-writabl
 
 ## Not implemented yet (do not assume)
 
-- The code secret is stored in `rental_private`, not in Supabase Vault. Move it to Vault before real users.
+- ~~The code secret is stored in `rental_private`, not in Supabase Vault~~: moved to Vault in Build 0.8 where Vault exists (see "Phase 5" below).
 - ~~Account deletion and retention jobs~~: done in Build 0.7 (see "Phase 4" below). The jobs are scheduled with pg_cron on Supabase; on a database without pg_cron they run only through "Run checks now" (`admin_run_jobs`).
 
 ## Security test evidence
@@ -54,3 +54,42 @@ Run `python -B supabase/tests/run_local_regression.py fresh` (needs the local Su
 - **Notifications** are read and marked only for the caller (`auth.uid()`), also through the RPCs.
 - **Job log** (`rental_private.job_runs`) is in the private schema; admins see it only through `admin_overview`.
 - Covered by `supabase/tests/phase4_regression.test.sql` (139 assertions): anon and client privileges of every new function and table, a stranger reading notifications or booking reviews, direct review writes, report visibility, every deletion refusal, the profile surviving the auth user, retention with an admin token and with the service role.
+
+## Phase 5 (Build 0.8)
+
+- **Handover code secret in Supabase Vault.** `rental_private.handover_secret()` reads `vault.decrypted_secrets`
+  (`rental_handover_code_secret`) first and falls back to `rental_private.handover_code_secret` only where Vault does
+  not exist (plain PostgreSQL). The migration copies the existing secret into Vault, reads it back, compares it and only
+  then empties the plain table, so codes already issued keep working. No secret anywhere raises `CODE_SECRET_MISSING`
+  (never an empty key). Not executable by any client role.
+- **Signed-out surface.** Exactly two functions are executable by `anon`: `item_is_public` and `get_app_status` (which
+  returns only the minimum version and the notice). `rental_private.anon_allowed_functions()` is the allow-list the
+  release check compares against.
+- **Go-live checklist** (`admin_release_status`, admin only): RLS on every `public` table, a fixed `search_path` on
+  every security-definer function in `public` and `rental_private`, private buckets private, the anon surface equal to
+  the allow-list, plus settings, terms, admins, jobs, Vault and minimum version. Each check is proven to detect a fault
+  (a table without RLS, a public ID bucket, a definer function without `search_path`, a function opened to anon, a
+  missing setting) in `phase5_release.test.sql`.
+- **Accepted terms.** `get_my_terms_acceptances` returns only the caller's own acceptances; asking about a booking the
+  caller is not a party of is `NOT_ALLOWED`.
+- **Terms review** (`admin_record_terms_review`) is admin-only, needs a note, accepts only the active published version,
+  is audited and cannot change the text (the `guard_terms_document` trigger still forbids it).
+- **Release settings** are validated by the `validate_setting` trigger (version `1.2.3` only; notice at most 280
+  characters, trimmed) and audited like every setting.
+- **Admin web headers** (`apps/admin_web/web/_headers`, Cloudflare Pages): `X-Frame-Options: DENY`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, a restrictive `Permissions-Policy`, HSTS,
+  `noindex`. A content security policy is future work (needs testing with Flutter web).
+- **Release builds** are signed with the Sapati upload key (never the debug key: the workflow checks the certificate),
+  obfuscated (`--obfuscate`, symbols kept privately) and carry only the publishable key.
+
+### Security test suite (Build 0.8)
+
+`supabase/tests/security_regression.test.sql` (74 assertions) runs the plan's section 14 security list as the real
+client roles (`SET LOCAL ROLE anon` / `authenticated` with the test user's JWT claims): anon reads and writes; setting
+your own role, status or ID status; writing booking status, settings, ledger, audit log or terms directly; reading
+another person's booking, private profile, ID submission, ID photo, handover photo, payment proof, ledger, audit log,
+notifications or address; uploading into another user's ID folder; requesting without an ID, while suspended or for
+your own item; skipping either terms tick or ticking the wrong version; a proof from another folder; contact before
+verification; the admin or the Renter reading the code; guessing the code; handover without the ID photo; every admin
+function as a user; the wrong amount; out-of-range rates; the snapshot rule; booking taken dates. Results:
+`docs/evidence/build-0.8-sql-run.md`.

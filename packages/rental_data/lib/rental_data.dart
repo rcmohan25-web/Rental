@@ -12,4 +12,5 @@ export 'repositories/phase3/borrower_ops.dart';
 export 'repositories/phase3/renter_ops.dart';
 export 'repositories/phase4/admin_ops.dart';
 export 'repositories/phase4/app_ops.dart';
+export 'repositories/phase5/release_ops.dart';
 export 'repositories/repositories.dart';

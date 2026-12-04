@@ -24,3 +24,14 @@ handle loading, empty and error states, edit only this folder (open an issue for
 - Delete account explains what is erased and what Sapati keeps, needs DELETE typed, and calls the `delete-user` Edge Function
   (`AccountRepository`). It is refused with a clear reason while a booking is in progress, a case is open or a payout is
   still due. On success the user is signed out.
+
+## Build 0.8 (Phase 5)
+- **Terms you accepted** (`/profile/terms`, also `/profile/terms?booking=<id>` from a booking): every terms version the
+  user ticked, newest first (`TermsHistoryRepository`, RPC `get_my_terms_acceptances`). A row opens
+  `/profile/terms/view` (the `AcceptedTerms` is passed as `extra`) with the full text, **Share as PDF** and **Print**
+  (`printing`). The PDF is built by `application/terms_pdf.dart` (`pdf` package, built-in fonts; `pdfSafe` maps
+  characters outside Latin-1) and always carries the two honesty lines.
+- **About Rental** (`/profile/about`): version (`AppEnv.appVersion`), supported or update required, the honesty rules,
+  "your data in short", support e-mail, open source licences.
+- The app status bars (update required, service notice) live in `apps/mobile/lib/shared/app_status.dart` and are shown
+  by the main shell on the four tabs.

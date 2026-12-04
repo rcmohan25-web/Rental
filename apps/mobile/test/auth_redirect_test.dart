@@ -11,7 +11,13 @@ void main() {
     });
 
     test('signed out users may see the auth screens', () {
-      for (final path in ['/splash', '/welcome', '/login', '/sign-up']) {
+      for (final path in [
+        '/splash',
+        '/welcome',
+        '/onboarding',
+        '/login',
+        '/sign-up',
+      ]) {
         expect(mobileRedirect(userId: null, location: path), isNull);
       }
     });
@@ -22,7 +28,7 @@ void main() {
     });
 
     test('signed in users skip splash, welcome and login', () {
-      for (final path in ['/splash', '/welcome', '/login']) {
+      for (final path in ['/splash', '/welcome', '/onboarding', '/login']) {
         expect(mobileRedirect(userId: 'u1', location: path), '/explore');
       }
     });

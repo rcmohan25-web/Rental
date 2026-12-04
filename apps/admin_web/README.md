@@ -29,6 +29,16 @@ lib/features/<feature>/           one owner per folder, see each README
 | users, settlement, disputes | Mohan | done (Phase 3); settlement takes an optional payout screenshot since Build 0.7 |
 | overview, reports | Mohan | **done (Phase 4, Build 0.7)**: counts that need work, scheduled checks with "Run checks now", report decisions |
 | analytics, audit_log | Smaran | **done (Phase 4, Build 0.7, built by Mohan)**: totals, daily chart, status, category and area; read-only log with filter |
+| release | Mohan | **done (Phase 5, Build 0.8)**: go-live checklist from the database, legal review of the terms, minimum app version and service notice |
+
+Build 0.8 update 1 (brand pack): the logo at the top of the side navigation, the R tile in the app bar and on the login
+card, the "Operations at a glance" hero on the left of the login page on wide screens, brand favicon and icons, a
+link-preview image (`og:image`) and a brand loading screen in `web/index.html` until Flutter starts. Images in
+`assets/brand/` (`lib/config/brand_assets.dart`).
+
+Build 0.8: version `1.0.0+1` (shown at the bottom of the side navigation; release builds pass `APP_VERSION`), brand icons and
+favicon, `web/_headers` (security headers for Cloudflare Pages), `web/robots.txt` and a `noindex` meta tag. Deployed by
+`.github/workflows/deploy-admin.yml` on every release tag or by hand (`docs/release/release-runbook.md`).
 
 Charts are plain Flutter widgets (bars with the number written next to them), so the panel needs no chart package. The admin
 panel depends on `image_picker` (browser file picker) for the optional payout screenshot.

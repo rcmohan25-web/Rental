@@ -63,6 +63,11 @@ final adminReportRepositoryProvider = Provider<AdminReportRepository>(
   (ref) => RentalBackend.adminReports(),
 );
 
+/// Go-live checks, legal review of terms and the two release settings (Build 0.8).
+final adminReleaseRepositoryProvider = Provider<AdminReleaseRepository>(
+  (ref) => RentalBackend.adminRelease(),
+);
+
 /// Runs the router redirect again when the admin signs in or out.
 class AdminAuthRefresh extends ChangeNotifier {
   AdminAuthRefresh(Stream<String?> userIds) {

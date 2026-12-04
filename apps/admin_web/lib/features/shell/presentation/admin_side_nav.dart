@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rental_core/rental_core.dart';
 
+import '../../../config/app_env.dart';
+import '../../../config/brand_assets.dart';
+
 class _Destination {
   const _Destination(this.label, this.icon, this.path);
   final String label;
@@ -26,6 +29,7 @@ const List<_Destination> _destinations = [
   _Destination('Platform settings', Icons.tune, '/settings'),
   _Destination('Analytics', Icons.bar_chart, '/analytics'),
   _Destination('Audit log', Icons.history, '/audit-log'),
+  _Destination('Release checks', Icons.rocket_launch_outlined, '/release'),
 ];
 
 /// Side navigation for the admin panel (a drawer on narrow screens).
@@ -45,15 +49,26 @@ class AdminSideNav extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
+          // Build 0.8: the brand logo; "Admin" says which app this is.
           const Padding(
-            padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Text(
-              AppConstants.adminTitle,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: BrandColors.navy,
-              ),
+            padding: EdgeInsets.fromLTRB(12, 8, 16, 12),
+            child: Row(
+              children: [
+                Image(
+                  image: AssetImage(AdminBrandAssets.logoHorizontal),
+                  height: 44,
+                  semanticLabel: AppConstants.appName,
+                ),
+                SizedBox(width: 4),
+                Text(
+                  'Admin',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: BrandColors.hotPink,
+                  ),
+                ),
+              ],
             ),
           ),
           for (final d in _destinations)
@@ -68,6 +83,13 @@ class AdminSideNav extends StatelessWidget {
                 context.go(d.path);
               },
             ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text(
+              'Version ${AppEnv.appVersion}',
+              style: TextStyle(fontSize: 12, color: BrandColors.textMuted),
+            ),
+          ),
         ],
       ),
     );

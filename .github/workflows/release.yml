@@ -72,6 +72,27 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      # The NDK Gradle asks for (flutter.ndkVersion of Flutter 3.47.3). Cached between runs and installed with
+      # retries, so a corrupted download no longer fails the build. Bump together with FLUTTER_VERSION.
+      - name: Cache Android NDK
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/lib/android/sdk/ndk/28.2.13676358
+          key: android-ndk-28.2.13676358
+      - name: Install Android NDK (retries)
+        run: |
+          ndk="ndk;28.2.13676358"
+          dir="$ANDROID_HOME/ndk/28.2.13676358"
+          if [ -f "$dir/source.properties" ]; then echo "NDK already present"; exit 0; fi
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          for attempt in 1 2 3; do
+            if { yes || true; } | "$sdkmanager" --install "$ndk" > /tmp/ndk.log 2>&1 && [ -f "$dir/source.properties" ]; then
+              echo "NDK installed (attempt $attempt)"; exit 0
+            fi
+            echo "NDK install attempt $attempt failed:"; tail -5 /tmp/ndk.log
+            rm -rf "$dir"; sleep 20
+          done
+          exit 1
       - name: Signing key
         run: |
           if [ -z "$KEYSTORE_B64" ]; then

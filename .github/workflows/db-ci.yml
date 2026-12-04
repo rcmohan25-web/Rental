@@ -45,7 +45,9 @@ jobs:
         run: supabase start
       - name: Apply migrations and seed from scratch
         if: steps.check.outputs.present == 'true'
-        run: supabase db reset
+        # --no-seed: the pgTAP suites create their own users, settings and terms and expect an empty database
+        # (seed.sql would clash with them). Local `supabase db reset` still seeds from config.toml.
+        run: supabase db reset --no-seed
       - name: Lint database
         if: steps.check.outputs.present == 'true'
         run: supabase db lint --level warning

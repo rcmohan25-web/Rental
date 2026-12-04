@@ -134,6 +134,7 @@ class FakeReviewRepository implements ReviewRepository {
   final FakeBookingStore store;
   final String currentUserId;
   final Duration latency;
+
   /// Reviews live with the shared [FakeBookingStore] (like rows in one database), so the Borrower's
   /// and the Renter's repositories built on the same store see each other's reviews.
   static final Expando<List<_FakeReview>> _byStore = Expando('fakeReviews');

@@ -1,6 +1,7 @@
 -- Build 0.8 (Phase 5: release): handover code secret (Vault or private table), the release settings and
 -- get_app_status, "My accepted terms", the legal review of terms and the admin go-live checklist.
--- Vault is simulated inside this transaction by a stand-in vault.decrypted_secrets view; on Supabase the real one is used.
+-- On plain PostgreSQL, Vault is simulated inside this transaction by a stand-in vault.decrypted_secrets table; on
+-- Supabase the real Vault is read but never modified.
 -- assertions: 69
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
@@ -48,32 +49,66 @@ INSERT INTO ids VALUES ('nonce_booking', 'c7500000-0000-0000-0000-0000000000aa')
 CREATE TEMP TABLE codes(stage TEXT PRIMARY KEY, code TEXT, verifier TEXT);
 INSERT INTO codes SELECT 'plain', rental_private.derive_handover_code(id, 'n1'),
     rental_private.handover_code_hash(id, 'n1', '123456') FROM ids WHERE name = 'nonce_booking';
-SELECT matches((SELECT code FROM codes WHERE stage='plain'),'^[0-9]{6}$','without Vault the code is six digits from the private table');
-SELECT is(rental_private.handover_secret(), (SELECT secret FROM rental_private.handover_code_secret),
-    'without Vault the secret comes from rental_private');
+-- Works in both places: on the Supabase stack (CI) the real Vault exists and the migration has already moved the
+-- secret there; on plain PostgreSQL (standalone runner) a stand-in vault.decrypted_secrets is created below.
+-- The real Vault is never modified; every check reads it through pg_temp.vault_secret().
+CREATE TEMP TABLE vault_mode AS SELECT to_regclass('vault.decrypted_secrets') IS NOT NULL AS real;
+CREATE FUNCTION pg_temp.vault_secret() RETURNS BYTEA LANGUAGE plpgsql AS $$
+DECLARE v BYTEA;
+BEGIN
+    IF to_regclass('vault.decrypted_secrets') IS NULL THEN RETURN NULL; END IF;
+    EXECUTE 'SELECT decode(decrypted_secret, ''hex'') FROM vault.decrypted_secrets WHERE name = $1 LIMIT 1'
+        INTO v USING 'rental_handover_code_secret';
+    RETURN v;
+END;
+$$;
+SELECT matches((SELECT code FROM codes WHERE stage='plain'),'^[0-9]{6}$','the handover code is six digits');
+SELECT is(rental_private.handover_secret(),
+    coalesce(pg_temp.vault_secret(), (SELECT secret FROM rental_private.handover_code_secret)),
+    'the secret comes from Vault when present, otherwise from rental_private');
 
--- Stand-in for Supabase Vault holding the same secret: codes and verifiers must not change.
-CREATE SCHEMA vault;
-CREATE TABLE vault.decrypted_secrets(name TEXT PRIMARY KEY, decrypted_secret TEXT);
-INSERT INTO vault.decrypted_secrets SELECT 'rental_handover_code_secret', encode(secret, 'hex')
-    FROM rental_private.handover_code_secret;
+-- Plain PostgreSQL only: a stand-in for Supabase Vault holding the same secret.
+DO $standin$
+BEGIN
+    IF NOT (SELECT real FROM vault_mode) THEN
+        EXECUTE 'CREATE SCHEMA vault';
+        EXECUTE 'CREATE TABLE vault.decrypted_secrets(name TEXT PRIMARY KEY, decrypted_secret TEXT)';
+        EXECUTE 'INSERT INTO vault.decrypted_secrets SELECT ''rental_handover_code_secret'', encode(secret, ''hex'')
+            FROM rental_private.handover_code_secret';
+    END IF;
+END;
+$standin$;
 SELECT is(rental_private.derive_handover_code((SELECT id FROM ids WHERE name='nonce_booking'), 'n1'),
     (SELECT code FROM codes WHERE stage='plain'), 'the same secret in Vault derives the same code');
 SELECT is(rental_private.handover_code_hash((SELECT id FROM ids WHERE name='nonce_booking'), 'n1', '123456'),
     (SELECT verifier FROM codes WHERE stage='plain'), 'the same secret in Vault gives the same verifier');
--- Vault wins over the table: a different Vault secret changes the code.
-UPDATE vault.decrypted_secrets SET decrypted_secret = encode(extensions.digest('other', 'sha256'), 'hex');
-SELECT is(rental_private.handover_secret(), extensions.digest('other', 'sha256'), 'Vault takes precedence over the table');
--- With the plain copy removed (what the migration does on Supabase), Vault alone is enough.
+-- Vault wins over the table: a different plain copy does not change the secret.
 CREATE TEMP TABLE saved_secret AS SELECT secret FROM rental_private.handover_code_secret;
 DELETE FROM rental_private.handover_code_secret;
-SELECT is(rental_private.handover_secret(), extensions.digest('other', 'sha256'), 'Vault alone serves the secret');
-DELETE FROM vault.decrypted_secrets;
-SELECT throws_ok($$SELECT rental_private.handover_secret()$$,'P0001','CODE_SECRET_MISSING','no secret anywhere is an error, never an empty key');
+INSERT INTO rental_private.handover_code_secret(secret) VALUES (extensions.digest('other', 'sha256'));
+SELECT is(rental_private.handover_secret(), pg_temp.vault_secret(), 'Vault takes precedence over the table');
+-- With the plain copy removed (what the migration does on Supabase), Vault alone is enough.
+DELETE FROM rental_private.handover_code_secret;
+SELECT is(rental_private.handover_secret(), pg_temp.vault_secret(), 'Vault alone serves the secret');
+-- No secret anywhere is an error. Only checked with the stand-in, so the real Vault is never emptied.
+DO $standin$
+BEGIN
+    IF NOT (SELECT real FROM vault_mode) THEN EXECUTE 'DELETE FROM vault.decrypted_secrets'; END IF;
+END;
+$standin$;
+SELECT CASE WHEN real
+    THEN pass('no secret anywhere is an error (checked on plain PostgreSQL; the real Vault is left untouched)')
+    ELSE throws_ok($$SELECT rental_private.handover_secret()$$,'P0001','CODE_SECRET_MISSING',
+        'no secret anywhere is an error, never an empty key') END
+  FROM vault_mode;
 INSERT INTO rental_private.handover_code_secret(secret) SELECT secret FROM saved_secret;
-DROP SCHEMA vault CASCADE;
+DO $standin$
+BEGIN
+    IF NOT (SELECT real FROM vault_mode) THEN EXECUTE 'DROP SCHEMA vault CASCADE'; END IF;
+END;
+$standin$;
 SELECT is(rental_private.derive_handover_code((SELECT id FROM ids WHERE name='nonce_booking'), 'n1'),
-    (SELECT code FROM codes WHERE stage='plain'), 'back on the table, the original code again');
+    (SELECT code FROM codes WHERE stage='plain'), 'back to the starting state, the original code again');
 
 -- ---------------------------------------------------------------- C. release settings and get_app_status
 SELECT is(public.get_app_status(), '{"min_app_version":null,"service_notice":null}'::JSONB, 'unset status is two nulls');

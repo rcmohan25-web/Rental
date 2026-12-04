@@ -7,7 +7,7 @@ inventory of automated tests is `docs/test-plan.md`.
 
 | Level | Command | Result in the build environment (Build 0.8) | Result on the team machine / CI |
 | --- | --- | --- | --- |
-| SQL, all suites (incl. 74 security attacks) | `python3 -B tools/sql_standalone/run_standalone.py --seed` | 33 migrations; 101 + 85 + 40 + 74 + 129 + 153 + 69 + 74 = **725 assertions, 0 failures**; seed applied | |
+| SQL, all suites (incl. 74 security attacks) | `python3 -B tools/sql_standalone/run_standalone.py --seed` | 34 migrations; 101 + 85 + 40 + 74 + 129 + 153 + 69 + 74 = **725 assertions, 0 failures**; seed applied | |
 | SQL on the Supabase stack (real pgTAP) | `python -B supabase/tests/run_local_regression.py fresh` | not run here (no Docker) | |
 | Demo scenario | `seed.sql`, `demo_seed.sql`, `demo_scenario.sql` (twice) | 6 bookings at the 6 stages; second run does nothing | |
 | Dart format and analyze | `dart format --output=none --set-exit-if-changed apps packages`, `flutter analyze` | not run here (no Flutter SDK); every Dart file parses | |

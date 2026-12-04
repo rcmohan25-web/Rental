@@ -20,7 +20,7 @@ an app, an env file or a GitHub secret other than the ones named below.
 1. Supabase dashboard: create (or reuse) **rental-demo**, region closest to Nepal (Singapore). Note the project ref,
    the URL, the publishable (anon) key, the service-role key (password manager only) and the database password.
 2. Extensions (Database > Extensions): **pg_cron** on. Vault (`supabase_vault`) is on by default; leave it on.
-3. Schema: `supabase link --project-ref <demo-ref>` then `supabase db push`. All 33 migrations apply in order.
+3. Schema: `supabase link --project-ref <demo-ref>` then `supabase db push`. All 34 migrations apply in order.
    - The Phase 4 migration creates the four pg_cron schedules; Database > Cron shows `rental-expire-requests`,
      `rental-flag-overdue`, `rental-send-reminders`, `rental-escalation-due`.
    - The Phase 5 migration prints `Handover code secret moved to Vault.` Check: Project Settings > Vault shows a secret

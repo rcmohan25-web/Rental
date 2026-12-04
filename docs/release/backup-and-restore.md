@@ -40,7 +40,7 @@ backups and point-in-time recovery) or a Storage copy job: listed in `limitation
 4. Recreate what is not in the dump: `supabase functions deploy delete-user` and `purge-identity-photos`,
    `supabase secrets set CRON_SECRET=...`; the pg_cron schedules (run the last `DO` block of
    `20261210010000_phase4_jobs_and_notifications.sql` again); the handover secret: run
-   `20261217010000_phase5_release.sql`'s Vault block again (it copies the restored plain secret into Vault), or reset
+   `20261217020000_phase5_vault_move_fix.sql` again (it copies the restored plain secret into Vault), or reset
    open handover codes from the admin Disputes screen.
 5. Point a debug build of the app at the restored project (`env/restore.json`, git-ignored) and check: sign in as
    `borrower@sapati.test`, My bookings shows the same bookings; the admin panel Release checks has no red line.

@@ -87,6 +87,13 @@ const List<SettingSpec> settingSpecs = [
     'When both IDs are checked, skip the manual order approval.',
     SettingKind.flag,
   ),
+  SettingSpec(
+    SettingKeys.phoneRequired,
+    'Mobile number required',
+    'Users need a saved mobile number before they request, accept or '
+        'publish. Applies at once (not a money setting).',
+    SettingKind.flag,
+  ),
 ];
 
 /// Turns what the admin typed into the value the database stores.

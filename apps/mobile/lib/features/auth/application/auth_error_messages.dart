@@ -8,6 +8,9 @@ const Map<String, String> _messages = {
   'WEAK_PASSWORD': 'Please choose a password with at least 8 characters.',
   'EMAIL_NOT_CONFIRMED': 'Please confirm your e-mail first, then log in.',
   'NETWORK': 'No connection. Check your internet and try again.',
+  'INVALID_PHONE': 'Enter a Nepali mobile number, for example 98XXXXXXXX.',
+  'PHONE_TAKEN': 'This mobile number is already used by another account.',
+  'PHONE_REQUIRED': 'Please add your mobile number first.',
   'ACCOUNT_RESTRICTED': 'Your account is restricted. Please contact support.',
 };
 

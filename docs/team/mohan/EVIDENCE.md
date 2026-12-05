@@ -11,6 +11,25 @@ Add a dated row for every new run; keep screenshots and logs out of git if they 
 | 3 Dec 2026 | 0.7 update 2 | PostgreSQL 16.15, stand-in, pgTAP-compatible shim | same | 32 migrations; + phase4 153 = **582, 0 failures**; `seed.sql` applied |
 | 4 Dec 2026 | 0.8 | PostgreSQL 16.15, `tools/sql_standalone` stand-in and shim | `python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed` | 33 migrations; + phase5_release 69, security_regression 74 = **725, 0 failures**; seed, demo seed and demo scenario applied twice; `admin_release_status`: 8 OK, 3 expected warnings outside Supabase |
 
+| 5 Dec 2026 | 1.1 | PostgreSQL 16.15, `tools/sql_standalone` stand-in and shim | `python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed` | 35 migrations; + build11_reliability 54 = **779, 0 failures**; seed applied; contract Appendix A regenerated (65 callable, 3 internal) |
+
+Output of the Build 1.1 run:
+
+```
+35 migrations applied
+phase0_regression.test.sql: 101 assertions, OK
+corrections_regression.test.sql: 85 assertions, OK
+phase1_regression.test.sql: 40 assertions, OK
+phase2_regression.test.sql: 74 assertions, OK
+phase3_regression.test.sql: 129 assertions, OK
+phase4_regression.test.sql: 153 assertions, OK
+phase5_release.test.sql: 69 assertions, OK
+security_regression.test.sql: 74 assertions, OK
+build11_reliability.test.sql: 54 assertions, OK
+seed.sql applied
+TOTAL 779 assertions, 0 failures
+```
+
 Output of the Build 0.8 run:
 
 ```
@@ -37,12 +56,13 @@ expected `LATE_RULE_NOT_APPROVED`, updated when the supervisor approved the late
 | 3 Dec 2026 | 0.6 | build environment | every changed file parses (tree-sitter); not compiled there |
 | 3 Dec 2026 | 0.7 update 2 | Mohan's machine, Flutter 3.47.3 | `dart format --set-exit-if-changed` clean (280 files), `flutter analyze` no issues, tests pass in `rental_core`, `rental_data`, mobile and admin |
 | 4 Dec 2026 | 0.8 | build environment | every Dart file parses; no APK or web build there |
+| 5 Dec 2026 | 1.1 | build environment | **not compiled or analyzed** (no Flutter SDK, download host blocked); to run on Mohan's machine before the PR |
 
 ## To do (record here when done)
 
 | Check | Command or place | Result |
 | --- | --- | --- |
-| All suites on the Supabase Docker stack (real pgTAP) | `python -B supabase/tests/run_local_regression.py fresh` (expect 101, 85, 40, 74, 129, 153, 69, 74) | |
+| All suites on the Supabase Docker stack (real pgTAP) | `python -B supabase/tests/run_local_regression.py fresh` (expect 101, 85, 40, 74, 129, 153, 69, 74, 54) | |
 | Vault move on the dev and demo projects | `supabase db push`; Project Settings > Vault shows `rental_handover_code_secret` | |
 | Edge Functions on the dev project | delete a test account; run "Retention job" from Actions (`{"ok":true,...}`) | |
 | Release | tag `v1.0.0`; `signatures.txt` says `CN=Sapati`; APK installed on two phones | |

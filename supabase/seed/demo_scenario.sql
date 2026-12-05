@@ -31,7 +31,10 @@ BEGIN
     UPDATE public.profiles SET kyc_status = 'verified' WHERE id = v_b AND kyc_status <> 'verified';
     INSERT INTO public.profile_private(user_id, phone, area)
         VALUES (v_b, '9800000099', 'kathmandu') ON CONFLICT (user_id) DO NOTHING;
-    UPDATE public.profile_private SET phone = coalesce(phone, '98000000' || right(user_id::TEXT, 2))
+    INSERT INTO public.profile_private(user_id)
+        SELECT DISTINCT lender_id FROM public.items ON CONFLICT (user_id) DO NOTHING;
+    -- Build 1.1: phones are ten digits (97/98 prefix) and unique per account.
+    UPDATE public.profile_private SET phone = coalesce(phone, '9800' || lpad((abs(hashtext(user_id::TEXT)) % 1000000)::TEXT, 6, '0'))
         WHERE user_id IN (SELECT lender_id FROM public.items);
 
     FOR rec IN SELECT * FROM (VALUES

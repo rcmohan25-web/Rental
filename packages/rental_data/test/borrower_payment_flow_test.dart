@@ -43,6 +43,26 @@ void main() {
         idempotencyKey: 'k',
       );
 
+  test('Build 1.1: the same retry key creates one payment', () async {
+    final b = await request();
+    store.replace(b.copyWith(status: BookingStatus.renterAccepted));
+    await adminOrders.approve(b.id);
+    Future<void> pay({String? key}) => payments.submitPaymentProof(
+          bookingId: b.id,
+          termsId: 'fake-terms-borrower',
+          termsAccepted: true,
+          channel: PaymentChannel.esewa,
+          reference: 'ES-1',
+          proof: _proof(),
+          appVersion: '1.1.0+2',
+          idempotencyKey: key,
+        );
+    await pay(key: 'pay-key');
+    expect(store.byId(b.id).status, BookingStatus.paymentSubmitted);
+    expect(await errorCode(() => pay(key: 'pay-key')), isNull);
+    expect(await errorCode(pay), 'INVALID_STATE');
+  });
+
   test('the whole Phase 2 path works on the shared store', () async {
     final b = await request();
     // The Renter accepting is Srijan's fake; here the store is moved on directly.

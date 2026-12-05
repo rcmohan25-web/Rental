@@ -13,7 +13,7 @@ cd apps\admin_web && flutter test            # admin guard, ID queue, orders, pa
 flutter analyze
 dart format --output=none --set-exit-if-changed apps packages
 python -B supabase\tests\run_local_regression.py fresh   # SQL on the Supabase Docker stack (Srijan)
-python3 -B tools/sql_standalone/run_standalone.py --seed  # SQL on plain PostgreSQL, no Docker (725 assertions)
+python3 -B tools/sql_standalone/run_standalone.py --seed  # SQL on plain PostgreSQL, no Docker (779 assertions)
 ```
 
 ## Test inventory
@@ -116,7 +116,7 @@ Live mode (two phones and Chrome, keys set, seed and demo seed loaded):
 | --- | --- | --- |
 | Release SQL | `supabase/tests/phase5_release.test.sql` (69) | Privileges of the new functions; the handover secret from the table, from a stand-in Vault (same codes and verifiers), Vault winning, Vault alone, none (`CODE_SECRET_MISSING`); `min_app_version` and `service_notice` validation, audit and `get_app_status` (anon); "My accepted terms" for each party, filter, outsider and signed-out refusals, archived text kept after a new version; legal review rules and audit; the go-live checklist and that each check detects a planted fault |
 | Security | `supabase/tests/security_regression.test.sql` (74) | The plan's whole section 14 security list, run as the real `anon` and `authenticated` roles (see `docs/security.md`, "Security test suite") |
-| Standalone SQL runner | `tools/sql_standalone/run_standalone.py` | All 34 migrations from scratch and all 8 suites on plain PostgreSQL: 725 assertions |
+| Standalone SQL runner | `tools/sql_standalone/run_standalone.py` | All 35 migrations from scratch and all 9 suites on plain PostgreSQL: 779 assertions |
 | Release data layer | `packages/rental_data/test/phase5_release_test.dart` | Version comparison, `needsUpdate`, JSON of the three new RPCs, fake release rules, terms history per role, the shared fake status |
 | Whole lifecycle | `packages/rental_data/test/release_lifecycle_test.dart` | Request to payout on one store through the repository calls of the three apps: both ticks, approval, wrong amount refused, code, handover evidence, receipt, return, settlement with two ledger lines, payouts recorded, both ratings, accepted terms, notifications |
 | Mobile | `apps/mobile/test/phase5_mobile_test.dart` | Update bar for an old build, notice bar, a failing status call shows nothing; accepted terms list and empty state; `pdfSafe`; the PDF starts with `%PDF-`; About |

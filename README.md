@@ -18,7 +18,7 @@ documentation. Highlights: ID gate and admin ID queue; listings and Explore; req
 ticks and snapshots; six-digit handover code with evidence; returns, damage, disputes and settlement with the approved
 late fee; payout ledger; scheduled jobs and reminders; notifications; ratings and reports; account deletion and
 retention; accepted terms as PDF; admin overview, analytics, audit log and Release checks; signed release pipeline;
-brand icons and animated splash. 34 migrations, **725 SQL assertions, 0 failures**.
+brand icons and animated splash. 35 migrations, **779 SQL assertions, 0 failures** (Build 1.1).
 
 Remaining before submission (the Phase 5 gate): device test matrix, rehearsals, recording, restore test, publishing
 `v1.0.0`. Details and the roadmap: `docs/BUILD_LOG.md`, `docs/release/limitations-and-future-work.md`.
@@ -62,7 +62,7 @@ env/                example config (real env/*.json is git-ignored)
 | Dart tests | `flutter test` in `packages/rental_core`, `packages/rental_data`, `apps/mobile`, `apps/admin_web` |
 | Device smoke test | `cd apps/mobile && flutter test integration_test/app_smoke_test.dart -d <device>` |
 | Run admin | `cd apps/admin_web && flutter run -d chrome --dart-define-from-file=../../env/dev.json` |
-| SQL without Docker | `python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed` (725 assertions) |
+| SQL without Docker | `python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed` (779 assertions) |
 | SQL on the Supabase stack | `python -B supabase/tests/run_local_regression.py fresh` (101, 85, 40, 74, 129, 153, 69, 74) |
 | Regenerate the contract appendix | `python3 -B tools/sql_standalone/rpc_reference.py <database>` |
 | Release preflight | `bash tools/release_check.sh` |

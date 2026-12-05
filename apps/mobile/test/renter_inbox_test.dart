@@ -108,6 +108,7 @@ class _VerifiedProfileRepository implements ProfileRepository {
         id: 'renter-test',
         fullName: 'Prasanta Renter',
         firstName: 'Prasanta',
+        phone: '9800000000',
         role: UserRole.user,
         kycStatus: KycStatus.verified,
         createdAt: DateTime(2024),
@@ -120,4 +121,7 @@ class _VerifiedProfileRepository implements ProfileRepository {
     Area? area,
   }) async =>
       throw UnimplementedError();
+
+  @override
+  Future<String> setMyPhone(String phone) async => throw UnimplementedError();
 }

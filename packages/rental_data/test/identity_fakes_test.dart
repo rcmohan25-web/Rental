@@ -36,6 +36,7 @@ void main() {
         email: ' Mina@Example.test ',
         password: 'longenough',
         fullName: 'Mina Tamang',
+        phone: '9841000001',
       );
       expect(result.needsEmailConfirmation, isFalse);
       expect(auth.currentUserId, isNotNull);
@@ -50,6 +51,7 @@ void main() {
         email: 'a@example.test',
         password: 'longenough',
         fullName: 'A',
+        phone: '9841000002',
       );
       expect(
         await errorCode(
@@ -57,6 +59,7 @@ void main() {
             email: 'A@example.test',
             password: 'longenough',
             fullName: 'A',
+            phone: '9841000003',
           ),
         ),
         'EMAIL_TAKEN',
@@ -67,10 +70,54 @@ void main() {
             email: 'b@example.test',
             password: 'short',
             fullName: 'B',
+            phone: '9841000004',
           ),
         ),
         'WEAK_PASSWORD',
       );
+    });
+
+    test('sign-up needs a valid phone and stores it normalised', () async {
+      expect(
+        await errorCode(
+          () => auth.signUp(
+            email: 'p@example.test',
+            password: 'longenough',
+            fullName: 'P',
+            phone: '12345',
+          ),
+        ),
+        'INVALID_PHONE',
+      );
+      await auth.signUp(
+        email: 'q@example.test',
+        password: 'longenough',
+        fullName: 'Q',
+        phone: '+977 984-5550001',
+      );
+      expect((await profiles.getMyProfile()).phone, '9845550001');
+    });
+
+    test('a taken number does not block sign-up; setMyPhone refuses it',
+        () async {
+      await auth.signUp(
+        email: 'r@example.test',
+        password: 'longenough',
+        fullName: 'R',
+        phone: '9845550002',
+      );
+      await auth.signUp(
+        email: 's@example.test',
+        password: 'longenough',
+        fullName: 'S',
+        phone: '9845550002',
+      );
+      expect((await profiles.getMyProfile()).phone, isNull);
+      expect(
+        await errorCode(() => profiles.setMyPhone('9845550002')),
+        'PHONE_TAKEN',
+      );
+      expect(await profiles.setMyPhone('9845550003'), '9845550003');
     });
 
     test('wrong password gives INVALID_CREDENTIALS, sign out clears', () async {
@@ -121,6 +168,7 @@ void main() {
           email: 'user@example.test',
           password: 'longenough',
           fullName: 'Test User',
+          phone: '9841000005',
         );
 
     test(

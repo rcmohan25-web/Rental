@@ -9,6 +9,8 @@ const Map<String, String> _messages = {
   'NOT_ALLOWED': 'You cannot do this on this booking.',
   'ACCOUNT_RESTRICTED': 'Your account is restricted. Please contact support.',
   'KYC_REQUIRED': 'Please submit your ID before sending a request.',
+  'PHONE_REQUIRED':
+      'Please add your mobile number in Profile before sending a request.',
   'KYC_NOT_VERIFIED':
       'Payment opens after an admin has checked both IDs. Please wait.',
   'ITEM_UNAVAILABLE': 'This item is no longer available.',

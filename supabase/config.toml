@@ -400,6 +400,10 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
+# Build 1.2: called by pg_cron through pg_net with the x-cron-secret header only (no user JWT).
+[functions.deliver-notifications]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

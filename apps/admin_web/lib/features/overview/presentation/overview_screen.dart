@@ -184,6 +184,8 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
             _TileGrid(tiles: _platform, overview: o),
             const SizedBox(height: 20),
             _JobsCard(overview: o, running: _running, onRunNow: _runNow),
+            const SizedBox(height: 20),
+            const _DeliveryCard(),
           ],
         ),
       ),
@@ -339,6 +341,72 @@ class _JobsCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Build 1.2: push and e-mail sending. Read only; set-up steps are in
+/// docs/setup/push-and-email.md.
+class _DeliveryCard extends ConsumerWidget {
+  const _DeliveryCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = ref.watch(adminDeliveryStatusProvider);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: status.when(
+          loading: () => const LinearProgressIndicator(),
+          error: (e, _) => Text(adminErrorText(e)),
+          data: (s) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Push and e-mail',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  StatusChip(
+                    label: s.ready ? 'Sending' : 'Not set up',
+                    tone: s.ready ? StatusTone.success : StatusTone.warning,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Registered phones: ${s.devices}. Last 24 hours: '
+                'push sent ${s.count('push', 'sent')}, failed '
+                '${s.count('push', 'failed')}; e-mail sent '
+                '${s.count('email', 'sent')}, failed '
+                '${s.count('email', 'failed')}.',
+              ),
+              if (!s.ready) ...[
+                const SizedBox(height: 8),
+                Text(
+                  s.pgNet
+                      ? 'Add the Vault secrets rental_functions_url and '
+                          'rental_cron_secret to start sending.'
+                      : 'pg_net is not enabled on this project, so nothing '
+                          'is sent. The in-app bell still works.',
+                  style: const TextStyle(color: BrandColors.textMuted),
+                ),
+              ],
+              for (final error in s.lastErrors.take(3))
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    error,
+                    style: const TextStyle(color: BrandColors.danger),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

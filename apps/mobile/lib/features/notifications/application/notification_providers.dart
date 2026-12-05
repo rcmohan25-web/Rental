@@ -15,3 +15,89 @@ final notificationsProvider = FutureProvider.autoDispose<List<AppNotification>>(
 final unreadNotificationCountProvider = StreamProvider.autoDispose<int>(
   (ref) => ref.watch(notificationRepositoryProvider).watchUnreadCount(),
 );
+
+/// Build 1.2: the one place the mobile app picks its push repository (device
+/// tokens and push and e-mail settings).
+final pushRepositoryProvider = Provider<PushRepository>(
+  (ref) => RentalBackend.push(),
+);
+
+/// Build 1.2: push and e-mail settings of the signed-in user.
+final notificationPreferencesProvider =
+    FutureProvider.autoDispose<NotificationPreferences>(
+  (ref) => ref.watch(pushRepositoryProvider).getPreferences(),
+);
+
+/// Groups of events shown in the settings, in this order. Admin-only events
+/// are not listed.
+const List<(String, List<String>)> notificationEventGroups = [
+  (
+    'Requests',
+    [
+      'booking_requested',
+      'booking_renter_accepted',
+      'booking_declined',
+      'booking_expired',
+      'booking_cancelled',
+    ],
+  ),
+  (
+    'Payments and money',
+    [
+      'booking_awaiting_payment',
+      'booking_payment_submitted',
+      'booking_payment_verified',
+      'payout_paid',
+      'refund_paid',
+    ],
+  ),
+  (
+    'Delivery and return',
+    [
+      'booking_handed_over',
+      'booking_returned',
+      'booking_completed',
+      'booking_disputed',
+    ],
+  ),
+  (
+    'Reminders',
+    [
+      'reminder_pay_now',
+      'reminder_request_expiring',
+      'reminder_pickup_today',
+      'reminder_return_tomorrow',
+      'reminder_return_today',
+    ],
+  ),
+  (
+    'Ratings and reports',
+    ['review_received', 'report_reviewed'],
+  ),
+];
+
+/// A short label for an event code in the settings list.
+String notificationEventLabel(String event) => switch (event) {
+      'booking_requested' => 'New or sent requests',
+      'booking_renter_accepted' => 'Request accepted',
+      'booking_declined' => 'Request declined',
+      'booking_expired' => 'Request expired',
+      'booking_cancelled' => 'Booking cancelled',
+      'booking_awaiting_payment' => 'Ready to pay',
+      'booking_payment_submitted' => 'Payment sent for checking',
+      'booking_payment_verified' => 'Payment verified',
+      'payout_paid' => 'Earning paid',
+      'refund_paid' => 'Deposit refunded',
+      'booking_handed_over' => 'Item handed over',
+      'booking_returned' => 'Item returned',
+      'booking_completed' => 'Booking completed',
+      'booking_disputed' => 'Booking under review',
+      'reminder_pay_now' => 'Payment still open',
+      'reminder_request_expiring' => 'Request expires soon',
+      'reminder_pickup_today' => 'Handover day',
+      'reminder_return_tomorrow' => 'Return due tomorrow',
+      'reminder_return_today' => 'Return due today',
+      'review_received' => 'New rating',
+      'report_reviewed' => 'Report reviewed',
+      _ => event,
+    };

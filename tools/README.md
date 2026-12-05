@@ -5,9 +5,12 @@ Helper scripts. Owner: Mohan (Srijan reviews the SQL ones).
 | Tool | What it does |
 | --- | --- |
 | `release_check.sh` | Release preflight: versions agree, no secret tracked, format, analyze, all Dart tests, all SQL suites. Run before tagging. |
-| `sql_standalone/run_standalone.py` | Runs every migration and pgTAP suite on plain PostgreSQL without Docker (779 assertions); also the fast job of `db-ci.yml`. See its README. |
+| `sql_standalone/run_standalone.py` | Runs every migration and pgTAP suite on plain PostgreSQL without Docker (827 assertions); also the fast job of `db-ci.yml`. See its README. |
 | `sql_standalone/rpc_reference.py` | Regenerates Appendix A of `docs/api-contract.md` (every function, its arguments and grants) from a database kept by the runner. |
 | `create_demo_users.mjs` | Creates the five confirmed demo accounts on the demo project through the Auth admin API (service-role key in an environment variable on your machine only). |
 | `cleanup_incomplete_data.sql` | Paste into the Supabase SQL editor to remove accounts without a real name and incomplete listings with everything that hangs on them. Dry run by default (`v_apply := FALSE`); never touches admins, the five demo accounts, terms or settings. Storage files are not removed. |
 | `brand/make_icons.py` | Regenerates every icon and app-sized brand image from `docs/brand/source/`. |
 | `brand/render_splash_video.py` | Renders `docs/brand/splash_motion.mp4` (same motion as the app splash). |
+
+`setup_push_email.sh dev|demo|both` (Build 1.2): sets the push and e-mail secrets, deploys `deliver-notifications`
+and prints the Vault SQL and SMTP values. Secrets are typed in when asked; nothing is saved.

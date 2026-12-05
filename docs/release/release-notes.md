@@ -26,6 +26,7 @@ are templates, not legal advice. Use demo data only.
   signed-out access, scheduled jobs, Vault, minimum version; record the legal review of each terms version.
 - The handover code secret moved into Supabase Vault (existing codes keep working).
 - Brand launcher icon and splash; signed, obfuscated release builds.
+- mobile number required, double-pay protection
 
 ## Install
 

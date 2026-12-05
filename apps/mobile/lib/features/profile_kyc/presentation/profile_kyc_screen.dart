@@ -5,6 +5,7 @@ import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
 import '../../../shared/notification_bell.dart';
+import '../../../shared/push/push_controller.dart';
 import '../../auth/application/auth_error_messages.dart';
 import '../../auth/application/auth_providers.dart';
 import '../application/profile_providers.dart';
@@ -166,6 +167,14 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/notifications'),
               ),
+              // Build 1.2.
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.tune),
+                title: const Text('Push and e-mail settings'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/notifications/settings'),
+              ),
               // Build 0.8.
               const Divider(height: 1),
               ListTile(
@@ -188,7 +197,11 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
         SecondaryButton(
           label: 'Sign out',
           icon: Icons.logout,
-          onPressed: () => ref.read(authRepositoryProvider).signOut(),
+          onPressed: () async {
+            // Build 1.2: this phone stops receiving pushes for this account.
+            await ref.read(pushControllerProvider).beforeSignOut();
+            await ref.read(authRepositoryProvider).signOut();
+          },
         ),
         const SizedBox(height: 8),
         TextButton(

@@ -65,6 +65,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               onPressed: _marking ? null : _markAll,
               child: const Text('Mark all read'),
             ),
+          // Build 1.2.
+          IconButton(
+            tooltip: 'Push and e-mail settings',
+            icon: const Icon(Icons.tune),
+            onPressed: () => context.push('/notifications/settings'),
+          ),
         ],
       ),
       body: list.when(

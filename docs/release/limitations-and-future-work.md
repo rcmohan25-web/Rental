@@ -36,7 +36,7 @@ report and in the demo.
 | --- | --- | --- |
 | Free Supabase tier | Project pauses after about a week idle; 500 MB database, 1 GB storage (check current limits); no automatic backups | Keep-alive workflow; image compression; weekly backup workflow with a tested restore |
 | Backups exclude Storage files and the Vault secret | Photos would be lost in a full project loss | Item photos can be re-uploaded; private photos are short-lived evidence; open codes can be reset |
-| Built-in Supabase e-mail | Heavily rate-limited | E-mail confirmation off for the demo; custom SMTP on sapati.com is future work |
+| E-mail sender | From Build 1.2 a Gmail account (custom SMTP for Auth, port 465 for booking e-mails): about 500 a day, may land in spam | A sapati.com domain with a provider such as Resend is future work |
 | Notifications are in-app only | Users see updates when they open the app (bell, realtime) | Reminders cover the important moments |
 | No content security policy on the admin web | Defence in depth missing against injected scripts | Other security headers set; no user HTML is ever rendered; CSP needs testing with Flutter web |
 | English only, Android only | Nepali speakers and iPhone users not served | Plain-language texts |
@@ -45,9 +45,9 @@ report and in the demo.
 ## Future work (planned, not built)
 
 Real payment gateway (eSewa or Khalti merchant API) with automatic payouts and refunds; escrow and insurance;
-automated KYC with face matching and liveness checks; push notifications (Firebase Cloud Messaging); Nepali language
+automated KYC with face matching and liveness checks; Nepali language
 toggle; iOS release and Google Play listing; in-app chat; map of pickup areas (OpenStreetMap); Supabase Pro for daily
-backups and point-in-time recovery; custom SMTP sender on sapati.com; crash reporting (Sentry free tier); a content
+backups and point-in-time recovery; crash reporting (Sentry free tier); a content
 security policy for the admin panel; disputes with partial refunds paid through the gateway; a retry key for the payment
 proof, a separate general-terms acceptance record, profile photos and review moderation (API contract section 13).
 
@@ -56,8 +56,7 @@ proof, a separate general-terms acceptance record, profile photos and review mod
 | Priority | Item | Notes |
 | --- | --- | --- |
 | 1 | Payment gateway (eSewa or Khalti merchant API) | replaces QR + proof; automatic verification, payouts and refunds; the ledger stays the record |
-| 1 | Push notifications (Firebase Cloud Messaging) | notification table and events exist; add device tokens and an Edge Function sender |
-| 1 | Custom SMTP on sapati.com | turn e-mail confirmation back on |
+| 2 | E-mail from a sapati.com domain | Build 1.2 sends from Gmail; a verified domain improves delivery |
 | 2 | Retry key for the payment proof; general-terms acceptance row | API contract section 13 |
 | 2 | Profile photos and a separate verified legal name | API contract section 13 |
 | 2 | Review moderation; crash reporting (Sentry); admin content security policy | |

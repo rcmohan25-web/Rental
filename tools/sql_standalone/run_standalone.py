@@ -37,6 +37,7 @@ SUITES = [
     ("phase5_release.test.sql", None),
     ("security_regression.test.sql", None),
     ("build11_reliability.test.sql", None),
+    ("build12_push_email.test.sql", None),
 ]
 
 

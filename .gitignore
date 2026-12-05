@@ -51,3 +51,8 @@ supabase/tests/results/
 # Local AI context files (kept in the Claude project, not in the repo)
 AGENTS.md
 CLAUDE.md
+
+# Build 1.2: Firebase config files stay out of git (values go into env/*.json).
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json

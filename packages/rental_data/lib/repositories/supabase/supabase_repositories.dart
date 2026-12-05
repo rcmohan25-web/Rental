@@ -23,4 +23,5 @@ export 'supabase_release_repositories.dart';
 export 'supabase_renter_booking_repository.dart';
 export 'supabase_renter_handover_repository.dart';
 export 'supabase_handover_photos_repository.dart';
+export 'supabase_push_repository.dart';
 export 'supabase_settings_repository.dart';

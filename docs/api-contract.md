@@ -1,6 +1,6 @@
 # Rental by Sapati: API contract
 
-**Version 2.2** (5 Dec 2026, Build 1.1, Phase 6 reliability). This is the **only** API contract in the repository. It
+**Version 2.3** (6 Dec 2026, Build 1.2, Phase 7 push and e-mail). This is the **only** API contract in the repository. It
 replaces contract v2.0, the four phase proposals (v1.1 to v1.4) and the separate generated RPC reference, which are now
 merged into this file (the generated signatures are Appendix A).
 
@@ -8,8 +8,8 @@ merged into this file (the generated signatures are Appendix A).
 | --- | --- |
 | Owners | Smaran (models, money, Borrower) · Srijan (Supabase, RPCs, Renter) · Mohan (lead, identity, admin, release) |
 | Precedence | supervisor decisions (`docs/business-rules.md`) > this contract > the implementation plan |
-| Matches | the 35 migrations in `supabase/migrations/` (up to `20261220010000_build11_reliability.sql`) and `packages/rental_data` |
-| Proof | 779 SQL assertions in 9 suites, 0 failures (standalone runner, `docs/team/mohan/EVIDENCE.md`); Appendix A is generated from the migrations |
+| Matches | the 36 migrations in `supabase/migrations/` (up to `20261222010000_build12_push_and_email.sql`) and `packages/rental_data` |
+| Proof | 827 SQL assertions in 10 suites, 0 failures (standalone runner, `docs/team/mohan/EVIDENCE.md`); Appendix A is generated from the migrations |
 
 ## 0. How this contract changes
 
@@ -80,6 +80,9 @@ Full column notes and the ER diagram: `docs/data-model.md`.
 | `booking_terms` | The three versions snapshotted on a booking, one row per audience. |
 | `terms_acceptances` | Immutable tick record: booking, user, role, terms id, accepted version, server time, `app_version`. |
 | `general_terms_acceptances` | Build 1.1: the general-terms version accepted with each tick (one row per `terms_acceptances` row, written by a trigger). |
+| `device_tokens` | Build 1.2: Firebase token per phone (token, user, platform, app version). No client access; RPCs only. At most 10 per user; deleted on account deletion. |
+| `notification_preferences` | Build 1.2: push on/off, e-mail on/off, muted event codes. No client access; RPCs only. |
+| `notification_deliveries` | Build 1.2: outbox, one row per notification and channel (`push`, `email`): `pending`, `sending`, `sent`, `failed` (3 tries, 2 minutes apart), `skipped`. Rows older than 30 days are removed. |
 | `booking_payments` | Proof path, reference, `channel` (`esewa`/`khalti`/`bank`), status (`submitted`/`verified`/`rejected`), amount received, reason, reviewer. |
 | `booking_handover_codes` | Nonce, `code_hash`, `attempts`, `locked_at`, `used_at`, `reset_count`. No client access. |
 | `handover_records` | `stage` (`pickup`/`return`), item photos, checklist, Borrower face and ID photo paths, `no_issues`, note, `identity_purged_at`. Admin read only. |
@@ -266,6 +269,10 @@ A 0 NPR ledger row is written as `paid` with reference `NOTHING_DUE`.
 | `list_my_notifications(p_limit = 50, p_before?)` | signed in | `{id, event, booking_id, item_title, created_at, read_at, role}[]` (≤ 100) | |
 | `mark_notifications_read(p_ids?)` | signed in | integer; null marks all | |
 | `count_unread_notifications()` | signed in | integer | |
+| `register_device_token(p_token, p_platform = 'android', p_app_version?)` | signed in, active | `{registered}`; a token moves to the user signed in on that phone | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `INVALID_VALUE` |
+| `remove_device_token(p_token)` | signed in | `{removed}`; another user's token is left alone | `NOT_AUTHENTICATED` |
+| `get_my_notification_preferences()` | signed in | `{push_enabled, email_enabled, muted_events[], events[], email_events[]}` (defaults: on, on, none) | `NOT_AUTHENTICATED` |
+| `set_my_notification_preferences(p_push_enabled?, p_email_enabled?, p_muted_events?)` | signed in | as above; null keeps the saved value | `NOT_AUTHENTICATED`, `INVALID_VALUE` (unknown event) |
 | `submit_review(p_booking_id, p_rating, p_comment?)` | party of a completed booking | `{id, booking_id, rating, reviewer_role}` | `INVALID_VALUE`, `NOT_ALLOWED`, `INVALID_STATE`, `ALREADY_REVIEWED`, `ACCOUNT_RESTRICTED` |
 | `get_booking_reviews(p_booking_id)` | parties, admin | `{booking_id, status, can_review, mine?, theirs?}` | `NOT_ALLOWED` |
 | `get_item_reviews(p_item_id)` | signed in | `{item_id, average, count, reviews[]}` (newest 20, first names only) | |
@@ -273,6 +280,10 @@ A 0 NPR ledger row is written as `paid` with reference `NOTHING_DUE`.
 | `submit_report(p_item_id?, p_user_id?, p_reason)` | signed in, active | `{id, status}`; exactly one target | `INVALID_VALUE`, `REASON_REQUIRED`, `ITEM_UNAVAILABLE`, `NOT_ALLOWED`, `CANNOT_TARGET_ADMIN`, `ALREADY_REPORTED` |
 | `admin_list_reports(p_status = 'open')` | admin | report rows with reporter, target, resolver, `other_open_reports` | `NOT_ADMIN` |
 | `admin_resolve_report(p_report_id, p_outcome, p_note, p_pause_item = false)` | admin | `{id, status, item_paused}` | `NOT_ADMIN`, `INVALID_VALUE`, `NOTE_REQUIRED`, `INVALID_STATE` |
+
+**Push and e-mail (Build 1.2).** A new `notifications` row queues a push (user has a phone, push on, event not muted)
+and, for `booking_renter_accepted`, `booking_payment_verified` and `booking_completed`, an e-mail (e-mail on, event not
+muted). The bell is never filtered.
 
 Notification events: `booking_<status>`, `receipt_disagreement`, `return_issue`, `damage_report`, `handover_code_locked`, `payout_paid`, `refund_paid`, `booking_overdue`, `case_escalation_due`, `report_submitted`, `report_reviewed`, `review_received`, `reminder_return_tomorrow`, `reminder_return_today`, `reminder_pickup_today`, `reminder_pay_now`, `reminder_request_expiring`. Apps show a readable fallback for unknown events.
 
@@ -290,10 +301,17 @@ Notification events: `booking_<status>`, `receipt_disagreement`, `return_issue`,
 | `admin_release_status()` | admin | `{generated_at, checks[{key, label, level, detail}], terms[], app}`; checks `settings`, `terms_active`, `terms_reviewed`, `admins`, `buckets`, `rls`, `definer_path`, `anon_surface`, `jobs`, `code_secret`, `app_version` | `NOT_ADMIN` |
 | `get_app_status()` | anyone, also signed out | `{min_app_version, service_notice}` | |
 | `get_my_terms_acceptances(p_booking_id?)` | signed in | own acceptances with the full accepted text, item and dates | `NOT_AUTHENTICATED`, `NOT_ALLOWED` |
+| `admin_delivery_status()` | admin (Build 1.2) | `{pg_net, vault_configured, devices, last_24h{<channel>_<status>: n}, last_errors[]}` | `NOT_ALLOWED` |
 
 ### 5.7 Service role only
 
 `service_identity_photos_due(p_limit = 100)` and `service_mark_identity_purged(p_handover_ids)` are granted to `service_role` only and are called by the `purge-identity-photos` Edge Function. `check_evidence_paths` is an internal helper.
+
+Build 1.2: `service_claim_deliveries(p_limit = 50)` (marks rows `sending`, returns event, role, item title, display name,
+tokens for push or the e-mail address for e-mail) and `service_finish_deliveries(p_results)` (`[{id, ok, error?,
+skipped?, invalid_tokens?}]`; invalid tokens are deleted) are called by `deliver-notifications`. pg_cron job
+`rental-deliver-notifications` runs `rental_private.run_notification_delivery()` every minute; it calls the function
+through pg_net with the Vault secrets `rental_functions_url` and `rental_cron_secret`.
 
 ### 5.8 Edge Functions
 
@@ -301,6 +319,7 @@ Notification events: `booking_<status>`, `receipt_disagreement`, `return_issue`,
 | --- | --- | --- |
 | `delete-user` | the user's own JWT | `200 {ok, warnings}` or `409 {error: CODE}` with the code from `request_account_deletion` |
 | `purge-identity-photos` | anon key plus `x-cron-secret` (GitHub secret `RETENTION_CRON_SECRET`) | `{ok, due, purged, ...}` |
+| `deliver-notifications` | `x-cron-secret` only (`verify_jwt = false`); secrets `FCM_SERVICE_ACCOUNT`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `MAIL_FROM_NAME` | `{ok, claimed, sent, failed, skipped}` |
 
 ## 6. Availability
 
@@ -375,7 +394,6 @@ Every interface has a fake (`repositories/fake/`) and a Supabase implementation 
 | --- | --- |
 | `avatars` bucket, `profiles.avatar_path`, `profile_private.full_name` | profile photos and a separate legal name |
 | Hide a single review (admin) | moderation |
-| Push notifications | in-app only today |
 | Payment gateway, automatic payouts, escrow, insurance, automated KYC | `docs/release/limitations-and-future-work.md` |
 
 ## 14. Change log
@@ -390,21 +408,25 @@ Every interface has a fake (`repositories/fake/`) and a Supabase implementation 
 | v1.4 | 3 Dec 2026 | Phase 4: jobs, notifications, reviews, reports, favourites, admin reads, deletion, retention, approved late fee | With the Build 0.7 PR |
 | v2.0 | 4 Dec 2026 | Release: app status, accepted terms, terms review, release checks, Vault | With the Build 0.8 PR |
 | v2.1 | 5 Dec 2026 | Documentation consolidation: one contract with the proposals merged, the generated reference as Appendix A, accurate NOT BUILT list, Vault fix migration noted. No behaviour change. | Build 0.9 PR (all three) |
-| **v2.2** | 5 Dec 2026 | Build 1.1 (Phase 6): `phone_required`, `set_my_phone`, `get_my_phone_status`, `PHONE_REQUIRED`/`INVALID_PHONE`/`PHONE_TAKEN`, retry key on `submit_payment_proof`, `general_terms_acceptances`, `get_handover_photos` and the parties' read of recorded item photos, signed-out surface cleaned (anon EXECUTE revoked from every function outside the allow-list, including Supabase's `rls_auto_enable`). | Build 1.1 PR (all three) |
+| v2.2 | 5 Dec 2026 | Build 1.1 (Phase 6): `phone_required`, `set_my_phone`, `get_my_phone_status`, `PHONE_REQUIRED`/`INVALID_PHONE`/`PHONE_TAKEN`, retry key on `submit_payment_proof`, `general_terms_acceptances`, `get_handover_photos` and the parties' read of recorded item photos, signed-out surface cleaned (anon EXECUTE revoked from every function outside the allow-list, including Supabase's `rls_auto_enable`). | Build 1.1 PR (all three) |
 
-## Appendix A. Generated function reference
+## A
+| **v2.3** | 6 Dec 2026 | Build 1.2 (Phase 7): `device_tokens`, `notification_preferences`, `notification_deliveries`, `register_device_token`, `remove_device_token`, `get_my_notification_preferences`, `set_my_notification_preferences`, `admin_delivery_status`, service functions for `deliver-notifications`, pg_cron and pg_net dispatcher. | Build 1.2 PR (all three) |
+
+ppendix A. Generated function reference
 
 <!-- BEGIN GENERATED RPC REFERENCE -->
-Generated by `tools/sql_standalone/rpc_reference.py` from the 35 migrations in `supabase/migrations/`.
+Generated by `tools/sql_standalone/rpc_reference.py` from the 36 migrations in `supabase/migrations/`.
 Do not edit this block by hand: rerun the tool after a migration. Trigger functions and the `btree_gist` extension
 functions are left out. "Executable by" is the EXECUTE privilege; every function also checks the caller itself.
 
-### A.1 Callable by the apps (65)
+### A.1 Callable by the apps (70)
 
 | Function | Arguments | Returns | Security definer | Executable by |
 | --- | --- | --- | --- | --- |
 | `admin_analytics` | `p_days integer` | `jsonb` | yes | authenticated, service_role |
 | `admin_approve_order` | `p_booking_id uuid, p_approve boolean, p_reason text` | `jsonb` | yes | authenticated, service_role |
+| `admin_delivery_status` | `-` | `jsonb` | yes | authenticated, service_role |
 | `admin_get_case` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_audit_log` | `p_action text, p_limit integer, p_before_id bigint` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_bookings` | `p_statuses text[]` | `jsonb` | yes | authenticated, service_role |
@@ -444,6 +466,7 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `get_item_reviews` | `p_item_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `get_late_fee_preview` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `get_my_kyc_status` | `-` | `jsonb` | yes | authenticated, service_role |
+| `get_my_notification_preferences` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_phone_status` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_terms_acceptances` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `get_public_settings` | `-` | `jsonb` | yes | authenticated, service_role |
@@ -458,9 +481,12 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `mark_notifications_read` | `p_ids uuid[]` | `integer` | yes | authenticated, service_role |
 | `record_handover` | `p_booking_id uuid, p_code text, p_item_photo_paths text[], p_checklist jsonb, p_borrower_face_path text, p_borrower_id_photo_path text` | `jsonb` | yes | authenticated, service_role |
 | `record_return` | `p_booking_id uuid, p_return_photo_paths text[], p_no_issues boolean, p_note text` | `jsonb` | yes | authenticated, service_role |
+| `register_device_token` | `p_token text, p_platform text, p_app_version text` | `jsonb` | yes | authenticated, service_role |
+| `remove_device_token` | `p_token text` | `jsonb` | yes | authenticated, service_role |
 | `renter_decide_booking` | `p_booking_id uuid, p_accept boolean, p_terms_accepted boolean, p_terms_id uuid, p_reason text, p_app_version text` | `jsonb` | yes | authenticated, service_role |
 | `report_damage` | `p_booking_id uuid, p_description text, p_photo_paths text[], p_claimed_amount integer` | `jsonb` | yes | authenticated, service_role |
 | `request_account_deletion` | `-` | `jsonb` | yes | authenticated, service_role |
+| `set_my_notification_preferences` | `p_push_enabled boolean, p_email_enabled boolean, p_muted_events text[]` | `jsonb` | yes | authenticated, service_role |
 | `set_my_phone` | `p_phone text` | `jsonb` | yes | authenticated, service_role |
 | `settle_booking` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `submit_kyc` | `p_id_path text, p_face_path text` | `jsonb` | yes | authenticated, service_role |
@@ -469,13 +495,15 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `submit_review` | `p_booking_id uuid, p_rating integer, p_comment text` | `jsonb` | yes | authenticated, service_role |
 | `toggle_favourite` | `p_item_id uuid` | `jsonb` | yes | authenticated, service_role |
 
-### A.2 Not callable by the apps (3)
+### A.2 Not callable by the apps (5)
 
 Service-role functions (called by the Edge Functions with the service key) and owner-only helpers.
 
 | Function | Arguments | Returns | Security definer | Executable by |
 | --- | --- | --- | --- | --- |
 | `check_evidence_paths` | `p_booking_id uuid, p_paths text[]` | `void` | yes | service_role |
+| `service_claim_deliveries` | `p_limit integer` | `jsonb` | yes | service_role |
+| `service_finish_deliveries` | `p_results jsonb` | `integer` | yes | service_role |
 | `service_identity_photos_due` | `p_limit integer` | `jsonb` | yes | service_role |
 | `service_mark_identity_purged` | `p_handover_ids uuid[]` | `integer` | yes | service_role |
 <!-- END GENERATED RPC REFERENCE -->

@@ -2,6 +2,8 @@
     <!-- Release builds need this too (the debug and profile manifests only
          add it for development). Without it the APK cannot reach Supabase. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Build 1.2: Android 13+ asks before showing push notifications. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="Rental"
         android:name="${applicationName}"

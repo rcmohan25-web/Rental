@@ -15,7 +15,8 @@ Builds were delivered as zips (one per member from Build 0.4 to 0.6, one Mohan z
 | 0.7 | 4 Automation and hardening | 3 to 4 Dec | Mohan (whole phase) | #42 |
 | 0.8 | 5 Release 1.0.0 + brand pack | 4 to 5 Dec | Mohan (whole phase) | #43 and follow-up commits |
 | 0.9 | Documentation consolidation | 5 Dec | Mohan | #44 |
-| 1.1 | 6 Reliability and contract gaps | 5 Dec | Mohan (all parts, directly in the local repository) | branch `build-1.1` |
+| 1.1 | 6 Reliability and contract gaps | 5 Dec | Mohan (all parts, directly in the local repository) | #45 |
+| 1.2 | 7 Push and e-mail | 6 Dec | Mohan (all parts, directly in the local repository) | branch `build-1.2` |
 
 ## Build 0.1, Phase 0 skeleton
 Monorepo from plan section 9 (Dart workspace, `apps/mobile`, `apps/admin_web`, `packages/rental_core`, `packages/rental_data`,
@@ -81,6 +82,27 @@ No app or database behaviour change. Done directly in the local repository on br
   `status_transitions.json`, tracked `__pycache__` files, 26 `.gitkeep` files in folders that have content, an always-true
   placeholder test and the unused `PlaceholderView` widget.
 - Every README refreshed to the 1.0.0 state.
+
+## Build 1.2, Phase 7: push notifications and e-mail (plan v4.1)
+Branch `build-1.2`. Migration `20261222010000_build12_push_and_email.sql`, suite `build12_push_email.test.sql` (48),
+Edge Function `deliver-notifications`, setup guide `docs/setup/push-and-email.md`.
+- **Database:** `device_tokens` (RPCs `register_device_token`, `remove_device_token`; a token moves to the user signed
+  in on the phone; none kept after account deletion), `notification_preferences` (`get_my_notification_preferences`,
+  `set_my_notification_preferences`), outbox `notification_deliveries` filled by a trigger on `notifications`,
+  `service_claim_deliveries` and `service_finish_deliveries` (service role), `admin_delivery_status`, pg_cron job
+  `rental-deliver-notifications` every minute calling the function through pg_net with Vault secrets.
+- **Edge Function:** Firebase Cloud Messaging HTTP v1 (service-account token signed in the function) and Gmail SMTP on
+  port 465 (Edge Functions may not use 25 or 587); 3 tries, invalid tokens removed.
+- **E-mail decision:** no domain, so Gmail with an app password (Resend only delivers to its own account address
+  without a verified domain). Sign-in e-mails use the same Gmail account as Supabase custom SMTP.
+- **App:** Firebase started from `--dart-define` values (no Gradle plugin, no `google-services.json` in git),
+  permission after sign-in, token registered and removed on sign-out, banner when a push arrives in the app, tapping a
+  push opens the same screen as the bell; Push and e-mail settings screen (Profile, and the notifications screen).
+- **Admin:** Overview card "Push and e-mail" (set up or not, counts for 24 hours, newest errors).
+- Contract v2.3; release workflow passes the four Firebase values; limitations updated.
+**Checks:** standalone runner, 36 migrations, 10 suites, **827 assertions, 0 failures**. Dart and the Edge Function not
+compiled in the build environment: run `dart format .`, `flutter analyze` and the tests; deploy the function to dev and
+send a test push (setup guide part 6).
 
 ## Build 1.1, Phase 6: reliability and contract gaps (plan v4.1)
 Worked directly in the local repository on branch `build-1.1` (no zips from now on). One migration,

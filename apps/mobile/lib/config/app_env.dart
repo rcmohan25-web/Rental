@@ -13,4 +13,23 @@ abstract final class AppEnv {
 
   static bool get isConfigured =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+
+  // Build 1.2: Firebase Cloud Messaging (push). Values from the Firebase
+  // console (google-services.json of the Android app com.sapati.rental):
+  // api_key, mobilesdk_app_id, project_number and project_id. They are not
+  // secret, but stay in the git-ignored env file. Without them push is off and
+  // the in-app bell still works.
+  static const String firebaseApiKey =
+      String.fromEnvironment('FIREBASE_API_KEY');
+  static const String firebaseAppId = String.fromEnvironment('FIREBASE_APP_ID');
+  static const String firebaseSenderId =
+      String.fromEnvironment('FIREBASE_SENDER_ID');
+  static const String firebaseProjectId =
+      String.fromEnvironment('FIREBASE_PROJECT_ID');
+
+  static bool get isFirebaseConfigured =>
+      firebaseApiKey.isNotEmpty &&
+      firebaseAppId.isNotEmpty &&
+      firebaseSenderId.isNotEmpty &&
+      firebaseProjectId.isNotEmpty;
 }

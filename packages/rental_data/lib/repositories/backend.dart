@@ -4,6 +4,7 @@ import 'admin_kyc_repository.dart';
 import 'auth_repository.dart';
 import 'booking_repository.dart';
 import 'build11/build11_ops.dart';
+import 'build12/build12_ops.dart';
 import 'fake/fakes.dart';
 import 'item_repository.dart';
 import 'kyc_repository.dart';
@@ -32,6 +33,7 @@ import 'supabase/supabase_repositories.dart';
 /// admin overview, analytics, audit log, reports) are wired the same way.
 /// Build 0.8 (Mohan): the Phase 5 factories (app status, accepted terms, admin release checks).
 /// Build 1.1 (Mohan): handover item photos for both parties.
+/// Build 1.2 (Mohan): device tokens and notification preferences.
 abstract final class RentalBackend {
   static const Duration _fakeLatency = Duration(milliseconds: 300);
   static final FakeIdentityStore _identity = FakeIdentityStore();
@@ -70,6 +72,9 @@ abstract final class RentalBackend {
   // Build 1.1: handover photos (fakes start empty).
   static final FakeHandoverPhotosRepository _fakeHandoverPhotos =
       FakeHandoverPhotosRepository();
+
+  // Build 1.2: push settings (fakes keep them for the session).
+  static final FakePushRepository _fakePush = FakePushRepository();
 
   static SupabaseClient? _client;
 
@@ -342,5 +347,11 @@ abstract final class RentalBackend {
     return client == null
         ? _fakeHandoverPhotos
         : SupabaseHandoverPhotosRepository(client);
+  }
+
+  // ---------------------------------------------------------------- Build 1.2
+  static PushRepository push() {
+    final client = _client;
+    return client == null ? _fakePush : SupabasePushRepository(client);
   }
 }

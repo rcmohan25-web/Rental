@@ -18,6 +18,10 @@ abstract final class SettingKeys {
   /// (Build 0.7 retention job). 30 days, approved by the supervisor on 3 Dec 2026.
   static const String idPhotoRetentionDays = 'id_photo_retention_days';
 
+  /// Build 1.1: a saved mobile number is needed to request, accept or publish
+  /// (PHONE_REQUIRED). On by default; not a money setting, so not snapshotted.
+  static const String phoneRequired = 'phone_required';
+
   static const List<String> all = [
     commissionRate,
     depositRate,
@@ -29,5 +33,6 @@ abstract final class SettingKeys {
     minDeclaredValue,
     autoApproveOrders,
     idPhotoRetentionDays,
+    phoneRequired,
   ];
 }

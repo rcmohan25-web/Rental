@@ -89,7 +89,9 @@ abstract class BorrowerPaymentRepository {
   Future<PaymentRecord?> latestPayment(String bookingId);
 
   /// Uploads [proof] to the private payment-proof bucket, then calls `submit_payment_proof`.
-  /// TERMS_NOT_ACCEPTED when [termsAccepted] is false.
+  /// TERMS_NOT_ACCEPTED when [termsAccepted] is false. Repeating the call with
+  /// the same [idempotencyKey] (a double tap or a lost response) returns the
+  /// first result instead of INVALID_STATE (Build 1.1).
   Future<void> submitPaymentProof({
     required String bookingId,
     required String termsId,
@@ -98,6 +100,7 @@ abstract class BorrowerPaymentRepository {
     required String reference,
     required ImageUpload proof,
     required String appVersion,
+    String? idempotencyKey,
   });
 
   /// `get_handover_code`: only in payment_verified, only for the Borrower.

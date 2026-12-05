@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
+import '../../../shared/handover_photos_section.dart';
 import '../application/handover_providers.dart';
 
 /// Handovers and returns: every booking of the Renter from a verified payment to the return,
@@ -142,6 +143,11 @@ class HandoverBookingCard extends StatelessWidget {
             if (note.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(note),
+            ],
+            // Build 1.1: the same item photos the Borrower sees.
+            if (hasHandoverPhotos(b.status)) ...[
+              const SizedBox(height: 8),
+              HandoverPhotosSection(bookingId: b.id),
             ],
             if (action != null && path != null) ...[
               const SizedBox(height: 12),

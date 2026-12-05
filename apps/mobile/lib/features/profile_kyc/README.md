@@ -35,3 +35,5 @@ handle loading, empty and error states, edit only this folder (open an issue for
   "your data in short", support e-mail, open source licences.
 - The app status bars (update required, service notice) live in `apps/mobile/lib/shared/app_status.dart` and are shown
   by the main shell on the four tabs.
+- Build 1.1: the mobile number is required (validated with `NepaliPhone`, saved through `set_my_phone`; it cannot be
+  cleared). The gate in `apps/mobile/lib/shared/id_gate.dart` asks for it in a dialog when it is missing.

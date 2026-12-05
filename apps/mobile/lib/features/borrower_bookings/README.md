@@ -16,6 +16,7 @@ Rules shown to the user
 - The Borrower ticks the borrower terms before the proof can be sent. The version id sent with the tick is the one snapshotted on the booking.
 - Phone number and exact pickup address appear only when the server says the contact is unlocked (payment verified). The handover code is fetched only when the Borrower taps "Show handover code".
 - After the handover the Borrower confirms the item is fine or reports a problem with a note (once; a problem goes to the admins). After the return the deposit card shows held, refund due or refunded (with the reference), and any deduction Sapati decided. Admin notes are never shown.
+- Build 1.1: the payment screen sends one retry key per visit (a double tap creates one payment); from the handover on, booking detail shows the item photos recorded at pickup and return (`shared/handover_photos_section.dart`).
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,
 handle loading, empty and error states, edit only this folder (open an issue for anything else).

@@ -119,11 +119,12 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
               ),
               const SizedBox(height: 12),
               AppTextField(
-                label: 'Phone number',
+                label: 'Mobile number',
                 controller: _phone,
                 keyboardType: TextInputType.phone,
-                helperText: 'Shared with the other person only after '
-                    'payment is verified.',
+                helperText: 'Required. Shared with the other person only '
+                    'after payment is verified.',
+                validator: NepaliPhone.validate,
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<Area>(

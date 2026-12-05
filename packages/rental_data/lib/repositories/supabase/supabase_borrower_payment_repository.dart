@@ -71,6 +71,7 @@ class SupabaseBorrowerPaymentRepository implements BorrowerPaymentRepository {
     required String reference,
     required ImageUpload proof,
     required String appVersion,
+    String? idempotencyKey,
   }) =>
       guarded(() async {
         final path =
@@ -90,6 +91,7 @@ class SupabaseBorrowerPaymentRepository implements BorrowerPaymentRepository {
             'p_reference': reference,
             'p_channel': channel.name,
             'p_app_version': appVersion,
+            if (idempotencyKey != null) 'p_idempotency_key': idempotencyKey,
           },
         );
       });

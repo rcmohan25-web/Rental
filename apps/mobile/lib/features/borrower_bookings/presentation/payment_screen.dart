@@ -7,6 +7,7 @@ import 'package:rental_data/rental_data.dart';
 import '../../../config/app_env.dart';
 import '../../../shared/image_selector.dart';
 import '../../item_details/application/booking_error_messages.dart';
+import '../../item_details/application/idempotency.dart';
 import '../application/booking_providers.dart';
 
 /// Manual payment: scan the Sapati QR, pay the exact total, upload the screenshot and the
@@ -27,6 +28,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   ImageUpload? _proof;
   bool _accepted = false;
   bool _busy = false;
+  final String _retryKey = generateIdempotencyKey();
   String? _error;
 
   @override
@@ -103,6 +105,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             reference: _reference.text.trim(),
             proof: proof,
             appVersion: AppEnv.appVersion,
+            // Build 1.1: one key per screen visit, so a double tap or a retry
+            // after a lost response creates one payment.
+            idempotencyKey: _retryKey,
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

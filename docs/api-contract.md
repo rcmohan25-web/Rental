@@ -1,6 +1,6 @@
 # Rental by Sapati: API contract
 
-**Version 2.1** (5 Dec 2026, Build 0.9 documentation release). This is the **only** API contract in the repository. It
+**Version 2.2** (5 Dec 2026, Build 1.1, Phase 6 reliability). This is the **only** API contract in the repository. It
 replaces contract v2.0, the four phase proposals (v1.1 to v1.4) and the separate generated RPC reference, which are now
 merged into this file (the generated signatures are Appendix A).
 
@@ -8,8 +8,8 @@ merged into this file (the generated signatures are Appendix A).
 | --- | --- |
 | Owners | Smaran (models, money, Borrower) · Srijan (Supabase, RPCs, Renter) · Mohan (lead, identity, admin, release) |
 | Precedence | supervisor decisions (`docs/business-rules.md`) > this contract > the implementation plan |
-| Matches | the 34 migrations in `supabase/migrations/` (up to `20261217020000_phase5_vault_move_fix.sql`) and `packages/rental_data` |
-| Proof | 725 SQL assertions, 0 failures (`docs/team/mohan/EVIDENCE.md`); Appendix A is generated from the migrations |
+| Matches | the 35 migrations in `supabase/migrations/` (up to `20261220010000_build11_reliability.sql`) and `packages/rental_data` |
+| Proof | 779 SQL assertions in 9 suites, 0 failures (standalone runner, `docs/team/mohan/EVIDENCE.md`); Appendix A is generated from the migrations |
 
 ## 0. How this contract changes
 
@@ -79,6 +79,7 @@ Full column notes and the ER diagram: `docs/data-model.md`.
 | `terms_documents` | `audience` (`general`/`borrower`/`renter`), text `version`, `content`, `status`, `is_active`, `published_at`, `archived_at`, `reviewed_by`, `reviewed_at`, `review_note`. Published text is immutable. |
 | `booking_terms` | The three versions snapshotted on a booking, one row per audience. |
 | `terms_acceptances` | Immutable tick record: booking, user, role, terms id, accepted version, server time, `app_version`. |
+| `general_terms_acceptances` | Build 1.1: the general-terms version accepted with each tick (one row per `terms_acceptances` row, written by a trigger). |
 | `booking_payments` | Proof path, reference, `channel` (`esewa`/`khalti`/`bank`), status (`submitted`/`verified`/`rejected`), amount received, reason, reviewer. |
 | `booking_handover_codes` | Nonce, `code_hash`, `attempts`, `locked_at`, `used_at`, `reset_count`. No client access. |
 | `handover_records` | `stage` (`pickup`/`return`), item photos, checklist, Borrower face and ID photo paths, `no_issues`, note, `identity_purged_at`. Admin read only. |
@@ -123,6 +124,7 @@ Workflow: `expires_at`, `receipt_confirmed_at`, `returned_at`, `decline_reason`,
 | `id_photo_retention_days` | whole days > 0 | Days after an undisputed settlement before handover ID photos are deleted | 30 (approved) |
 | `min_app_version` | string `"1.2.3"` | Older apps show "please update" | `"1.0.0"` |
 | `service_notice` | string ≤ 280, `""` = none | Banner for every user | `""` |
+| `phone_required` | boolean | A saved mobile number is needed to request, accept or publish (`PHONE_REQUIRED`); missing = off; not snapshotted | **true** (inserted by the Build 1.1 migration) |
 
 - Migrations seed only the three approved financial values; the rest come from `supabase/seed/seed.sql` or the admin panel. A missing setting makes the dependent RPC fail with `SETTING_UNAVAILABLE`; it never falls back to 0.
 - Changes apply to bookings created afterwards. `get_public_settings` returns the booking-related keys only (not retention, version or notice; those come from `get_app_status`).
@@ -135,6 +137,12 @@ Workflow: `expires_at`, `receipt_confirmed_at`, `returned_at`, `decline_reason`,
 | `pending` | Requests and accepts work; the order waits in the admin ID queue; no payment instructions. |
 | Both parties `verified` | The order moves to `awaiting_payment` (automatic with `auto_approve_orders`, else `admin_approve_order`). |
 | `rejected` | The user sees the reason and may resubmit. |
+| No saved phone (Build 1.1) | With `phone_required` on: a new request (Borrower), an accept (Renter) and publishing a listing (Renter) fail with `PHONE_REQUIRED` (triggers on `bookings` and `items`). Drafts, pausing and deleting never need a phone. |
+
+**Phone numbers (Build 1.1).** Nepali mobile only: optional `+977`, `00977` or `977`, spaces, dashes and brackets
+ignored, then ten digits starting with 96, 97 or 98; stored as the ten digits (`rental_private.normalize_phone`, the same
+rule as `NepaliPhone` in `rental_core`). One account per number (partial unique index). The sign-up form sends the number
+as user metadata `phone`; `handle_new_user` keeps it when valid and free, and never blocks the sign-up otherwise.
 
 "Verified" always means checked by an admin. No automatic face matching.
 
@@ -196,7 +204,10 @@ All RPCs are granted to `authenticated` only, except `get_app_status` and the in
 | `admin_list_users(p_search)` | admin | `{id, display_name, role, status, kyc_status, created_at, phone, area, open_bookings}[]` | `NOT_ADMIN` |
 | `request_account_deletion()` | owner (through the `delete-user` Edge Function) | `{ok, user_id, kyc_paths}`; anonymises ("Deleted user"), erases phone, area, payout details, KYC rows, addresses, favourites, notifications; soft-deletes listings; ends pending requests | `NOT_AUTHENTICATED`, `INVALID_STATE`, `CANNOT_TARGET_ADMIN`, `OPEN_CASE_EXISTS`, `ACTIVE_BOOKINGS_EXIST`, `PAYOUT_PENDING` |
 
-Helpers `is_admin()`, `is_active_user()`, `can_rent()`, `item_is_public()`, `item_photo_is_referenced()` are policy helpers, not data reads.
+| `set_my_phone(p_phone)` | user (Build 1.1) | `{phone}` in the ten-digit form | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `INVALID_PHONE`, `PHONE_TAKEN` |
+| `get_my_phone_status()` | user (Build 1.1) | `{has_phone, required}` | |
+
+Helpers `is_admin()`, `is_active_user()`, `can_rent()`, `item_is_public()`, `item_photo_is_referenced()`, `can_read_handover_item_photo()` are policy helpers, not data reads.
 
 ### 5.2 Listings and catalogue
 
@@ -213,14 +224,14 @@ Helpers `is_admin()`, `is_active_user()`, `can_rent()`, `item_is_public()`, `ite
 
 | RPC | Caller | Returns | Errors |
 | --- | --- | --- | --- |
-| `create_booking_request(p_item_id, p_start_date, p_end_date, p_idempotency_key?)` | Borrower | booking summary with the snapshot | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `KYC_REQUIRED`, `OWN_ITEM`, `ITEM_UNAVAILABLE`, `INVALID_DATES`, `DATES_TAKEN`, `DUPLICATE_REQUEST`, `SETTING_UNAVAILABLE`, `TERMS_UNAVAILABLE`, `INVALID_MONEY` |
-| `renter_decide_booking(p_booking_id, p_accept, p_terms_accepted, p_terms_id?, p_reason?, p_app_version?)` | Renter | `{id, status}` | `NOT_ALLOWED`, `INVALID_STATE`, `KYC_REQUIRED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `DATES_TAKEN`, `ITEM_UNAVAILABLE` |
+| `create_booking_request(p_item_id, p_start_date, p_end_date, p_idempotency_key?)` | Borrower | booking summary with the snapshot | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `OWN_ITEM`, `ITEM_UNAVAILABLE`, `INVALID_DATES`, `DATES_TAKEN`, `DUPLICATE_REQUEST`, `SETTING_UNAVAILABLE`, `TERMS_UNAVAILABLE`, `INVALID_MONEY` |
+| `renter_decide_booking(p_booking_id, p_accept, p_terms_accepted, p_terms_id?, p_reason?, p_app_version?)` | Renter | `{id, status}` | `NOT_ALLOWED`, `INVALID_STATE`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `DATES_TAKEN`, `ITEM_UNAVAILABLE` |
 | `list_renter_inbox()` | Renter | `{booking, item_title, borrower_first_name}[]` | |
 | `admin_list_bookings(p_statuses)` | admin | `{booking, item_title, lender_name, borrower_name, lender_kyc, borrower_kyc, payment}[]` | `NOT_ADMIN` |
 | `admin_approve_order(p_booking_id, p_approve, p_reason?)` | admin | `{id, status}` | `NOT_ADMIN`, `INVALID_STATE`, `KYC_NOT_VERIFIED`, `REASON_REQUIRED` |
 | `cancel_booking(p_booking_id, p_reason?)` | Borrower | `{id, status}` | `NOT_ALLOWED`, `INVALID_STATE` |
 | `get_active_terms(p_audience)` | signed in | `{id, audience, version, content, published_at}` | `TERMS_UNAVAILABLE` |
-| `submit_payment_proof(p_booking_id, p_terms_accepted, p_terms_id, p_proof_path, p_reference, p_channel, p_app_version)` | Borrower | `{id, status, payment_id}` | `NOT_ALLOWED`, `INVALID_STATE`, `KYC_NOT_VERIFIED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `PROOF_MISSING`, `INVALID_VALUE` |
+| `submit_payment_proof(p_booking_id, p_terms_accepted, p_terms_id, p_proof_path, p_reference, p_channel, p_app_version, p_idempotency_key?)` | Borrower | `{id, status, payment_id}`; a repeat with the same key returns the first result (Build 1.1) | `NOT_ALLOWED`, `INVALID_STATE`, `KYC_NOT_VERIFIED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `PROOF_MISSING`, `INVALID_VALUE` (also: key already used for another booking) |
 | `admin_verify_payment(p_booking_id, p_approve, p_amount_received, p_reason?)` | admin | `{id, status, payment_status}`; never the code | `NOT_ADMIN`, `INVALID_STATE`, `AMOUNT_MISMATCH`, `KYC_NOT_VERIFIED`, `REASON_REQUIRED` |
 | `get_booking_contact(p_booking_id)` | parties, admin | `{first_name, area, unlocked, phone, exact_address}`; phone and address null before `payment_verified`; the Renter never gets an address | `NOT_ALLOWED` |
 
@@ -228,6 +239,7 @@ Helpers `is_admin()`, `is_active_user()`, `can_rent()`, `item_is_public()`, `ite
 
 | RPC | Caller | Returns | Errors |
 | --- | --- | --- | --- |
+| `get_handover_photos(p_booking_id)` | parties, admin (Build 1.1) | `[{stage, recorded_at, paths}]`: the item photos of pickup and return, never face or ID; files read with signed URLs | `NOT_AUTHENTICATED`, `NOT_ALLOWED` |
 | `get_handover_code(p_booking_id)` | Borrower | `{code}` (six digits), only in `payment_verified` | `NOT_ALLOWED`, `INVALID_STATE`, `CODE_USED`, `CODE_LOCKED`, `CODE_SECRET_MISSING` |
 | `get_handover_check(p_booking_id)` | Renter | `{booking_id, item_title, borrower_name, borrower_verified, attempts_left, locked, used}` | `NOT_ALLOWED`, `INVALID_STATE` |
 | `record_handover(p_booking_id, p_code, p_item_photo_paths, p_checklist, p_borrower_face_path, p_borrower_id_photo_path)` | Renter | `{id, status, handover_id}`, or **returned** `{id, status, error: CODE_INVALID or CODE_LOCKED, attempts_left}` | raised: `NOT_ALLOWED`, `INVALID_STATE`, `EVIDENCE_MISSING`, `CODE_USED`, `CODE_LOCKED` (already locked) |
@@ -302,7 +314,7 @@ Notification events: `booking_<status>`, `receipt_disagreement`, `return_issue`,
 - Three audiences, exactly one active published version each; publishing archives the previous one; published text is immutable.
 - `create_booking_request` snapshots the three versions in `booking_terms`.
 - **Renter tick** inside `renter_decide_booking` (accept); **Borrower tick** inside `submit_payment_proof`. Each writes one immutable `terms_acceptances` row with the role version, server time and app version. A false flag or a version other than the snapshot is refused.
-- The general terms are snapshotted and shown with each tick but **no separate general-terms acceptance row is written** (NOT BUILT; section 13).
+- **General terms (Build 1.1).** Every `terms_acceptances` row also writes one `general_terms_acceptances` row (trigger) with the general version of the same booking snapshot, the same time and app version, and the source acceptance id. It is a separate table so the role foreign key of `terms_acceptances` stays exact. Users read their own rows; admins read all; nobody writes them. Bookings ticked before Build 1.1 have no general row (no backfill).
 - A tick is a recorded acceptance, not a certified e-signature. Sapati legal's review is recorded with `admin_record_terms_review`; users still see "Prototype terms, not legal advice".
 
 ## 8. Handover code
@@ -325,7 +337,7 @@ Notification events: `booking_<status>`, `receipt_disagreement`, `return_issue`,
 | --- | --- | --- |
 | `item-photos` | public read | `<user_id>/<file>`; owner writes; referenced photos cannot be replaced or deleted |
 | `kyc` | private | `<user_id>/<file>`; owner uploads; admin reads |
-| `handover` | private | `<renter_id>/<booking_id>/<file>` (damage photos too); admin reads |
+| `handover` | private | `<renter_id>/<booking_id>/<file>` (damage photos too); admin reads; **Build 1.1:** the item photos recorded in `handover_records` (pickup and return) are also readable by the two parties; face and ID photos stay admin-only |
 | `payment-proof` | private | `<borrower_id>/<booking_id>/<file>`, payout screenshots `<admin_id>/payouts/<file>`; uploader and admin read; never the Renter |
 
 JPEG, PNG and WebP only, under 5 MiB. Private files are served by short-lived signed URLs; the app strips location data before upload. Phone and exact address are server-gated until `payment_verified`. The apps hold only the anon key.
@@ -337,6 +349,7 @@ JPEG, PNG and WebP only, under 5 MiB. Private files are served by short-lived si
 | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED` | not signed in / suspended or deleted |
 | `NOT_ALLOWED`, `NOT_ADMIN`, `CANNOT_TARGET_ADMIN`, `NOT_FOUND` | not a party / not an admin / admin target / no such row |
 | `KYC_REQUIRED`, `KYC_NOT_VERIFIED` | no ID submitted / not both verified |
+| `PHONE_REQUIRED`, `INVALID_PHONE`, `PHONE_TAKEN` | no saved mobile number / not a Nepali mobile number / used by another account (Build 1.1) |
 | `INVALID_STATE`, `ITEM_UNAVAILABLE`, `OWN_ITEM` | wrong status / not bookable / own item |
 | `INVALID_DATES`, `DATES_TAKEN`, `DUPLICATE_REQUEST` | bad range / reserved / identical live request |
 | `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `TERMS_UNAVAILABLE` | no tick / not the snapshot / no published terms |
@@ -360,8 +373,6 @@ Every interface has a fake (`repositories/fake/`) and a Supabase implementation 
 
 | Item | Note |
 | --- | --- |
-| `p_idempotency_key` on `submit_payment_proof` | a retry now returns `INVALID_STATE` |
-| General-terms acceptance row | second `terms_acceptances` row per tick |
 | `avatars` bucket, `profiles.avatar_path`, `profile_private.full_name` | profile photos and a separate legal name |
 | Hide a single review (admin) | moderation |
 | Push notifications | in-app only today |
@@ -378,16 +389,17 @@ Every interface has a fake (`repositories/fake/`) and a Supabase implementation 
 | v1.3 | 3 Dec 2026 | Phase 3: returned code result, case resolution, payout marking, case and earnings reads | With the Build 0.6 PRs |
 | v1.4 | 3 Dec 2026 | Phase 4: jobs, notifications, reviews, reports, favourites, admin reads, deletion, retention, approved late fee | With the Build 0.7 PR |
 | v2.0 | 4 Dec 2026 | Release: app status, accepted terms, terms review, release checks, Vault | With the Build 0.8 PR |
-| **v2.1** | 5 Dec 2026 | Documentation consolidation: one contract with the proposals merged, the generated reference as Appendix A, accurate NOT BUILT list, Vault fix migration noted. No behaviour change. | Build 0.9 PR (all three) |
+| v2.1 | 5 Dec 2026 | Documentation consolidation: one contract with the proposals merged, the generated reference as Appendix A, accurate NOT BUILT list, Vault fix migration noted. No behaviour change. | Build 0.9 PR (all three) |
+| **v2.2** | 5 Dec 2026 | Build 1.1 (Phase 6): `phone_required`, `set_my_phone`, `get_my_phone_status`, `PHONE_REQUIRED`/`INVALID_PHONE`/`PHONE_TAKEN`, retry key on `submit_payment_proof`, `general_terms_acceptances`, `get_handover_photos` and the parties' read of recorded item photos, signed-out surface cleaned (anon EXECUTE revoked from every function outside the allow-list, including Supabase's `rls_auto_enable`). | Build 1.1 PR (all three) |
 
 ## Appendix A. Generated function reference
 
 <!-- BEGIN GENERATED RPC REFERENCE -->
-Generated by `tools/sql_standalone/rpc_reference.py` from the 34 migrations in `supabase/migrations/`.
+Generated by `tools/sql_standalone/rpc_reference.py` from the 35 migrations in `supabase/migrations/`.
 Do not edit this block by hand: rerun the tool after a migration. Trigger functions and the `btree_gist` extension
 functions are left out. "Executable by" is the EXECUTE privilege; every function also checks the caller itself.
 
-### A.1 Callable by the apps (61)
+### A.1 Callable by the apps (65)
 
 | Function | Arguments | Returns | Security definer | Executable by |
 | --- | --- | --- | --- | --- |
@@ -413,6 +425,7 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `admin_set_user_status` | `p_user_id uuid, p_status text, p_reason text` | `jsonb` | yes | authenticated, service_role |
 | `admin_update_setting` | `p_key text, p_value jsonb` | `jsonb` | yes | authenticated, service_role |
 | `admin_verify_payment` | `p_booking_id uuid, p_approve boolean, p_amount_received integer, p_reason text` | `jsonb` | yes | authenticated, service_role |
+| `can_read_handover_item_photo` | `p_name text` | `boolean` | yes | authenticated, service_role |
 | `can_rent` | `-` | `boolean` | yes | authenticated, service_role |
 | `cancel_booking` | `p_booking_id uuid, p_reason text` | `jsonb` | yes | authenticated, service_role |
 | `confirm_receipt` | `p_booking_id uuid, p_ok boolean, p_note text` | `jsonb` | yes | authenticated, service_role |
@@ -427,9 +440,11 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `get_booking_settlement` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `get_handover_check` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `get_handover_code` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `get_handover_photos` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `get_item_reviews` | `p_item_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `get_late_fee_preview` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `get_my_kyc_status` | `-` | `jsonb` | yes | authenticated, service_role |
+| `get_my_phone_status` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_terms_acceptances` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `get_public_settings` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_user_rating` | `p_user_id uuid` | `jsonb` | yes | authenticated, service_role |
@@ -446,9 +461,10 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `renter_decide_booking` | `p_booking_id uuid, p_accept boolean, p_terms_accepted boolean, p_terms_id uuid, p_reason text, p_app_version text` | `jsonb` | yes | authenticated, service_role |
 | `report_damage` | `p_booking_id uuid, p_description text, p_photo_paths text[], p_claimed_amount integer` | `jsonb` | yes | authenticated, service_role |
 | `request_account_deletion` | `-` | `jsonb` | yes | authenticated, service_role |
+| `set_my_phone` | `p_phone text` | `jsonb` | yes | authenticated, service_role |
 | `settle_booking` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `submit_kyc` | `p_id_path text, p_face_path text` | `jsonb` | yes | authenticated, service_role |
-| `submit_payment_proof` | `p_booking_id uuid, p_terms_accepted boolean, p_terms_id uuid, p_proof_path text, p_reference text, p_channel text, p_app_version text` | `jsonb` | yes | authenticated, service_role |
+| `submit_payment_proof` | `p_booking_id uuid, p_terms_accepted boolean, p_terms_id uuid, p_proof_path text, p_reference text, p_channel text, p_app_version text, p_idempotency_key uuid` | `jsonb` | yes | authenticated, service_role |
 | `submit_report` | `p_item_id uuid, p_user_id uuid, p_reason text` | `jsonb` | yes | authenticated, service_role |
 | `submit_review` | `p_booking_id uuid, p_rating integer, p_comment text` | `jsonb` | yes | authenticated, service_role |
 | `toggle_favourite` | `p_item_id uuid` | `jsonb` | yes | authenticated, service_role |

@@ -14,7 +14,8 @@ Builds were delivered as zips (one per member from Build 0.4 to 0.6, one Mohan z
 | 0.6 | 3 Handover, return, settlement | 3 Dec | Mohan, Smaran, Srijan (zips; Srijan's part built by Mohan) | #38, #39, #40, #41 |
 | 0.7 | 4 Automation and hardening | 3 to 4 Dec | Mohan (whole phase) | #42 |
 | 0.8 | 5 Release 1.0.0 + brand pack | 4 to 5 Dec | Mohan (whole phase) | #43 and follow-up commits |
-| 0.9 | Documentation consolidation | 5 Dec | Mohan | this branch |
+| 0.9 | Documentation consolidation | 5 Dec | Mohan | #44 |
+| 1.1 | 6 Reliability and contract gaps | 5 Dec | Mohan (all parts, directly in the local repository) | branch `build-1.1` |
 
 ## Build 0.1, Phase 0 skeleton
 Monorepo from plan section 9 (Dart workspace, `apps/mobile`, `apps/admin_web`, `packages/rental_core`, `packages/rental_data`,
@@ -80,6 +81,26 @@ No app or database behaviour change. Done directly in the local repository on br
   `status_transitions.json`, tracked `__pycache__` files, 26 `.gitkeep` files in folders that have content, an always-true
   placeholder test and the unused `PlaceholderView` widget.
 - Every README refreshed to the 1.0.0 state.
+
+## Build 1.1, Phase 6: reliability and contract gaps (plan v4.1)
+Worked directly in the local repository on branch `build-1.1` (no zips from now on). One migration,
+`20261220010000_build11_reliability.sql`, and the suite `build11_reliability.test.sql` (54):
+- **Release checks "Signed-out access is minimal" fixed.** On rental-dev and rental-demo the only extra function was
+  `public.rls_auto_enable()`, an event-trigger function Supabase adds to new projects, executable by `anon`. The
+  migration revokes EXECUTE from `PUBLIC` and `anon` on every public function outside the allow-list, and from app users
+  on every trigger function.
+- **Mobile number required.** Sign-up form field (Nepali mobile, `NepaliPhone` in `rental_core`, same rule as
+  `rental_private.normalize_phone`), kept by `handle_new_user`; `set_my_phone`, `get_my_phone_status`; one account per
+  number; setting `phone_required` (on); `PHONE_REQUIRED` on a new request, an accept and publishing; the app gate asks
+  for the number in a dialog (`ensureIdSubmitted` now also checks the phone).
+- **Retry key on `submit_payment_proof`** (`p_idempotency_key`): a double tap creates one payment.
+- **General-terms acceptance** recorded with every tick (`general_terms_acceptances`).
+- **Handover:** the item photos of pickup and return are now shown to both parties (`get_handover_photos`, storage
+  policy for recorded item photos only); face and ID photos stay admin-only. Upload progress and retry already existed.
+- Contract v2.2; admin setting "Mobile number required"; demo seeds give the demo users numbers.
+- UI refresh mockups (mobile and admin, including the new admin sign-in) published for approval before restyling.
+**Checks:** standalone SQL runner, 35 migrations, 9 suites, **779 assertions, 0 failures**. Dart not compiled in the
+build environment (no Flutter SDK): run `dart format .`, `flutter analyze` and the package tests before the PR.
 
 ## Next
 See `docs/release/limitations-and-future-work.md` (roadmap). Open release tasks: the

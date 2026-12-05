@@ -67,6 +67,8 @@ class FakeIdentityStore {
         email: 'admin@sapati.test',
         password: 'admin12345',
         fullName: 'Sapati Admin',
+        // Build 1.1: a demo number, so the offline demo passes the phone gate.
+        phone: '9800000001',
         role: UserRole.admin,
         kyc: KycStatus.verified,
       );

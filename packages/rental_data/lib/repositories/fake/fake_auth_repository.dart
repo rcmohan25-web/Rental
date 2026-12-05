@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, NepaliPhone;
 
 import '../auth_repository.dart';
 import 'fake_identity_store.dart';
@@ -24,8 +24,16 @@ class FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
     required String fullName,
+    required String phone,
   }) async {
     await Future<void>.delayed(latency);
+    final cleanPhone = NepaliPhone.normalize(phone);
+    if (cleanPhone == null) {
+      throw const AppException(
+        'Enter a Nepali mobile number, for example 98XXXXXXXX.',
+        code: 'INVALID_PHONE',
+      );
+    }
     final clean = email.trim().toLowerCase();
     if (store.byEmail(clean) != null) {
       throw const AppException(
@@ -44,6 +52,9 @@ class FakeAuthRepository implements AuthRepository {
       email: clean,
       password: password,
       fullName: fullName.trim(),
+      // Like the database trigger: a taken number is not stored.
+      phone:
+          store.accounts.any((a) => a.phone == cleanPhone) ? null : cleanPhone,
     );
     store.accounts.add(account);
     store.setCurrent(account.id);

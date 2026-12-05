@@ -2,6 +2,8 @@
 -- admin approve or decline, payment proof, payment verification, handover code, contact gate,
 -- read RPCs. Test-only prices and rates are examples, never configuration.
 BEGIN;
+-- Build 1.1: the phone gate is tested in build11_reliability.test.sql; older suites run without it.
+DELETE FROM public.app_settings WHERE key = 'phone_required';
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
 SELECT no_plan();

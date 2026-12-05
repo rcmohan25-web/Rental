@@ -22,6 +22,9 @@ class FakeBorrowerPaymentRepository implements BorrowerPaymentRepository {
   final String currentUserId;
   final Duration latency;
 
+  /// Retry key -> booking id, like idempotency_keys in the database.
+  final Map<String, String> _paymentKeys = {};
+
   Never _fail(String code) => throw AppException(code, code: code);
 
   Booking _mine(String bookingId) {
@@ -80,9 +83,15 @@ class FakeBorrowerPaymentRepository implements BorrowerPaymentRepository {
     required String reference,
     required ImageUpload proof,
     required String appVersion,
+    String? idempotencyKey,
   }) async {
     await Future<void>.delayed(latency);
     final b = _mine(bookingId);
+    if (idempotencyKey != null) {
+      final seen = _paymentKeys[idempotencyKey];
+      if (seen == bookingId) return;
+      if (seen != null) _fail('INVALID_VALUE');
+    }
     if (b.status != BookingStatus.awaitingPayment) _fail('INVALID_STATE');
     if (!termsAccepted) _fail('TERMS_NOT_ACCEPTED');
     if (reference.trim().isEmpty || appVersion.trim().isEmpty) {
@@ -95,6 +104,7 @@ class FakeBorrowerPaymentRepository implements BorrowerPaymentRepository {
       submittedAt: DateTime.now().toUtc(),
     );
     store.replace(b.copyWith(status: BookingStatus.paymentSubmitted));
+    if (idempotencyKey != null) _paymentKeys[idempotencyKey] = bookingId;
   }
 
   @override

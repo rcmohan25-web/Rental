@@ -9,6 +9,7 @@ environment:
 
 # Feature owners add the packages they need in their own PR (one line each).
 dependencies:
+  cached_network_image: ^4.0.7
   flutter:
     sdk: flutter
   flutter_image_compress: ^2.4.0

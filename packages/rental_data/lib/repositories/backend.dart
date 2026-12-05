@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'admin_kyc_repository.dart';
 import 'auth_repository.dart';
 import 'booking_repository.dart';
+import 'build11/build11_ops.dart';
 import 'fake/fakes.dart';
 import 'item_repository.dart';
 import 'kyc_repository.dart';
@@ -30,6 +31,7 @@ import 'supabase/supabase_repositories.dart';
 /// Build 0.7 (Mohan): the Phase 4 factories (notifications, reviews, reports, favourites, account,
 /// admin overview, analytics, audit log, reports) are wired the same way.
 /// Build 0.8 (Mohan): the Phase 5 factories (app status, accepted terms, admin release checks).
+/// Build 1.1 (Mohan): handover item photos for both parties.
 abstract final class RentalBackend {
   static const Duration _fakeLatency = Duration(milliseconds: 300);
   static final FakeIdentityStore _identity = FakeIdentityStore();
@@ -64,6 +66,10 @@ abstract final class RentalBackend {
       FakeAppStatusRepository();
   static final FakeAdminReleaseRepository _fakeAdminRelease =
       FakeAdminReleaseRepository(appStatus: _fakeAppStatus);
+
+  // Build 1.1: handover photos (fakes start empty).
+  static final FakeHandoverPhotosRepository _fakeHandoverPhotos =
+      FakeHandoverPhotosRepository();
 
   static SupabaseClient? _client;
 
@@ -328,5 +334,13 @@ abstract final class RentalBackend {
     return client == null
         ? _fakeAdminRelease
         : SupabaseAdminReleaseRepository(client);
+  }
+
+  // ---------------------------------------------------------------- Build 1.1
+  static HandoverPhotosRepository handoverPhotos() {
+    final client = _client;
+    return client == null
+        ? _fakeHandoverPhotos
+        : SupabaseHandoverPhotosRepository(client);
   }
 }

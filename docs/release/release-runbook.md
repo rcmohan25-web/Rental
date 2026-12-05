@@ -20,7 +20,7 @@ an app, an env file or a GitHub secret other than the ones named below.
 1. Supabase dashboard: create (or reuse) **rental-demo**, region closest to Nepal (Singapore). Note the project ref,
    the URL, the publishable (anon) key, the service-role key (password manager only) and the database password.
 2. Extensions (Database > Extensions): **pg_cron** on. Vault (`supabase_vault`) is on by default; leave it on.
-3. Schema: `supabase link --project-ref <demo-ref>` then `supabase db push`. All 34 migrations apply in order.
+3. Schema: `supabase link --project-ref <demo-ref>` then `supabase db push`. All migrations apply in order (35 after Build 1.1).
    - The Phase 4 migration creates the four pg_cron schedules; Database > Cron shows `rental-expire-requests`,
      `rental-flag-overdue`, `rental-send-reminders`, `rental-escalation-due`.
    - The Phase 5 migration prints `Handover code secret moved to Vault.` Check: Project Settings > Vault shows a secret
@@ -76,7 +76,7 @@ base64 -w0 rental-upload.jks > rental-upload.jks.b64      # macOS: base64 -i ren
 ## 4. Before every release
 
 1. `bash tools/release_check.sh` on a machine with Flutter 3.47.3 and PostgreSQL (or `SKIP_SQL=1` and rely on CI).
-   It checks versions, secrets, format, analyze, every Dart test and the 725 SQL assertions.
+   It checks versions, secrets, format, analyze, every Dart test and the SQL assertions (779 after Build 1.1).
 2. The manual matrix in `test-log.md` has a result for every row on two phones and Chrome.
 3. The version is the same in `apps/mobile/pubspec.yaml`, `apps/admin_web/pubspec.yaml` and the `APP_VERSION`
    defaults (the preflight checks this). For a new version: bump all three (`1.0.1+2`; the number after `+` must grow

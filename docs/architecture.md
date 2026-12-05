@@ -105,7 +105,7 @@ sequenceDiagram
 flowchart LR
     dev["Developer machine<br/>flutter run (fakes or dev project)"] -->|PR| gh["GitHub main<br/>(protected)"]
     gh -->|flutter-ci.yml| ci1["format, analyze,<br/>all Dart tests, debug APK, web build"]
-    gh -->|db-ci.yml| ci2["migrations + 725 SQL assertions<br/>(plain PostgreSQL and Supabase stack)"]
+    gh -->|db-ci.yml| ci2["migrations + 779 SQL assertions<br/>(plain PostgreSQL and Supabase stack)"]
     gh -->|tag v1.0.0: release.yml| rel["signed APKs + admin zip<br/>+ checksums -> draft release"]
     gh -->|tag or manual: deploy-admin.yml| cf["Cloudflare Pages<br/>rental-admin"]
     sched["Scheduled workflows"] --> keep["keepalive.yml<br/>every 3 days"]

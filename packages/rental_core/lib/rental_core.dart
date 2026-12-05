@@ -7,6 +7,7 @@ export 'constants/payment_channels.dart';
 export 'constants/setting_keys.dart';
 export 'errors/app_exception.dart';
 export 'formatters/formatters.dart';
+export 'formatters/phone.dart';
 export 'money/money.dart';
 export 'theme/app_theme.dart';
 export 'theme/brand_colors.dart';

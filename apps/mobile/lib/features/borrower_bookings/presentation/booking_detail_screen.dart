@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
+import '../../../shared/handover_photos_section.dart';
 import '../../../shared/report_dialog.dart';
 import '../../explore/application/catalog_providers.dart';
 import '../../item_details/application/booking_error_messages.dart';
@@ -143,6 +144,11 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         ],
         if (b.status == BookingStatus.handedOver) ...[
           ReceiptCard(booking: b),
+          const SizedBox(height: 12),
+        ],
+        // Build 1.1: the item photos recorded at pickup and return.
+        if (hasHandoverPhotos(b.status)) ...[
+          HandoverPhotosSection(bookingId: b.id),
           const SizedBox(height: 12),
         ],
         if (showMoney) ...[

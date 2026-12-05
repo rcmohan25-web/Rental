@@ -3,6 +3,7 @@ library;
 
 export 'models/models.dart';
 export 'repositories/backend.dart';
+export 'repositories/build11/build11_ops.dart';
 export 'repositories/fake/fakes.dart';
 export 'repositories/phase2/admin_ops.dart';
 export 'repositories/phase2/borrower_ops.dart';

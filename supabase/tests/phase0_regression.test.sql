@@ -1,5 +1,7 @@
 -- Test-only prices/rates are examples, never operational configuration.
 BEGIN;
+-- Build 1.1: the phone gate is tested in build11_reliability.test.sql; older suites run without it.
+DELETE FROM public.app_settings WHERE key = 'phone_required';
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
 SELECT no_plan();
@@ -146,7 +148,8 @@ SET LOCAL ROLE authenticated;
 SELECT is((SELECT count(*)::INTEGER FROM public.booking_payments),0,'lender cannot read payment proof metadata');
 SELECT is((SELECT count(*)::INTEGER FROM storage.objects WHERE bucket_id='payment-proof'),0,'lender cannot read proof objects');
 SELECT lives_ok($$INSERT INTO storage.objects(bucket_id,name) VALUES('handover',auth.uid()::TEXT || '/c2400000-0000-0000-0000-000000000001/return.jpg')$$,'lender uploads return evidence');
-SELECT is((SELECT count(*)::INTEGER FROM storage.objects WHERE bucket_id='handover'),0,'uploader cannot read admin-only evidence');
+-- Build 1.1: recorded pickup and return item photos are readable by both parties; anything else stays admin-only.
+SELECT is((SELECT count(*)::INTEGER FROM storage.objects WHERE bucket_id='handover' AND name LIKE '%/return.jpg'),0,'uploader cannot read admin-only evidence');
 SELECT lives_ok($$SELECT public.record_return('c2400000-0000-0000-0000-000000000001',ARRAY[auth.uid()::TEXT || '/c2400000-0000-0000-0000-000000000001/return.jpg'],TRUE)$$,'return records server timestamp');
 RESET ROLE;
 SELECT set_config('request.jwt.claims','{"sub":"a2400000-0000-0000-0000-000000000001","role":"authenticated"}',TRUE);

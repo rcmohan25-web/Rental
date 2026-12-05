@@ -58,21 +58,30 @@ class SupabaseProfileRepository implements ProfileRepository {
         await _client
             .from('profiles')
             .update({'display_name': fullName.trim()}).eq('id', id);
-        final cleanPhone =
-            (phone == null || phone.trim().isEmpty) ? null : phone.trim();
+        if (phone != null && phone.trim().isNotEmpty) {
+          await setMyPhone(phone);
+        }
         // Update first: the client may not write user_id on an existing row.
         final updated = await _client
             .from('profile_private')
-            .update({'phone': cleanPhone, 'area': area?.wire})
+            .update({'area': area?.wire})
             .eq('user_id', id)
             .select();
         if (updated.isEmpty) {
           await _client.from('profile_private').insert({
             'user_id': id,
-            'phone': cleanPhone,
             'area': area?.wire,
           });
         }
         return getMyProfile();
+      });
+
+  @override
+  Future<String> setMyPhone(String phone) => guarded(() async {
+        _userId();
+        final result = asRow(
+          await _client.rpc('set_my_phone', params: {'p_phone': phone.trim()}),
+        );
+        return result['phone'] as String;
       });
 }

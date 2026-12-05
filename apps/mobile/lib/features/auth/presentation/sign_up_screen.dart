@@ -19,6 +19,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
+  final _phone = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _busy = false;
@@ -29,6 +30,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   void dispose() {
     _name.dispose();
     _email.dispose();
+    _phone.dispose();
     _password.dispose();
     _confirm.dispose();
     super.dispose();
@@ -45,6 +47,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             email: _email.text,
             password: _password.text,
             fullName: _name.text,
+            phone: _phone.text,
           );
       if (!mounted) return;
       if (result.needsEmailConfirmation) {
@@ -129,6 +132,18 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 validator: validateEmail,
+              ),
+              const SizedBox(height: 12),
+              // Build 1.1: required. Shown to the other party only after the
+              // payment is verified.
+              AppTextField(
+                label: 'Mobile number',
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.next,
+                helperText: 'Nepali mobile, for example 98XXXXXXXX. Shared '
+                    'only after a payment is verified.',
+                validator: NepaliPhone.validate,
               ),
               const SizedBox(height: 12),
               AppTextField(

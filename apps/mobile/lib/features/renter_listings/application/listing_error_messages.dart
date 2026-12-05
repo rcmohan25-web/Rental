@@ -6,6 +6,8 @@ const String _generic = 'Something went wrong. Please try again.';
 /// the listing screens can meet.
 const Map<String, String> _messages = {
   'KYC_REQUIRED': 'Please submit your ID before you publish a listing.',
+  'PHONE_REQUIRED':
+      'Please add your mobile number in Profile before you publish a listing.',
   'ACCOUNT_RESTRICTED': 'Your account is restricted. Please contact support.',
   'INVALID_VALUE':
       'Please check the form: the declared value must reach the minimum set '

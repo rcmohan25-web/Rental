@@ -10,6 +10,7 @@ Team overview: `docs/BUILD_LOG.md`.
 | 0.6 | #39, #40 | `feature/phase3-borrower` | Receipt confirmation (fine or a problem with a note), deposit refund card (held, due, refunded with reference, deduction), next-step states for Phase 3, `NOTE_REQUIRED` text, `borrower_handover_test`. Fix: the problem dialog disposes its controller after the closing animation. |
 | 0.7 | review of #42 | | Reviewed the notifications, reviews, analytics and audit log screens built by Mohan; Phase 4 manual checks added to the test plan. |
 | 0.8 | review of #43 | | Reviews the integration test, the release test log and the one-line "Terms you accepted" link in booking detail. |
+| 1.1 | review | `build-1.1` | Built by Mohan in Smaran's folders: payment screen sends a retry key, booking detail shows the handover item photos, `PHONE_REQUIRED` text for requests, fake payment retry test. Smaran reviews as CODEOWNER. |
 
 ## Open (Phase 5 gate)
 Run the mobile and admin tests and the integration test on your phone; fill in your rows of `docs/release/test-log.md`

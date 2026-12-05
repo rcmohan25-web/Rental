@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show AppException, NepaliPhone;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../auth_repository.dart';
@@ -22,13 +23,22 @@ class SupabaseAuthRepository implements AuthRepository {
     required String email,
     required String password,
     required String fullName,
+    required String phone,
   }) =>
       guarded(() async {
-        // The database trigger creates the profile from display_name.
+        final cleanPhone = NepaliPhone.normalize(phone);
+        if (cleanPhone == null) {
+          throw const AppException(
+            'Enter a Nepali mobile number, for example 98XXXXXXXX.',
+            code: 'INVALID_PHONE',
+          );
+        }
+        // The database trigger creates the profile from display_name and
+        // keeps the phone in profile_private when no other account uses it.
         final response = await _client.auth.signUp(
           email: email.trim(),
           password: password,
-          data: {'display_name': fullName.trim()},
+          data: {'display_name': fullName.trim(), 'phone': cleanPhone},
         );
         return SignUpResult(needsEmailConfirmation: response.session == null);
       });

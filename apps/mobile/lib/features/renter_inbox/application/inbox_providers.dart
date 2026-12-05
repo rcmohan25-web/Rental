@@ -24,6 +24,8 @@ const String _generic = 'Something went wrong. Please try again.';
 
 const Map<String, String> _messages = {
   'KYC_REQUIRED': 'Please submit your ID before you accept a request.',
+  'PHONE_REQUIRED':
+      'Please add your mobile number in Profile before you accept a request.',
   'ACCOUNT_RESTRICTED': 'Your account is restricted. Please contact support.',
   'NOT_ALLOWED': 'You cannot change this request.',
   'INVALID_STATE':

@@ -126,11 +126,19 @@ class BookingCostCard extends StatelessWidget {
               Formatters.npr(booking.rentalFee),
             ),
             row('Refundable deposit', Formatters.npr(booking.deposit)),
+            // Build 1.4: delivery and collection by the Renter (all of it goes to the Renter).
+            if (booking.deliveryFee > 0)
+              row(
+                'Delivery and collection',
+                Formatters.npr(booking.deliveryFee),
+              ),
             const Divider(),
             row('Total', Formatters.npr(booking.borrowerPays), bold: true),
             const SizedBox(height: 8),
-            const StatusChip(
-              label: HonestyTexts.manualPayment,
+            StatusChip(
+              label: booking.instant
+                  ? 'Instant booking: pay with eSewa (test mode)'
+                  : HonestyTexts.manualPayment,
               tone: StatusTone.info,
             ),
           ],
@@ -165,14 +173,15 @@ class ContactCard extends ConsumerWidget {
               Text(c.firstName.isEmpty ? 'Renter' : c.firstName),
               if (c.area.isNotEmpty) Text(c.area),
               const SizedBox(height: 8),
+              // Build 1.4: the Renter delivers, so no pick-up address is shown. Build 1.5: the name on the
+              // Renter's checked ID.
               if (c.unlocked) ...[
+                if (c.legalName != null) Text('Name on ID: ${c.legalName}'),
                 if (c.phone != null) Text('Phone: ${c.phone}'),
-                if (c.exactAddress != null)
-                  Text('Pickup address: ${c.exactAddress}'),
               ] else
                 const Text(
-                  'Phone number and exact pickup address are shared after your '
-                  'payment is verified.',
+                  'The phone number is shared after your payment is verified. '
+                  'Until then, use the chat.',
                   style: TextStyle(color: BrandColors.textMuted),
                 ),
             ],

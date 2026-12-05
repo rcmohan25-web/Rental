@@ -14,10 +14,14 @@ dependencies:
   go_router: ^18.1.4
   image_picker: ^1.1.2
   material_ui: ^1.11.1
+  # Build 1.7: print the rental agreement (the PDF is drawn in rental_data).
+  printing: ^5.14.2
   rental_core:
     path: ../../packages/rental_core
   rental_data:
     path: ../../packages/rental_data
+  # Build 1.6: crash reports to Sentry's free tier (off without SENTRY_DSN, no personal data).
+  sentry_flutter: ^9.0.0
 
 dev_dependencies:
   flutter_test:

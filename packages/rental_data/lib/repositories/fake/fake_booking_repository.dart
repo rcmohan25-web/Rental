@@ -95,6 +95,7 @@ class FakeBookingRepository implements BookingRepository {
       depositRateBps: s.depositRateBps,
       commissionRateBps: s.commissionRateBps,
       minDepositAmount: minDeposit,
+      deliveryFee: item.deliveryFee,
     );
     final now = _clock().toUtc();
     final booking = Booking(
@@ -121,6 +122,7 @@ class FakeBookingRepository implements BookingRepository {
       idempotencyKey: idempotencyKey,
       createdAt: now,
       updatedAt: now,
+      deliveryFee: amounts.deliveryFee,
     );
     _store.add(booking);
     return booking;

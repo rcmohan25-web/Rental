@@ -40,3 +40,17 @@ Deployed by `.github/workflows/deploy-admin.yml` on every release tag or by hand
 ## Tests
 `flutter test`: `widget_test` (overview), `kyc_queue_test`, `orders_payments_test`, `settings_values_test`,
 `cases_ledger_users_test`, `phase4_admin_test`, `phase5_admin_test`.
+
+## Builds 1.3 to 1.6
+- **eSewa payments (test)** (`/payments/esewa`): every eSewa attempt, read-only, with "refund due" rows.
+- **Moderation** (`/moderation`): hide or show reviews, handle reported chat messages. **Users > Legal name**.
+- Platform settings: "eSewa online payment (test mode)", "Instant booking payment time (minutes)", "Delivery address
+  required".
+- `web/_headers`: Content-Security-Policy in report-only mode; the loading-screen script moved to `web/loading.js`.
+- Sentry when `SENTRY_DSN` is set (`lib/config/monitoring.dart`, no personal data).
+
+## Build 1.7
+- **Rental agreements** (`/agreements`, `?booking=<id>`): open, print (package `printing`) and check a booking's
+  agreement; opening one is audited.
+- New login without the photo (navy gradient panel with the drawn R); side navigation with a pink pill on the selected
+  page; Plus Jakarta Sans and the new card look from `AppTheme`.

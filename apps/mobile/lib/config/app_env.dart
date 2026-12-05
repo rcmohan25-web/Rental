@@ -32,4 +32,10 @@ abstract final class AppEnv {
       firebaseAppId.isNotEmpty &&
       firebaseSenderId.isNotEmpty &&
       firebaseProjectId.isNotEmpty;
+
+  // Build 1.6: Sentry (free tier). Empty = crash reporting off. The DSN is not a secret but stays in the
+  // git-ignored env file or the release workflow's secrets.
+  static const String sentryDsn = String.fromEnvironment('SENTRY_DSN');
+  static const String sentryEnvironment =
+      String.fromEnvironment('SENTRY_ENVIRONMENT', defaultValue: 'development');
 }

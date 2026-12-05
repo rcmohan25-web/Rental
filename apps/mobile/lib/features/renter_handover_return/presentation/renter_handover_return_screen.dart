@@ -5,6 +5,9 @@ import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
 import '../../../shared/handover_photos_section.dart';
+import '../../agreement/presentation/agreement_button.dart';
+import '../../chat/presentation/chat_button.dart';
+import '../../delivery/presentation/widgets/delivery_cards.dart';
 import '../application/handover_providers.dart';
 
 /// Handovers and returns: every booking of the Renter from a verified payment to the return,
@@ -83,8 +86,8 @@ class HandoverBookingCard extends StatelessWidget {
         DateTime(today.year, today.month, today.day).isAfter(b.endDate);
     final (String note, String? action, String? path) = switch (b.status) {
       BookingStatus.paymentVerified => (
-          'Paid and verified. Meet the Borrower, check the ID and take the '
-              'six-digit code.',
+          'Paid and verified. Bring the item to the Borrower\'s address, '
+              'check the ID and take the six-digit code.',
           'Hand over',
           '/handover/${b.id}',
         ),
@@ -144,6 +147,13 @@ class HandoverBookingCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(note),
             ],
+            // Build 1.4: deliver to and collect from the Borrower's pinned address.
+            const SizedBox(height: 8),
+            RenterDeliveryCard(booking: b),
+            const SizedBox(height: 8),
+            ChatButton(bookingId: b.id, otherParty: 'the Borrower'),
+            // Build 1.7: the rental agreement with signature lines.
+            AgreementButton(booking: b),
             // Build 1.1: the same item photos the Borrower sees.
             if (hasHandoverPhotos(b.status)) ...[
               const SizedBox(height: 8),

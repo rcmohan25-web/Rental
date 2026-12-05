@@ -10,6 +10,8 @@
 #   ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 #   SUPABASE_URL, SUPABASE_ANON_KEY   the DEMO project (anon key only, never the service key)
 #   FIREBASE_API_KEY, FIREBASE_APP_ID, FIREBASE_SENDER_ID, FIREBASE_PROJECT_ID   optional (Build 1.2): push; empty = push off
+#   SENTRY_DSN, SENTRY_DSN_ADMIN   optional (Build 1.6): crash reports to Sentry's free tier; empty = off
+# Build 1.6 also builds the Play App Bundle (.aab) for a Google Play upload (docs/release/play-store.md).
 name: Release
 
 on:
@@ -118,12 +120,17 @@ jobs:
             --dart-define=FIREBASE_APP_ID=${{ secrets.FIREBASE_APP_ID }} \
             --dart-define=FIREBASE_SENDER_ID=${{ secrets.FIREBASE_SENDER_ID }} \
             --dart-define=FIREBASE_PROJECT_ID=${{ secrets.FIREBASE_PROJECT_ID }} \
+            --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN }} \
+            --dart-define=SENTRY_ENVIRONMENT=release \
             --dart-define=APP_VERSION=$version"
           flutter build apk $common --split-per-abi
           flutter build apk $common
+          # Build 1.6: the Play App Bundle, signed with the same upload key (Play App Signing re-signs it).
+          flutter build appbundle $common
           mkdir -p ../../dist
           short="${version%%+*}"
           cp build/app/outputs/flutter-apk/app-release.apk "../../dist/rental-$short.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "../../dist/rental-$short.aab"
           for abi in arm64-v8a armeabi-v7a x86_64; do
             f="build/app/outputs/flutter-apk/app-$abi-release.apk"
             [ -f "$f" ] && cp "$f" "../../dist/rental-$short-$abi.apk"
@@ -166,6 +173,8 @@ jobs:
           flutter build web --release \
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+            --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN_ADMIN }} \
+            --dart-define=SENTRY_ENVIRONMENT=release \
             --dart-define=APP_VERSION=$version
           mkdir -p ../../dist
           (cd build/web && zip -qr "../../../../dist/rental-admin-web-${version%%+*}.zip" .)
@@ -186,19 +195,21 @@ jobs:
           merge-multiple: true
       - name: Checksums
         working-directory: dist
-        run: sha256sum *.apk *.zip *.tar.gz > SHA256SUMS.txt && cat SHA256SUMS.txt
+        run: sha256sum *.apk *.aab *.zip *.tar.gz > SHA256SUMS.txt && cat SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
           draft: true
           name: Rental ${{ github.ref_name }}
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('manual-{0}', github.run_number) }}
           body: |
-            Rental by Sapati, prototype release. Manual payments, manual ID checks, no gateway, escrow or insurance
-            (docs/honesty-rules.md). Install the APK for your phone's CPU (arm64-v8a for almost every phone from the
+            Rental by Sapati, prototype release. QR payments checked by an admin, eSewa in TEST MODE only (no real
+            money), manual ID checks, no escrow or insurance (docs/honesty-rules.md). The .aab is for a Google Play
+            upload (docs/release/play-store.md). Install the APK for your phone's CPU (arm64-v8a for almost every phone from the
             last five years) or the universal APK. Check the file against SHA256SUMS.txt.
             Release notes: docs/release/release-notes.md
           files: |
             dist/*.apk
+            dist/*.aab
             dist/*.zip
             dist/*.tar.gz
             dist/SHA256SUMS.txt

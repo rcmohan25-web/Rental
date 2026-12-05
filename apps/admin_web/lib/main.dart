@@ -4,6 +4,7 @@ import 'package:rental_data/rental_data.dart';
 
 import 'app.dart';
 import 'config/app_env.dart';
+import 'config/monitoring.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,5 +16,8 @@ Future<void> main() async {
       anonKey: AppEnv.supabaseAnonKey,
     );
   }
-  runApp(const ProviderScope(child: RentalAdminApp()));
+  // Build 1.6: crash reports when SENTRY_DSN is set (no personal data).
+  await Monitoring.run(
+    () => runApp(const ProviderScope(child: RentalAdminApp())),
+  );
 }

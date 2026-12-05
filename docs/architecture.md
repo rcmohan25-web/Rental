@@ -129,3 +129,13 @@ deployed admin panel point here). Setup and the release procedure: `docs/release
 | Security suite | `supabase/tests/security_regression.test.sql` (74) | The plan's section 14 attack list, run as real client roles |
 | Standalone SQL runner | `tools/sql_standalone/` | Check every migration and suite on plain PostgreSQL (fast CI job, no Docker) |
 | Release pipeline | `.github/workflows/release.yml`, Android signing, brand icons | Signed, obfuscated APKs and the admin zip on a draft GitHub release from a tag |
+
+## 6. Builds 1.3 to 1.6
+
+- **eSewa (test mode):** app -> Edge Function `esewa` (start: RPC as the user + signing) -> eSewa page in a web view ->
+  app stops at the success URL -> `esewa` verify -> eSewa status API -> `service_complete_gateway_payment`.
+- **Delivery and maps:** `flutter_map` with OpenStreetMap tiles, pin picker; directions by a Google Maps link
+  (`url_launcher`), no Google API key.
+- **Chat:** `booking_messages` in the realtime publication; the app watches it and re-reads `list_booking_messages`.
+- **Operations:** GitHub Actions `ops-check.yml` (daily) and `backup-buckets.yml` (weekly) call Edge Functions with
+  `x-cron-secret`; Sentry free tier in both apps (`shared/monitoring.dart`, `config/monitoring.dart`).

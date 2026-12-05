@@ -7,6 +7,7 @@ import 'package:rental_data/rental_data.dart';
 import '../../../shared/favourite_button.dart';
 import '../../../shared/id_gate.dart';
 import '../../../shared/report_dialog.dart';
+import '../../../shared/trust_summary.dart';
 import '../../explore/application/catalog_providers.dart';
 import '../../reviews/presentation/widgets/review_widgets.dart';
 import '../application/booking_error_messages.dart';
@@ -212,6 +213,20 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
                 runSpacing: 8,
                 children: [
                   Chip(label: Text(item.pickupArea)),
+                  // Build 1.4: delivery by the Renter and instant booking.
+                  Chip(
+                    avatar: const Icon(Icons.local_shipping_outlined, size: 18),
+                    label: Text(
+                      item.deliveryFee == 0
+                          ? 'Free delivery'
+                          : 'Delivery ${Formatters.npr(item.deliveryFee)}',
+                    ),
+                  ),
+                  if (item.autoAccept)
+                    const Chip(
+                      avatar: Icon(Icons.bolt, size: 18),
+                      label: Text('Instant booking'),
+                    ),
                   Chip(label: Text(item.category)),
                   Chip(label: Text('Condition: ${item.condition}')),
                 ],
@@ -227,14 +242,21 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
                 Text(item.rules!),
               ],
               const SizedBox(height: 16),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.person_outline),
-                  title: Text(item.lenderFirstName ?? 'Renter'),
-                  subtitle: const Text(
-                    'Contact details and the exact pickup address are shared '
-                    'after your payment is verified.',
-                  ),
+              // Build 1.5: photo, ID badge, rating and completed rentals of the Renter.
+              TrustSummaryCard(
+                userId: item.lenderId,
+                fallbackName: item.lenderFirstName ?? 'Renter',
+                role: 'Renter',
+              ),
+              const SizedBox(height: 8),
+              Text(
+                item.autoAccept
+                    ? '${HonestyTexts.instantBooking} '
+                        '${HonestyTexts.deliveryByRenter}'
+                    : HonestyTexts.deliveryByRenter,
+                style: const TextStyle(
+                  color: BrandColors.textMuted,
+                  fontSize: 13,
                 ),
               ),
               const SizedBox(height: 12),
@@ -277,6 +299,7 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
                     depositRateBps: settings.depositRateBps,
                     commissionRateBps: settings.commissionRateBps,
                     minDepositAmount: minDeposit,
+                    deliveryFee: item.deliveryFee,
                   ),
                   dailyPrice: item.dailyPrice,
                 ),

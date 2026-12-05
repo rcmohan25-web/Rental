@@ -35,32 +35,30 @@ report and in the demo.
 | Limitation | Effect | Mitigation now |
 | --- | --- | --- |
 | Free Supabase tier | Project pauses after about a week idle; 500 MB database, 1 GB storage (check current limits); no automatic backups | Keep-alive workflow; image compression; weekly backup workflow with a tested restore |
-| Backups exclude Storage files and the Vault secret | Photos would be lost in a full project loss | Item photos can be re-uploaded; private photos are short-lived evidence; open codes can be reset |
+| Backups exclude the Vault secret and public photos | Item photos and avatars would be lost in a full project loss | Build 1.6: private buckets are backed up weekly (encrypted); item photos can be re-uploaded; open codes can be reset |
 | E-mail sender | From Build 1.2 a Gmail account (custom SMTP for Auth, port 465 for booking e-mails): about 500 a day, may land in spam | A sapati.com domain with a provider such as Resend is future work |
-| Notifications are in-app only | Users see updates when they open the app (bell, realtime) | Reminders cover the important moments |
-| No content security policy on the admin web | Defence in depth missing against injected scripts | Other security headers set; no user HTML is ever rendered; CSP needs testing with Flutter web |
+| eSewa runs in test mode only | No real money moves online; a real merchant account is needed for live use | QR with an admin check stays for real payments |
+| Agreement signatures are on paper | The PDF has signature lines; nothing is signed inside the app | Fingerprint check of a printed copy; the accepted terms apply either way |
+| Chat masking is pattern based | Numbers written in words or images slip through | Reports, admin hiding, terms forbid off-platform deals |
+| CSP is report-only | Not yet enforced on the admin web | Switch after a week without reports (`docs/security.md` section 9) |
 | English only, Android only | Nepali speakers and iPhone users not served | Plain-language texts |
 | Release check warnings expected in the prototype | Terms not yet reviewed by Sapati legal; pg_cron and Vault warnings on a local machine | Shown honestly on the Release checks screen |
 
 ## Future work (planned, not built)
 
-Real payment gateway (eSewa or Khalti merchant API) with automatic payouts and refunds; escrow and insurance;
-automated KYC with face matching and liveness checks; Nepali language
-toggle; iOS release and Google Play listing; in-app chat; map of pickup areas (OpenStreetMap); Supabase Pro for daily
-backups and point-in-time recovery; crash reporting (Sentry free tier); a content
-security policy for the admin panel; disputes with partial refunds paid through the gateway; a retry key for the payment
-proof, a separate general-terms acceptance record, profile photos and review moderation (API contract section 13).
+Live eSewa (merchant account) and Khalti with automatic payouts and refunds; escrow and insurance; automated KYC with
+face matching and liveness checks; Nepali language toggle; iOS release and a published Google Play listing; Supabase Pro
+for daily backups and point-in-time recovery; disputes with partial refunds paid through the gateway; digital (in-app)
+signatures of the agreement. Built in Builds 1.1 to 1.7: retry keys, general-terms record, push and
+e-mail, eSewa test mode, delivery with maps, auto-accept, chat, profile photos, review moderation, Sentry, CSP, App Bundle, the rental agreement PDF with signature lines and the UI refresh.
 
 ## Roadmap (priority order)
 
 | Priority | Item | Notes |
 | --- | --- | --- |
-| 1 | Payment gateway (eSewa or Khalti merchant API) | replaces QR + proof; automatic verification, payouts and refunds; the ledger stays the record |
+| 1 | Live eSewa merchant account (test mode built in 1.3), Khalti | automatic payouts and refunds; the ledger stays the record |
 | 2 | E-mail from a sapati.com domain | Build 1.2 sends from Gmail; a verified domain improves delivery |
-| 2 | Retry key for the payment proof; general-terms acceptance row | API contract section 13 |
-| 2 | Profile photos and a separate verified legal name | API contract section 13 |
-| 2 | Review moderation; crash reporting (Sentry); admin content security policy | |
 | 2 | Supabase Pro: daily backups, point-in-time recovery, no pausing | |
 | 3 | Automated KYC with face matching and liveness | today "verified" means checked by an admin |
 | 3 | Escrow, insurance, partial refunds through the gateway | |
-| 3 | Nepali language, iOS build, Google Play listing, in-app chat, pickup map | |
+| 3 | Nepali language, iOS build, Google Play listing (bundle ready, `play-store.md`) | |

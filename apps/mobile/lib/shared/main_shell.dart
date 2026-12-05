@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rental_core/rental_core.dart';
 
 import 'app_status.dart';
 import 'connectivity.dart';
@@ -20,7 +21,7 @@ const List<_Tab> _tabs = [
 ];
 
 /// Bottom navigation for the signed-in app. The bar only shows on the four
-/// tab screens, so forms and detail screens get the full height. Build 0.7: an offline bar on top
+/// tab screens, so forms and detail screens get the full height. Build 1.7: floating navy bar. Build 0.7: an offline bar on top
 /// while the backend cannot be reached. Build 0.8: "please update" and service notice banners.
 class MainShell extends ConsumerWidget {
   const MainShell({required this.location, required this.child, super.key});
@@ -50,12 +51,13 @@ class MainShell extends ConsumerWidget {
       ),
       bottomNavigationBar: index == -1
           ? null
-          : NavigationBar(
+          // Build 1.7: the floating navy bar of the approved mockups.
+          : FloatingNavBar(
               selectedIndex: index,
-              onDestinationSelected: (i) => context.go(_tabs[i].path),
-              destinations: [
+              onSelected: (i) => context.go(_tabs[i].path),
+              items: [
                 for (final t in _tabs)
-                  NavigationDestination(icon: Icon(t.icon), label: t.label),
+                  FloatingNavItem(label: t.label, icon: t.icon),
               ],
             ),
     );

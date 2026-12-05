@@ -36,6 +36,10 @@ class Item extends Equatable {
     required this.createdAt,
     this.rules,
     this.lenderFirstName,
+    this.deliveryFee = 0,
+    this.autoAccept = false,
+    this.lenderAvatarUrl,
+    this.lenderIdVerified = false,
   });
 
   /// Tolerant of columns that are not migrated yet (`category`, `condition`,
@@ -60,6 +64,11 @@ class Item extends Equatable {
         status: ItemStatus.fromWire(json['status'] as String),
         createdAt: parseTimestamp(json['created_at']),
         lenderFirstName: json['lender_first_name'] as String?,
+        deliveryFee:
+            json['delivery_fee'] == null ? 0 : wholeNpr(json['delivery_fee']),
+        autoAccept: (json['auto_accept'] as bool?) ?? false,
+        lenderAvatarUrl: json['lender_avatar_url'] as String?,
+        lenderIdVerified: (json['lender_id_verified'] as bool?) ?? false,
       );
 
   final String id;
@@ -90,6 +99,16 @@ class Item extends Equatable {
   /// Read-only joined field (profiles name), not a column of `items`.
   final String? lenderFirstName;
 
+  /// Build 1.4: set by the Renter, added to what the Borrower pays, kept in full by the Renter.
+  final int deliveryFee;
+
+  /// Build 1.4: requests are accepted automatically (instant booking, online payment only).
+  final bool autoAccept;
+
+  /// Build 1.5: the Renter's profile photo (public URL) and ID badge, from `public_items`.
+  final String? lenderAvatarUrl;
+  final bool lenderIdVerified;
+
   /// Only `active` items are listed publicly.
   bool get isActive => status == ItemStatus.active;
 
@@ -119,6 +138,10 @@ class Item extends Equatable {
         status: status ?? this.status,
         createdAt: createdAt,
         lenderFirstName: lenderFirstName,
+        deliveryFee: deliveryFee,
+        autoAccept: autoAccept,
+        lenderAvatarUrl: lenderAvatarUrl,
+        lenderIdVerified: lenderIdVerified,
       );
 
   /// Item columns only (no joined fields).
@@ -136,6 +159,7 @@ class Item extends Equatable {
         'rules': rules,
         'status': status.wire,
         'created_at': formatTimestamp(createdAt),
+        'delivery_fee': deliveryFee,
       };
 
   @override
@@ -154,5 +178,9 @@ class Item extends Equatable {
         status,
         createdAt,
         lenderFirstName,
+        deliveryFee,
+        autoAccept,
+        lenderAvatarUrl,
+        lenderIdVerified,
       ];
 }

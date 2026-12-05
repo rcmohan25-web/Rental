@@ -1,7 +1,7 @@
 import 'package:rental_core/rental_core.dart';
 
 /// How a setting is typed and shown. Rates are typed as percent but stored as fractions.
-enum SettingKind { percent, wholeNpr, hours, days, multiplier, flag }
+enum SettingKind { percent, wholeNpr, hours, days, minutes, multiplier, flag }
 
 class SettingSpec {
   const SettingSpec(
@@ -94,6 +94,31 @@ const List<SettingSpec> settingSpecs = [
         'publish. Applies at once (not a money setting).',
     SettingKind.flag,
   ),
+  // Build 1.3.
+  SettingSpec(
+    SettingKeys.gatewayPayments,
+    'eSewa online payment (test mode)',
+    'Borrowers can pay with eSewa in TEST MODE (no real money); the booking is '
+        'verified without an admin. Off: only the QR channels with a proof. '
+        'Instant booking needs this on.',
+    SettingKind.flag,
+  ),
+  // Build 1.4.
+  SettingSpec(
+    SettingKeys.paymentHoldMinutes,
+    'Instant booking payment time (minutes)',
+    'An auto-accepted booking waits this long for its eSewa payment, then '
+        'the dates are released (5 to 1440, approved 30).',
+    SettingKind.minutes,
+    minimum: 5,
+  ),
+  SettingSpec(
+    SettingKeys.deliveryAddressRequired,
+    'Delivery address required',
+    'The Borrower must pin a delivery address before paying (the Renter '
+        'delivers). Applies at once.',
+    SettingKind.flag,
+  ),
 ];
 
 /// Turns what the admin typed into the value the database stores.
@@ -123,6 +148,7 @@ num parseSettingInput(SettingSpec spec, String text) {
     case SettingKind.wholeNpr:
     case SettingKind.hours:
     case SettingKind.days:
+    case SettingKind.minutes:
       final n = int.tryParse(raw);
       if (n == null) throw const FormatException('Enter a whole number.');
       if (n < spec.minimum) {
@@ -146,6 +172,7 @@ String formatSettingValue(SettingSpec spec, Object? value) {
     case SettingKind.wholeNpr:
     case SettingKind.hours:
     case SettingKind.days:
+    case SettingKind.minutes:
       return '${value.toInt()}';
     case SettingKind.flag:
       return '';

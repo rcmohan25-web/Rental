@@ -49,6 +49,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
       console.error(`delete-user ${userId}: KYC files not removed: ${removeError.message}`);
     }
   }
+  // Build 1.5: the profile photo lives in the public avatars bucket under the user's own folder.
+  const { data: avatars } = await admin.storage.from("avatars").list(userId, { limit: 100 });
+  const avatarPaths = (avatars ?? []).map((f) => `${userId}/${f.name}`);
+  if (avatarPaths.length > 0) {
+    const { error: avatarError } = await admin.storage.from("avatars").remove(avatarPaths);
+    if (avatarError) {
+      warnings.push("AVATAR_NOT_REMOVED");
+      console.error(`delete-user ${userId}: avatar not removed: ${avatarError.message}`);
+    }
+  }
   const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
   if (deleteError) {
     warnings.push("AUTH_USER_NOT_DELETED");

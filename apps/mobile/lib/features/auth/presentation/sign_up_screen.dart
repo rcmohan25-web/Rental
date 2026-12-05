@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 
-import '../../../shared/auth_header.dart';
+import '../../../shared/auth_brand_top.dart';
 import '../application/auth_error_messages.dart';
 import '../application/auth_providers.dart';
 
@@ -69,14 +69,14 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Build 1.7: the sign-up form sits at the bottom of a navy screen (decision 12, approved mockups).
+    if (!_checkEmail) return Scaffold(body: _buildForm());
     return Scaffold(
       appBar: AppBar(
         title: const Text('Create account'),
         leading: BackButton(onPressed: () => context.go('/welcome')),
       ),
-      body: SafeArea(
-        child: _checkEmail ? _buildCheckEmail(context) : _buildForm(),
-      ),
+      body: SafeArea(child: _buildCheckEmail(context)),
     );
   }
 
@@ -108,82 +108,81 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   }
 
   Widget _buildForm() {
-    return ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        // Build 0.8: brand header.
-        const AuthHeader(),
-        const SizedBox(height: 20),
-        Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              AppTextField(
-                label: 'Full name',
-                controller: _name,
-                textInputAction: TextInputAction.next,
-                validator: (v) =>
-                    (v ?? '').trim().isEmpty ? 'Enter your name.' : null,
-              ),
+    return BottomFormPanel(
+      top: AuthBrandTop(
+        title: 'Create your account',
+        subtitle: 'Borrow and lend in Kathmandu, Lalitpur and Bhaktapur.',
+        onBack: () => context.go('/welcome'),
+      ),
+      form: Form(
+        key: _formKey,
+        child: Column(
+          children: [
+            AppTextField(
+              label: 'Full name',
+              controller: _name,
+              textInputAction: TextInputAction.next,
+              validator: (v) =>
+                  (v ?? '').trim().isEmpty ? 'Enter your name.' : null,
+            ),
+            const SizedBox(height: 12),
+            AppTextField(
+              label: 'E-mail',
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              validator: validateEmail,
+            ),
+            const SizedBox(height: 12),
+            // Build 1.1: required. Shown to the other party only after the
+            // payment is verified.
+            AppTextField(
+              label: 'Mobile number',
+              controller: _phone,
+              keyboardType: TextInputType.phone,
+              textInputAction: TextInputAction.next,
+              helperText: 'Nepali mobile, for example 98XXXXXXXX. Shared '
+                  'only after a payment is verified.',
+              validator: NepaliPhone.validate,
+            ),
+            const SizedBox(height: 12),
+            AppTextField(
+              label: 'Password',
+              controller: _password,
+              obscureText: true,
+              textInputAction: TextInputAction.next,
+              helperText: 'At least 8 characters.',
+              validator: validatePassword,
+            ),
+            const SizedBox(height: 12),
+            AppTextField(
+              label: 'Confirm password',
+              controller: _confirm,
+              obscureText: true,
+              textInputAction: TextInputAction.done,
+              validator: (v) =>
+                  v == _password.text ? null : 'Passwords do not match.',
+            ),
+            if (_error != null) ...[
               const SizedBox(height: 12),
-              AppTextField(
-                label: 'E-mail',
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                validator: validateEmail,
-              ),
-              const SizedBox(height: 12),
-              // Build 1.1: required. Shown to the other party only after the
-              // payment is verified.
-              AppTextField(
-                label: 'Mobile number',
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                textInputAction: TextInputAction.next,
-                helperText: 'Nepali mobile, for example 98XXXXXXXX. Shared '
-                    'only after a payment is verified.',
-                validator: NepaliPhone.validate,
-              ),
-              const SizedBox(height: 12),
-              AppTextField(
-                label: 'Password',
-                controller: _password,
-                obscureText: true,
-                textInputAction: TextInputAction.next,
-                helperText: 'At least 8 characters.',
-                validator: validatePassword,
-              ),
-              const SizedBox(height: 12),
-              AppTextField(
-                label: 'Confirm password',
-                controller: _confirm,
-                obscureText: true,
-                textInputAction: TextInputAction.done,
-                validator: (v) =>
-                    v == _password.text ? null : 'Passwords do not match.',
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  _error!,
-                  style: const TextStyle(color: BrandColors.danger),
-                ),
-              ],
-              const SizedBox(height: 20),
-              PrimaryButton(
-                label: 'Create account',
-                loading: _busy,
-                onPressed: _submit,
-              ),
-              TextButton(
-                onPressed: () => context.go('/login'),
-                child: const Text('Already have an account? Log in'),
+              Text(
+                _error!,
+                style: const TextStyle(color: BrandColors.danger),
               ),
             ],
-          ),
+            const SizedBox(height: 20),
+            PrimaryButton(
+              label: 'Create account',
+              loading: _busy,
+              onPressed: _submit,
+            ),
+            TextButton(
+              onPressed: () => context.go('/login'),
+              child: const Text('Already have an account? Log in'),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

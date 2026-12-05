@@ -21,6 +21,12 @@ class RenterListingsScreen extends ConsumerWidget {
         title: const Text('My listings'),
         actions: [
           const NotificationBell(),
+          // Build 1.4: instant booking.
+          IconButton(
+            tooltip: 'Auto-accept',
+            icon: const Icon(Icons.bolt),
+            onPressed: () => context.push('/listings/auto-accept'),
+          ),
           IconButton(
             tooltip: 'Requests inbox',
             icon: const Icon(Icons.inbox_outlined),

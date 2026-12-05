@@ -17,7 +17,13 @@ const List<_Destination> _destinations = [
   _Destination('Users', Icons.people_outline, '/users'),
   _Destination('ID verification queue', Icons.badge_outlined, '/kyc'),
   _Destination('Orders', Icons.receipt_long_outlined, '/orders'),
+  _Destination('Rental agreements', Icons.description, '/agreements'),
   _Destination('Payment verification', Icons.payments_outlined, '/payments'),
+  _Destination(
+    'eSewa payments (test)',
+    Icons.account_balance_wallet,
+    '/payments/esewa',
+  ),
   _Destination(
     'Settlement and ledger',
     Icons.account_balance_wallet_outlined,
@@ -25,6 +31,7 @@ const List<_Destination> _destinations = [
   ),
   _Destination('Disputes', Icons.gavel_outlined, '/disputes'),
   _Destination('Reports', Icons.flag_outlined, '/reports'),
+  _Destination('Moderation', Icons.shield_outlined, '/moderation'),
   _Destination('Terms manager', Icons.description_outlined, '/terms'),
   _Destination('Platform settings', Icons.tune, '/settings'),
   _Destination('Analytics', Icons.bar_chart, '/analytics'),
@@ -39,8 +46,17 @@ class AdminSideNav extends StatelessWidget {
   /// Current route path, used to highlight the selected entry.
   final String location;
 
-  bool _selected(String path) =>
-      path == '/' ? location == '/' : location.startsWith(path);
+  bool _selected(String path) {
+    if (path == '/') return location == '/';
+    if (!location.startsWith(path)) return false;
+    // Build 1.3: /payments/esewa has its own entry, so /payments is not also highlighted.
+    return !_destinations.any(
+      (d) =>
+          d.path != path &&
+          d.path.startsWith(path) &&
+          location.startsWith(d.path),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,17 +87,31 @@ class AdminSideNav extends StatelessWidget {
               ],
             ),
           ),
+          // Build 1.7: rounded pill on the selected entry (pink tint, navy bold text).
           for (final d in _destinations)
-            ListTile(
-              leading: Icon(d.icon),
-              title: Text(d.label),
-              selected: _selected(d.path),
-              selectedColor: BrandColors.navy,
-              selectedTileColor: BrandColors.background,
-              onTap: () {
-                Scaffold.maybeOf(context)?.closeDrawer();
-                context.go(d.path);
-              },
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+              child: ListTile(
+                dense: true,
+                leading: Icon(d.icon),
+                title: Text(
+                  d.label,
+                  style: TextStyle(
+                    fontWeight:
+                        _selected(d.path) ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+                selected: _selected(d.path),
+                selectedColor: BrandColors.navy,
+                selectedTileColor: BrandColors.pinkTint,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.radius),
+                ),
+                onTap: () {
+                  Scaffold.maybeOf(context)?.closeDrawer();
+                  context.go(d.path);
+                },
+              ),
             ),
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 16, 16, 8),

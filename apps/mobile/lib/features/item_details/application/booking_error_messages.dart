@@ -36,6 +36,23 @@ const Map<String, String> _messages = {
   'NETWORK': 'No connection. Check your internet and try again.',
   // Phase 3 (Build 0.6).
   'NOTE_REQUIRED': 'Please describe the problem in a few words.',
+  // Builds 1.3 to 1.5.
+  'GATEWAY_DISABLED':
+      'Online payment is switched off right now. Please pay by QR instead.',
+  'GATEWAY_MISMATCH':
+      'That payment answer did not come from eSewa. Tap "Check payment '
+          'status" to ask eSewa directly.',
+  'GATEWAY_UNREACHABLE':
+      'eSewa did not answer. Tap "Check payment status" in a minute.',
+  'FUNCTION_MISSING': 'Online payment is not set up on this server yet.',
+  'ONLINE_PAYMENT_ONLY': 'This instant booking is paid online with eSewa only.',
+  'ADDRESS_REQUIRED':
+      'Please add the delivery address before you pay. The Renter brings '
+          'the item there.',
+  'RATE_LIMITED': 'You are sending messages too fast. Please wait a minute.',
+  'ALREADY_REPORTED': 'You have already reported this. Sapati is checking it.',
+  'REASON_REQUIRED': 'Please say in a few words what is wrong.',
+  'EVIDENCE_MISSING': 'The photo did not upload. Please try again.',
 };
 
 /// Turns any error into text that is safe to show to the user.

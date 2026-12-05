@@ -6,6 +6,10 @@ import 'package:rental_data/rental_data.dart';
 
 import '../../../shared/handover_photos_section.dart';
 import '../../../shared/report_dialog.dart';
+import '../../../shared/trust_summary.dart';
+import '../../agreement/presentation/agreement_button.dart';
+import '../../chat/presentation/chat_button.dart';
+import '../../delivery/presentation/widgets/delivery_cards.dart';
 import '../../explore/application/catalog_providers.dart';
 import '../../item_details/application/booking_error_messages.dart';
 import '../../reviews/presentation/widgets/review_widgets.dart';
@@ -161,6 +165,22 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           const SizedBox(height: 12),
         ],
         BookingCostCard(booking: b),
+        const SizedBox(height: 12),
+        // Build 1.4: where the Renter brings the item.
+        if (showContact) ...[
+          BorrowerDeliveryCard(booking: b),
+          const SizedBox(height: 12),
+        ],
+        // Build 1.5: who the Renter is, and the booking chat.
+        TrustSummaryCard(
+          userId: b.lenderId,
+          fallbackName: 'Renter',
+          role: 'Renter',
+        ),
+        const SizedBox(height: 8),
+        ChatButton(bookingId: b.id, otherParty: 'the Renter'),
+        // Build 1.7: the rental agreement with signature lines.
+        AgreementButton(booking: b),
         const SizedBox(height: 12),
         if (showContact) ...[
           ContactCard(booking: b),

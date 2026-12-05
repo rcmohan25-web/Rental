@@ -132,3 +132,33 @@ python3 -B tools/sql_standalone/run_standalone.py --seed        # plain PostgreS
 
 The full release matrix (35 rows, two phones and Chrome) is `docs/release/test-log.md`; it replaces the per-phase
 lists above for the final pass.
+
+## Automated, Builds 1.3 to 1.6
+
+| Where | What |
+| --- | --- |
+| `supabase/tests/build13_esewa_gateway.test.sql` (49) | intent amount from the snapshot, double tap = one intent, forged / pending / wrong-amount / replayed callbacks, verification without an admin, QR proof closed, admin list, expiry job |
+| `supabase/tests/build14_auto_accept_delivery.test.sql` (69) | delivery money cases (mirror of the `delivery` fixtures), snapshot immutability, auto-accept switch and standing tick, instant path, online only, address gate for the Renter, ADDRESS_REQUIRED, admin total with delivery, 30-minute hold |
+| `supabase/tests/build15_trust_chat.test.sql` (64) | avatars, legal name, trust badges, masking, chat RLS (strangers, anon), retries, reports and moderation, plain text after payment, review hiding |
+| `supabase/tests/build16_operations.test.sql` (16) | release checks unchanged, service status only for the service role, job-failure alert, no personal data, bucket manifest |
+| `supabase/functions/_shared/esewa_test.ts` (7, `deno test`) | HMAC against an independent implementation, form fields, forged callbacks, status parsing |
+| `packages/rental_core/test/money_test.dart` | `delivery` fixtures |
+| `packages/rental_data/test/build13_16_test.dart` | fakes and JSON for eSewa, delivery, auto-accept, chat, moderation, trust |
+| `apps/mobile/test/build13_16_mobile_test.dart`, `apps/admin_web/test/build13_16_admin_test.dart` | eSewa form page, chat masking, eSewa list, moderation, new settings |
+| `supabase/tests/build17_rental_agreement.test.sql` (25) | not ready before payment, both parties and the admin see the same frozen agreement, legal name and totals, fingerprint check, later changes do not alter it, no direct table access, strangers and signed-out refused, admin print audited |
+| `packages/rental_data/test/build17_test.dart` | agreement JSON, fake rules (not ready, frozen, verify), the PDF builds, character mapping |
+| `packages/rental_core/test/refresh_widgets_test.dart` | refreshed theme keeps the brand and the button contrast rule, floating bar labels and taps, bottom form panel |
+| `apps/mobile/test/build17_mobile_test.dart`, `apps/admin_web/test/build17_admin_test.dart` | agreement screen (not ready, both parties, PDF actions), admin agreements page, admin login without photo |
+
+## Manual checklist, Builds 1.3 to 1.6 (live, two phones and Chrome)
+
+1. eSewa test payment verifies a booking without an admin; a double tap creates one attempt (admin list).
+2. Cancel on the eSewa page: the booking stays "awaiting payment"; "Check payment status" says cancelled.
+3. Renter turns auto-accept on; a request goes straight to "Pay now"; unpaid for 30 minutes it is cancelled.
+4. Borrower pins an address; the Renter sees it only after payment, with "See on Google Maps".
+5. Chat: a phone number is masked before payment and shown after; a stranger's link to `/chat/<id>` shows an error.
+6. Report a message; the admin hides it; both phones show "Removed by Sapati".
+7. Daily operations check run from Actions; bucket backup artifact downloads and decrypts.
+8. Build 1.7: the agreement PDF prints from the phone and the admin panel with both signature lines; the fingerprint
+   check says "It matches"; the screens match the approved mockups (font, floating bar, Explore header, bottom forms,
+   admin login).

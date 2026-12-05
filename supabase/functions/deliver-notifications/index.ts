@@ -224,7 +224,7 @@ export function pushText(row: Pick<Delivery, "event" | "role" | "item_title">): 
     case "booking_awaiting_payment":
       return renter
         ? { title: "Waiting for payment", body: `The Borrower can now pay for ${item}.` }
-        : { title: "Pay now", body: `Your booking for ${item} is approved. Pay Sapati and upload proof.` };
+        : { title: "Pay now", body: `Your booking for ${item} is approved. Pay with eSewa (test mode) or by QR.` };
     case "booking_payment_submitted":
       return { title: "Payment sent for checking", body: `Sapati is checking the payment for ${item}.` };
     case "booking_payment_verified":
@@ -268,6 +268,15 @@ export function pushText(row: Pick<Delivery, "event" | "role" | "item_title">): 
       return { title: "New rating", body: `You were rated for ${item}.` };
     case "report_reviewed":
       return { title: "Report reviewed", body: "Sapati reviewed the report you sent. Thank you." };
+    // Builds 1.3 to 1.5.
+    case "chat_message":
+      return { title: "New message", body: `You have a new message about ${item}.` };
+    case "review_hidden":
+      return { title: "Review removed", body: "Sapati removed a review you wrote because it broke the terms." };
+    case "gateway_refund_due":
+      return { title: "eSewa payment to refund", body: `An eSewa payment for ${item} could not be used.` };
+    case "message_reported":
+      return { title: "Chat message reported", body: `A chat message about ${item} was reported.` };
     default:
       return { title: "Update", body: `There is an update on ${item}.` };
   }

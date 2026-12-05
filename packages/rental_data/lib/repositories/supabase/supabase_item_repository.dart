@@ -107,9 +107,14 @@ class SupabaseItemRepository implements ItemRepository {
   Item _toItem(Map<String, dynamic> row) {
     final paths = List<String>.from(row['photo_paths'] as List? ?? const []);
     final bucket = _client.storage.from('item-photos');
+    // Build 1.5: the Renter's profile photo from the public avatars bucket.
+    final avatar = row['lender_avatar_path'] as String?;
     return Item.fromJson({
       ...row,
       'photo_urls': [for (final path in paths) bucket.getPublicUrl(path)],
+      'lender_avatar_url': avatar == null
+          ? null
+          : _client.storage.from('avatars').getPublicUrl(avatar),
     });
   }
 }

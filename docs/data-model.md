@@ -47,6 +47,7 @@ erDiagram
 | `receipt_confirmations` | One per booking: `condition_ok`, `note` (required when not OK). Readable by the booking parties. |
 | **`booking_cases`** (Build 0.6) | One row per booking that needed an admin: `opened_*` (dispute), `escalated_*` (legal process), `decision` (no_deduction or deduct), `deduction_amount`, `recoverable_amount` (what is above the deposit, recorded for offline recovery), `resolution_note`, `resolved_by`, `resolved_at`. **Admin read only**; the parties see only the decision and the amount through `get_booking_settlement`. |
 | `ledger_entries` | Two rows per completed booking: `lender_earning` (Renter) and `deposit_refund` (Borrower). `status` due or paid (a 0 amount is written as paid with reference `NOTHING_DUE`). `reference`, `paid_at` and **`proof_path` (Build 0.6)** are set by `admin_mark_ledger_paid`. Owner and admin read. The Dart model calls `lender_earning` `renter_earning`: read it with `ledgerTypeFromDb`. |
+| `rental_agreements` | Build 1.7: one frozen agreement per booking (`content`, SHA-256 `fingerprint`, `issued_at`), written on the first `get_rental_agreement` from `payment_verified` on; no client grants; update and delete raise `AGREEMENT_IMMUTABLE`. |
 | `notifications`, `reports`, `reviews`, `audit_log` | Recipient-only notifications (realtime), user reports, private review foundation, append-through-RPC audit. |
 | **Build 0.7** `reviews` | Adds `rating` (1 to 5), `reviewer_role` (borrower or renter); `comment` optional (1 to 500). One per party per completed booking, written only by `submit_review`. |
 | **Build 0.7** `reports` | Adds `status` (open, dismissed, actioned), `resolution_note`, `resolved_by`, `resolved_at`. Triggers: no duplicate open report from the same person on the same target; admins notified. |
@@ -57,6 +58,12 @@ erDiagram
 | **Build 0.8** handover code secret | In Supabase Vault (`vault.decrypted_secrets`, name `rental_handover_code_secret`) when Vault exists; the migration copies the existing secret, checks it and empties `rental_private.handover_code_secret`. Without Vault (plain PostgreSQL) the table keeps it. Read only through `rental_private.handover_secret()`. |
 | **Build 0.7** `rental_private.job_runs` | One row per scheduled job run: job, start, end, rows changed, error, who triggered it (null = pg_cron). Pruned after 30 days. |
 
+| **Build 1.3** `payment_intents`; `booking_payments.source`, `intent_id` | One row per eSewa attempt (`transaction_uuid`, `amount` = snapshot total, `status`, `gateway_ref`). A completed attempt adds a verified `booking_payments` row with `source = gateway` and the path `gateway/esewa/<transaction>` (no file). No client access to intents. |
+| **Build 1.4** `items.delivery_fee`, `items.auto_accept`; `bookings.delivery_fee`, `instant`, `payment_hold_until` | The delivery fee is part of the snapshot (immutable) and of `lender_earning` (check constraint `booking_snapshot_values` updated). `auto_accept` has no column grant (RPC only). |
+| **Build 1.4** `booking_delivery`, `profile_private.address_*`, `renter_standing_terms` | Delivery address and pin per booking (Nepal bounding box), the Borrower's default address, the Renter's standing tick per renter-terms version. No client access. |
+| **Build 1.5** `profiles.avatar_path`, `profile_private.legal_name`, `reviews.hidden_*` | Profile photo in the public `avatars` bucket; verified legal name (admin only); review moderation. |
+| **Build 1.5** `booking_messages`, `booking_message_originals`, `message_reports` | Chat (RLS: parties and admins, realtime), unmasked originals (admins only), reports of messages. |
+
 ## Views and functions
 
 - View `public_items`: the public card (no address, phone or full name).
@@ -65,3 +72,7 @@ erDiagram
 - `rental_private.calculate_money(..., p_min_deposit)`: `deposit = max(round_half_up(declared x rate), minimum)`.
 - **Build 0.8:** `get_app_status` (anon and signed in), `get_my_terms_acceptances`, `admin_record_terms_review`, `admin_release_status`; `rental_private.handover_secret()`, `rental_private.anon_allowed_functions()`. The exact list of every function with its arguments and grants: `docs/api-contract.md`, Appendix A (generated).
 - **Build 0.7:** `admin_run_jobs`, `list_my_notifications`, `mark_notifications_read`, `count_unread_notifications`, `submit_review`, `get_booking_reviews`, `get_item_reviews`, `get_user_rating`, `submit_report`, `admin_list_reports`, `admin_resolve_report`, `toggle_favourite`, `admin_overview`, `admin_analytics`, `admin_list_audit_log`, `request_account_deletion`, `service_identity_photos_due`, `service_mark_identity_purged` (service role). Jobs in `rental_private`: `run_job`, `run_all_jobs`, `send_reminders`, `flag_escalation_due`, `flag_overdue_bookings` (now notifies admins). New setting key `id_photo_retention_days`.
+- **Builds 1.3 to 1.6:** `rental_private.borrower_total(b)` (fee + deposit + delivery fee, used by every exact-amount
+  check), `rental_private.payment_is_verified(b)` (manual or eSewa), 7-argument `calculate_money`, `mask_contact`,
+  `release_checks`, `ops_alerts`; jobs `expire_payment_intents` and `release_payment_holds`. All RPCs: contract
+  sections 5.3 to 5.7 and Appendix A.

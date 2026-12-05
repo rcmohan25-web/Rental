@@ -1,0 +1,69 @@
+# Weekly ENCRYPTED backup of the private buckets of the demo project (Build 1.6). The free tier has no storage
+# backup. The backup-manifest Edge Function hands out 15-minute links for kyc, handover and payment-proof; this job
+# downloads them, packs them and encrypts the archive with GPG (AES-256, passphrase BACKUP_PASSPHRASE) before it is
+# kept as a private 7-day artifact. ID photos are personal data: without BACKUP_PASSPHRASE nothing is kept.
+# Secrets: SUPABASE_DEMO_URL, SUPABASE_DEMO_ANON_KEY, RETENTION_CRON_SECRET (= CRON_SECRET), BACKUP_PASSPHRASE.
+# Restore: docs/release/backup-and-restore.md, section "Private buckets".
+name: Backup private buckets
+
+on:
+  schedule:
+    - cron: "30 20 * * 6"   # Saturday 20:30 UTC, after the database backup
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      URL: ${{ secrets.SUPABASE_DEMO_URL }}
+      KEY: ${{ secrets.SUPABASE_DEMO_ANON_KEY }}
+      CRON_SECRET: ${{ secrets.RETENTION_CRON_SECRET }}
+      PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Not configured
+        if: env.URL == '' || env.KEY == '' || env.CRON_SECRET == '' || env.PASSPHRASE == ''
+        run: echo "Secrets not set (SUPABASE_DEMO_URL, SUPABASE_DEMO_ANON_KEY, RETENTION_CRON_SECRET, BACKUP_PASSPHRASE): skipped."
+      - name: Download the files
+        if: env.URL != '' && env.KEY != '' && env.CRON_SECRET != '' && env.PASSPHRASE != ''
+        run: |
+          set -euo pipefail
+          mkdir -p buckets
+          total=0
+          for bucket in kyc handover payment-proof; do
+            after=null
+            while :; do
+              page=$(curl -sS -m 120 -X POST "$URL/functions/v1/backup-manifest" \
+                -H "Authorization: Bearer $KEY" -H "apikey: $KEY" -H "x-cron-secret: $CRON_SECRET" \
+                -H "Content-Type: application/json" -d "{\"bucket\":\"$bucket\",\"after\":$after}")
+              echo "$page" | jq -e '.files' >/dev/null || { echo "::error::$bucket: $page"; exit 1; }
+              while IFS=$'\t' read -r name link; do
+                [ -z "$name" ] && continue
+                mkdir -p "buckets/$bucket/$(dirname "$name")"
+                curl -sS -m 120 -f -o "buckets/$bucket/$name" "$link"
+                total=$((total + 1))
+              done < <(echo "$page" | jq -r '.files[] | [.name, .url] | @tsv')
+              next=$(echo "$page" | jq -r '.next_after // empty')
+              [ -z "$next" ] && break
+              after=$(jq -Rn --arg v "$next" '$v')
+            done
+          done
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > buckets/taken_at.txt
+          echo "$total files downloaded"
+      - name: Pack and encrypt
+        if: env.URL != '' && env.KEY != '' && env.CRON_SECRET != '' && env.PASSPHRASE != ''
+        run: |
+          set -euo pipefail
+          tar czf buckets.tar.gz buckets
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" \
+            --symmetric --cipher-algo AES256 -o rental-buckets.tar.gz.gpg buckets.tar.gz
+          rm -rf buckets buckets.tar.gz
+          ls -l rental-buckets.tar.gz.gpg
+      - uses: actions/upload-artifact@v7
+        if: env.URL != '' && env.KEY != '' && env.CRON_SECRET != '' && env.PASSPHRASE != ''
+        with:
+          name: rental-buckets-${{ github.run_id }}
+          path: rental-buckets.tar.gz.gpg
+          retention-days: 7

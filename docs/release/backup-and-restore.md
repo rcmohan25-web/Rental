@@ -52,3 +52,17 @@ The plan asks to test a restore once. Fill this in when it is done and note the 
 | Date | Backup (run id) | Restored into | Rows checked (profiles, items, bookings, ledger) | App sign-in works | Who | Result |
 | --- | --- | --- | --- | --- | --- | --- |
 | | | | | | | |
+
+## Private buckets (Build 1.6)
+
+`.github/workflows/backup-buckets.yml` (weekly, after the database backup) downloads every file of `kyc`, `handover`
+and `payment-proof` of the demo project through the `backup-manifest` Edge Function and keeps them as
+`rental-buckets.tar.gz.gpg` (AES-256, passphrase `BACKUP_PASSPHRASE`) for 7 days.
+
+Restore into a project:
+```bash
+gpg --decrypt rental-buckets.tar.gz.gpg > buckets.tar.gz && tar xzf buckets.tar.gz
+# upload keeping the paths (Supabase CLI v3)
+for b in kyc handover payment-proof; do supabase storage cp -r "buckets/$b" "ss:///$b" --experimental; done
+```
+Restore the database first so the paths in the tables match. Delete the decrypted copy afterwards (ID photos).

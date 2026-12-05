@@ -38,6 +38,11 @@ SUITES = [
     ("security_regression.test.sql", None),
     ("build11_reliability.test.sql", None),
     ("build12_push_email.test.sql", None),
+    ("build13_esewa_gateway.test.sql", None),
+    ("build14_auto_accept_delivery.test.sql", None),
+    ("build15_trust_chat.test.sql", None),
+    ("build16_operations.test.sql", None),
+    ("build17_rental_agreement.test.sql", None),
 ]
 
 

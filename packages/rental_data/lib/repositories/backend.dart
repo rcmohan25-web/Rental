@@ -5,6 +5,10 @@ import 'auth_repository.dart';
 import 'booking_repository.dart';
 import 'build11/build11_ops.dart';
 import 'build12/build12_ops.dart';
+import 'build13/build13_ops.dart';
+import 'build14/build14_ops.dart';
+import 'build15/build15_ops.dart';
+import 'build17/build17_ops.dart';
 import 'fake/fakes.dart';
 import 'item_repository.dart';
 import 'kyc_repository.dart';
@@ -34,6 +38,8 @@ import 'supabase/supabase_repositories.dart';
 /// Build 0.8 (Mohan): the Phase 5 factories (app status, accepted terms, admin release checks).
 /// Build 1.1 (Mohan): handover item photos for both parties.
 /// Build 1.2 (Mohan): device tokens and notification preferences.
+/// Builds 1.3 to 1.5 (Mohan): eSewa test mode; delivery addresses and auto-accept; chat, trust and
+/// admin moderation.
 abstract final class RentalBackend {
   static const Duration _fakeLatency = Duration(milliseconds: 300);
   static final FakeIdentityStore _identity = FakeIdentityStore();
@@ -75,6 +81,28 @@ abstract final class RentalBackend {
 
   // Build 1.2: push settings (fakes keep them for the session).
   static final FakePushRepository _fakePush = FakePushRepository();
+
+  // Builds 1.3 to 1.5: one fake each for the whole app session. The ones existing screens read in the
+  // background (payment options, delivery card, unread chat count) answer without latency.
+  static final FakeGatewayPaymentRepository _fakeGateway =
+      FakeGatewayPaymentRepository(store: _bookingStore);
+  static final FakeDeliveryRepository _fakeDelivery =
+      FakeDeliveryRepository(store: _bookingStore);
+  static final FakeAutoAcceptRepository _fakeAutoAccept =
+      FakeAutoAcceptRepository(
+    listingIds: () => [
+      for (final i in _fakeListings.items)
+        (id: i.id, title: i.title, status: i.status.wire),
+    ],
+    latency: _fakeLatency,
+  );
+  static final FakeChatRepository _fakeChat =
+      FakeChatRepository(store: _bookingStore);
+  static final FakeTrustRepository _fakeTrust = FakeTrustRepository();
+  static final FakeAgreementRepository _fakeAgreement =
+      FakeAgreementRepository(store: _bookingStore);
+  static final FakeAdminModerationRepository _fakeModeration =
+      FakeAdminModerationRepository(latency: _fakeLatency);
 
   static SupabaseClient? _client;
 
@@ -353,5 +381,52 @@ abstract final class RentalBackend {
   static PushRepository push() {
     final client = _client;
     return client == null ? _fakePush : SupabasePushRepository(client);
+  }
+
+  // ---------------------------------------------------------------- Build 1.3
+  static GatewayPaymentRepository gatewayPayments() {
+    final client = _client;
+    return client == null
+        ? _fakeGateway
+        : SupabaseGatewayPaymentRepository(client);
+  }
+
+  // ---------------------------------------------------------------- Build 1.4
+  static DeliveryRepository delivery() {
+    final client = _client;
+    return client == null ? _fakeDelivery : SupabaseDeliveryRepository(client);
+  }
+
+  static AutoAcceptRepository autoAccept() {
+    final client = _client;
+    return client == null
+        ? _fakeAutoAccept
+        : SupabaseAutoAcceptRepository(client);
+  }
+
+  // ---------------------------------------------------------------- Build 1.5
+  static ChatRepository chat() {
+    final client = _client;
+    return client == null ? _fakeChat : SupabaseChatRepository(client);
+  }
+
+  static TrustRepository trust() {
+    final client = _client;
+    return client == null ? _fakeTrust : SupabaseTrustRepository(client);
+  }
+
+  static AdminModerationRepository adminModeration() {
+    final client = _client;
+    return client == null
+        ? _fakeModeration
+        : SupabaseAdminModerationRepository(client);
+  }
+
+  // ---------------------------------------------------------------- Build 1.7
+  static AgreementRepository agreement() {
+    final client = _client;
+    return client == null
+        ? _fakeAgreement
+        : SupabaseAgreementRepository(client);
   }
 }

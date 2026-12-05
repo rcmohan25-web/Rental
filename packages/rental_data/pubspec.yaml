@@ -10,6 +10,8 @@ dependencies:
   flutter:
     sdk: flutter
   equatable: ^3.0.0
+  # Build 1.7: the rental agreement PDF, shared by the mobile app and the admin panel.
+  pdf: ^3.11.3
   rental_core:
     path: ../rental_core
   supabase_flutter: ^2.8.0

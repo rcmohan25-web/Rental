@@ -49,8 +49,9 @@ class PaymentRecord extends Equatable {
 }
 
 /// What one party may know about the other (RPC `get_booking_contact`).
-/// First name and area are always there. Phone and exact address are null until the
-/// server has verified the payment.
+/// First name and area are always there. Phone, address and (Build 1.5) the verified legal name are null
+/// until the server has verified the payment. Build 1.4: for the Renter, [exactAddress] is the Borrower's
+/// delivery address with its map pin ([latitude], [longitude]) and [deliveryNote].
 class BookingContact extends Equatable {
   const BookingContact({
     required this.firstName,
@@ -58,6 +59,10 @@ class BookingContact extends Equatable {
     required this.unlocked,
     this.phone,
     this.exactAddress,
+    this.latitude,
+    this.longitude,
+    this.deliveryNote,
+    this.legalName,
   });
 
   factory BookingContact.fromJson(Map<String, dynamic> json) => BookingContact(
@@ -66,6 +71,10 @@ class BookingContact extends Equatable {
         unlocked: (json['unlocked'] as bool?) ?? false,
         phone: json['phone'] as String?,
         exactAddress: json['exact_address'] as String?,
+        latitude: (json['latitude'] as num?)?.toDouble(),
+        longitude: (json['longitude'] as num?)?.toDouble(),
+        deliveryNote: json['delivery_note'] as String?,
+        legalName: json['legal_name'] as String?,
       );
 
   final String firstName;
@@ -73,9 +82,27 @@ class BookingContact extends Equatable {
   final bool unlocked;
   final String? phone;
   final String? exactAddress;
+  final double? latitude;
+  final double? longitude;
+  final String? deliveryNote;
+
+  /// The name on the other party's checked ID (Build 1.5), from payment_verified.
+  final String? legalName;
+
+  bool get hasPin => latitude != null && longitude != null;
 
   @override
-  List<Object?> get props => [firstName, area, unlocked, phone, exactAddress];
+  List<Object?> get props => [
+        firstName,
+        area,
+        unlocked,
+        phone,
+        exactAddress,
+        latitude,
+        longitude,
+        deliveryNote,
+        legalName,
+      ];
 }
 
 /// Borrower-side payment calls. Each method maps to one RPC or read of docs/api-contract.md.

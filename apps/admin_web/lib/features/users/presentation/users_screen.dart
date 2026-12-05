@@ -82,6 +82,31 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
     }
   }
 
+  /// Build 1.5: records the name on the user's checked ID (audited). Shown to the other party of a
+  /// booking from payment_verified and printed on the rental agreement.
+  Future<void> _setLegalName(AdminUserRow u) async {
+    final name = await askReason(
+      context,
+      title: 'Name on the checked ID of ${u.displayName}',
+      hint: 'Full legal name exactly as on the ID',
+      confirmLabel: 'Save',
+    );
+    if (name == null || !mounted) return;
+    try {
+      await ref
+          .read(adminModerationRepositoryProvider)
+          .setLegalName(u.id, name.trim().isEmpty ? null : name);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Legal name saved.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(adminErrorText(e))));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final users = ref.watch(adminUsersProvider(_query));
@@ -178,26 +203,38 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                       ),
                       Text('${u.openBookings}'),
                       Text(Formatters.date(u.createdAt.toLocal())),
-                      if (u.role == UserRole.admin ||
-                          u.status == AccountStatus.deleted)
-                        const SizedBox.shrink()
-                      else if (_busy.contains(u.id))
-                        const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      else if (u.status == AccountStatus.active)
-                        TextButton(
-                          onPressed: () =>
-                              _setStatus(u, AccountStatus.suspended),
-                          child: const Text('Suspend'),
-                        )
-                      else
-                        TextButton(
-                          onPressed: () => _setStatus(u, AccountStatus.active),
-                          child: const Text('Reactivate'),
-                        ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (u.role == UserRole.admin ||
+                              u.status == AccountStatus.deleted)
+                            const SizedBox.shrink()
+                          else if (_busy.contains(u.id))
+                            const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          else if (u.status == AccountStatus.active)
+                            TextButton(
+                              onPressed: () =>
+                                  _setStatus(u, AccountStatus.suspended),
+                              child: const Text('Suspend'),
+                            )
+                          else
+                            TextButton(
+                              onPressed: () =>
+                                  _setStatus(u, AccountStatus.active),
+                              child: const Text('Reactivate'),
+                            ),
+                          // Build 1.5: the name on the checked ID.
+                          if (u.status != AccountStatus.deleted)
+                            TextButton(
+                              onPressed: () => _setLegalName(u),
+                              child: const Text('Legal name'),
+                            ),
+                        ],
+                      ),
                     ],
                 ],
               ),

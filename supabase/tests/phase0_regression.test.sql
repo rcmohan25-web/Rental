@@ -5,6 +5,8 @@ DELETE FROM public.app_settings WHERE key = 'phone_required';
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
 SELECT no_plan();
+-- Written before Build 1.4: its bookings have no delivery address (Build 1.4 suite checks ADDRESS_REQUIRED).
+UPDATE public.app_settings SET value='false' WHERE key='delivery_address_required';
 
 SELECT ok(NOT has_table_privilege('anon', 'public.bookings', 'TRUNCATE'), 'anon cannot truncate bookings');
 SELECT ok(NOT has_table_privilege('authenticated', 'public.profiles', 'TRIGGER'), 'client cannot create profile triggers');

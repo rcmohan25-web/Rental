@@ -1,0 +1,69 @@
+# Daily operations check (Build 1.6): the Release checks plus job-failure and other alerts, without an admin
+# session, through the ops-check Edge Function. A "fail" fails this workflow (GitHub e-mails the repository owner)
+# and opens or comments on the issue "Daily operations check failed". "warn" only shows in the run summary.
+# Secrets: SUPABASE_DEV_URL, SUPABASE_DEV_ANON_KEY, SUPABASE_DEMO_URL, SUPABASE_DEMO_ANON_KEY (as keepalive.yml)
+# and RETENTION_CRON_SECRET (the CRON_SECRET Edge Function secret of each project).
+name: Daily operations check
+
+on:
+  schedule:
+    - cron: "0 3 * * *"   # 03:00 UTC = 08:45 in Kathmandu
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask each project
+        id: ask
+        env:
+          DEV_URL: ${{ secrets.SUPABASE_DEV_URL }}
+          DEV_KEY: ${{ secrets.SUPABASE_DEV_ANON_KEY }}
+          DEMO_URL: ${{ secrets.SUPABASE_DEMO_URL }}
+          DEMO_KEY: ${{ secrets.SUPABASE_DEMO_ANON_KEY }}
+          CRON_SECRET: ${{ secrets.RETENTION_CRON_SECRET }}
+        run: |
+          set -uo pipefail
+          worst=ok
+          : > report.md
+          check_one() {
+            if [ -z "$2" ] || [ -z "$3" ] || [ -z "$CRON_SECRET" ]; then echo "$1: secrets not set, skipped" | tee -a report.md; return; fi
+            body=$(curl -sS -m 60 -X POST "$2/functions/v1/ops-check" \
+              -H "Authorization: Bearer $3" -H "apikey: $3" \
+              -H "x-cron-secret: $CRON_SECRET" -H "Content-Type: application/json" -d '{}' || echo '{"level":"fail","error":"no answer"}')
+            level=$(echo "$body" | jq -r '.level // "fail"')
+            {
+              echo "### $1: $level"
+              echo "$body" | jq -r '(.checks // [])[] | select(.level != "ok") | "- check \(.key): \(.level), \(.detail)"'
+              echo "$body" | jq -r '(.alerts // [])[] | "- alert \(.key): \(.level), \(.detail)"'
+              echo "$body" | jq -r 'select(.error) | "- error: \(.error)"'
+            } >> report.md
+            if [ "$level" = "fail" ]; then worst=fail; elif [ "$level" = "warn" ] && [ "$worst" = "ok" ]; then worst=warn; fi
+          }
+          check_one dev "$DEV_URL" "$DEV_KEY"
+          check_one demo "$DEMO_URL" "$DEMO_KEY"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "worst=$worst" >> "$GITHUB_OUTPUT"
+          cat report.md
+      - name: Open or update the alert issue
+        if: steps.ask.outputs.worst == 'fail'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          title="Daily operations check failed"
+          number=$(gh issue list -R "$REPO" --state open --search "\"$title\" in:title" --json number -q '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" -R "$REPO" --body-file report.md
+          else
+            gh issue create -R "$REPO" --title "$title" --body-file report.md
+          fi
+      - name: Fail on a failed check
+        if: steps.ask.outputs.worst == 'fail'
+        run: |
+          echo "::error::The daily operations check failed. See the summary and the issue."
+          exit 1

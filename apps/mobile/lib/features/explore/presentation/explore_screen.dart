@@ -54,68 +54,82 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final state = ref.watch(exploreControllerProvider);
     final controller = ref.read(exploreControllerProvider.notifier);
 
+    // Build 1.7: navy gradient header with the search inside (approved mockups).
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Explore'),
-        actions: const [NotificationBell()],
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    onChanged: controller.setSearch,
-                    textInputAction: TextInputAction.search,
-                    decoration: const InputDecoration(
-                      hintText: 'Search cameras, tents, guitars...',
-                      prefixIcon: Icon(Icons.search),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: GradientHeader(
+                title: 'Explore',
+                subtitle: 'Borrow from people near you',
+                trailing: const IconTheme(
+                  data: IconThemeData(color: Colors.white),
+                  child: NotificationBell(),
+                ),
+                bottom: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        onChanged: controller.setSearch,
+                        textInputAction: TextInputAction.search,
+                        decoration: const InputDecoration(
+                          hintText: 'Search cameras, tents, guitars...',
+                          prefixIcon: Icon(Icons.search),
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                    Badge(
+                      isLabelVisible: state.query.activeFilterCount > 0,
+                      label: Text('${state.query.activeFilterCount}'),
+                      child: IconButton.filled(
+                        tooltip: 'Filters',
+                        style: IconButton.styleFrom(
+                          backgroundColor: BrandColors.hotPink,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(52, 52),
+                        ),
+                        icon: const Icon(Icons.tune),
+                        onPressed: () => _openFilters(state.query),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Badge(
-                  isLabelVisible: state.query.activeFilterCount > 0,
-                  label: Text('${state.query.activeFilterCount}'),
-                  child: IconButton.outlined(
-                    tooltip: 'Filters',
-                    icon: const Icon(Icons.tune),
-                    onPressed: () => _openFilters(state.query),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-          SizedBox(
-            height: 52,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: const Text('All'),
-                    selected: state.query.category == null,
-                    onSelected: (_) => controller.setCategory(null),
-                  ),
-                ),
-                for (final category in kItemCategories)
+            SizedBox(
+              height: 52,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                children: [
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
-                      label: Text(category),
-                      selected: state.query.category == category,
-                      onSelected: (_) => controller.setCategory(category),
+                      label: const Text('All'),
+                      selected: state.query.category == null,
+                      onSelected: (_) => controller.setCategory(null),
                     ),
                   ),
-              ],
+                  for (final category in kItemCategories)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(category),
+                        selected: state.query.category == category,
+                        onSelected: (_) => controller.setCategory(category),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-          Expanded(child: _buildBody(state, controller)),
-        ],
+            Expanded(child: _buildBody(state, controller)),
+          ],
+        ),
       ),
     );
   }

@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/agreements/routes.dart';
 import '../features/analytics/routes.dart';
 import '../features/audit_log/routes.dart';
 import '../features/disputes/routes.dart';
 import '../features/kyc_queue/routes.dart';
+import '../features/moderation/routes.dart';
 import '../features/orders/routes.dart';
 import '../features/overview/routes.dart';
 import '../features/payments/routes.dart';
@@ -49,6 +51,8 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
           ...settlementRoutes,
           ...disputesRoutes,
           ...reportsRoutes,
+          ...moderationRoutes,
+          ...agreementsRoutes,
           ...termsManagerRoutes,
           ...settingsRoutes,
           ...analyticsRoutes,

@@ -1,10 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/agreement/routes.dart';
 import '../features/auth/application/auth_providers.dart';
 import '../features/auth/routes.dart';
 import '../features/borrower_bookings/routes.dart';
+import '../features/chat/routes.dart';
+import '../features/delivery/routes.dart';
 import '../features/explore/routes.dart';
+import '../features/gateway_payment/routes.dart';
 import '../features/item_details/routes.dart';
 import '../features/notifications/routes.dart';
 import '../features/profile_kyc/routes.dart';
@@ -43,6 +47,11 @@ final mobileRouterProvider = Provider<GoRouter>((ref) {
       ...renterInboxRoutes,
       ...renterHandoverReturnRoutes,
       ...renterEarningsRoutes,
+      // Builds 1.3 to 1.5.
+      ...gatewayPaymentRoutes,
+      ...deliveryRoutes,
+      ...chatRoutes,
+      ...agreementRoutes,
     ],
   );
 });

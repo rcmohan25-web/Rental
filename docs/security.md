@@ -96,3 +96,34 @@ your own item; skipping either terms tick or ticking the wrong version; a proof 
 verification; the admin or the Renter reading the code; guessing the code; handover without the ID photo; every admin
 function as a user; the wrong amount; out-of-range rates; the snapshot rule; booking taken dates. Results:
 `docs/team/mohan/EVIDENCE.md`.
+
+## Builds 1.3 to 1.6
+
+- **eSewa (test mode):** the merchant secret lives only in Edge Function secrets (the public test secret by default).
+  The amount comes from the snapshot on the server. The success callback is only a hint: its HMAC signature and
+  transaction must match, then the server asks eSewa's status API; only `COMPLETE` with the exact amount verifies.
+  Service functions are granted to `service_role` only; the app cannot read `payment_intents`.
+- **Delivery address:** stored only in RPC-only tables/columns; the Renter reads it from `payment_verified` (same gate as
+  the phone). Pins are limited to Nepal's bounding box.
+- **Chat:** RLS lets only the two parties and admins read `booking_messages` (also over Realtime); no direct writes;
+  20 messages a minute; contact details masked before payment; unmasked originals readable only by admins for reports.
+- **Avatars:** public bucket, own folder only, 2 MiB, images only; removed on account deletion.
+- **Operations:** `service_ops_status` returns no personal data; the bucket backup is encrypted with GPG before it is
+  stored as a 7-day GitHub artifact; the service-role key never leaves Supabase (functions use `x-cron-secret`).
+- **Sentry:** off without a DSN; `sendDefaultPii = false`, no screenshots, no breadcrumbs.
+
+## Build 1.7
+- `rental_agreements` has no client grants (RLS on, no policy); only `get_rental_agreement` (parties and admins, from
+  `payment_verified`, the same moment the contact details unlock) and `verify_rental_agreement` read it. Rows are
+  frozen by a trigger, so a printed copy can be checked by its fingerprint.
+- The agreement contains both phone numbers and the delivery address: it is shown only to the two parties and admins,
+  and an admin who opens it is audited (`print_agreement`). Suite `build17_rental_agreement` covers strangers, signed-out
+  callers and direct table access.
+
+## 9. Content-Security-Policy (admin web)
+
+Step 1 (Build 1.6): `Content-Security-Policy-Report-Only` in `apps/admin_web/web/_headers` allows only this site,
+Supabase (HTTPS and WSS), Google's Flutter CanvasKit and fonts, and Sentry; no inline scripts (`web/loading.js`).
+Step 2: after a week of admin use without CSP messages in the browser console, rename the header to
+`Content-Security-Policy` and redeploy. If Flutter needs another source, add it to the policy, not `'unsafe-inline'` for
+scripts.

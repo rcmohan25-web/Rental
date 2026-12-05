@@ -69,9 +69,12 @@ class SupabaseListingRepository implements ListingRepository {
             ? null
             : input.rules!.trim(),
         'photo_paths': paths,
+        'delivery_fee': input.deliveryFee,
       };
 
   Future<void> _savePickup(String itemId, ListingInput input) async {
+    // Build 1.4: the Renter delivers, so the app no longer asks for a pick-up address. An old one stays.
+    if (input.exactAddress.trim().isEmpty) return;
     final instructions = (input.pickupInstructions ?? '').trim();
     final values = {
       'exact_address': input.exactAddress.trim(),

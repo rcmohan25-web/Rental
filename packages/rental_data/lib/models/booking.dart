@@ -42,6 +42,9 @@ class Booking extends Equatable {
     this.isOverdue = false,
     this.isEscalated = false,
     this.hasDamageReport = false,
+    this.deliveryFee = 0,
+    this.instant = false,
+    this.paymentHoldUntil,
   });
 
   /// Only the columns of the committed schema are required. The snapshot and
@@ -81,6 +84,10 @@ class Booking extends Equatable {
         idempotencyKey: json['idempotency_key'] as String?,
         createdAt: parseTimestamp(json['created_at']),
         updatedAt: parseTimestamp(json['updated_at']),
+        deliveryFee:
+            json['delivery_fee'] == null ? 0 : wholeNpr(json['delivery_fee']),
+        instant: (json['instant'] as bool?) ?? false,
+        paymentHoldUntil: parseTimestampOrNull(json['payment_hold_until']),
       );
 
   final String id;
@@ -130,8 +137,16 @@ class Booking extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  /// What the Borrower pays in total (fee + refundable deposit).
-  int get borrowerPays => rentalFee + deposit;
+  /// Build 1.4: the Renter's delivery fee snapshotted with the request (whole NPR). The Renter keeps all
+  /// of it, so [renterEarning] (`lender_earning`) already includes it. 0 for older bookings.
+  final int deliveryFee;
+
+  /// Build 1.4: auto-accepted (instant) booking: paid online only, within [paymentHoldUntil].
+  final bool instant;
+  final DateTime? paymentHoldUntil;
+
+  /// What the Borrower pays in total (fee + refundable deposit + delivery fee).
+  int get borrowerPays => rentalFee + deposit + deliveryFee;
 
   /// Only the fields the fake repositories need to change.
   Booking copyWith({
@@ -168,6 +183,9 @@ class Booking extends Equatable {
         idempotencyKey: idempotencyKey,
         createdAt: createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
+        deliveryFee: deliveryFee,
+        instant: instant,
+        paymentHoldUntil: paymentHoldUntil,
       );
 
   Map<String, dynamic> toJson() => {
@@ -202,6 +220,11 @@ class Booking extends Equatable {
         'idempotency_key': idempotencyKey,
         'created_at': formatTimestamp(createdAt),
         'updated_at': formatTimestamp(updatedAt),
+        'delivery_fee': deliveryFee,
+        'instant': instant,
+        'payment_hold_until': paymentHoldUntil == null
+            ? null
+            : formatTimestamp(paymentHoldUntil!),
       };
 
   @override
@@ -234,5 +257,8 @@ class Booking extends Equatable {
         idempotencyKey,
         createdAt,
         updatedAt,
+        deliveryFee,
+        instant,
+        paymentHoldUntil,
       ];
 }

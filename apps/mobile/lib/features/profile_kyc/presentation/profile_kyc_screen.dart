@@ -10,6 +10,7 @@ import '../../auth/application/auth_error_messages.dart';
 import '../../auth/application/auth_providers.dart';
 import '../application/profile_providers.dart';
 import 'widgets/kyc_status_banner.dart';
+import 'widgets/profile_photo_card.dart';
 
 /// Profile tab: edit name, phone and area, see the ID status, sign out.
 class ProfileKycScreen extends ConsumerWidget {
@@ -93,6 +94,9 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        // Build 1.5: profile photo and own trust badges.
+        ProfilePhotoCard(profile: widget.profile),
+        const SizedBox(height: 12),
         kyc.when(
           loading: () => const SizedBox(height: 96, child: LoadingView()),
           error: (e, _) => ErrorState(
@@ -154,6 +158,13 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
         Card(
           child: Column(
             children: [
+              // Build 1.4: where Renters deliver.
+              ListTile(
+                leading: const Icon(Icons.location_on_outlined),
+                title: const Text('Delivery address'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/delivery/address'),
+              ),
               ListTile(
                 leading: const Icon(Icons.favorite_border),
                 title: const Text('Saved listings'),

@@ -18,6 +18,13 @@ first. All values live in `packages/rental_core/lib/theme/`. The R mark is one g
 round strokes, white or navy stem and bowl, hot pink leg); in Flutter it is `RentalMark` (`rental_core`). Files marked
 PREVIEW ONLY are design references and are never shipped.
 
+## UI refresh (Build 1.7)
+Mockups approved by Mohan on 5 Dec 2026 (Design canvas "Rental UI refresh – key screens for approval"). Same navy and
+hot pink. Font **Plus Jakarta Sans** (SIL Open Font License, bundled in `packages/rental_core/fonts/` with `OFL.txt`).
+Tokens in `AppTheme`: `radius` 14, `cardRadius` 20, `headerGradient` (navy to `navyLight`), `softShadow`. Shared widgets
+in `packages/rental_core/lib/widgets/refresh_widgets.dart`: `GradientHeader`, `SoftCard`, `SectionTitle`,
+`FloatingNavBar`, `BottomFormPanel`. The admin login no longer uses the hero photo (the file stays in assets).
+
 ## Brand pack (applied in Build 0.8)
 Originals from Sapati's brand pack are in `source/` (SVG where the designer supplied one, PNG otherwise). The apps use
 copies sized for their job; regenerate them with `tools/brand/make_icons.py` after replacing a source file.

@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, Money;
 
 import '../../models/models.dart';
 import '../listing_repository.dart';
@@ -26,8 +26,14 @@ class FakeListingRepository implements ListingRepository {
   final List<MyListing> _listings = [];
   int _counter = 0;
 
+  /// The listings saved in this session (Build 1.4: read by the fake auto-accept repository).
+  List<Item> get items => [for (final l in _listings) l.item];
+
   void _validate(ListingInput input, {required bool publishing}) {
-    if (input.title.trim().isEmpty || input.dailyPrice < 1) {
+    if (input.title.trim().isEmpty ||
+        input.dailyPrice < 1 ||
+        input.deliveryFee < 0 ||
+        input.deliveryFee > Money.maxDeliveryFee) {
       throw const AppException('Check the form.', code: 'INVALID_VALUE');
     }
     if (!publishing) return;
@@ -75,6 +81,7 @@ class FakeListingRepository implements ListingRepository {
         rules: input.rules,
         status: status,
         createdAt: createdAt,
+        deliveryFee: input.deliveryFee,
       );
 
   @override

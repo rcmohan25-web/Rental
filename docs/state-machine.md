@@ -67,3 +67,14 @@ Overdue is a derived flag set by a scheduled job (or by an admin opening the cas
 | `escalation_due` | daily 09:00 Kathmandu | No status change. Admins are told once that an overdue case passed `legal_action_period_days`; escalating (transition 19) stays an admin decision |
 
 Every run is logged in `rental_private.job_runs` and shown on the admin overview. "Run checks now" (`admin_run_jobs`) runs the four in this order and is audited.
+
+## Builds 1.3 and 1.4
+
+- `awaiting_payment` or `payment_submitted` to `payment_verified` also by **eSewa** (`service_complete_gateway_payment`,
+  test mode): exact snapshot total, both IDs verified, both ticks present. A submitted QR proof is closed.
+- **Instant booking:** `create_booking_request` on an auto-accept listing goes from new straight to `awaiting_payment`
+  (`instant`, renter acceptance from the standing tick) when both IDs are verified and eSewa is on; otherwise the normal
+  `requested` path. Job `release_payment_holds` (every 5 minutes) moves an unpaid instant booking to `cancelled` with
+  `decline_reason = payment_hold_expired` once `payment_hold_until` has passed and no eSewa attempt is open.
+- Job `expire_payment_intents` (every 5 minutes) marks abandoned eSewa attempts expired; a late `COMPLETE` for a booking
+  that is no longer payable becomes `refund_due` (no status change).

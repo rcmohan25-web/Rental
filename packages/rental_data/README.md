@@ -29,3 +29,16 @@ lib/repositories/phase2..5/    per-owner barrels so nobody edits a shared export
 `models_test`, `min_deposit_models_test`, `fake_repositories_test`, `identity_fakes_test`, `listing_fakes_test`,
 `borrower_payment_flow_test`, `renter_and_json_test`, `phase3_fakes_test`, `phase4_test`, `phase5_release_test`,
 `release_lifecycle_test` (request to payout on one fake store).
+
+## Builds 1.3 to 1.5
+`build13/` (`GatewayPaymentRepository`), `build14/` (`DeliveryRepository`, `AutoAcceptRepository`), `build15/`
+(`ChatRepository`, `TrustRepository`, `AdminModerationRepository`), each with a fake and a Supabase implementation and a
+`RentalBackend` factory. Model additions (contract v2.4 to v2.6): `Booking.deliveryFee`, `instant`, `paymentHoldUntil`
+(`borrowerPays` includes the delivery fee), `Item.deliveryFee`, `autoAccept`, `lenderAvatarUrl`, `lenderIdVerified`,
+`BookingContact` pin and `legalName`, `ListingInput.deliveryFee`. Tests: `test/build13_16_test.dart`.
+
+## Build 1.7
+`build17/`: `AgreementRepository` (`RentalAgreement`, `AgreementParty`, `AgreementTerms`) with a fake (frozen on first
+read) and `SupabaseAgreementRepository` (`get_rental_agreement`, `verify_rental_agreement`), `RentalBackend.agreement()`.
+`documents/agreement_pdf.dart`: `buildAgreementPdf` (signature lines for both parties, fingerprint on every page),
+used by the mobile app and the admin panel; new dependency `pdf`. Test: `test/build17_test.dart`.

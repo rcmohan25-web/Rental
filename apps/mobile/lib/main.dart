@@ -4,6 +4,7 @@ import 'package:rental_data/rental_data.dart';
 
 import 'app.dart';
 import 'config/app_env.dart';
+import 'shared/monitoring.dart';
 import 'shared/push/push_setup.dart';
 
 Future<void> main() async {
@@ -19,5 +20,6 @@ Future<void> main() async {
   // Build 1.2: push needs the Firebase values in the env file; without them
   // it stays off and nothing else changes.
   await PushSetup.initialize();
-  runApp(const ProviderScope(child: RentalApp()));
+  // Build 1.6: crash reports when SENTRY_DSN is set (no personal data).
+  await Monitoring.run(() => runApp(const ProviderScope(child: RentalApp())));
 }

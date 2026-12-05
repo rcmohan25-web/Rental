@@ -7,8 +7,11 @@ operated by **Sapati** (sapati.com). Flutter-only frontend, Supabase backend, bu
 
 - **Renter** lends the item, **Borrower** takes it (code and database: `lender_id`, `borrower_id`). One account does both.
 - Android app for Borrowers and Renters; Flutter Web admin panel (**Rental Admin**) for Sapati staff.
-- Payments are manual in this prototype: the Borrower scans Sapati's static QR (eSewa, Khalti or bank) and uploads
-  proof; an admin verifies it. Payouts and refunds are paid outside the app and recorded. See `docs/honesty-rules.md`.
+- Payments: eSewa online in **test mode** (no real money; verified by the server, no admin) or Sapati's static QR
+  (eSewa, Khalti or bank) with proof checked by an admin. Payouts and refunds are paid outside the app and recorded.
+  See `docs/honesty-rules.md`.
+- The Renter delivers the item to the Borrower's pinned address and collects it there; the Renter's delivery fee is
+  added to what the Borrower pays and kept in full by the Renter.
 - Sapati earns a commission from the rental fee; the Renter pays no fee; the deposit is a percentage of the declared
   value with an admin-set minimum (`docs/business-rules.md`).
 
@@ -18,7 +21,13 @@ documentation. Highlights: ID gate and admin ID queue; listings and Explore; req
 ticks and snapshots; six-digit handover code with evidence; returns, damage, disputes and settlement with the approved
 late fee; payout ledger; scheduled jobs and reminders; notifications; ratings and reports; account deletion and
 retention; accepted terms as PDF; admin overview, analytics, audit log and Release checks; signed release pipeline;
-brand icons and animated splash. 36 migrations, **827 SQL assertions, 0 failures** (Build 1.2).
+brand icons and animated splash. Builds 1.1 to 1.6 (plan v4.1) add: required phone, push and e-mail, eSewa test
+mode, delivery with an OpenStreetMap pin and "See on Google Maps", Renter auto-accept (instant booking), booking chat
+with contact masking, profile photos, trust badges, review moderation, daily operations check, encrypted bucket backup,
+Sentry, CSP (report-only) and the Play App Bundle. Build 1.7 adds the rental agreement PDF (both names, money,
+accepted terms, signature lines and a fingerprint check) and the approved UI refresh (Plus Jakarta Sans, navy gradient
+headers, soft cards, floating bottom bar, bottom-anchored sign-up, new admin login). 41 migrations, **1,050 SQL
+assertions, 0 failures**. Setup of the new parts: `docs/setup/builds-1.3-1.6.md` (covers 1.3 to 1.7).
 
 Remaining before submission (the Phase 5 gate): device test matrix, rehearsals, recording, restore test, publishing
 `v1.0.0`. Details and the roadmap: `docs/BUILD_LOG.md`, `docs/release/limitations-and-future-work.md`.
@@ -44,7 +53,7 @@ shared/fixtures/    money cases shared by the Dart and SQL tests
 tools/  scripts/    release check, standalone SQL runner, demo users, brand tools; one-time setup scripts
 docs/               contract, rules, architecture, tests, release pack, brand, team docs
 env/                example config (real env/*.json is git-ignored)
-.github/            CODEOWNERS, ruleset, templates, 7 workflows
+.github/            CODEOWNERS, ruleset, templates, 9 workflows
 ```
 
 ## Team

@@ -22,6 +22,15 @@ abstract final class SettingKeys {
   /// (PHONE_REQUIRED). On by default; not a money setting, so not snapshotted.
   static const String phoneRequired = 'phone_required';
 
+  /// Build 1.3: eSewa in test mode on or off (the QR channels always stay).
+  static const String gatewayPayments = 'gateway_payments';
+
+  /// Build 1.4: minutes an instant booking waits for its online payment.
+  static const String paymentHoldMinutes = 'payment_hold_minutes';
+
+  /// Build 1.4: a delivery address is needed before paying.
+  static const String deliveryAddressRequired = 'delivery_address_required';
+
   static const List<String> all = [
     commissionRate,
     depositRate,
@@ -34,5 +43,8 @@ abstract final class SettingKeys {
     autoApproveOrders,
     idPhotoRetentionDays,
     phoneRequired,
+    gatewayPayments,
+    paymentHoldMinutes,
+    deliveryAddressRequired,
   ];
 }

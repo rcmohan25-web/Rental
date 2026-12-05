@@ -6,6 +6,11 @@ import 'package:rental_data/rental_data.dart';
 
 import '../../../config/app_env.dart';
 import '../../../shared/id_gate.dart';
+import '../../../shared/trust_summary.dart';
+import '../../agreement/presentation/agreement_button.dart';
+import '../../chat/presentation/chat_button.dart';
+import '../../delivery/application/delivery_providers.dart';
+import '../../delivery/presentation/widgets/delivery_cards.dart';
 import '../application/inbox_providers.dart';
 import 'accept_terms_sheet.dart';
 
@@ -166,10 +171,37 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
             Text(
               'You earn ${Formatters.npr(b.renterEarning)} '
               '(rental fee ${Formatters.npr(b.rentalFee)} minus Sapati '
-              'commission ${Formatters.npr(b.commissionAmount)}). The deposit '
-              'is held by Sapati.',
+              'commission ${Formatters.npr(b.commissionAmount)}'
+              '${b.deliveryFee > 0 ? ', plus your delivery fee ${Formatters.npr(b.deliveryFee)}' : ''}'
+              '). The deposit is held by Sapati.',
               style: const TextStyle(color: BrandColors.textMuted),
             ),
+            if (b.instant)
+              const Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: Text(
+                  'Accepted automatically (instant booking).',
+                  style: TextStyle(color: BrandColors.info),
+                ),
+              ),
+            // Build 1.5: who the Borrower is, and the chat. Build 1.4: where to deliver.
+            const SizedBox(height: 8),
+            TrustSummaryCard(
+              userId: b.borrowerId,
+              fallbackName: r.borrowerFirstName,
+              role: 'Borrower',
+            ),
+            if (renterSeesDelivery(b.status)) ...[
+              const SizedBox(height: 8),
+              RenterDeliveryCard(booking: b),
+            ],
+            if (b.status != BookingStatus.declined &&
+                b.status != BookingStatus.expired &&
+                b.status != BookingStatus.cancelled) ...[
+              const SizedBox(height: 8),
+              ChatButton(bookingId: b.id, otherParty: 'the Borrower'),
+              AgreementButton(booking: b),
+            ],
             if (note.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(note),

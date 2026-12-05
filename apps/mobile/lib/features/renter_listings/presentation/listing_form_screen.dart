@@ -32,6 +32,8 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
   final _address = TextEditingController();
   final _instructions = TextEditingController();
   final _rules = TextEditingController();
+  // Build 1.4: the Renter delivers; this fee goes to the Renter in full.
+  final _deliveryFee = TextEditingController(text: '0');
 
   String? _category;
   String? _condition;
@@ -63,6 +65,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
       _landmark,
       _address,
       _instructions,
+      _deliveryFee,
       _rules,
     ]) {
       c.dispose();
@@ -93,6 +96,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
         _address.text = listing.exactAddress;
         _instructions.text = listing.pickupInstructions ?? '';
         _rules.text = item.rules ?? '';
+        _deliveryFee.text = '${item.deliveryFee}';
         _category =
             kItemCategories.contains(item.category) ? item.category : null;
         _condition =
@@ -148,6 +152,13 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
     if (!_formKey.currentState!.validate()) return null;
     final declared = parseNpr(_declared.text);
     final price = parseNpr(_price.text);
+    final delivery = parseNpr(
+      _deliveryFee.text.trim().isEmpty ? '0' : _deliveryFee.text,
+    );
+    if (delivery == null || delivery > Money.maxDeliveryFee) {
+      setState(() => _error = 'Enter a delivery fee from 0 to 100,000.');
+      return null;
+    }
     if (_category == null ||
         _condition == null ||
         _area == null ||
@@ -168,11 +179,13 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
       declaredValue: declared,
       dailyPrice: price,
       pickupArea: '${_landmark.text.trim()}, ${_area!.label}',
+      // Build 1.4: the pick-up address is retired (the Renter delivers); an old one is kept as it is.
       exactAddress: _address.text,
       pickupInstructions: _instructions.text,
       rules: _rules.text,
       photos: _photos,
       publish: publish,
+      deliveryFee: delivery,
     );
   }
 
@@ -340,7 +353,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
         const SizedBox(height: 12),
         DropdownButtonFormField<Area>(
           initialValue: _area,
-          decoration: const InputDecoration(labelText: 'Pickup area'),
+          decoration: const InputDecoration(labelText: 'Area'),
           items: [
             for (final a in Area.values)
               DropdownMenuItem(value: a, child: Text(a.label)),
@@ -357,17 +370,19 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
         ),
         const SizedBox(height: 12),
         AppTextField(
-          label: 'Exact pickup address (private)',
-          controller: _address,
-          helperText: 'Shared only with the Borrower after payment is '
-              'verified.',
-          validator: _required,
-        ),
-        const SizedBox(height: 12),
-        AppTextField(
-          label: 'Pickup instructions (optional)',
-          controller: _instructions,
-          maxLines: 2,
+          label: 'Delivery fee (NPR)',
+          controller: _deliveryFee,
+          keyboardType: TextInputType.number,
+          helperText: 'You bring the item to the Borrower and collect it at '
+              'the end. The Borrower pays this on top; all of it is yours '
+              '(0 for free delivery).',
+          validator: (v) {
+            if ((v ?? '').trim().isEmpty) return null;
+            final n = parseNpr(v!);
+            return n == null || n < 0 || n > Money.maxDeliveryFee
+                ? 'Enter 0 to 100,000 NPR.'
+                : null;
+          },
         ),
         const SizedBox(height: 12),
         AppTextField(

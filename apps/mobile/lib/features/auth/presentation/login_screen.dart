@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 
-import '../../../shared/auth_header.dart';
+import '../../../shared/auth_brand_top.dart';
 import '../application/auth_error_messages.dart';
 import '../application/auth_providers.dart';
 
@@ -50,59 +50,53 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Build 1.7: the form sits at the bottom of a navy screen (approved mockups).
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Log in'),
-        leading: BackButton(onPressed: () => context.go('/welcome')),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            // Build 0.8: brand header.
-            const AuthHeader(),
-            const SizedBox(height: 20),
-            Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  AppTextField(
-                    label: 'E-mail',
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    validator: validateEmail,
-                  ),
-                  const SizedBox(height: 12),
-                  AppTextField(
-                    label: 'Password',
-                    controller: _password,
-                    obscureText: true,
-                    textInputAction: TextInputAction.done,
-                    validator: (v) =>
-                        (v ?? '').isEmpty ? 'Enter your password.' : null,
-                  ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      _error!,
-                      style: const TextStyle(color: BrandColors.danger),
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-                  PrimaryButton(
-                    label: 'Log in',
-                    loading: _busy,
-                    onPressed: _submit,
-                  ),
-                  TextButton(
-                    onPressed: () => context.go('/sign-up'),
-                    child: const Text('New here? Create an account'),
-                  ),
-                ],
+      body: BottomFormPanel(
+        top: AuthBrandTop(
+          title: 'Welcome back',
+          subtitle: 'Log in to borrow and lend in the Kathmandu Valley.',
+          onBack: () => context.go('/welcome'),
+        ),
+        form: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              AppTextField(
+                label: 'E-mail',
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                validator: validateEmail,
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              AppTextField(
+                label: 'Password',
+                controller: _password,
+                obscureText: true,
+                textInputAction: TextInputAction.done,
+                validator: (v) =>
+                    (v ?? '').isEmpty ? 'Enter your password.' : null,
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _error!,
+                  style: const TextStyle(color: BrandColors.danger),
+                ),
+              ],
+              const SizedBox(height: 20),
+              PrimaryButton(
+                label: 'Log in',
+                loading: _busy,
+                onPressed: _submit,
+              ),
+              TextButton(
+                onPressed: () => context.go('/sign-up'),
+                child: const Text('New here? Create an account'),
+              ),
+            ],
+          ),
         ),
       ),
     );

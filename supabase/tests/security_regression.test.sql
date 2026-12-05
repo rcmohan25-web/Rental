@@ -9,6 +9,8 @@ DELETE FROM public.app_settings WHERE key = 'phone_required';
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
 SELECT no_plan();
+-- Written before Build 1.4: its bookings have no delivery address (Build 1.4 suite checks ADDRESS_REQUIRED).
+UPDATE public.app_settings SET value='false' WHERE key='delivery_address_required';
 
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
  ('a7600000-0000-0000-0000-000000000001','sec-admin@test.invalid','{"display_name":"Sec Admin"}'),

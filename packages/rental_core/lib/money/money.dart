@@ -16,6 +16,12 @@
 //   late-day rounding, cap at the deposit, fee paid to the Renter) was approved by the
 //   supervisor on 3 Dec 2026; the SQL mirror is rental_private.late_fee (Build 0.7).
 //
+// - Build 1.4: the Renter delivers the item and sets a delivery fee per listing. The Borrower pays it on top of
+//   fee and deposit and the Renter keeps all of it (no commission, decided 6 Dec 2026):
+//     borrowerPays  = rentalFee + deposit + deliveryFee
+//     renterEarning = rentalFee - commission + deliveryFee
+//   The SQL mirror is the 7-argument rental_private.calculate_money (fixtures: the "delivery" section).
+//
 // The SQL function rental_private.calculate_money gives exactly the same
 // numbers. Both sides are tested with shared/fixtures/money_cases.json. Do not
 // change a formula without updating the fixtures and telling Srijan.
@@ -28,6 +34,7 @@ class MoneyBreakdown {
     required this.deposit,
     required this.commission,
     required this.renterEarning,
+    this.deliveryFee = 0,
   });
 
   /// Inclusive number of rental days.
@@ -42,11 +49,14 @@ class MoneyBreakdown {
   /// Platform commission on the rental fee (taken from the Renter's earning).
   final int commission;
 
-  /// rentalFee - commission.
+  /// rentalFee - commission + deliveryFee (the Renter keeps the whole delivery fee).
   final int renterEarning;
 
-  /// What the Borrower pays in total: rental fee plus refundable deposit.
-  int get borrowerPays => rentalFee + deposit;
+  /// Build 1.4: set by the Renter per listing, paid by the Borrower, no commission on it.
+  final int deliveryFee;
+
+  /// What the Borrower pays in total: rental fee, refundable deposit and delivery fee.
+  int get borrowerPays => rentalFee + deposit + deliveryFee;
 }
 
 /// Money calculations. Static functions only, nothing to instantiate.
@@ -112,6 +122,9 @@ abstract final class Money {
     return byRate > minDepositAmount ? byRate : minDepositAmount;
   }
 
+  /// Largest delivery fee a listing may have (whole NPR), the same limit as the database.
+  static const int maxDeliveryFee = 100000;
+
   /// Everything the request screen and the server snapshot need.
   static MoneyBreakdown breakdown({
     required DateTime start,
@@ -121,7 +134,11 @@ abstract final class Money {
     required int depositRateBps,
     required int commissionRateBps,
     int minDepositAmount = 0,
+    int deliveryFee = 0,
   }) {
+    if (deliveryFee < 0 || deliveryFee > maxDeliveryFee) {
+      throw ArgumentError('delivery fee must be 0 to $maxDeliveryFee');
+    }
     final d = days(start, end);
     final fee = rentalFee(d, dailyPrice);
     final commission = applyRate(fee, commissionRateBps);
@@ -134,7 +151,8 @@ abstract final class Money {
         minDepositAmount: minDepositAmount,
       ),
       commission: commission,
-      renterEarning: fee - commission,
+      renterEarning: fee - commission + deliveryFee,
+      deliveryFee: deliveryFee,
     );
   }
 

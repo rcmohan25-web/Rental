@@ -33,8 +33,10 @@ Every other setting is set by an admin (dev and demo values in `supabase/seed/se
 days = end - start + 1 (inclusive, Kathmandu dates)      rental_fee = days x daily_price
 deposit    = max( round_half_up(declared_value x deposit_rate), min_deposit_amount )
 commission = round_half_up(rental_fee x commission_rate)
-renter_earning = rental_fee - commission                  borrower_pays = rental_fee + deposit
+renter_earning = rental_fee - commission + delivery_fee   borrower_pays = rental_fee + deposit + delivery_fee
 ```
+Build 1.4 (decided 5 and 6 Dec 2026): the Renter sets a delivery fee per listing (0 to NPR 100,000); the Borrower pays
+it; the Renter keeps all of it (no commission). It is snapshotted with the request.
 
 Example: 3 days at NPR 3,500 (fee 10,500), declared value 160,000 (deposit 32,000), commission 1,050, the Renter earns
 9,450 and the Borrower pays **42,500**. With an illustrative minimum of NPR 1,000, an item declared at 2,000 has a deposit
@@ -42,6 +44,11 @@ of 1,000 (20% would be 400). `min_deposit_amount` may not exceed `min_declared_v
 The formula lives only in `packages/rental_core/lib/money/money.dart` and the SQL calculator, checked on shared fixtures.
 
 ## 4. Payments
+
+Build 1.3 (decided 5 Dec 2026): **eSewa only** as a gateway, in **test mode** (no real money). An eSewa payment of the
+exact total verifies the booking without an admin; the server asks eSewa's status API, never trusts the app. Khalti and
+bank keep the QR with proof and the admin check. No cash. Payouts and refunds stay manual; an eSewa payment that
+arrives for a booking that cannot take it is marked "refund due" for a manual refund.
 
 The Borrower scans the static QR, pays `fee + deposit`, picks the channel, uploads the screenshot and reference, and ticks
 the borrower terms. An admin compares the amount with the snapshot and verifies or rejects with a reason. QR images are
@@ -56,7 +63,9 @@ photographs it; the terms state that misusing another person's ID is punishable 
 
 ## 6. Privacy
 
-Phone numbers and exact pickup addresses stay hidden until the payment is verified (server-gated). The handover code has
+Phone numbers, the Borrower's delivery address and pin, and the verified legal name stay hidden until the payment is
+verified (server-gated). Chat is open from the request on; until payment verification phone numbers, e-mail addresses
+and links are masked (Build 1.5). The handover code has
 six digits, is shown only to the Borrower and locks after five wrong tries.
 
 ## 7. Settlement (team decision, Build 0.6; late rule approved 3 Dec 2026)
@@ -106,3 +115,13 @@ bookings, ledger and audit rows are kept. Admins cannot delete themselves.
 
 Escalation stays a manual admin decision; ratings are final once sent; e-mail confirmation stays off for the demo
 (built-in Supabase e-mail is rate-limited).
+
+## 12. Builds 1.3 to 1.6 decisions (5 and 6 Dec 2026)
+
+| Topic | Rule |
+| --- | --- |
+| Delivery | The Renter delivers to the Borrower's address and collects it there. Pick-up by the Borrower is removed for now. A delivery address is needed before paying (`delivery_address_required`, on). |
+| Auto-accept | Per listing with "apply to all". The Renter ticks the renter terms once per version (standing tick). Instant bookings skip the admin approval (both IDs verified), are paid with eSewa only, and wait **30 minutes** (`payment_hold_minutes`) before the dates are released. |
+| Chat | From the request on; contact details masked until payment is verified; reports go to admins. |
+| Trust | "ID verified" means checked by an admin; the legal name is the name on the checked ID, entered by an admin. Badges: ID verified, phone added, 5+ rentals, top rated (4.5 from 3+ reviews). |
+| Operations | Free tiers only (no Supabase Pro): daily operations check with an issue as the alert, weekly encrypted bucket backup, Sentry free tier without personal data, CSP report-only first. |

@@ -187,6 +187,28 @@ NotificationCopy notificationCopy(AppNotification n) {
         'Report reviewed',
         'Sapati reviewed the report you sent. Thank you.',
       );
+    // Builds 1.3 to 1.5.
+    case 'chat_message':
+      return NotificationCopy(
+        'New message',
+        'You have a new message about $item.',
+        route: booking == null ? null : '/chat/$booking',
+      );
+    case 'review_hidden':
+      return const NotificationCopy(
+        'Review removed',
+        'Sapati removed a review you wrote because it broke the terms.',
+      );
+    case 'gateway_refund_due':
+      return NotificationCopy(
+        'eSewa payment to refund',
+        'An eSewa payment for $item could not be used. Refund it by hand.',
+      );
+    case 'message_reported':
+      return NotificationCopy(
+        'Chat message reported',
+        'A chat message about $item was reported. Check it in Moderation.',
+      );
     default:
       return NotificationCopy(
         'Update',

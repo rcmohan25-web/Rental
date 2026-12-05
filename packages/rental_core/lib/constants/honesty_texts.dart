@@ -73,4 +73,51 @@ abstract final class HonestyTexts {
       'Request expiry, overdue checks, reminders and escalation notices run '
       'on a schedule in the database. Escalating a case and every money '
       'decision stay with an admin.';
+
+  // Builds 1.3 to 1.6.
+
+  /// Build 1.3: shown wherever eSewa appears (chip, checkout, admin list).
+  static const String gatewayTestMode = 'Test mode: no real money';
+
+  /// Build 1.3: shown on the eSewa checkout.
+  static const String gatewayTestModeDetail =
+      'eSewa runs in TEST MODE. Use an eSewa test account: no real money '
+      'moves. Sapati checks the payment with eSewa before your booking is '
+      'confirmed. Refunds and payouts are still made by hand.';
+
+  /// Build 1.3: the QR channels keep the admin check.
+  static const String qrStillManual =
+      'Paying by QR (eSewa, Khalti or bank)? Upload the proof: an admin checks '
+      'it by hand.';
+
+  /// Build 1.4: instant bookings.
+  static const String instantBooking =
+      'Instant booking: the Renter accepts automatically. Pay online with '
+      'eSewa within the time shown, or the dates are released.';
+
+  /// Build 1.4: the Renter delivers and collects.
+  static const String deliveryByRenter =
+      'The Renter brings the item to your address and collects it there at '
+      'the end. Your exact address is shared with the Renter only after the '
+      'payment is verified.';
+
+  /// Build 1.4: the delivery fee.
+  static const String deliveryFeeToRenter =
+      'The delivery fee goes to the Renter in full. Sapati takes no '
+      'commission on it.';
+
+  /// Build 1.4: the map.
+  static const String mapPinApproximate =
+      'Drag the map so the pin sits on your door. The pin helps the Renter '
+      'find you; it is not a verified address.';
+
+  /// Build 1.5: chat.
+  static const String chatMasking =
+      'Phone numbers, e-mail addresses and links are hidden until the payment '
+      'is verified. Keep all payments in the app.';
+
+  /// Build 1.5: trust badges.
+  static const String badgesMeaning =
+      '"ID verified" means an admin checked the ID. Ratings come only from '
+      'completed bookings.';
 }

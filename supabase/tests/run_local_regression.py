@@ -20,7 +20,9 @@ EXPECTED = {"phase0_regression.test.sql": 101, "corrections_regression.test.sql"
             "legacy_after_corrections.test.sql": 10, "phase1_regression.test.sql": 40, "phase2_regression.test.sql": 74, "phase3_regression.test.sql": 129,
             "phase4_regression.test.sql": 153, "phase5_release.test.sql": 69, "security_regression.test.sql": 74,
             "build11_reliability.test.sql": 54,
-            "build12_push_email.test.sql": 48}
+            "build12_push_email.test.sql": 48, "build13_esewa_gateway.test.sql": 49,
+            "build14_auto_accept_delivery.test.sql": 69, "build15_trust_chat.test.sql": 64,
+            "build16_operations.test.sql": 16, "build17_rental_agreement.test.sql": 25}
 
 
 def command(args, sql=None):
@@ -47,7 +49,7 @@ def check_tap(output, expected):
 
 def run(mode):
     migrations = sorted((ROOT / "supabase" / "migrations").glob("*.sql"))
-    suites = ["legacy_after_corrections.test.sql"] if mode == "legacy" else ["phase0_regression.test.sql", "corrections_regression.test.sql", "phase1_regression.test.sql", "phase2_regression.test.sql", "phase3_regression.test.sql", "phase4_regression.test.sql", "phase5_release.test.sql", "security_regression.test.sql", "build11_reliability.test.sql", "build12_push_email.test.sql"]
+    suites = ["legacy_after_corrections.test.sql"] if mode == "legacy" else ["phase0_regression.test.sql", "corrections_regression.test.sql", "phase1_regression.test.sql", "phase2_regression.test.sql", "phase3_regression.test.sql", "phase4_regression.test.sql", "phase5_release.test.sql", "security_regression.test.sql", "build11_reliability.test.sql", "build12_push_email.test.sql", "build13_esewa_gateway.test.sql", "build14_auto_accept_delivery.test.sql", "build15_trust_chat.test.sql", "build16_operations.test.sql", "build17_rental_agreement.test.sql"]
     run_id = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S") + "_" + uuid.uuid4().hex[:6]
     RESULTS.mkdir(exist_ok=True)
     database = "postgres"

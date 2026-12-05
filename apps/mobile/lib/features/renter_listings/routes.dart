@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import 'presentation/auto_accept_screen.dart';
 import 'presentation/listing_form_screen.dart';
 import 'presentation/renter_listings_screen.dart';
 
@@ -9,6 +10,11 @@ final List<RouteBase> renterListingsRoutes = [
   GoRoute(
     path: '/listings',
     builder: (context, state) => const RenterListingsScreen(),
+  ),
+  // Build 1.4.
+  GoRoute(
+    path: '/listings/auto-accept',
+    builder: (context, state) => const AutoAcceptScreen(),
   ),
   GoRoute(
     path: '/listings/new',

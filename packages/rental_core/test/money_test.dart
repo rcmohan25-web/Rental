@@ -39,6 +39,52 @@ void main() {
     }
   });
 
+  // Build 1.4: the delivery fee goes to the Renter in full and is paid by the Borrower.
+  // The same cases are checked against rental_private.calculate_money in
+  // supabase/tests/build14_auto_accept_delivery.test.sql.
+  group('Money.breakdown with a delivery fee (fixtures)', () {
+    for (final c in fixtures['delivery'] as List<dynamic>) {
+      final testCase = c as Map<String, dynamic>;
+      test(testCase['name'] as String, () {
+        final i = testCase['input'] as Map<String, dynamic>;
+        final e = testCase['expected'] as Map<String, dynamic>;
+        final r = Money.breakdown(
+          start: DateTime.parse(i['start'] as String),
+          end: DateTime.parse(i['end'] as String),
+          dailyPrice: i['dailyPrice'] as int,
+          declaredValue: i['declaredValue'] as int,
+          depositRateBps: i['depositRateBps'] as int,
+          commissionRateBps: i['commissionRateBps'] as int,
+          minDepositAmount: (i['minDepositAmount'] as int?) ?? 0,
+          deliveryFee: i['deliveryFee'] as int,
+        );
+        expect(r.rentalFee, e['rentalFee']);
+        expect(r.deposit, e['deposit']);
+        expect(r.commission, e['commission']);
+        expect(r.deliveryFee, e['deliveryFee']);
+        expect(r.renterEarning, e['renterEarning']);
+        expect(r.borrowerPays, e['borrowerPays']);
+      });
+    }
+
+    test('a negative or too large delivery fee is refused', () {
+      for (final fee in [-1, Money.maxDeliveryFee + 1]) {
+        expect(
+          () => Money.breakdown(
+            start: DateTime(2026, 12, 1),
+            end: DateTime(2026, 12, 1),
+            dailyPrice: 100,
+            declaredValue: 2000,
+            depositRateBps: 2000,
+            commissionRateBps: 1000,
+            deliveryFee: fee,
+          ),
+          throwsArgumentError,
+        );
+      }
+    });
+  });
+
   group('Money.lateDays and Money.lateFee (fixtures)', () {
     for (final c in fixtures['lateFee'] as List<dynamic>) {
       final testCase = c as Map<String, dynamic>;

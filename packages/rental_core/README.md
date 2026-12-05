@@ -23,3 +23,14 @@ Tests: `money_test.dart`, `terms_checkbox_test.dart`, `theme_test.dart`, `consta
 ## Money rule
 `deposit = max(round_half_up(declared value x deposit_rate), min_deposit_amount)`; every money number in a screen comes
 from `Money`, never from arithmetic in a widget (`docs/business-rules.md`).
+
+## Builds 1.3 to 1.6
+`Money.breakdown(..., deliveryFee:)` and `MoneyBreakdown.deliveryFee` (the Renter keeps all of it; `borrowerPays`
+includes it), `Money.maxDeliveryFee`; `SettingKeys.gatewayPayments`, `paymentHoldMinutes`, `deliveryAddressRequired`;
+honesty texts for eSewa test mode, instant booking, delivery, the map pin, chat masking and badges.
+
+## Build 1.7 (UI refresh)
+Plus Jakarta Sans bundled in `fonts/` (OFL, `fonts/OFL.txt`) and set in `AppTheme` (`fontFamily`). Tokens:
+`AppTheme.radius`, `cardRadius`, `headerGradient`, `softShadow`; colours `BrandColors.navyLight`, `pinkTint`, `shadow`.
+Widgets in `widgets/refresh_widgets.dart`: `GradientHeader`, `SoftCard`, `SectionTitle`, `FloatingNavBar`,
+`BottomFormPanel`. Test: `test/refresh_widgets_test.dart`.

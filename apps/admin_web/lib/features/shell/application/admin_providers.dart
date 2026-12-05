@@ -68,6 +68,16 @@ final adminReleaseRepositoryProvider = Provider<AdminReleaseRepository>(
   (ref) => RentalBackend.adminRelease(),
 );
 
+/// Build 1.3: eSewa attempts (read-only list).
+final adminGatewayRepositoryProvider = Provider<GatewayPaymentRepository>(
+  (ref) => RentalBackend.gatewayPayments(),
+);
+
+/// Build 1.5: reviews, chat reports and the verified legal name.
+final adminModerationRepositoryProvider = Provider<AdminModerationRepository>(
+  (ref) => RentalBackend.adminModeration(),
+);
+
 /// Runs the router redirect again when the admin signs in or out.
 class AdminAuthRefresh extends ChangeNotifier {
   AdminAuthRefresh(Stream<String?> userIds) {
@@ -90,3 +100,8 @@ final adminAuthRefreshProvider = Provider<AdminAuthRefresh>((ref) {
   ref.onDispose(refresh.dispose);
   return refresh;
 });
+
+/// Build 1.7: rental agreements (print and fingerprint check).
+final adminAgreementRepositoryProvider = Provider<AgreementRepository>(
+  (ref) => RentalBackend.agreement(),
+);

@@ -6,6 +6,8 @@ import 'package:rental_data/rental_data.dart';
 
 import '../../../config/app_env.dart';
 import '../../../shared/image_selector.dart';
+import '../../delivery/application/delivery_providers.dart';
+import '../../gateway_payment/application/gateway_providers.dart';
 import '../../item_details/application/booking_error_messages.dart';
 import '../../item_details/application/idempotency.dart';
 import '../application/booking_providers.dart';
@@ -167,10 +169,88 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         _proof != null &&
         _reference.text.trim().isNotEmpty &&
         terms.value != null;
+    // Build 1.3: eSewa in test mode (no admin check). Build 1.4: instant bookings are paid online only,
+    // and the Renter needs a delivery address before anyone pays.
+    final options = ref.watch(paymentOptionsProvider).value;
+    final gatewayOn = options?.gatewayOn ?? false;
+    final delivery =
+        ref.watch(bookingDeliveryProvider((id: b.id, status: b.status))).value;
+    final needsAddress = (options?.deliveryAddressRequired ?? true) &&
+        delivery != null &&
+        !delivery.hasAddress;
+    final online = <Widget>[
+      if (needsAddress)
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.location_on_outlined),
+            title: const Text('Add the delivery address first'),
+            subtitle: const Text(HonestyTexts.deliveryByRenter),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/delivery/address?booking=${b.id}'),
+          ),
+        ),
+      if (gatewayOn)
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Pay online with eSewa',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                const StatusChip(
+                  label: HonestyTexts.gatewayTestMode,
+                  tone: StatusTone.warning,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Confirmed straight away, no admin check. No proof to '
+                  'upload.',
+                ),
+                const SizedBox(height: 12),
+                PrimaryButton(
+                  label: 'Pay ${Formatters.npr(b.borrowerPays)} with eSewa',
+                  onPressed: needsAddress
+                      ? null
+                      : () => context.push('/pay/esewa/${b.id}'),
+                ),
+              ],
+            ),
+          ),
+        ),
+    ];
+    if (b.instant) {
+      return SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            const Text(HonestyTexts.instantBooking),
+            const SizedBox(height: 12),
+            ...online,
+            if (!gatewayOn)
+              const EmptyState(
+                title: 'Online payment is off',
+                message: 'Instant bookings are paid with eSewa only. Please '
+                    'try again later or cancel the booking.',
+                icon: Icons.cloud_off,
+              ),
+          ],
+        ),
+      );
+    }
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          ...online,
+          if (online.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            const Text(HonestyTexts.qrStillManual),
+            const SizedBox(height: 16),
+          ],
           const StatusChip(
             label: HonestyTexts.manualPayment,
             tone: StatusTone.info,
@@ -190,7 +270,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                   ),
                   Text(
                     'Rental fee ${Formatters.npr(b.rentalFee)} + refundable '
-                    'deposit ${Formatters.npr(b.deposit)}',
+                    'deposit ${Formatters.npr(b.deposit)}'
+                    '${b.deliveryFee > 0 ? ' + delivery ${Formatters.npr(b.deliveryFee)}' : ''}',
                     style: const TextStyle(color: BrandColors.textMuted),
                   ),
                 ],

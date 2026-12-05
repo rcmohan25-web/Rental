@@ -10,6 +10,8 @@ DELETE FROM public.app_settings WHERE key = 'phone_required';
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
 SELECT no_plan();
+-- Written before Build 1.4: its bookings have no delivery address (Build 1.4 suite checks ADDRESS_REQUIRED).
+UPDATE public.app_settings SET value='false' WHERE key='delivery_address_required';
 
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
  ('a7400000-0000-0000-0000-000000000001','p4-admin@test.invalid','{"display_name":"Admin"}'),
@@ -166,7 +168,8 @@ SET LOCAL ROLE authenticated;
 SELECT ok((public.admin_run_jobs()->>'expire_requests')::INTEGER >= 1,'the run reports the expired request');
 RESET ROLE;
 SELECT is((SELECT status FROM public.bookings WHERE id = pg_temp.id('req')),'expired','an old request is expired by the job');
-SELECT is((SELECT count(DISTINCT job)::INTEGER FROM rental_private.job_runs),4,'every job run is logged');
+-- Build 1.3 and 1.4 add jobs to the same run, so at least the four Phase 4 jobs.
+SELECT ok((SELECT count(DISTINCT job)::INTEGER FROM rental_private.job_runs) >= 4,'every job run is logged');
 SELECT ok(EXISTS (SELECT 1 FROM public.audit_log WHERE action='run_jobs'),'a manual run is audited');
 SELECT throws_ok($$SELECT rental_private.run_job('drop_everything')$$,'P0001','INVALID_VALUE','an unknown job is refused');
 
@@ -327,7 +330,7 @@ SET LOCAL ROLE authenticated;
 SELECT is((public.admin_overview()->'counts'->>'payouts_due')::INTEGER,2,'the overview counts the payouts due');
 SELECT is((public.admin_overview()->'counts'->>'open_disputes')::INTEGER,1,'and the open dispute');
 SELECT ok(public.admin_overview()->>'scheduler' IN ('manual','pg_cron'),'the overview says how jobs are scheduled');
-SELECT is(jsonb_array_length(public.admin_overview()->'jobs'),4,'and when each job last ran');
+SELECT ok(jsonb_array_length(public.admin_overview()->'jobs') >= 4,'and when each job last ran');
 SELECT is((public.admin_analytics(30)->>'days')::INTEGER,30,'analytics over 30 days');
 SELECT is(jsonb_array_length(public.admin_analytics(30)->'daily'),30,'one row per day');
 SELECT is((public.admin_analytics(1)->>'days')::INTEGER,7,'at least 7 days');

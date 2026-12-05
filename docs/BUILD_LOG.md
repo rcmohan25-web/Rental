@@ -16,7 +16,9 @@ Builds were delivered as zips (one per member from Build 0.4 to 0.6, one Mohan z
 | 0.8 | 5 Release 1.0.0 + brand pack | 4 to 5 Dec | Mohan (whole phase) | #43 and follow-up commits |
 | 0.9 | Documentation consolidation | 5 Dec | Mohan | #44 |
 | 1.1 | 6 Reliability and contract gaps | 5 Dec | Mohan (all parts, directly in the local repository) | #45 |
-| 1.2 | 7 Push and e-mail | 6 Dec | Mohan (all parts, directly in the local repository) | branch `build-1.2` |
+| 1.2 | 7 Push and e-mail | 6 Dec | Mohan (all parts, directly in the local repository) | #46 |
+| 1.3 to 1.6 | 8 eSewa test mode, auto-accept and delivery, 10 trust and chat, 9 operations | 6 Dec | Mohan (all parts, directly in the local repository) | branch `build-1.3-1.7` |
+| 1.7 | UI refresh and rental agreement | 6 Dec | Mohan (all parts, directly in the local repository) | branch `build-1.3-1.7` |
 
 ## Build 0.1, Phase 0 skeleton
 Monorepo from plan section 9 (Dart workspace, `apps/mobile`, `apps/admin_web`, `packages/rental_core`, `packages/rental_data`,
@@ -104,6 +106,40 @@ Edge Function `deliver-notifications`, setup guide `docs/setup/push-and-email.md
 compiled in the build environment: run `dart format .`, `flutter analyze` and the tests; deploy the function to dev and
 send a test push (setup guide part 6).
 
+## Builds 1.3 to 1.6 (plan v4.1): eSewa test mode, auto-accept and delivery, trust and chat, operations
+Built together directly in the local repository on branch `build-1.3-1.7` (with Build 1.7, one PR). Four
+migrations and four suites:
+- **1.3 eSewa in TEST MODE** (`20261224010000_build13_esewa_gateway.sql`, suite 49): `payment_intents`,
+  `start_gateway_payment` (amount from the snapshot, retry key: a double tap creates one payment),
+  `service_complete_gateway_payment` called by the new Edge Function `esewa` after eSewa's server-side status check
+  (moves the booking to `payment_verified` like `admin_verify_payment`; forged callbacks refused with
+  `GATEWAY_MISMATCH`, replays harmless, wrong amounts and late payments become `refund_due` for a manual refund),
+  settlement accepts eSewa payments (`rental_private.payment_is_verified`), job `expire_payment_intents`, setting
+  `gateway_payments`. App: "Pay with eSewa" card and checkout in a web view; admin: read-only "eSewa payments" page.
+  QR channels with proof and the admin check unchanged. Every eSewa screen says "Test mode: no real money".
+- **1.4 Auto-accept and delivery** (`20261226010000_build14_auto_accept_delivery.sql`, suite 69): Renter-set delivery
+  fee in the money formula and snapshot (Dart and SQL, new `delivery` fixtures; the Renter keeps all of it), Borrower
+  delivery address with a map pin (profile default, per-booking copy), the contact gate extended to it, OpenStreetMap
+  pin picker and "See on Google Maps", pick-up address retired from the listing form; auto-accept per listing with
+  "apply to all", standing renter-terms tick per version, instant path to `awaiting_payment`, online payment only,
+  30-minute hold (`payment_hold_minutes`) released by the job `release_payment_holds`; `ADDRESS_REQUIRED`
+  (setting `delivery_address_required`), `ONLINE_PAYMENT_ONLY`.
+- **1.5 Trust and chat** (`20261228010000_build15_trust_chat.sql`, suite 64): profile photos (bucket `avatars`),
+  admin-set verified legal name (shown to the other party from `payment_verified`), trust summary and badges, review
+  moderation, booking chat with realtime (RLS: parties and admins), contact masking until payment, report a message,
+  one push per unread conversation; admin "Moderation" page and "Legal name" on Users.
+- **1.6 Operations on free tiers** (`20261230010000_build16_operations.sql`, suite 16): Release checks shared with a
+  service-only `service_ops_status` (job-failure and other alerts), Edge Functions `ops-check` and `backup-manifest`,
+  workflows `ops-check.yml` (daily, opens an issue on a fail) and `backup-buckets.yml` (weekly, GPG-encrypted),
+  Sentry free tier in both apps (off without `SENTRY_DSN`, no personal data), CSP in report-only mode for the admin
+  panel (inline script moved to `web/loading.js`), Play App Bundle in `release.yml`, data-safety notes.
+- Contract v2.4 to v2.7 (all three approve in the PR). Older suites: one line each turns `delivery_address_required` off
+  (their bookings predate delivery); two Phase 4 job counts became "at least four".
+**Checks:** standalone runner, 40 migrations, 14 suites, **1,025 assertions, 0 failures**, seed applied; Appendix A
+regenerated (92 callable, 9 internal); Edge Functions type-checked with Deno 2.9 and `deno test` of the eSewa helpers
+(7 passed); every Dart file parses. Dart **not compiled, analyzed or tested** in the build environment (no Flutter
+SDK): run `flutter pub get`, `dart format .`, `flutter analyze` and the tests before the PR.
+
 ## Build 1.1, Phase 6: reliability and contract gaps (plan v4.1)
 Worked directly in the local repository on branch `build-1.1` (no zips from now on). One migration,
 `20261220010000_build11_reliability.sql`, and the suite `build11_reliability.test.sql` (54):
@@ -128,3 +164,28 @@ build environment (no Flutter SDK): run `dart format .`, `flutter analyze` and t
 See `docs/release/limitations-and-future-work.md` (roadmap). Open release tasks: the
 Phase 5 gate (test log matrix on two phones and Chrome, two timed rehearsals, backup recording, restore test, `v1.0.0`
 published with a Sapati-signed APK, admin panel deployed, Release checks without a red line).
+
+## Build 1.7 (plan v4.1): UI refresh and rental agreement
+Built in the local repository on the same branch `build-1.3-1.7` as Builds 1.3 to 1.6 (one PR, at Mohan's request).
+- **Rental agreement** (`20270102010000_build17_rental_agreement.sql`, suite `build17_rental_agreement` 25):
+  `rental_agreements` (frozen content and SHA-256 fingerprint, no updates or deletes), `get_rental_agreement`
+  (Borrower, Renter, admin; from `payment_verified`; both names with the verified legal name, phones, item, dates, every
+  snapshot amount, delivery address, accepted terms; admin opening audited as `print_agreement`),
+  `verify_rental_agreement` (check a printed fingerprint), `AGREEMENT_NOT_READY`. One PDF builder for both apps
+  (`packages/rental_data/lib/documents/agreement_pdf.dart`): header, parties, rental, money, terms, notes, **signature
+  lines for the Renter and the Borrower**, fingerprint on every page. Mobile: "Rental agreement (PDF)" on the booking
+  (Borrower detail, Renter inbox and handover screens), print, share, check a printed copy. Admin: new
+  "Rental agreements" page (open by booking id, print, check).
+- **UI refresh** (mockups approved 5 Dec 2026): theme tokens and shared widgets first in `rental_core` (Plus Jakarta
+  Sans bundled under the OFL, rounder corners, borderless cards with a soft shadow, `GradientHeader`, `SoftCard`,
+  `SectionTitle`, `FloatingNavBar`, `BottomFormPanel`), then the screens: floating navy bottom bar, Explore with the
+  navy gradient header and the search inside it, Log in and Create account with the form at the bottom of a navy
+  screen, new admin login without the photo (gradient panel with the drawn R), admin side navigation with a pink pill
+  on the selected page. Every other screen picks up the new theme (font, cards, chips, dialogs, sheets). Admin
+  Overview already had no greeting.
+- Contract v2.8 (additive).
+**Checks:** standalone runner, 41 migrations, 15 suites, **1,050 assertions, 0 failures**, seed applied; Appendix A
+regenerated (94 callable, 9 internal). New Dart tests: `rental_core/test/refresh_widgets_test.dart`,
+`rental_data/test/build17_test.dart`, `apps/mobile/test/build17_mobile_test.dart`,
+`apps/admin_web/test/build17_admin_test.dart`. Dart **not compiled, analyzed or tested** in the build environment (no
+Flutter SDK): run `flutter pub get`, `dart format .`, `flutter analyze` and the tests before the PR.

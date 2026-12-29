@@ -51,14 +51,17 @@ class FakeBookingRepository implements BookingRepository {
   }) async {
     await Future<void>.delayed(latency);
 
-    if (kycStatus == KycStatus.none) _fail('KYC_REQUIRED');
-
     // Same key from the same Renter returns the original booking.
     for (final b in _bookings) {
       if (b.renterId == currentUserId && b.idempotencyKey == idempotencyKey) {
         return b;
       }
     }
+    final marketplace = _store.marketplace;
+    if (marketplace.mode != MarketplaceMode.managedRental) {
+      _fail('MODE_NOT_ACTIVE');
+    }
+    if (kycStatus == KycStatus.none) _fail('KYC_REQUIRED');
 
     final Item item;
     try {
@@ -123,6 +126,7 @@ class FakeBookingRepository implements BookingRepository {
       createdAt: now,
       updatedAt: now,
       deliveryFee: amounts.deliveryFee,
+      marketplaceVersion: marketplace.version,
     );
     _store.add(booking);
     return booking;

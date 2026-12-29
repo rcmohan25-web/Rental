@@ -28,6 +28,9 @@ abstract final class RentalBackend {
   static final FakeAdminTermsRepository _fakeAdminTerms =
       FakeAdminTermsRepository(latency: _fakeLatency);
 
+  static final FakeMarketplaceRepository _fakeMarketplace =
+      FakeMarketplaceRepository(store: _bookingStore, terms: _fakeAdminTerms);
+
   // Fakes that keep state for the whole app session. The ones that existing screens read
   // in the background (bell, ratings, saved heart) answer without latency, so widget tests of those
   // screens never leave a pending timer.
@@ -334,6 +337,14 @@ abstract final class RentalBackend {
     return client == null
         ? _fakeAppStatus
         : SupabaseAppStatusRepository(client);
+  }
+
+  // The marketplace mode: Managed Rental or Peer-to-Peer.
+  static MarketplaceRepository marketplace() {
+    final client = _client;
+    return client == null
+        ? _fakeMarketplace
+        : SupabaseMarketplaceRepository(client);
   }
 
   static ProhibitedItemsRepository prohibitedItems() {

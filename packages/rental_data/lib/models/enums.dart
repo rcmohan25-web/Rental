@@ -102,12 +102,14 @@ enum TermsStatus {
 
 /// The kinds of `terms_documents`. The first three are ticked in a booking.
 /// [privacy] is the privacy policy: published and reviewed the same way, but
-/// only read, never ticked.
+/// only read, never ticked. [peerToPeer] is accepted once per person before the
+/// first contact in Peer-to-Peer and is never part of a booking.
 enum TermsAudience {
   general('general', 'General'),
   renter('borrower', 'Renter'),
   owner('renter', 'Owner'),
-  privacy('privacy', 'Privacy policy');
+  privacy('privacy', 'Privacy policy'),
+  peerToPeer('peer_to_peer', 'Peer-to-Peer');
 
   const TermsAudience(this.wire, this.label);
 

@@ -10,7 +10,7 @@ flutter pub get
 dart format .
 flutter analyze                    # must say "No issues found!" (infos count)
 for d in packages/rental_core packages/rental_data apps/mobile apps/admin_web; do (cd "$d" && flutter test); done
-python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed   # expect 1,202 assertions, 0 failures
+python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed   # expect 1,272 assertions, 0 failures
 ```
 Everything must be clean before you touch a project.
 
@@ -153,3 +153,21 @@ wildlife, identity papers and uniforms, fake goods. The group **Drones** is ther
 1. **Prohibited items** in the admin panel: read every group. Decide about drones, and let the lawyer check the list.
 2. The page shows published listings that match. They stay public until someone pauses them.
 3. When the list is final, switch on **Settings > Prohibited items list approved**. This removes the draft label in the app.
+
+## 12. Marketplace mode
+
+Needs the migration `20270109010000_marketplace_modes.sql`, then the admin panel from the same version. Managed Rental stays
+active and nobody notices a change. **Do not switch to Peer-to-Peer yet:** its screens are not built.
+
+Admins who existed before the migration may switch the mode. Give or take the permission in the SQL editor:
+
+```sql
+insert into public.admin_permissions (user_id, permission)
+select id, 'marketplace_mode' from auth.users where email = '<admin e-mail>';
+
+delete from public.admin_permissions
+where permission = 'marketplace_mode' and user_id = (select id from auth.users where email = '<admin e-mail>');
+```
+
+**Release checks** shows the active mode, how many admins may switch it, and whether Peer-to-Peer terms are published and
+reviewed. The warning about these terms is expected until a lawyer wrote them.

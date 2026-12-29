@@ -8,6 +8,7 @@ export 'date_range.dart';
 export 'enums.dart';
 export 'item.dart';
 export 'ledger_entry.dart';
+export 'marketplace.dart';
 export 'profile.dart';
 export 'role_words.dart';
 export 'terms_acceptance.dart';

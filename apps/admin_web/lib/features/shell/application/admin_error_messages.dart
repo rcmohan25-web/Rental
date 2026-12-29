@@ -17,6 +17,10 @@ const Map<String, String> _messages = {
   'INVALID_KEY': 'That setting does not exist.',
   'TWO_STEP_REQUIRED':
       'Set up two-step sign-in for your own account first, then require it.',
+  'PERMISSION_REQUIRED':
+      'Your admin account may not switch the marketplace mode.',
+  'STALE_VERSION':
+      'Another admin changed this first. Reload the page and look again.',
   'NOT_ADMIN': 'Only Sapati admins can do this.',
   'TERMS_NOT_ACCEPTED': 'The terms were not accepted for this order.',
   'NETWORK': 'No connection. Check your internet and try again.',

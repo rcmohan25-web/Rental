@@ -31,6 +31,14 @@ abstract final class LocalStack {
         _env('SERVICE_ROLE_KEY'),
       ).from('profiles').update({'role': 'admin'}).eq('id', userId);
 
+  /// Lets [userId] switch the marketplace mode, as the owner does in the SQL editor.
+  static Future<void> allowModeSwitch(String userId) => SupabaseClient(
+        url,
+        _env('SERVICE_ROLE_KEY'),
+      )
+          .from('admin_permissions')
+          .insert({'user_id': userId, 'permission': 'marketplace_mode'});
+
   static int _counter = 0;
 
   /// An address no earlier run used, so the tests need no database reset.

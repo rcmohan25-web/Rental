@@ -35,7 +35,7 @@ void main() {
     expect(find.textContaining('Ready for the demo'), findsOneWidget);
     expect(find.text('Row level security on every table'), findsOneWidget);
     expect(find.text('Handover code secret in Vault'), findsOneWidget);
-    expect(find.text('Record review'), findsNWidgets(4));
+    expect(find.text('Record review'), findsNWidgets(5));
     expect(find.text('Privacy policy, version 1'), findsOneWidget);
     expect(find.text('App version and notice'), findsOneWidget);
   });
@@ -63,7 +63,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Record review'), findsNWidgets(3));
+    expect(find.text('Record review'), findsNWidgets(4));
     expect(find.textContaining('Sapati legal, memo 12'), findsOneWidget);
   });
 

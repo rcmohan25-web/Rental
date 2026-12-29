@@ -1,6 +1,6 @@
 # Data model
 
-Matches the 45 migrations and `docs/api-contract.md` v2.12.1. Column notes list only what is not obvious from the SQL.
+Matches the 46 migrations and `docs/api-contract.md` v2.13. Column notes list only what is not obvious from the SQL.
 
 ```mermaid
 erDiagram
@@ -53,6 +53,9 @@ erDiagram
 | `reports` | Adds `status` (open, dismissed, actioned), `resolution_note`, `resolved_by`, `resolved_at`. Triggers: no duplicate open report from the same person on the same target; admins notified. |
 | `complaints` | Complaint to Sapati: `number` (`C-2027-00001`, from a sequence, unique), `user_id`, optional `booking_id`, `category`, `description` (10 to 2000), `status` (received, in_review, resolved, rejected), `created_at`, `due_at` (from `complaint_response_days` at that moment), `answer`, `closed_at`, `closed_by`. Closed rows have an answer, open ones have none. No client grants: only the four complaint functions. |
 | `prohibited_items` | What cannot be listed: `name` (unique), `examples`, `words` and `allowed` (plain lower-case phrases), `active`, `updated_at`, `updated_by`. Rows are switched off, never deleted. The trigger `items_check_prohibited` on `items` reads it. No client grants. |
+| `marketplace_config` | Exactly one row (`id` = 1): `active_mode`, `version` (+1 per switch), `updated_at`, `updated_by`. Changed only by `admin_set_marketplace_mode`. No client grants. |
+| `admin_permissions` | `(user_id, permission)` primary key, `granted_at`. Written in SQL only. No client grants. |
+| `bookings.marketplace_mode`, `marketplace_config_version` | Stamped by a trigger from `marketplace_config` on insert; a change raises `SNAPSHOT_IMMUTABLE`. Bookings from before Phase 2 are `managed_rental`, version 1. |
 | `favourites` | `(user_id, item_id)` primary key, `created_at`. Own rows readable; written only by `toggle_favourite`. |
 | `profiles.deleted_at`, `handover_records.identity_purged_at` | Account deletion time; time the handover ID and face photos were deleted by the retention job. The `profiles -> auth.users` foreign key is dropped. |
 | `terms_documents.reviewed_by`, `reviewed_at`, `review_note` | Legal sign-off of a published version, written only by `admin_record_terms_review` (active version only; never changes the text). Both or neither set. |

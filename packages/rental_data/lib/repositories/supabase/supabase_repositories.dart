@@ -22,6 +22,7 @@ export 'supabase_item_repository.dart';
 export 'supabase_kyc_repository.dart';
 export 'supabase_listing_repository.dart';
 export 'supabase_profile_repository.dart';
+export 'supabase_marketplace_repository.dart';
 export 'supabase_prohibited_items_repository.dart';
 export 'supabase_release_repositories.dart';
 export 'supabase_owner_booking_repository.dart';

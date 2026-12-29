@@ -99,6 +99,9 @@ class FakeTermsHistoryRepository implements TermsHistoryRepository {
           'Sapati operates the Rental platform. Payments '
               'are manual and verified by an admin.',
         TermsAudience.privacy => HonestyTexts.privacySummary,
+        TermsAudience.peerToPeer =>
+          'Owner and Renter arrange everything themselves. Sapati takes no '
+              'payment and holds no deposit.',
       };
 
   /// The fake text of one audience (the same wording the other fakes show at the tick).
@@ -219,6 +222,23 @@ class FakeAdminReleaseRepository implements AdminReleaseRepository {
           level: ReleaseLevel.warn,
           detail: '2 group(s) switched on. The list is a draft: approve it in '
               'Settings after a legal check.',
+        ),
+        const ReleaseCheck(
+          key: 'marketplace_mode',
+          label: 'Marketplace mode',
+          level: ReleaseLevel.ok,
+          detail: 'Managed Rental is active (version 1). '
+              '1 admin(s) may switch it.',
+        ),
+        ReleaseCheck(
+          key: 'peer_terms',
+          label: 'Peer-to-Peer terms',
+          level: _reviews.containsKey(TermsAudience.peerToPeer)
+              ? ReleaseLevel.ok
+              : ReleaseLevel.warn,
+          detail: _reviews.containsKey(TermsAudience.peerToPeer)
+              ? 'Published and reviewed.'
+              : 'Published, but no review is recorded.',
         ),
         const ReleaseCheck(
           key: 'admins',

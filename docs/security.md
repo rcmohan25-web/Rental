@@ -55,6 +55,8 @@ Renter.
 - **Retention.** Handover ID and face photos of undisputed bookings are deleted `id_photo_retention_days` after settlement (Storage API, because Supabase blocks direct deletes from `storage.objects`). Bookings that had a case, a damage report, a receipt concern or an overdue flag keep their evidence.
 - **Reports** are visible only to the reporter (own rows) and admins; the reported person never learns who reported them. A trigger refuses a second open report on the same target from the same person.
 - **Prohibited items** are enforced by a trigger on `items`, so a changed app cannot skip the check. The app's own check only explains the word.
+- **The marketplace mode** is read and checked by the server for every new request, so a changed app cannot choose it.
+  Being an admin is not enough to switch it: that needs a row in `admin_permissions`, which no API function can write.
 - **Complaints** have no client grants at all. The sender reads only their own, without the name of the admin who answered; a booking can be named only by its parties. A suspended account can still complain. After an account is deleted its complaints stay, under the anonymised profile, as a record of how they were handled.
 - **Reviews** cannot be written directly (no INSERT grant); `submit_review` checks the booking is completed and that the caller is a party. Item reviews expose only the reviewer's first name.
 - **Notifications** are read and marked only for the caller (`auth.uid()`), also through the RPCs.

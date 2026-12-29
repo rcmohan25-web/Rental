@@ -24,7 +24,11 @@ class FakeAdminTermsRepository implements AdminTermsRepository {
     _counter++;
     return TermsDocument(
       id: 'fake-terms-$_counter',
-      title: a == TermsAudience.privacy ? 'privacy policy' : '${a.wire} terms',
+      title: switch (a) {
+        TermsAudience.privacy => 'privacy policy',
+        TermsAudience.peerToPeer => 'Peer-to-Peer terms',
+        _ => '${a.wire} terms',
+      },
       version: '$version',
       body: body ??
           (a == TermsAudience.privacy

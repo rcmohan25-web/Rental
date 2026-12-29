@@ -6,7 +6,7 @@ The **Release checks** screen (`/release`, last entry in the side navigation).
   `admin_release_status`).
 - `presentation/release_screen.dart`:
   - summary: ready when no check fails; warnings are listed separately;
-  - the fifteen checks computed by the database (settings, active terms, legal review, admins, buckets, RLS,
+  - the seventeen checks computed by the database (settings, active terms, legal review, admins, buckets, RLS,
     `search_path` of definer functions, signed-out surface, scheduled jobs, code secret in Vault, minimum version);
   - legal review of the three active terms versions: **Record review** with a note (`admin_record_terms_review`,
     audited; the text never changes);

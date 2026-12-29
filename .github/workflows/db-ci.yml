@@ -40,6 +40,10 @@ jobs:
         id: check
         run: |
           if [ -f supabase/config.toml ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+      # Linux hands out ports 32768 to 60999 to outgoing connections, and the stack listens on 54320 to 54329. Without
+      # this, a download that happens to use one of them makes `supabase start` fail ("address already in use").
+      - name: Keep the stack's ports free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - name: Start local stack
         if: steps.check.outputs.present == 'true'
         run: supabase start

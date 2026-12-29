@@ -1,6 +1,7 @@
 /// Public API of rental_core. Add new exports here.
 library;
 
+export 'config/backend_keys.dart';
 export 'constants/app_constants.dart';
 export 'constants/honesty_texts.dart';
 export 'constants/payment_channels.dart';
@@ -20,5 +21,6 @@ export 'widgets/loading_view.dart';
 export 'widgets/primary_button.dart';
 export 'widgets/layout_widgets.dart';
 export 'widgets/rental_mark.dart';
+export 'widgets/startup_blocked_app.dart';
 export 'widgets/status_chip.dart';
 export 'widgets/terms_checkbox.dart';

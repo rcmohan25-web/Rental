@@ -20,6 +20,11 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
   report-only Content-Security-Policy and a Play App Bundle (v2.7).
 - **Rental agreement** as a PDF for both parties with a fingerprint to check a printed copy (v2.8).
 - **Roadmap, launch checklist and environment guide** in `docs/`.
+- **Forgot password, change password and change e-mail** in the app, with one-time codes instead of links. Saving a new
+  password signs the other devices out.
+- **E-mail confirmation** at sign-up, and a minimum password of 8 characters on the server. Hosted projects switch to
+  these settings with `tools/setup_auth.mjs`.
+- **Live tests:** the apps' data layer runs against a real Supabase stack in CI.
 
 ### Changed
 - **A release build without usable backend keys refuses to start** and shows a code, instead of running on in-memory data

@@ -16,6 +16,11 @@ The ID gate for other features lives in `apps/mobile/lib/shared/id_gate.dart`:
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,
 handle loading, empty and error states.
 
+## Password and e-mail
+- **Change password** (`/profile/change-password`): needs the current password; signs the other devices out.
+- **Change e-mail** (`/profile/change-email`): needs the current password, then a code from the old **and** the new
+  address. Until both are given the old address stays.
+
 ## Saved listings and account deletion
 - Profile has the notification bell, **Saved listings** (`/profile/saved`, the heart on item details), a link to
   Notifications and **Delete my account** (`/profile/delete-account`).

@@ -6,6 +6,7 @@ import 'package:rental_core/rental_core.dart';
 import '../../../shared/auth_brand_top.dart';
 import '../application/auth_error_messages.dart';
 import '../application/auth_providers.dart';
+import 'confirm_email_screen.dart';
 
 /// Step 1 of sign-up. Step 2 is the optional ID upload (`/sign-up/id`).
 class SignUpScreen extends ConsumerStatefulWidget {
@@ -23,7 +24,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _busy = false;
-  bool _checkEmail = false;
   String? _error;
 
   @override
@@ -51,10 +51,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           );
       if (!mounted) return;
       if (result.needsEmailConfirmation) {
-        setState(() {
-          _busy = false;
-          _checkEmail = true;
-        });
+        context.go(confirmEmailLocation(_email.text));
       } else {
         context.go('/sign-up/id');
       }
@@ -70,41 +67,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     // The sign-up form sits at the bottom of a navy screen (approved mockups).
-    if (!_checkEmail) return Scaffold(body: _buildForm());
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Create account'),
-        leading: BackButton(onPressed: () => context.go('/welcome')),
-      ),
-      body: SafeArea(child: _buildCheckEmail(context)),
-    );
-  }
-
-  Widget _buildCheckEmail(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.mark_email_read_outlined, size: 56),
-          const SizedBox(height: 12),
-          Text(
-            'Check your e-mail',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'We sent a link to ${_email.text.trim()}. Open it, then log in.',
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 20),
-          PrimaryButton(
-            label: 'Go to log in',
-            onPressed: () => context.go('/login'),
-          ),
-        ],
-      ),
-    );
+    return Scaffold(body: _buildForm());
   }
 
   Widget _buildForm() {

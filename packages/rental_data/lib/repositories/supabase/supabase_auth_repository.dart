@@ -13,6 +13,9 @@ class SupabaseAuthRepository implements AuthRepository {
   String? get currentUserId => _client.auth.currentUser?.id;
 
   @override
+  String? get currentEmail => _client.auth.currentUser?.email;
+
+  @override
   Stream<String?> watchUserId() async* {
     yield currentUserId;
     yield* _client.auth.onAuthStateChange.map((s) => s.session?.user.id);
@@ -54,4 +57,77 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() => guarded(_client.auth.signOut);
+
+  @override
+  Future<void> confirmSignUp({required String email, required String code}) =>
+      guarded(() => _verify(email, code, OtpType.signup));
+
+  @override
+  Future<void> resendSignUpCode(String email) => guarded(
+        () => _client.auth.resend(email: email.trim(), type: OtpType.signup),
+      );
+
+  @override
+  Future<void> sendPasswordResetCode(String email) =>
+      guarded(() => _client.auth.resetPasswordForEmail(email.trim()));
+
+  @override
+  Future<void> confirmPasswordResetCode({
+    required String email,
+    required String code,
+  }) =>
+      guarded(() => _verify(email, code, OtpType.recovery));
+
+  @override
+  Future<void> setNewPassword(String newPassword) => guarded(
+        () => _updatePassword(UserAttributes(password: newPassword)),
+      );
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) =>
+      guarded(() async {
+        await _checkPassword(currentPassword);
+        await _updatePassword(
+          UserAttributes(
+            password: newPassword,
+            currentPassword: currentPassword,
+          ),
+        );
+      });
+
+  @override
+  Future<void> requestEmailChange({
+    required String currentPassword,
+    required String newEmail,
+  }) =>
+      guarded(() async {
+        await _checkPassword(currentPassword);
+        await _client.auth.updateUser(UserAttributes(email: newEmail.trim()));
+      });
+
+  @override
+  Future<void> confirmEmailChange({
+    required String email,
+    required String code,
+  }) =>
+      guarded(() => _verify(email, code, OtpType.emailChange));
+
+  Future<void> _verify(String email, String code, OtpType type) =>
+      _client.auth.verifyOTP(
+        email: email.trim(),
+        token: code.trim(),
+        type: type,
+      );
+
+  /// Someone holding an unlocked phone must not be able to take the account over.
+  Future<void> _checkPassword(String password) =>
+      _client.auth.signInWithPassword(email: currentEmail, password: password);
+
+  Future<void> _updatePassword(UserAttributes attributes) async {
+    await _client.auth.updateUser(attributes);
+    await _client.auth.signOut(scope: SignOutScope.others);
+  }
 }

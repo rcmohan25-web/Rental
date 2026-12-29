@@ -53,6 +53,11 @@ Check the values without building: `SUPABASE_URL=... SUPABASE_ANON_KEY=... dart 
 Supabase provides `SUPABASE_SERVICE_ROLE_KEY` to the functions. Two Vault entries, `rental_functions_url` and
 `rental_cron_secret`, let the database call `deliver-notifications` (`docs/operations/push-and-email.md`).
 
+## Sign-in settings (each Supabase project)
+E-mail confirmation, the e-mail texts and the password length live in `supabase/config.toml` and `supabase/templates/`. The
+local stack reads them there; a hosted project gets them with `node tools/setup_auth.mjs dev|demo`
+(`docs/operations/push-and-email.md`, step 5).
+
 ## If a secret leaks
 Replace it at its source first, then update GitHub and Supabase, then check the audit log and the access logs. The
 Android upload key can be reset only through Play App Signing, so keep two copies of it, one offline.

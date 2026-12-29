@@ -2,10 +2,10 @@ name: Database CI
 
 on:
   pull_request:
-    paths: ["supabase/**", "shared/**", "tools/sql_standalone/**", ".github/workflows/db-ci.yml"]
+    paths: ["supabase/**", "shared/**", "packages/rental_data/**", "tools/sql_standalone/**", "tools/run_live_tests.sh", ".github/workflows/db-ci.yml"]
   push:
     branches: [main]
-    paths: ["supabase/**", "shared/**", "tools/sql_standalone/**"]
+    paths: ["supabase/**", "shared/**", "packages/rental_data/**", "tools/sql_standalone/**", "tools/run_live_tests.sh"]
 
 jobs:
   # Fast check on the runner's own PostgreSQL (no Docker): every migration from scratch and every
@@ -62,3 +62,26 @@ jobs:
       - name: Skipped
         if: steps.check.outputs.present != 'true'
         run: echo "supabase/config.toml not found. Nothing to check."
+
+  # The apps' own data layer (packages/rental_data) against a real Supabase: Auth with its e-mails, the database rules
+  # and storage. The other Dart tests use in-memory data.
+  live:
+    name: App data layer on the Supabase stack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.3" # keep equal to flutter-ci.yml
+          channel: stable
+          cache: true
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - name: Keep the stack's ports free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+      - name: Start local stack
+        run: supabase start
+      - run: flutter pub get
+      - name: Live tests
+        run: bash tools/run_live_tests.sh

@@ -36,7 +36,7 @@ Role, account status, KYC status and every money column are never client-writabl
 
 ## Not implemented (do not assume)
 
-- Two-step sign-in for admins, e-mail confirmation and a password reset screen (roadmap, milestone 2.0).
+- Two-step sign-in for admins (roadmap, milestone 2.0).
 - An enforced content security policy on the admin web: it only reports today (last section).
 - An outside security review.
 - On a database without pg_cron the jobs run only through "Run checks now" (`admin_run_jobs`); without Vault the code
@@ -60,6 +60,17 @@ Borrower.
 - **Notifications** are read and marked only for the caller (`auth.uid()`), also through the RPCs.
 - **Job log** (`rental_private.job_runs`) is in the private schema; admins see it only through `admin_overview`.
 - Covered by `supabase/tests/jobs_and_engagement.test.sql` (153 assertions): anon and client privileges of every new function and table, a stranger reading notifications or booking reviews, direct review writes, report visibility, every deletion refusal, the profile surviving the auth user, retention with an admin token and with the service role.
+
+## Passwords and e-mail addresses
+
+- One-time codes in e-mails, six digits, one hour, one use. No links, so nothing to phish a click with.
+- A password reset or change signs every other device out. A change needs the current password, so an unlocked phone is
+  not enough to take an account over.
+- An e-mail change needs the password and a code from both addresses.
+- "Forgot password" gives the same answer for every address. So does sign-up while confirmation is on: Supabase does not
+  tell the app that an address is taken.
+- The owner of an account gets an e-mail after its password or address changed.
+- Covered against a real Auth server by `packages/rental_data/live_test/auth_live_test.dart`.
 
 ## Release, terms and secrets
 

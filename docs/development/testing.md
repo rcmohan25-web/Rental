@@ -5,6 +5,7 @@
 | Unit | Money, models, repository rules on in-memory data | `flutter test`, CI |
 | Widget | Screens and what they allow | `flutter test`, CI |
 | SQL | Every database rule, amount and permission, as real client roles | standalone runner and Supabase stack, CI |
+| Live | The apps' data layer against a real Supabase: accounts and the e-mails they need | local stack (`tools/run_live_tests.sh`), CI |
 | Edge Functions | Signature and callback helpers of eSewa | `deno test`, by hand |
 | Device | The app starts and every tab opens, on in-memory data | by hand |
 | Manual | The whole flow on two phones and Chrome | [release test matrix](../operations/release-test-matrix.md) |
@@ -19,6 +20,10 @@ for d in packages/rental_core packages/rental_data apps/mobile apps/admin_web; d
 python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed
 # Database: the full Supabase stack with real pgTAP
 python -B supabase/tests/run_local_regression.py fresh
+
+# The apps' data layer on the local Supabase stack (Docker)
+supabase start
+bash tools/run_live_tests.sh
 
 deno test supabase/functions/_shared/esewa_test.ts
 cd apps/mobile && flutter test integration_test/app_smoke_test.dart -d <device id>
@@ -37,7 +42,8 @@ Files are named after what they cover.
 | | `borrower_payment_flow_test`, `handover_settlement_test`, `booking_lifecycle_test` | The booking from request to payout on one shared store |
 | | `payments_delivery_chat_test`, `rental_agreement_test`, `handover_photos_test` | eSewa, delivery, auto-accept, chat, moderation, agreement, photos |
 | | `engagement_and_admin_test`, `app_status_and_terms_test`, `push_settings_test` | Notifications, reviews, reports, admin reads, app version, accepted terms, push settings |
-| `mobile` | `auth_redirect_test`, `profile_kyc_test`, `app_start_test`, `branding_test` | Sign-in guard, profile and ID, start-up |
+| `mobile` | `account_access_test` | Forgot password, e-mail confirmation, change password and e-mail |
+| | `auth_redirect_test`, `profile_kyc_test`, `app_start_test`, `branding_test` | Sign-in guard, profile and ID, start-up |
 | | `explore_screen_test`, `item_details_*`, `next_step_test`, `payment_screen_test`, `borrower_handover_test` | The Borrower's screens |
 | | `renter_listings_test`, `renter_inbox_test`, `renter_handover_test` | The Renter's screens |
 | | `esewa_and_chat_test`, `rental_agreement_test`, `notifications_reviews_account_test`, `app_status_and_terms_test`, `push_settings_test` | The other features |
@@ -61,7 +67,8 @@ In `supabase/tests/`; each runs in a transaction that is rolled back. The number
 | `legacy_upgrade` | Upgrading a database with old data (legacy mode of the Supabase runner only) |
 
 ## What the tests do not cover
-- No test connects the apps to a real Supabase project: the Dart tests use in-memory data and the SQL tests use no app.
+- Only accounts are tested through the app's data layer on a real Supabase. The booking flow is tested in two halves: the
+  Dart tests use in-memory data and the SQL tests use no app.
 - pg_cron, Vault, Storage and Realtime are simulated in the standalone runner.
 - eSewa's own pages, Firebase and Gmail are checked by hand.
 

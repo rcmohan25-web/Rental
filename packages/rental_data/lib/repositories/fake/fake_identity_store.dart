@@ -20,11 +20,12 @@ class FakeAccount {
     this.kycReason,
     this.submittedAt,
     this.reviewedAt,
+    this.emailConfirmed = true,
   }) : createdAt = DateTime.now().toUtc();
 
   final String id;
-  final String email;
-  final String password;
+  String email;
+  String password;
   String fullName;
   String? phone;
   Area? area;
@@ -34,6 +35,7 @@ class FakeAccount {
   DateTime? submittedAt;
   DateTime? reviewedAt;
   final DateTime createdAt;
+  bool emailConfirmed;
 
   String get firstName {
     final trimmed = fullName.trim();
@@ -73,8 +75,22 @@ class FakeIdentityStore {
         kyc: KycStatus.verified,
       );
 
+  /// The one-time code in every e-mail the fakes would have sent.
+  static const String code = '123456';
+
   final List<FakeAccount> accounts;
   String? currentUserId;
+
+  /// Like "Confirm email" in Supabase. Off, so the offline app needs no code.
+  bool requireEmailConfirmation = false;
+
+  /// Addresses that asked for a password reset code and did not use it yet.
+  final Set<String> resetCodes = {};
+
+  /// The address the signed-in account wants, and who still has to confirm it.
+  String? newEmail;
+  final Set<String> emailChangeCodes = {};
+
   int _counter = 0;
   final StreamController<String?> _changes =
       StreamController<String?>.broadcast();

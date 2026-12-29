@@ -35,7 +35,7 @@ Every feature is in exactly one group: the system does it, a person does it, or 
 | --- | --- | --- |
 | Free Supabase tier | Project pauses after about a week idle; 500 MB database, 1 GB storage (check current limits); no automatic backups | Keep-alive workflow; image compression; weekly encrypted backup. The restore has not been tested |
 | QR images are placeholders | The three files in `apps/mobile/assets/payment_qr/` are the same sample image, not Sapati's accounts | Must be replaced before anyone pays |
-| No password reset in the app | A user who forgets the password cannot get back in | An admin resets it in the Supabase dashboard |
+| Password reset for admins | The admin panel has no "forgot password" | Another project owner resets it in the Supabase dashboard |
 | No cancellation after payment | Both sides must contact Sapati | Handled by hand |
 | Backups exclude the Vault secret and public photos | Item photos and avatars would be lost in a full project loss | Private buckets are backed up weekly (encrypted); item photos can be re-uploaded; open codes can be reset |
 | E-mail sender | A Gmail account (custom SMTP for Auth, port 465 for booking e-mails): about 500 a day, may land in spam | A sapati.com domain with a provider such as Resend is on the roadmap |

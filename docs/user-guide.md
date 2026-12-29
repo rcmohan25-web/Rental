@@ -4,11 +4,13 @@ How each role uses Rental. Words in **bold** are the buttons and screens in the 
 
 ## Everyone
 
-1. **Create account** with e-mail and password, then upload your ID and a face photo (or **Do it later**). You cannot
+1. **Create account** with e-mail and password, type the code we send to your e-mail, then upload your ID and a face photo (or **Do it later**). You cannot
    request or list until an ID is submitted; payment instructions appear only after Sapati has checked both IDs.
 2. **Profile**: name, phone, area (Kathmandu, Lalitpur or Bhaktapur), ID status, **Saved listings**,
-   **Notifications**, **Terms you accepted**, **About Rental**, **Sign out**, **Delete my account**.
-3. Your phone number and delivery address are shared only with the other person of a booking, and only after
+   **Notifications**, **Change password**, **Change e-mail**, **Terms you accepted**, **About Rental**, **Sign out**, **Delete my account**.
+3. **Forgot password?** on the log-in screen sends a code to your e-mail. Type it, choose a new password, and your other
+   devices are signed out. Nobody from Sapati ever asks you for such a code.
+4. Your phone number and delivery address are shared only with the other person of a booking, and only after
    Sapati has verified the payment.
 
 ## Borrower

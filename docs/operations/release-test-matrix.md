@@ -54,3 +54,5 @@ C (Chrome). Use the demo project and the demo accounts.
 | 42 | Push with the phone locked | Arrives within about a minute; tapping opens the booking | A | | | | |
 | 43 | Rental agreement | Prints from the phone and the admin panel; the fingerprint check matches | A, C | | | | |
 | 44 | Both backups | Workflows are green; the files decrypt with the passphrase | C | | | | |
+| 45 | Forgot password with a real e-mail address | Code arrives; new password works; the other phone is signed out | A, B | | | | |
+| 46 | Change password and change e-mail | Wrong current password refused; both addresses get a code; log in works with the new address only | A | | | | |

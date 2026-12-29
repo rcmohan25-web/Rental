@@ -155,6 +155,7 @@ AppNotification? notificationFromPushData(Map<String, dynamic> data) {
     event: event,
     createdAt: DateTime.now(),
     bookingId: text('booking_id'),
+    conversationId: text('conversation_id'),
     itemTitle: text('item_title'),
     role: NotificationRole.fromWire(text('role')),
   );

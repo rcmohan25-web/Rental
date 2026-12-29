@@ -229,6 +229,11 @@ class _ReportsTabState extends ConsumerState<_ReportsTab> {
                                 '${r.reporterName} reported ${r.senderName}',
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
+                              Text(
+                                r.conversationId == null
+                                    ? 'Booking chat'
+                                    : 'Peer-to-Peer conversation',
+                              ),
                               Text('Reason: ${r.reason}'),
                               const SizedBox(height: 8),
                               Text('Shown: ${r.body}'),

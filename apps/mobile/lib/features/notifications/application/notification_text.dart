@@ -193,6 +193,12 @@ NotificationCopy notificationCopy(AppNotification n) {
         'You have a new message about $item.',
         route: booking == null ? null : '/chat/$booking',
       );
+    case 'conversation_message':
+      // The Messages screen comes with the app for both modes (docs/roadmap.md, build 6).
+      return NotificationCopy(
+        'New message',
+        'You have a new message about ${n.itemTitle ?? 'a listing'}.',
+      );
     case 'review_hidden':
       return const NotificationCopy(
         'Review removed',

@@ -68,13 +68,14 @@ class MessageReport extends Equatable {
   const MessageReport({
     required this.id,
     required this.messageId,
-    required this.bookingId,
     required this.reason,
     required this.status,
     required this.body,
     required this.senderName,
     required this.reporterName,
     required this.createdAt,
+    this.bookingId,
+    this.conversationId,
     this.originalBody,
     this.hidden = false,
     this.resolutionNote,
@@ -84,7 +85,8 @@ class MessageReport extends Equatable {
   factory MessageReport.fromJson(Map<String, dynamic> json) => MessageReport(
         id: json['id'] as String,
         messageId: json['message_id'] as String,
-        bookingId: json['booking_id'] as String,
+        bookingId: json['booking_id'] as String?,
+        conversationId: json['conversation_id'] as String?,
         reason: (json['reason'] as String?) ?? '',
         status: (json['status'] as String?) ?? 'open',
         body: (json['body'] as String?) ?? '',
@@ -99,7 +101,10 @@ class MessageReport extends Equatable {
 
   final String id;
   final String messageId;
-  final String bookingId;
+
+  /// Exactly one is set: a booking chat or a Peer-to-Peer conversation.
+  final String? bookingId;
+  final String? conversationId;
   final String reason;
 
   /// open, dismissed or actioned.
@@ -118,6 +123,7 @@ class MessageReport extends Equatable {
         id,
         messageId,
         bookingId,
+        conversationId,
         reason,
         status,
         body,

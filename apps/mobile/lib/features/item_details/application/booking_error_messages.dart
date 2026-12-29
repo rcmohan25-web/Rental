@@ -11,6 +11,7 @@ const Map<String, String> _messages = {
   'MODE_NOT_ACTIVE':
       'Rental requests through Sapati are switched off right now. Your '
           'running bookings are not affected.',
+  'USER_BLOCKED': 'You and this person cannot send each other messages.',
   'KYC_REQUIRED': 'Please submit your ID before sending a request.',
   'PHONE_REQUIRED':
       'Please add your mobile number in Profile before sending a request.',

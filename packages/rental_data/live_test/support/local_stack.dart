@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_data/rental_data.dart' show ImageUpload;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// The local Supabase stack (`supabase start`) the live tests talk to. The
@@ -118,3 +119,12 @@ Future<String?> errorCode(Future<Object?> Function() action) async {
     return e.code;
   }
 }
+
+/// The smallest JPEG: storage checks the type, not the picture.
+final testPhoto = ImageUpload(
+  bytes: base64Decode(
+    '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////'
+    '////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABA'
+    'AAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',
+  ),
+);

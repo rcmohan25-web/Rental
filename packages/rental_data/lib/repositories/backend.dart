@@ -76,6 +76,12 @@ abstract final class RentalBackend {
   );
   static final FakeChatRepository _fakeChat =
       FakeChatRepository(store: _bookingStore);
+  static final FakeConversationRepository _fakeConversations =
+      FakeConversationRepository(
+    items: items(),
+    store: _bookingStore,
+    terms: _fakeAdminTerms,
+  );
   static final FakeTrustRepository _fakeTrust = FakeTrustRepository();
   static final FakeAgreementRepository _fakeAgreement =
       FakeAgreementRepository(store: _bookingStore);
@@ -435,6 +441,13 @@ abstract final class RentalBackend {
   static ChatRepository chat() {
     final client = _client;
     return client == null ? _fakeChat : SupabaseChatRepository(client);
+  }
+
+  static ConversationRepository conversations() {
+    final client = _client;
+    return client == null
+        ? _fakeConversations
+        : SupabaseConversationRepository(client);
   }
 
   static TrustRepository trust() {

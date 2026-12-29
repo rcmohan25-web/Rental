@@ -4,21 +4,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
+import '../../../shared/back_to_explore.dart';
 import '../../../shared/favourite_button.dart';
-import '../../../shared/id_gate.dart';
+import '../../../shared/marketplace_mode.dart';
 import '../../../shared/report_dialog.dart';
 import '../../../shared/trust_summary.dart';
-import '../../explore/application/catalog_providers.dart';
 import '../../reviews/presentation/widgets/review_widgets.dart';
-import '../application/booking_error_messages.dart';
-import '../application/idempotency.dart';
 import '../application/item_details_provider.dart';
-import 'widgets/cost_breakdown_card.dart';
+import 'widgets/contact_owner_section.dart';
 import 'widgets/photo_carousel.dart';
+import 'widgets/rental_request_section.dart';
 
-/// One item: photos, price, deposit (always separate), date picker that
-/// refuses taken dates, cost breakdown and "Send rental request".
-/// A request is NOT a booking: the Owner must accept first.
+/// One item: photos, price, trust and ratings, then what the active marketplace mode offers: a rental
+/// request (Managed Rental) or "Contact Owner" (Peer-to-Peer). Nothing is offered until the mode is known.
 class ItemDetailsScreen extends ConsumerStatefulWidget {
   const ItemDetailsScreen({this.itemId, super.key});
 
@@ -30,71 +28,14 @@ class ItemDetailsScreen extends ConsumerStatefulWidget {
 }
 
 class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
-  DateTimeRange? _range;
-  String? _rangeError;
-  String? _sendError;
-  String? _idempotencyKey;
-  bool _sending = false;
-  Booking? _sent;
+  bool _modeChanged = false;
 
-  Future<void> _pickDates(ItemDetailsData data) async {
-    final now = DateTime.now();
-    final first = DateTime(now.year, now.month, now.day);
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: first,
-      lastDate: DateTime(first.year + 1, first.month, first.day),
-      initialDateRange: _range,
-      helpText: 'Select rental dates',
-    );
-    if (picked == null || !mounted) return;
-    final clash = data.blockedDates.any(
-      (r) => r.overlaps(picked.start, picked.end),
-    );
-    setState(() {
-      _range = clash ? null : picked;
-      _rangeError = clash
-          ? 'Some of those dates are already booked. Please choose other dates.'
-          : null;
-      // New dates mean a new request, so a new key.
-      _idempotencyKey = null;
-      _sent = null;
-      _sendError = null;
-    });
-  }
-
-  Future<void> _send(Item item) async {
-    final range = _range;
-    if (range == null || _sending) return;
-    // The ID gate: an ID must be submitted before the first request.
-    if (!await ensureIdSubmitted(context, ref)) return;
-    if (!mounted) return;
-    setState(() {
-      _sending = true;
-      _sendError = null;
-    });
-    // One key per request attempt; a retry reuses it, so it cannot double up.
-    final key = _idempotencyKey ??= generateIdempotencyKey();
-    try {
-      final booking =
-          await ref.read(bookingRepositoryProvider).createBookingRequest(
-                itemId: item.id,
-                startDate: range.start,
-                endDate: range.end,
-                idempotencyKey: key,
-              );
-      if (!mounted) return;
-      setState(() {
-        _sent = booking;
-        _sending = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _sendError = friendlyBookingError(e);
-        _sending = false;
-      });
-    }
+  /// The server refused because an admin switched the mode while this page was open.
+  void _onModeChanged(String itemId) {
+    ref
+      ..invalidate(listingModeProvider(itemId))
+      ..invalidate(marketplaceModeProvider);
+    setState(() => _modeChanged = true);
   }
 
   @override
@@ -117,52 +58,60 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
 
     final details = ref.watch(itemDetailsProvider(itemId));
     final loaded = details.value?.item;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Item details'),
-        // Save the listing, report it or its Owner.
-        actions: loaded == null
-            ? null
-            : [
-                FavouriteButton(itemId: loaded.id),
-                PopupMenuButton<String>(
-                  tooltip: 'More',
-                  onSelected: (choice) => showReportDialog(
-                    context,
-                    ref,
-                    itemId: choice == 'item' ? loaded.id : null,
-                    userId: choice == 'owner' ? loaded.ownerId : null,
-                    targetName: loaded.ownerFirstName ?? 'the Owner',
+    return BackToExplore(
+      child: Scaffold(
+        appBar: AppBar(
+          leading: backToExploreButton(context),
+          title: const Text('Item details'),
+          // Save the listing, report it or its Owner.
+          actions: loaded == null
+              ? null
+              : [
+                  FavouriteButton(itemId: loaded.id),
+                  PopupMenuButton<String>(
+                    tooltip: 'More',
+                    onSelected: (choice) => showReportDialog(
+                      context,
+                      ref,
+                      itemId: choice == 'item' ? loaded.id : null,
+                      userId: choice == 'owner' ? loaded.ownerId : null,
+                      targetName: loaded.ownerFirstName ?? 'the Owner',
+                      peerToPeer: ref
+                              .read(listingModeProvider(loaded.id))
+                              .value
+                              ?.mode ==
+                          MarketplaceMode.peerToPeer,
+                    ),
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: 'item',
+                        child: Text('Report this listing'),
+                      ),
+                      PopupMenuItem(
+                        value: 'owner',
+                        child: Text('Report the Owner'),
+                      ),
+                    ],
                   ),
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(
-                      value: 'item',
-                      child: Text('Report this listing'),
-                    ),
-                    PopupMenuItem(
-                      value: 'owner',
-                      child: Text('Report the Owner'),
-                    ),
-                  ],
-                ),
-              ],
-      ),
-      body: details.when(
-        loading: () => const LoadingView(message: 'Loading item'),
-        error: (error, stack) => ErrorState(
-          onRetry: () => ref.invalidate(itemDetailsProvider(itemId)),
+                ],
         ),
-        data: (data) {
-          final item = data.item;
-          final settings = data.settings;
-          if (item == null || settings == null) {
-            return ErrorState(
-              message: data.errorMessage ?? 'This item is not available.',
-              onRetry: () => ref.invalidate(itemDetailsProvider(itemId)),
-            );
-          }
-          return _buildItem(context, item, data, settings);
-        },
+        body: details.when(
+          loading: () => const LoadingView(message: 'Loading item'),
+          error: (error, stack) => ErrorState(
+            onRetry: () => ref.invalidate(itemDetailsProvider(itemId)),
+          ),
+          data: (data) {
+            final item = data.item;
+            final settings = data.settings;
+            if (item == null || settings == null) {
+              return ErrorState(
+                message: data.errorMessage ?? 'This item is not available.',
+                onRetry: () => ref.invalidate(itemDetailsProvider(itemId)),
+              );
+            }
+            return _buildItem(context, item, data, settings);
+          },
+        ),
       ),
     );
   }
@@ -174,14 +123,10 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
     AppSettings settings,
   ) {
     final textTheme = Theme.of(context).textTheme;
-    final minDeposit = settings.minDepositAmount ?? 0;
-    final deposit = Money.deposit(
-      item.declaredValue,
-      settings.depositRateBps,
-      minDepositAmount: minDeposit,
-    );
-    final range = _range;
-    final requestsEnabled = ref.watch(bookingRequestsEnabledProvider);
+    final modeState = ref.watch(listingModeProvider(item.id));
+    // While it is read again the old answer does not count.
+    final mode = modeState.isLoading ? null : modeState.value?.mode;
+    final managed = mode == MarketplaceMode.managedRental;
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 32),
@@ -194,35 +139,52 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
             children: [
               Text(item.title, style: textTheme.titleLarge),
               const SizedBox(height: 4),
+              if (mode == MarketplaceMode.peerToPeer)
+                const Text(
+                  'Asking price per day',
+                  style: TextStyle(color: BrandColors.textMuted),
+                ),
               Text(
-                '${Formatters.npr(item.dailyPrice)} / day',
+                mode == MarketplaceMode.peerToPeer
+                    ? Formatters.npr(item.dailyPrice)
+                    : '${Formatters.npr(item.dailyPrice)} / day',
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: BrandColors.navy,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                'Refundable deposit: ${Formatters.npr(deposit)}',
-                style: const TextStyle(color: BrandColors.textMuted),
-              ),
+              if (managed) ...[
+                const SizedBox(height: 2),
+                Text(
+                  'Refundable deposit: ${Formatters.npr(
+                    Money.deposit(
+                      item.declaredValue,
+                      settings.depositRateBps,
+                      minDepositAmount: settings.minDepositAmount ?? 0,
+                    ),
+                  )}',
+                  style: const TextStyle(color: BrandColors.textMuted),
+                ),
+              ],
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   Chip(label: Text(item.pickupArea)),
-                  // Delivery by the Owner and instant booking.
-                  Chip(
-                    avatar: const Icon(Icons.local_shipping_outlined, size: 18),
-                    label: Text(
-                      item.deliveryFee == 0
-                          ? 'Free delivery'
-                          : 'Delivery ${Formatters.npr(item.deliveryFee)}',
+                  // Delivery by the Owner and instant booking belong to a request.
+                  if (managed)
+                    Chip(
+                      avatar:
+                          const Icon(Icons.local_shipping_outlined, size: 18),
+                      label: Text(
+                        item.deliveryFee == 0
+                            ? 'Free delivery'
+                            : 'Delivery ${Formatters.npr(item.deliveryFee)}',
+                      ),
                     ),
-                  ),
-                  if (item.autoAccept)
+                  if (managed && item.autoAccept)
                     const Chip(
                       avatar: Icon(Icons.bolt, size: 18),
                       label: Text('Instant booking'),
@@ -248,91 +210,44 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
                 fallbackName: item.ownerFirstName ?? 'Owner',
                 role: 'Owner',
               ),
-              const SizedBox(height: 8),
-              Text(
-                item.autoAccept
-                    ? '${HonestyTexts.instantBooking} '
-                        '${HonestyTexts.deliveryByOwner}'
-                    : HonestyTexts.deliveryByOwner,
-                style: const TextStyle(
-                  color: BrandColors.textMuted,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 12),
-              ItemRatingSection(itemId: item.id),
-              const SizedBox(height: 20),
-              Text('Choose your dates', style: textTheme.titleMedium),
-              const SizedBox(height: 8),
-              if (data.blockedDates.isNotEmpty) ...[
+              if (managed) ...[
+                const SizedBox(height: 8),
                 Text(
-                  'Already booked: ${data.blockedDates.map((r) => Formatters.dateRange(r.start, r.end)).join(', ')}',
+                  item.autoAccept
+                      ? '${HonestyTexts.instantBooking} '
+                          '${HonestyTexts.deliveryByOwner}'
+                      : HonestyTexts.deliveryByOwner,
                   style: const TextStyle(
                     color: BrandColors.textMuted,
                     fontSize: 13,
                   ),
                 ),
-                const SizedBox(height: 8),
               ],
-              SecondaryButton(
-                label: range == null
-                    ? 'Select rental dates'
-                    : Formatters.dateRange(range.start, range.end),
-                icon: Icons.calendar_month,
-                onPressed: _sent == null ? () => _pickDates(data) : null,
-              ),
-              if (_rangeError != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  _rangeError!,
-                  style: const TextStyle(color: BrandColors.danger),
-                ),
+              const SizedBox(height: 12),
+              ItemRatingSection(itemId: item.id),
+              const SizedBox(height: 20),
+              if (_modeChanged && !modeState.isLoading) ...[
+                const _ModeChangedCard(),
+                const SizedBox(height: 16),
               ],
-              if (range != null) ...[
-                const SizedBox(height: 16),
-                CostBreakdownCard(
-                  breakdown: Money.breakdown(
-                    start: range.start,
-                    end: range.end,
-                    dailyPrice: item.dailyPrice,
-                    declaredValue: item.declaredValue,
-                    depositRateBps: settings.depositRateBps,
-                    commissionRateBps: settings.commissionRateBps,
-                    minDepositAmount: minDeposit,
-                    deliveryFee: item.deliveryFee,
-                  ),
-                  dailyPrice: item.dailyPrice,
-                ),
-                const SizedBox(height: 16),
-                if (!requestsEnabled)
-                  const Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Text(
-                        'Rental requests open in the next build. This item '
-                        'and its price are live, but a request cannot be '
-                        'sent yet.',
-                      ),
+              if (modeState.isLoading)
+                const LoadingView(message: 'Checking how renting works')
+              else
+                switch (mode) {
+                  MarketplaceMode.managedRental => RentalRequestSection(
+                      item: item,
+                      blockedDates: data.blockedDates,
+                      settings: settings,
+                      onModeChanged: () => _onModeChanged(item.id),
                     ),
-                  )
-                else if (_sent == null)
-                  PrimaryButton(
-                    label: 'Send rental request',
-                    loading: _sending,
-                    onPressed: () => _send(item),
-                  ),
-                if (_sendError != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    _sendError!,
-                    style: const TextStyle(color: BrandColors.danger),
-                  ),
-                ],
-              ],
-              if (_sent != null) ...[
-                const SizedBox(height: 16),
-                _SentCard(booking: _sent!),
-              ],
+                  MarketplaceMode.peerToPeer => ContactOwnerSection(item: item),
+                  null => ErrorState(
+                      message: 'We could not check how renting works right '
+                          'now, so you cannot ask for this item yet.',
+                      onRetry: () =>
+                          ref.invalidate(listingModeProvider(item.id)),
+                    ),
+                },
             ],
           ),
         ),
@@ -341,41 +256,18 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
   }
 }
 
-/// Shown after a request is created. Makes the key rule clear: a request is
-/// not a confirmed booking.
-class _SentCard extends StatelessWidget {
-  const _SentCard({required this.booking});
-
-  final Booking booking;
+class _ModeChangedCard extends StatelessWidget {
+  const _ModeChangedCard();
 
   @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const StatusChip(label: 'Requested', tone: StatusTone.warning),
-            const SizedBox(height: 8),
-            Text(
-              'Request sent',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${Formatters.dateRange(booking.startDate, booking.endDate)} '
-              '(${booking.days} days). The Owner must accept before anything '
-              'is confirmed. Nothing has been charged.',
-            ),
-            const SizedBox(height: 12),
-            PrimaryButton(
-              label: 'View my bookings',
-              onPressed: () => context.push('/bookings'),
-            ),
-          ],
+  Widget build(BuildContext context) => const Card(
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: Text(
+            'Sapati changed how renting works while this page was open. Your '
+            'request was not sent and nothing was charged. The page now shows '
+            'what is possible.',
+          ),
         ),
-      ),
-    );
-  }
+      );
 }

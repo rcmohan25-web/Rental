@@ -59,3 +59,7 @@ C (Chrome). Use the demo project and the demo accounts.
 | 47 | Admin sets up two-step sign-in, signs out and in again | QR code scans; the panel opens only after the code; a wrong code is refused | C | | | | |
 | 48 | Admin panel with the browser console open: sign in, open an ID photo, print an agreement | No Content-Security-Policy message | C | | | | |
 | 49 | Marketplace Settings on the demo project: switch to Peer-to-Peer and back, with a second admin window open | Both entries in the history; the second window is refused and loads again | C | | | | |
+| 50 | Peer-to-Peer on the demo project: Contact Owner, accept the terms, answer from the other phone | Notice on the listing and in the conversation; both messages arrive live; the push opens the conversation | A, B | | | | |
+| 51 | Block from one phone, write from the other; then unblock | Refused with a message on both phones; works again after unblocking | A, B | | | | |
+| 52 | Listing open on the phone while an admin switches the mode, then send | "Nothing was sent", and the page shows what the new mode offers | A, C | | | | |
+| 53 | Close the app fully, tap a push, then the phone's back button | The app shows Explore and does not close | A | | | | |

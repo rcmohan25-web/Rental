@@ -121,7 +121,7 @@ class _PhoneDialogState extends ConsumerState<_PhoneDialog> {
           children: [
             const Text(
               'A mobile number is needed before you borrow or lend. The other '
-              'person sees it only after the payment is verified.',
+              'person of a booking sees it only after the payment is verified.',
             ),
             const SizedBox(height: 12),
             AppTextField(

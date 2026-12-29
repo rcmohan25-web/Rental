@@ -60,6 +60,7 @@ const List<(String, List<String>)> notificationEventGroups = [
       'booking_disputed',
     ],
   ),
+  ('Messages', ['chat_message', 'conversation_message']),
   (
     'Reminders',
     [
@@ -98,6 +99,8 @@ String notificationEventLabel(String event) => switch (event) {
       'booking_returned' => 'Item returned',
       'booking_completed' => 'Booking completed',
       'booking_disputed' => 'Booking under review',
+      'chat_message' => 'Messages about a booking',
+      'conversation_message' => 'Messages about a listing',
       'reminder_pay_now' => 'Payment still open',
       'reminder_request_expiring' => 'Request expires soon',
       'reminder_pickup_today' => 'Handover day',

@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
+import '../../../shared/marketplace_mode.dart';
+import '../../../shared/messages_button.dart';
 import '../../../shared/notification_bell.dart';
 import '../application/explore_controller.dart';
 import 'filter_sheet.dart';
@@ -66,7 +68,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 subtitle: 'Borrow from people near you',
                 trailing: const IconTheme(
                   data: IconThemeData(color: Colors.white),
-                  child: NotificationBell(),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [MessagesButton(), NotificationBell()],
+                  ),
                 ),
                 bottom: Row(
                   children: [
@@ -158,7 +163,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final showFooter = state.status == ExploreStatus.loadingMore ||
         state.status == ExploreStatus.error;
     return RefreshIndicator(
-      onRefresh: controller.refresh,
+      onRefresh: () {
+        ref.invalidate(marketplaceModeProvider);
+        return controller.refresh();
+      },
       child: ListView.builder(
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),

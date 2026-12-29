@@ -8,6 +8,7 @@ import 'app.dart';
 import 'config/app_env.dart';
 import 'shared/monitoring.dart';
 import 'shared/push/push_setup.dart';
+import 'shared/retry.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,5 +36,9 @@ Future<void> main() async {
   // it stays off and nothing else changes.
   await PushSetup.initialize();
   // Crash reports when SENTRY_DSN is set (no personal data).
-  await Monitoring.run(() => runApp(const ProviderScope(child: RentalApp())));
+  await Monitoring.run(
+    () => runApp(
+      const ProviderScope(retry: retryLostConnection, child: RentalApp()),
+    ),
+  );
 }

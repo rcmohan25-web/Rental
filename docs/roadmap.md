@@ -21,9 +21,9 @@ Each build is one or more pull requests, and the next starts when the previous o
 | 3. Marketplace configuration (**done**) | Mode, version, permission, audit, mode on every booking, server check | Switching works in the database, and a booking survives a switch at every step | P2-03 |
 | 4. Peer-to-Peer server (**done**) | Conversations, terms, blocking, limits, reports, push | Two people can talk about a listing on a real Supabase stack; strangers see nothing | P2-04 |
 | 5. Marketplace Settings (**done**) | The admin page with confirmation, history and a safe answer to a stale version | An admin can switch and see who did it before | P2-05 |
-| 6. App in both modes | Mode-dependent listing page, Messages, contact, block and report; Notifications can always be left | Both modes pass their widget tests, and every way into Notifications leads out again | P2-04, P2-06 |
+| 6. App in both modes (**done**) | Mode-dependent listing page, Messages, contact, block and report; Notifications can always be left | Both modes pass their widget tests, and every way into Notifications leads out again | P2-04, P2-06 |
 | 7. Speed of the database | Indexes, shared locks, policies, paged admin lists ([ADR-005](adr/ADR-005-scalability-strategy.md)) | Measured again at 100,000 accounts, all security tests green | P2-07 |
-| 8. Journeys and design system | Shorter sign-up and listing form, search, one style for empty, error and success, accessibility | Accessibility review without open serious points | P2-06 |
+| 8. Journeys and design system | Shorter sign-up and listing form (it still explains only Managed Rental), the Bookings and Listings tabs in Peer-to-Peer, search, one style for empty, error and success, accessibility | Accessibility review without open serious points | P2-06 |
 | 9. Production and load test | rental-prod, secrets, backups with a tried restore, alerts, load test, rollback practice | The restore worked and the speed goals are written down | P2-07 |
 | 10. Release | Acceptance on two phones and Chrome, all documents, release, monitoring | The [launch checklist](launch-checklist.md) has no open line for a closed pilot | P2-08 |
 

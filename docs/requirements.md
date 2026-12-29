@@ -50,11 +50,11 @@ built: [design/marketplace-modes.md](design/marketplace-modes.md). When: [roadma
 ### Peer-to-Peer
 | # | Requirement | State |
 | --- | --- | --- |
-| P1 | A Renter contacts the Owner of a listing in the app. One conversation per listing and Renter | Built on the server; screens planned |
-| P2 | The two may exchange phone numbers and addresses; nothing is masked | Built on the server |
-| P3 | The app offers no checkout, deposit, commission, handover code or settlement in this mode, and says so before the first message | Planned |
-| P4 | Each person accepts the Peer-to-Peer terms once per version before contacting or answering | Built on the server; wording open (lawyer) |
-| P5 | Either person can block the other and report a message, the listing or the person | Built on the server; screens planned |
+| P1 | A Renter contacts the Owner of a listing in the app. One conversation per listing and Renter | Built |
+| P2 | The two may exchange phone numbers and addresses; nothing is masked, and the app says so | Built |
+| P3 | The app offers no checkout, deposit, commission, handover code or settlement in this mode, and says so before the first message | Built |
+| P4 | Each person accepts the Peer-to-Peer terms once per version before contacting or answering | Built; wording open (lawyer) |
+| P5 | Either person can block the other and report a message, the listing or the person | Built |
 | P6 | Limits on new conversations and messages stop mass messaging | Built |
 | P7 | No star ratings from Peer-to-Peer, because nothing proves that a rental took place | Built: there is nothing to rate |
 
@@ -65,7 +65,7 @@ built: [design/marketplace-modes.md](design/marketplace-modes.md). When: [roadma
 | L2 | A listing stays published when the mode changes, so it carries the data for both modes, declared value included | Planned |
 | L3 | Moderation, prohibited items, reports and complaints work the same in both modes | Built |
 | A1 | Accounts, ID check, password reset, deletion, two-step sign-in for admins | Built |
-| A2 | Notifications can always be left again, whichever way they were opened | Planned |
+| A2 | Notifications can always be left again, whichever way they were opened | Built |
 | D1 | Panel pages for users, listings, orders, payments, disputes, audit log and system state | Built |
 | D2 | Marketplace Settings page: current mode, who changed it and when, what each mode means, history | Built |
 

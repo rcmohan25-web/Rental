@@ -45,8 +45,10 @@ Files are named after what they cover.
 | | `prohibited_items_test`, `complaints_test`, `role_words_test`, `marketplace_test`, `conversations_test` | Prohibited items, complaints, old role words, marketplace mode, Peer-to-Peer |
 | `mobile` | `account_access_test` | Forgot password, e-mail confirmation, change password and e-mail |
 | | `auth_redirect_test`, `profile_kyc_test`, `app_start_test`, `branding_test` | Sign-in guard, profile and ID, start-up |
-| | `explore_screen_test`, `item_details_*`, `next_step_test`, `payment_screen_test`, `renter_handover_test` | The Renter's screens |
+| | `explore_screen_test`, `item_details_screen_test`, `deposit_minimum_test`, `next_step_test`, `payment_screen_test`, `renter_handover_test` | The Renter's screens |
 | | `owner_listings_test`, `owner_inbox_test`, `owner_handover_test` | The Owner's screens |
+| | `marketplace_mode_test` | The whole app in both modes: listing, first message, terms, Messages, block, report, a mode that changes meanwhile |
+| | `notifications_back_test`, `retry_test` | Every way into Notifications leads out again; which failed reads are repeated |
 | | `esewa_and_chat_test`, `rental_agreement_test`, `notifications_reviews_account_test`, `app_status_and_terms_test`, `push_settings_test` | The other features |
 | `admin_web` | `overview_test`, `overview_reports_audit_test`, `kyc_queue_test`, `orders_payments_test`, `cases_ledger_users_test`, `settings_values_test`, `release_checks_test`, `marketplace_test`, `esewa_and_moderation_test`, `agreements_and_login_test` | Each admin page |
 | | `two_step_test` | The second sign-in step: code, set-up, "Not now", no answer |

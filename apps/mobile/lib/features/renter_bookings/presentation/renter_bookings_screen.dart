@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
+import '../../../shared/messages_button.dart';
 import '../../../shared/notification_bell.dart';
 import '../application/booking_providers.dart';
 import '../application/next_step.dart';
@@ -18,7 +19,7 @@ class RenterBookingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('My bookings'),
-        actions: const [NotificationBell()],
+        actions: const [MessagesButton(), NotificationBell()],
       ),
       body: bookings.when(
         loading: () => const LoadingView(message: 'Loading your bookings'),

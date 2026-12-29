@@ -31,7 +31,8 @@ example Google Authenticator). Lost phone: ask the owner of the platform.
 **Marketplace Settings** shows the one mode that is active for everyone, who switched it last, what each mode means and how
 many rentals are still running. The rules: [business-rules.md](business-rules.md), section 13.
 
-**Do not switch a real marketplace to Peer-to-Peer yet.** The app has no screens for it, so nobody could begin anything.
+**Do not switch a real marketplace to Peer-to-Peer yet.** The app version with its screens is not published, so people could
+not begin anything.
 
 Before the first switch to Peer-to-Peer:
 1. **Terms manager**: publish the Peer-to-Peer terms the lawyer wrote. Without them the button stays off.

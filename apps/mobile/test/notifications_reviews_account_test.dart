@@ -84,11 +84,11 @@ void main() {
 
     expect(find.text('Welcome to Rental'), findsOneWidget);
     expect(find.text('Payment verified'), findsOneWidget);
-    expect(find.text('Mark all read'), findsOneWidget);
+    expect(find.byTooltip('Mark all read'), findsOneWidget);
 
-    await tester.tap(find.text('Mark all read'));
+    await tester.tap(find.byTooltip('Mark all read'));
     await tester.pumpAndSettle();
-    expect(find.text('Mark all read'), findsNothing);
+    expect(find.byTooltip('Mark all read'), findsNothing);
     // A fake's Future.delayed never fires under the test's fake clock: read it with real async.
     expect(await tester.runAsync(repo.unreadCount), 0);
   });

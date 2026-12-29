@@ -146,4 +146,10 @@ abstract final class HonestyTexts {
   static const String prohibitedItemsDraft =
       'This list is a draft and may still change. If you are not sure about '
       'an item, ask support first.';
+
+  /// Peer-to-Peer, on the listing and above every conversation.
+  static const String peerToPeer =
+      'Sapati does not handle money here: no payment, deposit, delivery or '
+      'insurance. You and the other person agree everything yourselves. '
+      'Nothing in a message is hidden, so be careful what you share.';
 }

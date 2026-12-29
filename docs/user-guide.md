@@ -12,14 +12,17 @@ How each role uses Rental. Words in **bold** are the buttons and screens in the 
    devices are signed out. Nobody from Sapati ever asks you for such a code.
 4. **Something went wrong?** **Profile > Help and contact > Send a complaint** gives you a number and a date for the answer.
    **My complaints** shows the status and the answer. A suspended account can use it too.
-5. Your phone number and delivery address are shared only with the other person of a booking, and only after
+5. **Which way is active?** Sapati runs one of two ways for everyone. In **Managed Rental** you send a rental request and Sapati
+   handles payment, deposit and disputes; the steps under Renter and Owner describe it. In **Peer-to-Peer** a listing shows
+   **Contact Owner** instead: see [Peer-to-Peer](#peer-to-peer). A booking that is running always finishes as it began.
+6. Your phone number and delivery address are shared only with the other person of a booking, and only after
    Sapati has verified the payment.
 
 ## Renter
 
 1. **Explore**: search, category chips, filter by price and area, sort. Open a listing to see photos, condition, the
    daily price and the refundable deposit, ratings, and the dates already taken.
-2. Pick dates: the cost breakdown shows rental fee, deposit and the total you pay Sapati. **Send request**.
+2. Pick dates: the cost breakdown shows rental fee, deposit and the total you pay Sapati. **Send rental request**.
 3. Add a **delivery address** with a pin on the map, in Profile or on the booking.
    **My bookings** shows the next step on every booking. When the Owner accepts and Sapati approves: **Pay now**.
 4. **Pay with eSewa** (test mode, no real money) is checked automatically. Or pay by QR ("Manual payment (prototype)"): read the renter terms and tick the box, scan Sapati's eSewa, Khalti or
@@ -50,6 +53,21 @@ How each role uses Rental. Words in **bold** are the buttons and screens in the 
 The two people of a booking can **chat** from the request on; phone numbers, e-mails and links are hidden until the payment
 is verified. After that, **Rental agreement (PDF)** shows both names, the item, the money and the accepted terms, ready to
 print and sign.
+
+## Peer-to-Peer
+
+Sapati only connects you. There is no payment, deposit, delivery or insurance by Sapati, and you agree everything yourselves.
+
+1. Open a listing and press **Contact Owner**. You need an ID and a mobile number on your profile, as for a request.
+2. Write your message and press send. The first time, read the **Peer-to-Peer terms** and tick the box. An Owner does the same
+   with the first answer.
+3. **Messages** (speech bubble on Explore and Bookings, or in **Profile**) lists your conversations. One listing has one
+   conversation. Nothing you write is hidden, so be careful what you share.
+4. **Trouble?** Press long on a message to report it. The menu of the conversation has **Report this person** and **Block this
+   person**. After a block neither of you can write there or send the other a rental request. Undo it in the same menu or
+   under **Messages > Blocked people** (the crossed circle).
+
+You can start 10 new conversations a day. They stay open when Sapati goes back to Managed Rental.
 
 ## Sapati admin
 

@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
@@ -15,34 +16,40 @@ class SupabaseAdminPaymentRepository implements AdminPaymentRepository {
   static const int _signedUrlSeconds = 300;
 
   @override
-  Future<List<PendingPayment>> listPending() => guarded(() async {
-        final result = await _client.rpc(
+  Future<ListPage<PendingPayment>> listPending({
+    String? after,
+    int limit = 20,
+  }) =>
+      guarded(() async {
+        final rows = await _client.rpc(
           'admin_list_bookings',
           params: {
             'p_statuses': [BookingStatus.paymentSubmitted.wire],
+            'p_limit': limit + 1,
+            'p_after': after,
           },
         );
+        final page = ListPage.fromRows(rows, limit, AdminOrder.fromJson);
         final bucket = _client.storage.from('payment-proof');
-        final pending = <PendingPayment>[];
-        for (final row in (result as List)) {
-          final order = AdminOrder.fromJson(asRow(row));
-          final payment = order.payment;
-          final path = payment?.proofPath;
-          if (payment == null || path == null) continue;
-          pending.add(
-            PendingPayment(
-              bookingId: order.booking.id,
-              itemTitle: order.itemTitle,
-              renterName: order.renterName,
-              channel: payment.channel,
-              reference: payment.reference,
-              proofUrl: await bucket.createSignedUrl(path, _signedUrlSeconds),
-              expectedAmount: order.booking.renterPays,
-              submittedAt: payment.submittedAt,
-            ),
-          );
-        }
-        return pending;
+        final pending = await Future.wait([
+          for (final order in page.items)
+            if (order.payment case final payment?)
+              if (payment.proofPath case final path?)
+                () async {
+                  return PendingPayment(
+                    bookingId: order.booking.id,
+                    itemTitle: order.itemTitle,
+                    renterName: order.renterName,
+                    channel: payment.channel,
+                    reference: payment.reference,
+                    proofUrl:
+                        await bucket.createSignedUrl(path, _signedUrlSeconds),
+                    expectedAmount: order.booking.renterPays,
+                    submittedAt: payment.submittedAt,
+                  );
+                }(),
+        ]);
+        return ListPage(pending, next: page.next);
       });
 
   @override

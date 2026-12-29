@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import '../../models/models.dart';
 import '../admin_ledger_repository.dart';
 import '../image_upload.dart';
@@ -18,12 +19,35 @@ class FakeAdminLedgerRepository implements AdminLedgerRepository {
   final Duration latency;
 
   @override
-  Future<List<AdminLedgerRow>> listLedger({LedgerStatus? status}) async {
+  Future<ListPage<AdminLedgerRow>> listLedger({
+    LedgerStatus? status,
+    bool newestFirst = false,
+    String? after,
+    int limit = ListPage.size,
+  }) async {
     await Future<void>.delayed(latency);
-    return [
+    DateTime at(AdminLedgerRow r) => r.paidAt ?? r.createdAt;
+    final rows = [
       for (final row in store.ledgerRows(status: status?.wire))
         AdminLedgerRow.fromJson(row),
-    ];
+    ]..sort(
+        (a, b) => newestFirst ? at(b).compareTo(at(a)) : at(a).compareTo(at(b)),
+      );
+    return ListPage.part(rows, after, limit);
+  }
+
+  @override
+  Future<LedgerTotals> totals(LedgerStatus status) async {
+    await Future<void>.delayed(latency);
+    final rows = store.ledgerRows(status: status.wire);
+    int sum(String kind) => rows
+        .where((r) => r['kind'] == kind)
+        .fold(0, (total, r) => total + (r['amount'] as num).toInt());
+    return LedgerTotals(
+      rows: rows.length,
+      earnings: sum('lender_earning'),
+      refunds: sum('deposit_refund'),
+    );
   }
 
   @override

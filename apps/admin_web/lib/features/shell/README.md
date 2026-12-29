@@ -2,6 +2,7 @@
 
 Side navigation, layout, sign-in and the admin role guard.
 
+- `application/paged.dart`: `PagedNotifier`, a list that loads page by page. Every long list of the panel uses it with `PagedListView` or `MoreRows`; a list that is not complete must say so.
 - `presentation/admin_shell.dart`: AppBar titled "Rental Admin" with a sign-out button, side nav (drawer on narrow screens).
 - `presentation/admin_side_nav.dart`: navigation entries (Overview to Release checks), the brand logo on top and the app version at the bottom. Add a new admin screen here and in its feature's `routes.dart`.
 - `presentation/admin_login_screen.dart`: `/login` (brand hero on wide screens). Shows "This account is not a Sapati admin." when a normal user signs in.

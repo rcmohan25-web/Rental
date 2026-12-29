@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../complaint_repository.dart';
@@ -41,12 +42,21 @@ class SupabaseAdminComplaintRepository implements AdminComplaintRepository {
   final SupabaseClient _client;
 
   @override
-  Future<List<AdminComplaint>> list({bool open = true}) => guarded(() async {
-        final result = await _client
-            .rpc('admin_list_complaints', params: {'p_open': open});
-        return [
-          for (final row in result as List) AdminComplaint.fromJson(asRow(row)),
-        ];
+  Future<ListPage<AdminComplaint>> list({
+    bool open = true,
+    String? after,
+    int limit = ListPage.size,
+  }) =>
+      guarded(() async {
+        final rows = await _client.rpc(
+          'admin_list_complaints',
+          params: {
+            'p_open': open,
+            'p_limit': limit + 1,
+            'p_after': after,
+          },
+        );
+        return ListPage.fromRows(rows, limit, AdminComplaint.fromJson);
       });
 
   Future<void> _update(String id, ComplaintStatus status, String? answer) =>

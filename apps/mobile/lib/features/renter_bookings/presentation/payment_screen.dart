@@ -128,23 +128,21 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bookings = ref.watch(myBookingsProvider);
+    final booking = ref.watch(myBookingProvider(widget.bookingId));
     return Scaffold(
       appBar: AppBar(title: const Text('Pay for your booking')),
-      body: bookings.when(
+      body: booking.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorState(
-          onRetry: () => ref.invalidate(myBookingsProvider),
+          onRetry: () => ref.invalidate(myBookingProvider(widget.bookingId)),
         ),
-        data: (list) {
-          final matches = list.where((b) => b.id == widget.bookingId);
-          if (matches.isEmpty) {
+        data: (b) {
+          if (b == null) {
             return const EmptyState(
               title: 'Booking not found',
               icon: Icons.search_off,
             );
           }
-          final b = matches.first;
           if (b.status != BookingStatus.awaitingPayment) {
             return EmptyState(
               title: 'Payment is not open',

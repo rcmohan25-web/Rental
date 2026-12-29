@@ -26,6 +26,12 @@ example Google Authenticator). Lost phone: ask the owner of the platform.
 | Analytics, Audit log | Activity charts; every admin change with before and after |
 | Release checks | Go-live checklist, legal review of the terms, minimum app version, service notice |
 
+## Long lists
+
+A list shows its first 50 rows (20 for IDs and payments with photos). When there are more, the end of the list says so and has the
+button **Show more**. Work queues start with what waits longest; closed and paid rows start with the newest. The sums above the
+ledger count every row, also the ones not shown yet. After a decision the list starts again from the top.
+
 ## Switching the marketplace mode
 
 **Marketplace Settings** shows the one mode that is active for everyone, who switched it last, what each mode means and how

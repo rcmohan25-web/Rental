@@ -85,18 +85,20 @@ class _DisputesScreenState extends ConsumerState<DisputesScreen> {
                               'the item comes back.',
                       icon: Icons.gavel_outlined,
                     )
-                  : ListView.separated(
-                      itemCount: list.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, i) => CaseCard(
-                        item: list[i],
+                  : PagedListView(
+                      page: list,
+                      onMore: () => ref
+                          .read(adminCasesProvider(_queue).notifier)
+                          .loadMore(),
+                      itemBuilder: (context, item) => CaseCard(
+                        item: item,
                         onOpen: () =>
-                            context.go('/disputes/${list[i].booking.id}'),
+                            context.go('/disputes/${item.booking.id}'),
                         trailing: Align(
                           alignment: Alignment.centerRight,
                           child: TextButton.icon(
                             onPressed: () =>
-                                context.go('/disputes/${list[i].booking.id}'),
+                                context.go('/disputes/${item.booking.id}'),
                             icon: const Icon(Icons.open_in_new),
                             label: const Text('Open case'),
                           ),

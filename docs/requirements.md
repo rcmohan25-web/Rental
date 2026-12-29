@@ -73,8 +73,8 @@ built: [design/marketplace-modes.md](design/marketplace-modes.md). When: [roadma
 
 | # | Requirement | How it is checked | State |
 | --- | --- | --- | --- |
-| Q1 | 100,000 accounts first, 1,000,000 later | Load test on a database with that many rows | Planned |
-| Q2 | Speed goals per function | Set after the load test. Working target: 95 of 100 database reads under 100 ms at 100,000 accounts | Planned |
+| Q1 | 100,000 accounts first, 1,000,000 later | Load test on a database with that many rows | Every list measured at 100,000 accounts ([ADR-005](adr/ADR-005-scalability-strategy.md)); load test planned |
+| Q2 | Speed goals per function | Set after the load test. Working target: 95 of 100 database reads under 100 ms at 100,000 accounts | Reached on a test machine by all lists of the app; disputes, analytics and release checks in the panel take longer |
 | Q3 | Rules and permissions hold in the database, whatever the app sends | SQL tests as real client roles | Built, extended per build |
 | Q4 | Development and production are separate: data, keys, sign-in, storage | [ADR-004](adr/ADR-004-supabase-environment-strategy.md) | Open: paid plan |
 | Q5 | Daily backups and a restore that was tried | A restore, photos included | Open: paid plan |

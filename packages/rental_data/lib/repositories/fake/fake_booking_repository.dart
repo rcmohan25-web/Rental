@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:rental_core/rental_core.dart' show AppException, Money;
+import 'package:rental_core/rental_core.dart'
+    show AppException, ListPage, Money;
 
 import '../../models/models.dart';
 import '../booking_repository.dart';
@@ -153,9 +154,9 @@ class FakeBookingRepository implements BookingRepository {
   }
 
   @override
-  Future<List<Booking>> listMyBookings() async {
+  Future<ListPage<Booking>> listMyBookings({int limit = ListPage.size}) async {
     await Future<void>.delayed(latency);
-    return _mine();
+    return ListPage.part(_mine(), null, limit);
   }
 
   @override
@@ -169,9 +170,24 @@ class FakeBookingRepository implements BookingRepository {
   }
 
   @override
-  Stream<List<Booking>> watchMyBookings() async* {
-    yield _mine();
-    yield* _store.changes.map((_) => _mine());
+  Stream<ListPage<Booking>> watchMyBookings({
+    int limit = ListPage.size,
+  }) async* {
+    yield ListPage.part(_mine(), null, limit);
+    yield* _store.changes.map((_) => ListPage.part(_mine(), null, limit));
+  }
+
+  @override
+  Stream<Booking?> watchMyBooking(String bookingId) async* {
+    Booking? find() {
+      for (final b in _mine()) {
+        if (b.id == bookingId) return b;
+      }
+      return null;
+    }
+
+    yield find();
+    yield* _store.changes.map((_) => find());
   }
 
   @override

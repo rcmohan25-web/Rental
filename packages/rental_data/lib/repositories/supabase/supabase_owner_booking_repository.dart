@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
@@ -13,12 +13,32 @@ class SupabaseOwnerBookingRepository implements OwnerBookingRepository {
   final SupabaseClient _client;
 
   @override
-  Future<List<IncomingRequest>> listIncoming() => guarded(() async {
-        final result = await _client.rpc('list_renter_inbox');
-        return [
-          for (final row in (result as List))
-            IncomingRequest.fromJson(asRow(row)),
-        ];
+  Future<ListPage<IncomingRequest>> listIncoming({
+    Set<BookingStatus>? statuses,
+    String? after,
+    int limit = ListPage.size,
+  }) =>
+      guarded(() async {
+        final rows = await _client.rpc(
+          'list_renter_inbox',
+          params: {
+            'p_statuses': statuses?.map((s) => s.wire).toList(),
+            'p_limit': limit + 1,
+            'p_after': after,
+          },
+        );
+        return ListPage.fromRows(rows, limit, IncomingRequest.fromJson);
+      });
+
+  @override
+  Future<IncomingRequest?> incoming(String bookingId) => guarded(() async {
+        final rows = await _client.rpc(
+          'list_renter_inbox',
+          params: {'p_booking_id': bookingId},
+        ) as List;
+        return rows.isEmpty
+            ? null
+            : IncomingRequest.fromJson(asRow(rows.first));
       });
 
   @override

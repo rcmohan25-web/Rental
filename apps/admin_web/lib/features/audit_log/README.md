@@ -1,7 +1,7 @@
 # audit_log
 
 Read-only audit log (`/audit-log`): every admin decision and setting change, newest first, with actor, target and the
-before and after values (expand a row). Filter by action. Readable names for the actions are in `auditActionLabels`; an
+before and after values (expand a row). 50 at a time, back to the first entry. Filter by action. Readable names for the actions are in `auditActionLabels`; an
 unknown action shows its raw name.
 
 - Data: `AdminAuditRepository` (`admin_list_audit_log`). Fake: demo entries.

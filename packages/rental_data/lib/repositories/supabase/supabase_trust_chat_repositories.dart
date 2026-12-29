@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../admin_moderation_repository.dart';
@@ -32,7 +32,7 @@ class SupabaseChatRepository implements ChatRepository {
           asRow(
             await _client.rpc(
               'list_booking_messages',
-              params: {'p_booking_id': bookingId, 'p_limit': 200},
+              params: {'p_booking_id': bookingId, 'p_limit': chatMessageLimit},
             ),
           ),
         );
@@ -149,16 +149,21 @@ class SupabaseAdminModerationRepository implements AdminModerationRepository {
   final SupabaseClient _client;
 
   @override
-  Future<List<AdminReview>> listReviews({bool hiddenOnly = false}) =>
+  Future<ListPage<AdminReview>> listReviews({
+    bool hiddenOnly = false,
+    String? after,
+    int limit = ListPage.size,
+  }) =>
       guarded(() async {
-        final result = await _client.rpc(
+        final rows = await _client.rpc(
           'admin_list_reviews',
-          params: {'p_hidden_only': hiddenOnly},
+          params: {
+            'p_hidden_only': hiddenOnly,
+            'p_limit': limit + 1,
+            'p_after': after,
+          },
         );
-        return [
-          for (final row in (result as List? ?? const []))
-            AdminReview.fromJson(asRow(row)),
-        ];
+        return ListPage.fromRows(rows, limit, AdminReview.fromJson);
       });
 
   @override
@@ -179,16 +184,22 @@ class SupabaseAdminModerationRepository implements AdminModerationRepository {
       });
 
   @override
-  Future<List<MessageReport>> listMessageReports({String? status = 'open'}) =>
+  Future<ListPage<MessageReport>> listMessageReports({
+    String? status = 'open',
+    String? after,
+    int limit = ListPage.size,
+  }) =>
       guarded(() async {
-        final result = await _client.rpc(
+        final rows = await _client.rpc(
           'admin_list_message_reports',
-          params: {'p_status': status},
+          params: {
+            'p_status': status,
+            'p_newest': status != 'open',
+            'p_limit': limit + 1,
+            'p_after': after,
+          },
         );
-        return [
-          for (final row in (result as List? ?? const []))
-            MessageReport.fromJson(asRow(row)),
-        ];
+        return ListPage.fromRows(rows, limit, MessageReport.fromJson);
       });
 
   @override

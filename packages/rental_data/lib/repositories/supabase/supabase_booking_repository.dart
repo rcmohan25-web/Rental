@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/json_helpers.dart';
@@ -55,14 +55,18 @@ class SupabaseBookingRepository implements BookingRepository {
       });
 
   @override
-  Future<List<Booking>> listMyBookings() => guarded(() async {
+  Future<ListPage<Booking>> listMyBookings({int limit = ListPage.size}) =>
+      guarded(() async {
         final rows = await _client
             .from('bookings')
             .select()
             .eq('borrower_id', _userId())
             .not('snapshot_recorded_at', 'is', null)
-            .order('created_at', ascending: false);
-        return [for (final row in rows) Booking.fromJson(asRow(row))];
+            .order('created_at', ascending: false)
+            .order('id', ascending: false)
+            .limit(limit + 1);
+        final all = [for (final row in rows) Booking.fromJson(asRow(row))];
+        return ListPage.part(all, null, limit);
       });
 
   @override
@@ -81,18 +85,35 @@ class SupabaseBookingRepository implements BookingRepository {
   /// The list, then again whenever any of the Renter's bookings changes (Supabase Realtime;
   /// the `bookings` table is in the realtime publication since migration 20261127010100).
   @override
-  Stream<List<Booking>> watchMyBookings() async* {
-    yield await listMyBookings();
-    final changes = tableChanges(
-      _client,
-      table: 'bookings',
-      column: 'borrower_id',
-      value: _userId(),
-    );
-    await for (final _ in changes) {
-      yield await listMyBookings();
+  Stream<ListPage<Booking>> watchMyBookings({
+    int limit = ListPage.size,
+  }) async* {
+    yield await listMyBookings(limit: limit);
+    await for (final _ in _changes('borrower_id', _userId())) {
+      yield await listMyBookings(limit: limit);
     }
   }
+
+  @override
+  Stream<Booking?> watchMyBooking(String bookingId) async* {
+    yield await _mine(bookingId);
+    await for (final _ in _changes('id', bookingId)) {
+      yield await _mine(bookingId);
+    }
+  }
+
+  Stream<void> _changes(String column, String value) =>
+      tableChanges(_client, table: 'bookings', column: column, value: value);
+
+  Future<Booking?> _mine(String bookingId) => guarded(() async {
+        final row = await _client
+            .from('bookings')
+            .select()
+            .eq('id', bookingId)
+            .eq('borrower_id', _userId())
+            .maybeSingle();
+        return row == null ? null : Booking.fromJson(asRow(row));
+      });
 
   @override
   Future<List<DateRange>> blockedDates(String itemId) => guarded(() async {

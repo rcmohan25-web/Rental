@@ -75,11 +75,13 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                       message: 'Orders appear as Renters and Owners move on.',
                       icon: Icons.receipt_long_outlined,
                     )
-                  : ListView.separated(
-                      itemCount: list.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, i) => _OrderCard(
-                        order: list[i],
+                  : PagedListView(
+                      page: list,
+                      onMore: () => ref
+                          .read(adminOrdersProvider(_filter).notifier)
+                          .loadMore(),
+                      itemBuilder: (context, item) => _OrderCard(
+                        order: item,
                         onChanged: () =>
                             ref.invalidate(adminOrdersProvider(_filter)),
                       ),

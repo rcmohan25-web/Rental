@@ -86,6 +86,11 @@ class ItemRatingSection extends ConsumerWidget {
                 ),
               ],
             ),
+            if (r.summary.count > 3)
+              const Text(
+                'The newest 3 are shown.',
+                style: TextStyle(color: BrandColors.textMuted, fontSize: 13),
+              ),
             for (final review in r.reviews.take(3))
               Padding(
                 padding: const EdgeInsets.only(top: 8),

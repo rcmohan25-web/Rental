@@ -74,8 +74,8 @@ void main() {
     );
     await admin.close(c.id, upheld: true, answer: 'Paid today.');
     expect((await user.mine()).single.answer, 'Paid today.');
-    expect(await admin.list(), isEmpty);
-    expect((await admin.list(open: false)).single.complaint.id, c.id);
+    expect((await admin.list()).items, isEmpty);
+    expect((await admin.list(open: false)).items.single.complaint.id, c.id);
     await expectLater(
       admin.close(c.id, upheld: false, answer: 'Changed my mind.'),
       _code('INVALID_STATE'),

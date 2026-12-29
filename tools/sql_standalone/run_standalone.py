@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import check_mode_switch
+import check_requests
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -51,6 +52,7 @@ SUITES = [
     ("prohibited_items.test.sql", None),
     ("marketplace_modes.test.sql", None),
     ("conversations.test.sql", None),
+    ("speed_and_lists.test.sql", None),
 ]
 
 
@@ -155,7 +157,8 @@ def main():
             total += count
             print(f"{name}: {count} assertions, " + ("OK" if not problems else "PROBLEMS: " + " | ".join(problems)))
             bad = bad or bool(problems)
-        # Last, because it keeps its rows. Exits with an error itself.
+        # Last, because they keep their rows. They exit with an error themselves.
+        check_requests.run(db)
         check_mode_switch.run(db)
         if args.seed:
             psql(db, file=ROOT / "supabase" / "seed" / "seed.sql")

@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../image_upload.dart';
@@ -123,10 +123,24 @@ class SupabaseOwnerHandoverRepository implements OwnerHandoverRepository {
       });
 
   @override
-  Future<List<EarningLine>> earnings() => guarded(() async {
-        final result = await _client.rpc('list_my_earnings');
-        return [
-          for (final row in (result as List)) EarningLine.fromJson(asRow(row)),
-        ];
+  Future<ListPage<EarningLine>> earnings({
+    String? after,
+    int limit = ListPage.size,
+  }) =>
+      guarded(() async {
+        final rows = await _client.rpc(
+          'list_my_earnings',
+          params: {
+            'p_limit': limit + 1,
+            'p_after': after,
+          },
+        );
+        return ListPage.fromRows(rows, limit, EarningLine.fromJson);
+      });
+
+  @override
+  Future<EarningTotals> earningTotals() => guarded(() async {
+        final result = await _client.rpc('get_my_earning_totals');
+        return EarningTotals.fromJson(asRow(result));
       });
 }

@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:equatable/equatable.dart';
 
 import '../models/json_helpers.dart';
@@ -68,7 +69,11 @@ class AdminUserRow extends Equatable {
 /// (`request_account_deletion`).
 abstract class AdminUserRepository {
   /// Newest first. [search] matches the name or the phone number.
-  Future<List<AdminUserRow>> listUsers({String? search});
+  Future<ListPage<AdminUserRow>> listUsers({
+    String? search,
+    String? after,
+    int limit = ListPage.size,
+  });
 
   /// Suspends or reactivates an account. A [reason] is required (REASON_REQUIRED);
   /// admins cannot be targeted (CANNOT_TARGET_ADMIN).

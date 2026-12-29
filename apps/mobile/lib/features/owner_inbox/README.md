@@ -4,7 +4,7 @@ Incoming requests, accept or decline, owner terms tick right after Accept.
 
 Layout
 - `routes.dart`: `/inbox` (opened from the inbox icon on the Listings tab).
-- `application/inbox_providers.dart`: `ownerBookingRepositoryProvider`, `incomingRequestsProvider`, `ownerTermsProvider`, `friendlyInboxError`.
+- `application/inbox_providers.dart`: `ownerBookingRepositoryProvider`, `incomingRequestsProvider` (page by page), `ownerTermsProvider`, `friendlyInboxError`.
 - `presentation/owner_inbox_screen.dart`: one card per request (item, Renter first name only, dates, what the Owner earns, status). Accept runs the ID gate, then the terms sheet, then the RPC. Decline takes an optional reason.
 - `presentation/accept_terms_sheet.dart`: the owner terms version snapshotted on the booking, the tick (`TermsCheckbox`) and an Accept button that stays disabled until it is ticked.
 

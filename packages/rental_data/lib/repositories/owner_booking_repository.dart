@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:equatable/equatable.dart';
 
 import '../models/models.dart';
@@ -31,8 +32,15 @@ class IncomingRequest extends Equatable {
 
 /// Owner-side booking calls (RPCs `list_renter_inbox` and `renter_decide_booking`).
 abstract class OwnerBookingRepository {
-  /// Newest first.
-  Future<List<IncomingRequest>> listIncoming();
+  /// Newest first. Null [statuses] means every status.
+  Future<ListPage<IncomingRequest>> listIncoming({
+    Set<BookingStatus>? statuses,
+    String? after,
+    int limit = ListPage.size,
+  });
+
+  /// One request or booking, however old it is. Null when it is not the Owner's.
+  Future<IncomingRequest?> incoming(String bookingId);
 
   /// The owner terms version snapshotted on the booking.
   Future<TermsDocument> ownerTerms(String bookingId);

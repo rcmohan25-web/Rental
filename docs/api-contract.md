@@ -1,13 +1,13 @@
 # Rental by Sapati: API contract
 
-**Version 2.14** (29 Dec 2026). This is the only API contract in the repository. Section 14 lists what each version changed;
+**Version 2.15** (29 Dec 2026). This is the only API contract in the repository. Section 14 lists what each version changed;
 Appendix A lists every function and is generated from the migrations.
 
 | | |
 | --- | --- |
 | Precedence | `docs/business-rules.md` > this contract > the code |
-| Matches | the 47 migrations in `supabase/migrations/` (up to `20270110010000_peer_to_peer_conversations.sql`) and `packages/rental_data` |
-| Proof | 1,390 SQL assertions in 21 suites, 0 failures (standalone runner); Appendix A is generated from the migrations |
+| Matches | the 48 migrations in `supabase/migrations/` (up to `20270111010000_database_speed.sql`) and `packages/rental_data` |
+| Proof | 1,457 SQL assertions in 22 suites, 0 failures (standalone runner); Appendix A is generated from the migrations |
 
 ## 0. How this contract changes
 
@@ -80,6 +80,22 @@ stored word `renter` means the **Owner**. These names stay ([ADR-007](adr/ADR-00
 | status text | `BookingStatus.fromWire` | rejects anything outside the 12 values |
 
 Models are hand-written with `equatable` (no `freezed`, no `build_runner`). Types used by one repository live next to its interface; shared ones are in `models/`.
+
+### 1.3 Long lists
+
+No list is cut off silently. A function that returns a long list takes `p_limit` and `p_after`:
+
+1. Ask for one row more than the page shows (`p_limit = 51` for 50 rows). If it comes, there is another page.
+2. Every row has a text field `cursor`, its place in the list. Send the `cursor` of the **last row shown** as `p_after` to get
+   the following rows. Rows that are added, changed or removed in between neither repeat nor hide others.
+3. Never build or read a cursor. One that did not come from the server fails with `INVALID_VALUE`.
+
+- Without these arguments a list answers as before v2.15, so installed apps keep working. `p_limit` is 1 to 500 (notifications: 100).
+- `p_newest` turns the order around where a list has it. What an admin works through comes longest waiting first.
+- Exceptions: `admin_list_audit_log` continues with `p_before_id`, messages and conversations with `p_before`, and bookings, IDs and
+  the Owner's own listings are read as tables.
+- In Dart: `ListPage` (`rental_core`) holds a page; `PagedNotifier` in each app loads the next one; `PagedListView` and `MoreRows`
+  say how many rows are shown and offer the rest.
 
 ## 2. Data model
 
@@ -251,7 +267,7 @@ All RPCs are granted to `authenticated` only, except `get_app_status`, `get_lega
 | `get_my_kyc_status()` | user | `{kyc_status, reason, submitted_at, reviewed_at}`; never paths | |
 | `admin_review_kyc(p_user_id, p_decision, p_reason)` | admin | `{user_id, kyc_status}`; `verified`/`rejected` | `NOT_ADMIN`, `INVALID_VALUE`, `REASON_REQUIRED`, `INVALID_STATE` |
 | `admin_set_user_status(p_user_id, p_status, p_reason)` | admin | `{user_id, status}`; `active`/`suspended` | `NOT_ADMIN`, `CANNOT_TARGET_ADMIN`, `REASON_REQUIRED`, `INVALID_STATE`, `INVALID_VALUE` |
-| `admin_list_users(p_search)` | admin | `{id, display_name, role, status, kyc_status, created_at, phone, area, open_bookings}[]` | `NOT_ADMIN` |
+| `admin_list_users(p_search?, p_limit = 200, p_after?)` | admin | newest first: `{id, display_name, role, status, kyc_status, created_at, phone, area, open_bookings}[]` | `NOT_ADMIN` |
 | `request_account_deletion()` | owner (through the `delete-user` Edge Function) | `{ok, user_id, kyc_paths}`; anonymises ("Deleted user"), erases phone, area, payout details, KYC rows, addresses, favourites, notifications; soft-deletes listings; ends pending requests | `NOT_AUTHENTICATED`, `INVALID_STATE`, `CANNOT_TARGET_ADMIN`, `OPEN_CASE_EXISTS`, `ACTIVE_BOOKINGS_EXIST`, `PAYOUT_PENDING` |
 
 | `set_my_phone(p_phone)` | user | `{phone}` in the ten-digit form | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `INVALID_PHONE`, `PHONE_TAKEN` |
@@ -286,8 +302,8 @@ Helpers `is_admin()`, `is_active_user()`, `can_rent()`, `item_is_public()`, `ite
 | --- | --- | --- | --- |
 | `create_booking_request(p_item_id, p_start_date, p_end_date, p_idempotency_key?)` | Renter | booking summary with the snapshot | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `OWN_ITEM`, `ITEM_UNAVAILABLE`, `INVALID_DATES`, `DATES_TAKEN`, `DUPLICATE_REQUEST`, `SETTING_UNAVAILABLE`, `TERMS_UNAVAILABLE`, `INVALID_MONEY`, `ITEM_UNAVAILABLE` also after a block, `MODE_NOT_ACTIVE` (a repeat with the same key still returns the first booking) |
 | `renter_decide_booking(p_booking_id, p_accept, p_terms_accepted, p_terms_id?, p_reason?, p_app_version?)` | Owner | `{id, status}` | `NOT_ALLOWED`, `INVALID_STATE`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `DATES_TAKEN`, `ITEM_UNAVAILABLE` |
-| `list_renter_inbox()` | Owner | `{booking, item_title, borrower_first_name}[]` | |
-| `admin_list_bookings(p_statuses)` | admin | `{booking, item_title, lender_name, borrower_name, lender_kyc, borrower_kyc, payment}[]` | `NOT_ADMIN` |
+| `list_renter_inbox(p_limit = 100, p_after?, p_statuses?, p_booking_id?)` | Owner | newest first: `{booking, item_title, borrower_first_name}[]`; one status group, or one booking however old | |
+| `admin_list_bookings(p_statuses?, p_limit = 200, p_after?, p_newest = false)` | admin | oldest first: `{booking, item_title, lender_name, borrower_name, lender_kyc, borrower_kyc, payment}[]` | `NOT_ADMIN` |
 | `admin_approve_order(p_booking_id, p_approve, p_reason?)` | admin | `{id, status}` | `NOT_ADMIN`, `INVALID_STATE`, `KYC_NOT_VERIFIED`, `REASON_REQUIRED` |
 | `cancel_booking(p_booking_id, p_reason?)` | Renter | `{id, status}` | `NOT_ALLOWED`, `INVALID_STATE` |
 | `get_active_terms(p_audience)` | signed in | `{id, audience, version, content, published_at}` | `TERMS_UNAVAILABLE` |
@@ -301,7 +317,7 @@ Helpers `is_admin()`, `is_active_user()`, `can_rent()`, `item_is_public()`, `ite
 | --- | --- | --- | --- |
 | `start_gateway_payment(p_booking_id, p_terms_accepted, p_terms_id, p_app_version, p_idempotency_key?)` | Renter (through the Edge Function `esewa`) | `{intent_id, booking_id, gateway, transaction_uuid, amount, expires_at, test_mode}` | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `NOT_ALLOWED`, `GATEWAY_DISABLED`, `INVALID_STATE`, `ADDRESS_REQUIRED`, `KYC_NOT_VERIFIED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `INVALID_VALUE` |
 | `get_gateway_payment(p_booking_id)` | Renter, admin | newest attempt or null | `NOT_ALLOWED` |
-| `admin_list_gateway_payments(p_status?, p_limit = 100)` | admin | attempts with item, Renter, booking status (read-only) | `NOT_ADMIN`, `INVALID_VALUE` |
+| `admin_list_gateway_payments(p_status?, p_limit = 100, p_after?)` | admin | attempts with item, Renter, booking status (read-only) | `NOT_ADMIN`, `INVALID_VALUE` |
 
 **Auto-accept and delivery**
 
@@ -329,11 +345,13 @@ Helpers `is_admin()`, `is_active_user()`, `can_rent()`, `item_is_public()`, `ite
 | `get_late_fee_preview(p_booking_id)` | parties, admin | `{late_days, fee, uncapped_fee, multiplier, grace_hours, deadline}` | `NOT_ALLOWED`, `SETTING_UNAVAILABLE` |
 | `settle_booking(p_booking_id)` | admin | `{id, status, already_settled, ledger[], late_days, late_fee, recoverable_amount}` | `NOT_ADMIN`, `INVALID_STATE`, `OPEN_CASE_EXISTS`, `PAYMENT_NOT_VERIFIED`, `HANDOVER_MISSING`, `RETURN_EVIDENCE_MISSING`, `TERMS_NOT_ACCEPTED`, `LEDGER_MISMATCH`, `SETTING_UNAVAILABLE` |
 | `admin_resolve_case(p_booking_id, p_decision, p_deduction_amount?, p_note)` | admin | `{id, decision, status, deduction_amount?, recoverable_amount?, ledger?, escalated?}` | `NOT_ADMIN`, `INVALID_STATE`, `INVALID_VALUE`, `NOTE_REQUIRED`, `SETTING_UNAVAILABLE`, `PAYMENT_NOT_VERIFIED`, `HANDOVER_MISSING`, `LEDGER_MISMATCH` |
-| `admin_list_cases(p_queue)` | admin | `handover`, `settle`, `disputes`, `closed`; booking rows plus `flags`, `late_days`, `decision`, `deduction_amount`, `recoverable_amount` | `NOT_ADMIN` |
+| `admin_list_cases(p_queue, p_limit = 200, p_after?)` | admin | earliest end date first, `closed` newest first. `handover`, `settle`, `disputes`, `closed`; booking rows plus `flags`, `late_days`, `decision`, `deduction_amount`, `recoverable_amount` | `NOT_ADMIN` |
 | `admin_get_case(p_booking_id)` | admin | case row plus pickup, return, receipt, damage, case, code state (never the code or hash), ledger, settings | `NOT_ADMIN` |
 | `get_booking_settlement(p_booking_id)` | parties, admin | `{status, deposit_amount, lender_earning, decision, deduction_amount, in_dispute, escalated, entries}`; never admin notes | `NOT_ALLOWED` |
-| `list_my_earnings()` | Owner | ledger rows plus `on_hold` rows for unsettled bookings | |
-| `admin_list_ledger(p_status)` | admin | ledger rows with payee name, phone and payout details | `NOT_ADMIN` |
+| `list_my_earnings(p_limit = 300, p_after?)` | Owner | newest end date first: ledger rows plus `on_hold` rows for unsettled bookings | |
+| `get_my_earning_totals()` | Owner | `{on_hold, due, paid}` over all rows | `NOT_AUTHENTICATED` |
+| `admin_list_ledger(p_status?, p_limit = 500, p_after?, p_newest = false)` | admin | by payment date, or by creation while unpaid: ledger rows with payee name, phone and payout details | `NOT_ADMIN` |
+| `admin_ledger_totals(p_status)` | admin | `{rows, earnings, refunds}` over all rows with that status | `NOT_ADMIN`, `INVALID_VALUE` |
 | `admin_mark_ledger_paid(p_ledger_entry_id, p_reference, p_proof_path?)` | admin | `{id, status, paid_at}`; payee notified | `NOT_ADMIN`, `INVALID_STATE`, `REASON_REQUIRED`, `PROOF_MISSING` |
 
 A 0 NPR ledger row is written as `paid` with reference `NOTHING_DUE`.
@@ -347,18 +365,18 @@ A 0 NPR ledger row is written as `paid` with reference `NOTHING_DUE`.
 | `set_my_avatar(p_path?)` | user; own file in `avatars` or null | `{avatar_path}` | `EVIDENCE_MISSING` |
 | `get_user_trust(p_user_id)` | signed in | `{first_name, avatar_path, id_verified, phone_added, rating, rating_count, completed_rentals, member_since, badges[], legal_name (self and admin only)}` | `NOT_FOUND` |
 | `admin_set_legal_name(p_user_id, p_legal_name?)` | admin, audited | `{user_id, legal_name}` | `NOT_ADMIN`, `INVALID_VALUE`, `NOT_FOUND` |
-| `admin_list_reviews(p_hidden_only = false, p_limit = 100)`, `admin_hide_review(p_review_id, p_hidden, p_reason?)` | admin, audited | reviews / `{id, hidden}` | `NOT_ADMIN`, `REASON_REQUIRED`, `INVALID_STATE`, `NOT_FOUND` |
+| `admin_list_reviews(p_hidden_only = false, p_limit = 100, p_after?)`, `admin_hide_review(p_review_id, p_hidden, p_reason?)` | admin, audited | reviews / `{id, hidden}` | `NOT_ADMIN`, `REASON_REQUIRED`, `INVALID_STATE`, `NOT_FOUND` |
 | `send_booking_message(p_booking_id, p_body, p_client_id?)` | parties; open from the request on, closed when declined, expired or cancelled | the message; masked before `payment_verified` | `NOT_ALLOWED`, `INVALID_STATE`, `INVALID_VALUE`, `RATE_LIMITED` (20 a minute) |
 | `list_booking_messages(p_booking_id, p_before?, p_limit = 50)` | parties, admin | `{messages[], can_send, masking}` | `NOT_ALLOWED` |
 | `mark_booking_messages_read(p_booking_id)`, `count_unread_messages()` | parties / signed in | count / `{total, by_booking, conversations_total, by_conversation}`; `total` counts bookings only, because an installed app cannot open a conversation | `NOT_ALLOWED` |
 | `report_booking_message(p_message_id, p_reason)` (also conversations) | the other party | `{id, status}` | `NOT_ALLOWED`, `REASON_REQUIRED`, `ALREADY_REPORTED` |
-| `admin_list_message_reports(p_status = 'open')`, `admin_resolve_message_report(p_report_id, p_outcome, p_note, p_hide_message = false)` | admin, audited | reports with the original text, `booking_id` or `conversation_id` / `{id, status, message_hidden}` | `NOT_ADMIN`, `INVALID_VALUE`, `NOTE_REQUIRED`, `INVALID_STATE` |
+| `admin_list_message_reports(p_status = 'open', p_limit = 200, p_after?, p_newest = true)`, `admin_resolve_message_report(p_report_id, p_outcome, p_note, p_hide_message = false)` | admin, audited | reports with the original text, `booking_id` or `conversation_id` / `{id, status, message_hidden}` | `NOT_ADMIN`, `INVALID_VALUE`, `NOTE_REQUIRED`, `INVALID_STATE` |
 
 Masking (`rental_private.mask_contact`): e-mail addresses, links (http, www, common domains) and numbers of 9 or more digits become `[email hidden]`, `[link hidden]`, `[number hidden]`; dates, prices and times stay. One `chat_message` notification (push) per unread conversation. Hidden reviews leave every average.
 
 | RPC | Caller | Returns | Errors |
 | --- | --- | --- | --- |
-| `list_my_notifications(p_limit = 50, p_before?)` | signed in | `{id, event, booking_id, conversation_id, item_title, created_at, read_at, role}[]` (≤ 100) | |
+| `list_my_notifications(p_limit = 50, p_before?, p_after?)` | signed in | `{id, event, booking_id, conversation_id, item_title, created_at, read_at, role}[]` (≤ 100) | |
 | `mark_notifications_read(p_ids?)` | signed in | integer; null marks all | |
 | `count_unread_notifications()` | signed in | integer | |
 | `register_device_token(p_token, p_platform = 'android', p_app_version?)` | signed in, active | `{registered}`; a token moves to the user signed in on that phone | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `INVALID_VALUE` |
@@ -370,7 +388,7 @@ Masking (`rental_private.mask_contact`): e-mail addresses, links (http, www, com
 | `get_item_reviews(p_item_id)` | signed in | `{item_id, average, count, reviews[]}` (newest 20, first names only) | |
 | `get_user_rating(p_user_id)` | signed in | `{user_id, average, count}` | |
 | `submit_report(p_item_id?, p_user_id?, p_reason)` | signed in, active | `{id, status}`; exactly one target | `INVALID_VALUE`, `REASON_REQUIRED`, `ITEM_UNAVAILABLE`, `NOT_ALLOWED`, `CANNOT_TARGET_ADMIN`, `ALREADY_REPORTED` |
-| `admin_list_reports(p_status = 'open')` | admin | report rows with reporter, target, resolver, `other_open_reports` | `NOT_ADMIN` |
+| `admin_list_reports(p_status = 'open', p_limit = 500, p_after?, p_newest = true)` | admin | report rows with reporter, target, resolver, `other_open_reports` | `NOT_ADMIN` |
 | `admin_resolve_report(p_report_id, p_outcome, p_note, p_pause_item = false)` | admin | `{id, status, item_paused}` | `NOT_ADMIN`, `INVALID_VALUE`, `NOTE_REQUIRED`, `INVALID_STATE` |
 
 **Complaints** always get a number, a deadline and an answer; reports do not. JSON of a complaint: `{id, number, booking_id, item_title, category, description, status, created_at, due_at, answer, closed_at}`. Categories: `payment`, `item`, `person`, `account`, `privacy`, `other`. Statuses: `received` → `in_review` → `resolved` or `rejected` (review may be skipped; closed is final).
@@ -379,7 +397,7 @@ Masking (`rental_private.mask_contact`): e-mail addresses, links (http, www, com
 | --- | --- | --- | --- |
 | `submit_complaint(p_category, p_description, p_booking_id?)` | signed in, **suspended too**; with a booking only its parties | the complaint; the same open text again returns the first one | `INVALID_VALUE`, `NOT_ALLOWED`, `RATE_LIMITED` (5 open) |
 | `list_my_complaints()` | signed in, suspended too | own complaints, newest first | `NOT_AUTHENTICATED` |
-| `admin_list_complaints(p_open = true)` | admin | open: nearest deadline first; closed: newest first. Adds `user_id`, `user_name`, `user_status`, `closed_by_name` | `NOT_ADMIN` |
+| `admin_list_complaints(p_open = true, p_limit = 200, p_after?)` | admin | open: nearest deadline first; closed: newest first. Adds `user_id`, `user_name`, `user_status`, `closed_by_name` | `NOT_ADMIN` |
 | `admin_update_complaint(p_complaint_id, p_status, p_answer?)` | admin | the complaint. `in_review` takes no answer, `resolved` and `rejected` need one (5 to 2000). Audited `update_complaint` | `NOT_ADMIN`, `NOT_FOUND`, `INVALID_STATE`, `NOTE_REQUIRED`, `INVALID_VALUE` |
 
 **Push and e-mail.** A new `notifications` row queues a push (user has a phone, push on, event not muted)
@@ -592,15 +610,16 @@ Every interface has a fake (`repositories/fake/`) and a Supabase implementation 
 | v2.12.1 | 29 Dec 2026 | Wording only: Owner lends, Renter takes; section 1.1 explains the old words in the database. No function, column or value changed. |
 | v2.13 | 29 Dec 2026 | Marketplace mode: tables `marketplace_config` and `admin_permissions`, two columns on `bookings`, `get_marketplace_config`, `admin_get_marketplace_config`, `admin_set_marketplace_mode`, terms audience `peer_to_peer`, release checks `marketplace_mode` and `peer_terms`; `create_booking_request` can answer `MODE_NOT_ACTIVE`. Managed Rental stays active, so nothing changes for users. Deploy the admin panel before publishing Peer-to-Peer terms: an older panel cannot read that audience. |
 | v2.14 | 29 Dec 2026 | Peer-to-Peer conversations (section 5.6b): tables `conversations`, `user_blocks`, `peer_terms_acceptances`; `booking_messages.booking_id` may be null; `conversation_id` in messages, notifications, message reports and push data; event `conversation_message`; `USER_BLOCKED`. Nothing is reachable while Managed Rental is active. Deploy the admin panel with it: an older panel cannot read a report of a conversation message. |
+| v2.15 | 29 Dec 2026 | Speed and long lists (section 1.3): `p_limit`, `p_after`, `p_newest` and `cursor` on twelve lists, `p_statuses` and `p_booking_id` on `list_renter_inbox`; new `get_my_earning_totals`, `admin_ledger_totals`. Booking requests take the settings and terms locks as shared. `admin_list_reports` answers with at most 500 rows (before: all), `list_my_earnings` with the newest 300 (before: any 300). Otherwise additive: older apps and panels keep working. The new app and panel need the migration first. |
 
 ## Appendix A. Generated function reference
 
 <!-- BEGIN GENERATED RPC REFERENCE -->
-Generated by `tools/sql_standalone/rpc_reference.py` from the 47 migrations in `supabase/migrations/`.
+Generated by `tools/sql_standalone/rpc_reference.py` from the 48 migrations in `supabase/migrations/`.
 Do not edit this block by hand: rerun the tool after a migration. Trigger functions and the `btree_gist` extension
 functions are left out. "Executable by" is the EXECUTE privilege; every function also checks the caller itself.
 
-### A.1 Callable by the apps (113)
+### A.1 Callable by the apps (115)
 
 | Function | Arguments | Returns | Security definer | Executable by |
 | --- | --- | --- | --- | --- |
@@ -611,17 +630,18 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `admin_get_case` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `admin_get_marketplace_config` | `-` | `jsonb` | yes | authenticated, service_role |
 | `admin_hide_review` | `p_review_id uuid, p_hidden boolean, p_reason text` | `jsonb` | yes | authenticated, service_role |
+| `admin_ledger_totals` | `p_status text` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_audit_log` | `p_action text, p_limit integer, p_before_id bigint` | `jsonb` | yes | authenticated, service_role |
-| `admin_list_bookings` | `p_statuses text[]` | `jsonb` | yes | authenticated, service_role |
-| `admin_list_cases` | `p_queue text` | `jsonb` | yes | authenticated, service_role |
-| `admin_list_complaints` | `p_open boolean` | `jsonb` | yes | authenticated, service_role |
-| `admin_list_gateway_payments` | `p_status text, p_limit integer` | `jsonb` | yes | authenticated, service_role |
-| `admin_list_ledger` | `p_status text` | `jsonb` | yes | authenticated, service_role |
-| `admin_list_message_reports` | `p_status text` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_bookings` | `p_statuses text[], p_limit integer, p_after text, p_newest boolean` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_cases` | `p_queue text, p_limit integer, p_after text` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_complaints` | `p_open boolean, p_limit integer, p_after text` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_gateway_payments` | `p_status text, p_limit integer, p_after text` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_ledger` | `p_status text, p_limit integer, p_after text, p_newest boolean` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_message_reports` | `p_status text, p_limit integer, p_after text, p_newest boolean` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_prohibited_items` | `-` | `jsonb` | yes | authenticated, service_role |
-| `admin_list_reports` | `p_status text` | `jsonb` | yes | authenticated, service_role |
-| `admin_list_reviews` | `p_hidden_only boolean, p_limit integer` | `jsonb` | yes | authenticated, service_role |
-| `admin_list_users` | `p_search text` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_reports` | `p_status text, p_limit integer, p_after text, p_newest boolean` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_reviews` | `p_hidden_only boolean, p_limit integer, p_after text` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_users` | `p_search text, p_limit integer, p_after text` | `jsonb` | yes | authenticated, service_role |
 | `admin_mark_ledger_paid` | `p_ledger_entry_id uuid, p_reference text, p_proof_path text` | `jsonb` | yes | authenticated, service_role |
 | `admin_overview` | `-` | `jsonb` | yes | authenticated, service_role |
 | `admin_publish_terms` | `p_audience text, p_body text` | `jsonb` | yes | authenticated, service_role |
@@ -665,6 +685,7 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `get_legal_info` | `-` | `jsonb` | yes | anon, authenticated, service_role |
 | `get_marketplace_config` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_address` | `-` | `jsonb` | yes | authenticated, service_role |
+| `get_my_earning_totals` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_kyc_status` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_notification_preferences` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_phone_status` | `-` | `jsonb` | yes | authenticated, service_role |
@@ -684,9 +705,9 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `list_my_blocks` | `-` | `jsonb` | yes | authenticated, service_role |
 | `list_my_complaints` | `-` | `jsonb` | yes | authenticated, service_role |
 | `list_my_conversations` | `p_before timestamp with time zone, p_limit integer` | `jsonb` | yes | authenticated, service_role |
-| `list_my_earnings` | `-` | `jsonb` | yes | authenticated, service_role |
-| `list_my_notifications` | `p_limit integer, p_before timestamp with time zone` | `jsonb` | yes | authenticated, service_role |
-| `list_renter_inbox` | `-` | `jsonb` | yes | authenticated, service_role |
+| `list_my_earnings` | `p_limit integer, p_after text` | `jsonb` | yes | authenticated, service_role |
+| `list_my_notifications` | `p_limit integer, p_before timestamp with time zone, p_after text` | `jsonb` | yes | authenticated, service_role |
+| `list_renter_inbox` | `p_limit integer, p_after text, p_statuses text[], p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `mark_booking_messages_read` | `p_booking_id uuid` | `integer` | yes | authenticated, service_role |
 | `mark_conversation_read` | `p_conversation_id uuid` | `integer` | yes | authenticated, service_role |
 | `mark_notifications_read` | `p_ids uuid[]` | `integer` | yes | authenticated, service_role |

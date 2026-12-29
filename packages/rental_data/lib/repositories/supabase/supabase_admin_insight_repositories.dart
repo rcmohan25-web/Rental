@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../admin_insight_repositories.dart';
@@ -69,18 +70,22 @@ class SupabaseAdminReportRepository implements AdminReportRepository {
   final SupabaseClient _client;
 
   @override
-  Future<List<AdminReportRow>> list({
+  Future<ListPage<AdminReportRow>> list({
     ReportStatus? status = ReportStatus.open,
+    String? after,
+    int limit = ListPage.size,
   }) =>
       guarded(() async {
-        final result = await _client.rpc(
+        final rows = await _client.rpc(
           'admin_list_reports',
-          params: {'p_status': status?.wire ?? 'all'},
+          params: {
+            'p_status': status?.wire ?? 'all',
+            'p_newest': status != ReportStatus.open,
+            'p_limit': limit + 1,
+            'p_after': after,
+          },
         );
-        return [
-          for (final row in (result as List))
-            AdminReportRow.fromJson(asRow(row)),
-        ];
+        return ListPage.fromRows(rows, limit, AdminReportRow.fromJson);
       });
 
   @override

@@ -61,11 +61,12 @@ class PaymentsScreen extends ConsumerWidget {
                       message: 'Submitted payment proofs appear here.',
                       icon: Icons.payments_outlined,
                     )
-                  : ListView.separated(
-                      itemCount: list.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, i) =>
-                          _PaymentCard(payment: list[i]),
+                  : PagedListView(
+                      page: list,
+                      onMore: () =>
+                          ref.read(pendingPaymentsProvider.notifier).loadMore(),
+                      itemBuilder: (context, item) =>
+                          _PaymentCard(payment: item),
                     ),
             ),
           ),

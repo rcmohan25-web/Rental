@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../gateway_payment_repository.dart';
@@ -82,14 +82,20 @@ class SupabaseGatewayPaymentRepository implements GatewayPaymentRepository {
       });
 
   @override
-  Future<List<GatewayPayment>> adminList({String? status}) => guarded(() async {
-        final result = await _client.rpc(
+  Future<ListPage<GatewayPayment>> adminList({
+    String? status,
+    String? after,
+    int limit = ListPage.size,
+  }) =>
+      guarded(() async {
+        final rows = await _client.rpc(
           'admin_list_gateway_payments',
-          params: {'p_status': status},
+          params: {
+            'p_status': status,
+            'p_limit': limit + 1,
+            'p_after': after,
+          },
         );
-        return [
-          for (final row in (result as List? ?? const []))
-            GatewayPayment.fromJson(asRow(row)),
-        ];
+        return ListPage.fromRows(rows, limit, GatewayPayment.fromJson);
       });
 }

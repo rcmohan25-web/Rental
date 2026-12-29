@@ -4,14 +4,17 @@ import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
 import '../../shell/application/admin_providers.dart';
+import '../../shell/application/paged.dart';
 
 /// Every eSewa attempt, read-only. eSewa (TEST MODE) verifies a booking without an admin; this
 /// page only shows what happened. A "refund due" row was paid but could not be used: refund it by hand
 /// and note it in the audit trail.
-final esewaPaymentsProvider =
-    FutureProvider.autoDispose.family<List<GatewayPayment>, String?>(
-  (ref, status) =>
-      ref.watch(adminGatewayRepositoryProvider).adminList(status: status),
+final esewaPaymentsProvider = AsyncNotifierProvider.autoDispose
+    .family<PagedNotifier<GatewayPayment>, ListPage<GatewayPayment>, String?>(
+  (status) => PagedNotifier((ref) {
+    final repo = ref.watch(adminGatewayRepositoryProvider);
+    return (after) => repo.adminList(status: status, after: after);
+  }),
 );
 
 const Map<String?, String> _filters = {
@@ -98,6 +101,14 @@ class _EsewaPaymentsScreenState extends ConsumerState<EsewaPaymentsScreen> {
                 onRetry: () => ref.invalidate(esewaPaymentsProvider(_status)),
               ),
               data: (rows) => AdminDataTable(
+                more: rows.hasMore
+                    ? MoreRows(
+                        page: rows,
+                        onMore: () => ref
+                            .read(esewaPaymentsProvider(_status).notifier)
+                            .loadMore(),
+                      )
+                    : null,
                 emptyTitle: 'No eSewa payments',
                 columns: const [
                   'Started',
@@ -109,7 +120,7 @@ class _EsewaPaymentsScreenState extends ConsumerState<EsewaPaymentsScreen> {
                   'Note',
                 ],
                 rows: [
-                  for (final p in rows)
+                  for (final p in rows.items)
                     [
                       Text(Formatters.date(p.createdAt.toLocal())),
                       Text(p.itemTitle ?? '-'),

@@ -44,14 +44,14 @@ class OwnerHandoverReturnScreen extends ConsumerWidget {
               )
             : RefreshIndicator(
                 onRefresh: () => ref.refresh(handoverBookingsProvider.future),
-                child: ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
+                child: PagedListView(
+                  page: list,
+                  onMore: () =>
+                      ref.read(handoverBookingsProvider.notifier).loadMore(),
                   padding: const EdgeInsets.all(16),
-                  itemCount: list.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, i) => HandoverBookingCard(
-                    request: list[i],
-                    onChanged: () => ref.invalidate(handoverBookingsProvider),
+                  itemBuilder: (context, item) => HandoverBookingCard(
+                    request: item,
+                    onChanged: () => refreshHandovers(ref),
                   ),
                 ),
               ),

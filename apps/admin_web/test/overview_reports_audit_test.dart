@@ -71,7 +71,8 @@ void main() {
     ]);
     expect(find.text('Decide'), findsNWidgets(2));
 
-    await tester.tap(find.text('Decide').first);
+    // The one that waits longest comes first; the listing report is the second.
+    await tester.tap(find.text('Decide').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pause the listing'));
     await tester.enterText(find.byType(TextField).last, 'Copied photos');
@@ -84,8 +85,8 @@ void main() {
     final closed = await tester.runAsync(
       () => reports.list(status: ReportStatus.actioned),
     );
-    expect(closed!.single.itemStatus, 'paused');
-    expect(closed.single.resolutionNote, 'Copied photos');
+    expect(closed!.items.single.itemStatus, 'paused');
+    expect(closed.items.single.resolutionNote, 'Copied photos');
   });
 
   testWidgets('analytics show the totals and the charts', (tester) async {

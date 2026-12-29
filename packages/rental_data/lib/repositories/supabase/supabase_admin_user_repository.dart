@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
@@ -11,14 +12,21 @@ class SupabaseAdminUserRepository implements AdminUserRepository {
   final SupabaseClient _client;
 
   @override
-  Future<List<AdminUserRow>> listUsers({String? search}) => guarded(() async {
-        final result = await _client.rpc(
+  Future<ListPage<AdminUserRow>> listUsers({
+    String? search,
+    String? after,
+    int limit = ListPage.size,
+  }) =>
+      guarded(() async {
+        final rows = await _client.rpc(
           'admin_list_users',
-          params: {'p_search': search},
+          params: {
+            'p_search': search,
+            'p_limit': limit + 1,
+            'p_after': after,
+          },
         );
-        return [
-          for (final row in (result as List)) AdminUserRow.fromJson(asRow(row)),
-        ];
+        return ListPage.fromRows(rows, limit, AdminUserRow.fromJson);
       });
 
   @override

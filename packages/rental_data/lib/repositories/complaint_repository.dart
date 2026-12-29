@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:equatable/equatable.dart';
 
 import '../models/json_helpers.dart';
@@ -155,7 +156,11 @@ abstract class ComplaintRepository {
 /// RPCs `admin_list_complaints` and `admin_update_complaint`.
 abstract class AdminComplaintRepository {
   /// Open ones with the nearest deadline first, or closed ones, newest first.
-  Future<List<AdminComplaint>> list({bool open = true});
+  Future<ListPage<AdminComplaint>> list({
+    bool open = true,
+    String? after,
+    int limit = ListPage.size,
+  });
 
   /// INVALID_STATE when it is in review already or closed.
   Future<void> startReview(String id);

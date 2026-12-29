@@ -4,7 +4,7 @@ Settle smooth returns, then record every payout (Owner earning) and refund (Rent
 
 Layout
 - `routes.dart`: `/settlement`.
-- `application/ledger_providers.dart`: `adminLedgerProvider(status)`, `SettlementTab` (Ready to settle, Payouts and refunds due, Paid, Closed bookings).
+- `application/ledger_providers.dart`: `adminLedgerProvider(status)` (page by page), `adminLedgerTotalsProvider(status)` (sums over every row), `refreshLedger`, `SettlementTab` (Ready to settle, Payouts and refunds due, Paid, Closed bookings).
 - `presentation/settlement_screen.dart`: Ready list (`settle_booking`, one click), ledger lists with totals and **Record payout** (reference required, `admin_mark_ledger_paid`), closed bookings with the decision and any claim to recover offline.
 
 Rules shown to the admin

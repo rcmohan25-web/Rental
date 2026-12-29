@@ -146,7 +146,7 @@ void main() {
       final first = await send();
       final second = await send();
       expect(second.id, first.id);
-      expect((await repo.listMyBookings()).length, 1);
+      expect((await repo.listMyBookings()).items.length, 1);
     });
 
     test('overlapping dates of a confirmed booking give DATES_TAKEN', () async {
@@ -326,15 +326,16 @@ void main() {
         idempotencyKey: 'l1',
       );
       final mine = await repo.listMyBookings();
-      expect(mine.length, 1);
-      expect(mine.first.renterId, FakeData.renterId);
+      expect(mine.items.length, 1);
+      expect(mine.items.first.renterId, FakeData.renterId);
     });
 
     test('watchMyBookings emits the list and then every change', () async {
       final repo = newBookings();
       final events = <int>[];
-      final sub =
-          repo.watchMyBookings().listen((list) => events.add(list.length));
+      final sub = repo
+          .watchMyBookings()
+          .listen((list) => events.add(list.items.length));
       await Future<void>.delayed(Duration.zero);
       await repo.createBookingRequest(
         itemId: 'item-2',

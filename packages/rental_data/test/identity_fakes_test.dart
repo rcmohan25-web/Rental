@@ -190,7 +190,7 @@ void main() {
 
         await auth.signIn(email: 'admin@sapati.test', password: 'admin12345');
         final pending = await admin.listPending();
-        expect(pending.single.userId, userId);
+        expect(pending.items.single.userId, userId);
         expect(
           await errorCode(
             () => admin.review(userId: userId, approve: false, reason: ' '),
@@ -198,7 +198,7 @@ void main() {
           'REASON_REQUIRED',
         );
         await admin.review(userId: userId, approve: false, reason: 'Blurry');
-        expect(await admin.listPending(), isEmpty);
+        expect((await admin.listPending()).items, isEmpty);
 
         await auth.signIn(email: 'user@example.test', password: 'longenough');
         final rejected = await kyc.getMyKycStatus();

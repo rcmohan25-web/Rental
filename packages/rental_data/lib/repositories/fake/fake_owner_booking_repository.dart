@@ -1,4 +1,5 @@
-import 'package:rental_core/rental_core.dart' show AppException, HonestyTexts;
+import 'package:rental_core/rental_core.dart'
+    show AppException, HonestyTexts, ListPage;
 
 import '../../models/models.dart';
 import '../owner_booking_repository.dart';
@@ -29,21 +30,34 @@ class FakeOwnerBookingRepository implements OwnerBookingRepository {
   }
 
   @override
-  Future<List<IncomingRequest>> listIncoming() async {
+  Future<ListPage<IncomingRequest>> listIncoming({
+    Set<BookingStatus>? statuses,
+    String? after,
+    int limit = ListPage.size,
+  }) async {
     await Future<void>.delayed(latency);
     final list = store.bookings
         .where((b) => b.ownerId == currentUserId)
+        .where((b) => statuses?.contains(b.status) ?? true)
         .toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return [
-      for (final b in list)
-        IncomingRequest(
-          booking: b,
-          itemTitle: _title(b.itemId),
-          renterFirstName: 'Bikash',
-        ),
-    ];
+    return ListPage.part([for (final b in list) _toRequest(b)], after, limit);
   }
+
+  @override
+  Future<IncomingRequest?> incoming(String bookingId) async {
+    await Future<void>.delayed(latency);
+    for (final b in store.bookings) {
+      if (b.id == bookingId && b.ownerId == currentUserId) return _toRequest(b);
+    }
+    return null;
+  }
+
+  IncomingRequest _toRequest(Booking b) => IncomingRequest(
+        booking: b,
+        itemTitle: _title(b.itemId),
+        renterFirstName: 'Bikash',
+      );
 
   String _title(String itemId) {
     final matches = FakeData.items.where((i) => i.id == itemId);

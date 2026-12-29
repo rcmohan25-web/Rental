@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:equatable/equatable.dart';
 
 import '../models/json_helpers.dart';
@@ -106,8 +107,13 @@ class AdminOrder extends Equatable {
 
 /// Admin order queue (RPCs `admin_list_bookings` and `admin_approve_order`).
 abstract class AdminOrderRepository {
-  /// Oldest first. Null [statuses] means every status.
-  Future<List<AdminOrder>> listOrders({List<BookingStatus>? statuses});
+  /// What waits longest first, or [newestFirst]. Null [statuses] means every status.
+  Future<ListPage<AdminOrder>> listOrders({
+    List<BookingStatus>? statuses,
+    bool newestFirst = false,
+    String? after,
+    int limit = ListPage.size,
+  });
 
   /// Moves renter_accepted to awaiting_payment. KYC_NOT_VERIFIED when an ID is not checked.
   Future<void> approve(String bookingId);

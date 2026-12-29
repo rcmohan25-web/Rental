@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 
 import '../../models/models.dart';
 import '../admin_user_repository.dart';
@@ -100,7 +100,11 @@ class FakeAdminUserRepository implements AdminUserRepository {
       ].map(_withStatus).toList();
 
   @override
-  Future<List<AdminUserRow>> listUsers({String? search}) async {
+  Future<ListPage<AdminUserRow>> listUsers({
+    String? search,
+    String? after,
+    int limit = ListPage.size,
+  }) async {
     await Future<void>.delayed(latency);
     final q = search?.trim().toLowerCase() ?? '';
     final rows = _all()
@@ -112,7 +116,7 @@ class FakeAdminUserRepository implements AdminUserRepository {
         )
         .toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return rows;
+    return ListPage.part(rows, after, limit);
   }
 
   @override

@@ -56,6 +56,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
   @override
   Widget build(BuildContext context) {
     final page = ref.watch(adminAuditProvider(_action));
+    final actions = ref.watch(adminAuditActionsProvider).value ?? const [];
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -72,7 +73,9 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
               IconButton(
                 tooltip: 'Reload',
                 icon: const Icon(Icons.refresh),
-                onPressed: () => ref.invalidate(adminAuditProvider(_action)),
+                onPressed: () => ref
+                  ..invalidate(adminAuditProvider)
+                  ..invalidate(adminAuditActionsProvider),
               ),
             ],
           ),
@@ -82,8 +85,8 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
             style: TextStyle(color: BrandColors.textMuted),
           ),
           const SizedBox(height: 12),
-          page.maybeWhen(
-            data: (p) => SizedBox(
+          if (actions.isNotEmpty)
+            SizedBox(
               width: 360,
               child: DropdownButtonFormField<String>(
                 // Long action names must shrink to the field, not overflow it.
@@ -93,7 +96,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                 items: [
                   const DropdownMenuItem(value: '', child: Text('All actions')),
                   for (final a in {
-                    ...p.actions,
+                    ...actions,
                     if (_action.isNotEmpty) _action,
                   })
                     DropdownMenuItem(
@@ -107,8 +110,6 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                 onChanged: (v) => setState(() => _action = v ?? ''),
               ),
             ),
-            orElse: () => const SizedBox.shrink(),
-          ),
           const SizedBox(height: 12),
           Expanded(
             child: page.when(
@@ -117,15 +118,18 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                 message: adminErrorText(e),
                 onRetry: () => ref.invalidate(adminAuditProvider(_action)),
               ),
-              data: (p) => p.entries.isEmpty
+              data: (p) => p.isEmpty
                   ? const EmptyState(
                       title: 'Nothing logged yet',
                       icon: Icons.history,
                     )
-                  : ListView.builder(
-                      itemCount: p.entries.length,
-                      itemBuilder: (context, i) =>
-                          _EntryTile(entry: p.entries[i]),
+                  : PagedListView(
+                      page: p,
+                      onMore: () => ref
+                          .read(adminAuditProvider(_action).notifier)
+                          .loadMore(),
+                      separator: const SizedBox(height: 4),
+                      itemBuilder: (context, entry) => _EntryTile(entry: entry),
                     ),
             ),
           ),

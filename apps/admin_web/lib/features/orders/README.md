@@ -1,6 +1,6 @@
 # orders
 
-Order queue and approval when auto_approve_orders is off. Filters by status; approve or decline with a reason.
+Order queue and approval when auto_approve_orders is off. Filters by status, longest waiting first (closed: newest first), 50 at a time; approve or decline with a reason.
 
 Layout
 - `routes.dart`: exposes `ordersRoutes`, aggregated by the app router. Keep all paths of this feature here.

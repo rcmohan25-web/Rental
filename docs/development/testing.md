@@ -16,7 +16,7 @@ dart format --output=none --set-exit-if-changed apps packages
 flutter analyze
 for d in packages/rental_core packages/rental_data apps/mobile apps/admin_web; do (cd "$d" && flutter test); done
 
-# Database: plain PostgreSQL, no Docker (47 migrations, 1,390 assertions)
+# Database: plain PostgreSQL, no Docker (48 migrations, 1,457 assertions)
 python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed
 # Database: the full Supabase stack with real pgTAP
 python -B supabase/tests/run_local_regression.py fresh
@@ -36,6 +36,7 @@ Files are named after what they cover.
 | --- | --- | --- |
 | `rental_core` | `money_test` | Every case in `shared/fixtures/money_cases.json`: fee, deposit with the minimum, commission, delivery fee, late fee |
 | | `backend_keys_test`, `startup_blocked_test` | A release refuses to start without usable keys |
+| | `list_page_test` | A page of a long list, its "Show more", long tables |
 | | `phone_test`, `terms_checkbox_test`, `theme_test`, `layout_widgets_test`, `rental_mark_test`, `constants_and_widgets_test` | Phone rule, shared widgets, brand colours and contrast |
 | `rental_data` | `models_test`, `min_deposit_models_test`, `owner_and_json_test` | Reading and writing database rows |
 | | `fake_repositories_test`, `identity_fakes_test`, `listing_fakes_test` | Request, ID and listing rules |
@@ -48,9 +49,11 @@ Files are named after what they cover.
 | | `explore_screen_test`, `item_details_screen_test`, `deposit_minimum_test`, `next_step_test`, `payment_screen_test`, `renter_handover_test` | The Renter's screens |
 | | `owner_listings_test`, `owner_inbox_test`, `owner_handover_test` | The Owner's screens |
 | | `marketplace_mode_test` | The whole app in both modes: listing, first message, terms, Messages, block, report, a mode that changes meanwhile |
+| | `long_lists_test` | Old bookings, handovers, earnings and notifications stay in reach |
 | | `notifications_back_test`, `retry_test` | Every way into Notifications leads out again; which failed reads are repeated |
 | | `esewa_and_chat_test`, `rental_agreement_test`, `notifications_reviews_account_test`, `app_status_and_terms_test`, `push_settings_test` | The other features |
 | `admin_web` | `overview_test`, `overview_reports_audit_test`, `kyc_queue_test`, `orders_payments_test`, `cases_ledger_users_test`, `settings_values_test`, `release_checks_test`, `marketplace_test`, `esewa_and_moderation_test`, `agreements_and_login_test` | Each admin page |
+| | `long_lists_test` | Order, next page, failed page, sums of the ledger, audit log to its first entry |
 | | `two_step_test` | The second sign-in step: code, set-up, "Not now", no answer |
 
 ## SQL suites
@@ -68,6 +71,7 @@ In `supabase/tests/`; each runs in a transaction that is rolled back. The number
 | `phone_and_retry_safety`, `push_and_email` | Required phone, retry keys, delivery queue |
 | `esewa_gateway`, `auto_accept_and_delivery` | Forged, repeated and wrong payments; delivery fee, address and payment window |
 | `trust_and_chat`, `operations`, `rental_agreement` | Photos, names, chat masking, operations status, frozen agreements |
+| `speed_and_lists` | Every long list page by page without a gap or a repeat, access rules per person, indexes |
 | `marketplace_modes`, `conversations` | Mode switches and what they refuse; Peer-to-Peer messages, terms, blocks, limits, privacy |
 | `legacy_upgrade` | Upgrading a database with old data (legacy mode of the Supabase runner only) |
 
@@ -76,6 +80,11 @@ In `supabase/tests/`; each runs in a transaction that is rolled back. The number
   the SQL tests use no app.
 - pg_cron, Vault, Storage and Realtime are simulated in the standalone runner.
 - eSewa's own pages, Firebase and Gmail are checked by hand.
+
+## Speed
+`python3 -B tools/sql_standalone/run_standalone.py --keep`, then `python3 -B tools/sql_standalone/speed_check.py <database> --seed`
+fills that database with 100,000 accounts and prints the time of every list. Compare before and after a change of a list, an
+access rule or an index. Results so far: [ADR-005](../adr/ADR-005-scalability-strategy.md).
 
 ## Adding tests
 A new rule gets an SQL test that shows who may **and who may not** use it. A money rule gets a case in the shared fixture

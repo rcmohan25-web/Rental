@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 
 import '../../models/models.dart';
 import '../gateway_payment_repository.dart';
@@ -178,11 +178,19 @@ class FakeGatewayPaymentRepository implements GatewayPaymentRepository {
   }
 
   @override
-  Future<List<GatewayPayment>> adminList({String? status}) async {
+  Future<ListPage<GatewayPayment>> adminList({
+    String? status,
+    String? after,
+    int limit = ListPage.size,
+  }) async {
     await Future<void>.delayed(latency);
-    return [
-      for (final i in _intents.reversed)
-        if (status == null || i.status == status) i,
-    ];
+    return ListPage.part(
+      [
+        for (final i in _intents.reversed)
+          if (status == null || i.status == status) i,
+      ],
+      after,
+      limit,
+    );
   }
 }

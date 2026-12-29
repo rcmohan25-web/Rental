@@ -156,10 +156,10 @@ void main() {
       final store = FakeBookingStore()..ensureSeeded(DateTime.now());
       final repo = FakeNotificationRepository(store: store);
       final all = await repo.list();
-      expect(all, isNotEmpty);
+      expect(all.items, isNotEmpty);
       final unread = await repo.unreadCount();
-      expect(unread, all.length);
-      expect(await repo.markRead(ids: [all.first.id]), 1);
+      expect(unread, all.items.length);
+      expect(await repo.markRead(ids: [all.items.first.id]), 1);
       expect(await repo.unreadCount(), unread - 1);
       expect(await repo.markRead(), unread - 1);
       expect(await repo.unreadCount(), 0);
@@ -277,9 +277,9 @@ void main() {
         () async {
       final repo = FakeAdminReportRepository();
       final open = await repo.list();
-      expect(open, hasLength(2));
-      final itemReport = open.firstWhere((r) => r.isItemReport);
-      final userReport = open.firstWhere((r) => !r.isItemReport);
+      expect(open.items, hasLength(2));
+      final itemReport = open.items.firstWhere((r) => r.isItemReport);
+      final userReport = open.items.firstWhere((r) => !r.isItemReport);
       await expectLater(
         repo.resolve(
           reportId: itemReport.id,
@@ -303,9 +303,12 @@ void main() {
         note: 'Photos copied',
         pauseItem: true,
       );
-      expect((await repo.list()).single.id, userReport.id);
+      expect((await repo.list()).items.single.id, userReport.id);
       expect(
-        (await repo.list(status: ReportStatus.actioned)).single.itemStatus,
+        (await repo.list(status: ReportStatus.actioned))
+            .items
+            .single
+            .itemStatus,
         'paused',
       );
       await expectLater(

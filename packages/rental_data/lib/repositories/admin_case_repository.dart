@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:equatable/equatable.dart';
 
 import '../models/json_helpers.dart';
@@ -469,7 +470,11 @@ class AdminCaseDetail extends Equatable {
 /// throw AppException with the contract code.
 abstract class AdminCaseRepository {
   /// One queue, oldest due date first (closed: newest first).
-  Future<List<AdminCase>> listCases(CaseQueue queue);
+  Future<ListPage<AdminCase>> listCases(
+    CaseQueue queue, {
+    String? after,
+    int limit = ListPage.size,
+  });
 
   /// `admin_get_case` with signed evidence URLs.
   Future<AdminCaseDetail> getCase(String bookingId);

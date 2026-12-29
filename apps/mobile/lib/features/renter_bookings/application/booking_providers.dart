@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:rental_data/rental_data.dart';
 
 import '../../explore/application/catalog_providers.dart';
@@ -11,9 +12,28 @@ final renterPaymentRepositoryProvider = Provider<RenterPaymentRepository>(
   (ref) => RentalBackend.renterPayments(),
 );
 
+/// How many of the newest bookings "My bookings" follows. "Show more" makes it larger.
+class MyBookingsLimit extends Notifier<int> {
+  @override
+  int build() => ListPage.size;
+
+  void more() => state += ListPage.size;
+}
+
+final myBookingsLimitProvider =
+    NotifierProvider.autoDispose<MyBookingsLimit, int>(MyBookingsLimit.new);
+
 /// The Renter's bookings, newest first, pushed again whenever one changes.
-final myBookingsProvider = StreamProvider.autoDispose<List<Booking>>(
-  (ref) => ref.watch(bookingRepositoryProvider).watchMyBookings(),
+final myBookingsProvider = StreamProvider.autoDispose<ListPage<Booking>>(
+  (ref) => ref
+      .watch(bookingRepositoryProvider)
+      .watchMyBookings(limit: ref.watch(myBookingsLimitProvider)),
+);
+
+/// One booking of the Renter, however old it is, pushed again whenever it changes. Null when there is
+/// none with this id.
+final myBookingProvider = StreamProvider.autoDispose.family<Booking?, String>(
+  (ref, id) => ref.watch(bookingRepositoryProvider).watchMyBooking(id),
 );
 
 final latestPaymentProvider =

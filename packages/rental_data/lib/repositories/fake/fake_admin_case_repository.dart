@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import '../admin_case_repository.dart';
 import 'fake_booking_store.dart';
 
@@ -18,11 +19,17 @@ class FakeAdminCaseRepository implements AdminCaseRepository {
   final Duration latency;
 
   @override
-  Future<List<AdminCase>> listCases(CaseQueue queue) async {
+  Future<ListPage<AdminCase>> listCases(
+    CaseQueue queue, {
+    String? after,
+    int limit = ListPage.size,
+  }) async {
     await Future<void>.delayed(latency);
-    return [
-      for (final row in store.listCases(queue.wire)) AdminCase.fromJson(row),
-    ];
+    return ListPage.part(
+      [for (final row in store.listCases(queue.wire)) AdminCase.fromJson(row)],
+      after,
+      limit,
+    );
   }
 
   @override

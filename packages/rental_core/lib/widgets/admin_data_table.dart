@@ -9,6 +9,7 @@ class AdminDataTable extends StatelessWidget {
     required this.columns,
     required this.rows,
     this.emptyTitle = 'Nothing here yet',
+    this.more,
     super.key,
   });
 
@@ -16,10 +17,13 @@ class AdminDataTable extends StatelessWidget {
   final List<List<Widget>> rows;
   final String emptyTitle;
 
+  /// The end of the table while there are more rows (`MoreRows`).
+  final Widget? more;
+
   @override
   Widget build(BuildContext context) {
-    if (rows.isEmpty) return EmptyState(title: emptyTitle);
-    return Card(
+    if (rows.isEmpty && more == null) return EmptyState(title: emptyTitle);
+    final table = Card(
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SingleChildScrollView(
@@ -34,6 +38,11 @@ class AdminDataTable extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (more == null) return table;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [Flexible(child: table), more!],
     );
   }
 }

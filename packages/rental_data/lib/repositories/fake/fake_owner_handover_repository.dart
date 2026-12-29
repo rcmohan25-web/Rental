@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 
 import '../../models/models.dart';
 import '../image_upload.dart';
@@ -117,12 +117,29 @@ class FakeOwnerHandoverRepository implements OwnerHandoverRepository {
   }
 
   @override
-  Future<List<EarningLine>> earnings() async {
+  Future<ListPage<EarningLine>> earnings({
+    String? after,
+    int limit = ListPage.size,
+  }) async {
     await Future<void>.delayed(latency);
     final rows = [
       for (final row in store.earningsFor(currentUserId))
         EarningLine.fromJson(row),
     ]..sort((a, b) => b.endDate.compareTo(a.endDate));
-    return rows;
+    return ListPage.part(rows, after, limit);
+  }
+
+  @override
+  Future<EarningTotals> earningTotals() async {
+    await Future<void>.delayed(latency);
+    final rows = store.earningsFor(currentUserId);
+    int sum(String status) => rows
+        .where((r) => r['status'] == status)
+        .fold(0, (total, r) => total + (r['amount'] as num).toInt());
+    return EarningTotals(
+      onHold: sum('on_hold'),
+      due: sum('due'),
+      paid: sum('paid'),
+    );
   }
 }

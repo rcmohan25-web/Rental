@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:rental_data/rental_data.dart';
 
 import '../../shell/application/admin_providers.dart';
+import '../../shell/application/paged.dart';
 
 /// The filter chips of the Orders screen.
 enum OrderFilter {
@@ -28,10 +30,16 @@ enum OrderFilter {
   final List<BookingStatus> statuses;
 }
 
-/// Orders for one filter, oldest first. Invalidate to reload.
-final adminOrdersProvider =
-    FutureProvider.autoDispose.family<List<AdminOrder>, OrderFilter>(
-  (ref, filter) => ref
-      .watch(adminOrderRepositoryProvider)
-      .listOrders(statuses: filter.statuses),
+/// Orders for one filter: what waits longest first, closed ones newest first. Invalidate to
+/// reload.
+final adminOrdersProvider = AsyncNotifierProvider.autoDispose
+    .family<PagedNotifier<AdminOrder>, ListPage<AdminOrder>, OrderFilter>(
+  (filter) => PagedNotifier((ref) {
+    final repo = ref.watch(adminOrderRepositoryProvider);
+    return (after) => repo.listOrders(
+          statuses: filter.statuses,
+          newestFirst: filter == OrderFilter.closed,
+          after: after,
+        );
+  }),
 );

@@ -16,7 +16,7 @@ Every feature is in exactly one group: the system does it, a person does it, or 
 | Handover code | Derived six-digit code, hash stored, secret in Vault, five attempts then locked, single use |
 | Money records | Two ledger lines per completed booking; late fee and damage deduction move money only within the deposit |
 | Admin | ID queue, orders, payments, settlement and ledger, disputes, users (suspend, reactivate), terms manager, settings, reports, analytics, audit log of every admin change, release checks |
-| Quality | 1,390 SQL assertions (74 of them attacks run as real client roles), Dart unit, widget and integration tests, CI on every change, signed release builds |
+| Quality | 1,457 SQL assertions (74 of them attacks run as real client roles), Dart unit, widget and integration tests, CI on every change, signed release builds |
 
 ## Built, but a person does it (manual for now)
 
@@ -45,6 +45,9 @@ Every feature is in exactly one group: the system does it, a person does it, or 
 | Agreement signatures are on paper | The PDF has signature lines; nothing is signed inside the app | Fingerprint check of a printed copy; the accepted terms apply either way |
 | Peer-to-Peer waits for a release and for its terms | Installed apps have no screens for it, and a lawyer has not written the terms | Managed Rental stays active until both are there ([admin-guide.md](admin-guide.md)) |
 | A conversation shows its newest 200 messages | Older ones are kept but not shown | Enough for one rental |
+| An Owner sees at most 1,000 own listings | Older ones are not shown | Far more than anyone has today |
+| "My bookings" follows at most 1,000 bookings | "Show more" ends there | A booking still opens from its notification |
+| Admin analytics take up to a second at 100,000 accounts | The page opens a little later | Seldom used |
 | The Messages list is live only for the first unread message of a conversation | A second message shows after opening or pulling down; an open conversation is fully live | Pull to refresh |
 | Chat masking is pattern based | Numbers written in words or images slip through | Reports, admin hiding, terms forbid off-platform deals |
 | Lost admin phone | The panel cannot reset the second step | The project owner does it in the SQL editor (`docs/security.md`) |

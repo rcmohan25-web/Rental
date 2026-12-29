@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:equatable/equatable.dart';
 
 import '../models/json_helpers.dart';
@@ -419,8 +420,12 @@ class AdminReportRow extends Equatable {
 
 /// Reports screen (RPCs `admin_list_reports`, `admin_resolve_report`).
 abstract class AdminReportRepository {
-  /// Null [status] lists every report.
-  Future<List<AdminReportRow>> list({ReportStatus? status = ReportStatus.open});
+  /// Null [status] lists every report. Open ones come oldest first, the others newest first.
+  Future<ListPage<AdminReportRow>> list({
+    ReportStatus? status = ReportStatus.open,
+    String? after,
+    int limit = ListPage.size,
+  });
 
   /// [outcome] dismissed or actioned; [note] required (NOTE_REQUIRED). [pauseItem] pauses the reported
   /// listing (item reports with outcome actioned only).

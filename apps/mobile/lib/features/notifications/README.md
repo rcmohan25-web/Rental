@@ -6,6 +6,7 @@ in the app bar. The bell with the live unread count (`shared/notification_bell.d
 
 - The screen is never a dead end: as the first screen of the app its arrow and the phone's back button lead to Explore
   (`shared/back_to_explore.dart`, tests in `notifications_back_test.dart`).
+- 50 at a time, **Show more** for older ones (`shared/paged.dart`).
 - Data: `NotificationRepository` (`list_my_notifications`, `mark_notifications_read`, `count_unread_notifications`, Realtime
   on `notifications` for the bell). Fake: one notification per booking of the fake Renter plus a welcome note.
 - Text: `application/notification_text.dart` turns each event code into a title, a sentence and a route; an unknown event

@@ -52,10 +52,11 @@ class KycQueueScreen extends ConsumerWidget {
                       message: 'New submissions appear here.',
                       icon: Icons.badge_outlined,
                     )
-                  : ListView.separated(
-                      itemCount: items.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, i) => _PendingCard(item: items[i]),
+                  : PagedListView(
+                      page: items,
+                      onMore: () =>
+                          ref.read(pendingKycProvider.notifier).loadMore(),
+                      itemBuilder: (context, item) => _PendingCard(item: item),
                     ),
             ),
           ),

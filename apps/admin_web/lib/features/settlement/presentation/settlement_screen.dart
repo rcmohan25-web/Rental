@@ -25,9 +25,7 @@ class _SettlementScreenState extends ConsumerState<SettlementScreen> {
 
   void _reload() {
     refreshCases(ref);
-    ref
-      ..invalidate(adminLedgerProvider(LedgerStatus.due))
-      ..invalidate(adminLedgerProvider(LedgerStatus.paid));
+    refreshLedger(ref);
   }
 
   @override
@@ -101,7 +99,7 @@ class _ReadyListState extends ConsumerState<_ReadyList> {
     try {
       await ref.read(adminCaseRepositoryProvider).settle(c.booking.id);
       refreshCases(ref, bookingId: c.booking.id);
-      ref.invalidate(adminLedgerProvider(LedgerStatus.due));
+      refreshLedger(ref);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -134,11 +132,13 @@ class _ReadyListState extends ConsumerState<_ReadyList> {
                   'returns and returns with an issue go to Disputes.',
               icon: Icons.account_balance_wallet_outlined,
             )
-          : ListView.separated(
-              itemCount: list.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (context, i) {
-                final c = list[i];
+          : PagedListView(
+              page: list,
+              onMore: () => ref
+                  .read(adminCasesProvider(CaseQueue.settle).notifier)
+                  .loadMore(),
+              itemBuilder: (context, item) {
+                final c = item;
                 return CaseCard(
                   item: c,
                   onOpen: () => context.go('/disputes/${c.booking.id}'),
@@ -184,11 +184,13 @@ class _ClosedList extends ConsumerWidget {
               title: 'No closed bookings yet',
               icon: Icons.done_all,
             )
-          : ListView.separated(
-              itemCount: list.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (context, i) {
-                final c = list[i];
+          : PagedListView(
+              page: list,
+              onMore: () => ref
+                  .read(adminCasesProvider(CaseQueue.closed).notifier)
+                  .loadMore(),
+              itemBuilder: (context, item) {
+                final c = item;
                 return CaseCard(
                   item: c,
                   onOpen: () => context.go('/disputes/${c.booking.id}'),
@@ -233,9 +235,7 @@ class _LedgerListState extends ConsumerState<_LedgerList> {
             reference: input.reference,
             proof: input.proof,
           );
-      ref
-        ..invalidate(adminLedgerProvider(LedgerStatus.due))
-        ..invalidate(adminLedgerProvider(LedgerStatus.paid));
+      refreshLedger(ref);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Recorded. ${row.userName} is notified.')),
@@ -267,6 +267,7 @@ class _LedgerListState extends ConsumerState<_LedgerList> {
   @override
   Widget build(BuildContext context) {
     final rows = ref.watch(adminLedgerProvider(widget.status));
+    final totals = ref.watch(adminLedgerTotalsProvider(widget.status));
     return rows.when(
       loading: () => const LoadingView(message: 'Loading ledger'),
       error: (e, _) => ErrorState(
@@ -281,33 +282,33 @@ class _LedgerListState extends ConsumerState<_LedgerList> {
             icon: Icons.account_balance_outlined,
           );
         }
-        var earnings = 0;
-        var refunds = 0;
-        for (final r in list) {
-          if (r.kind == LedgerEntryType.depositRefund) {
-            refunds += r.amount;
-          } else {
-            earnings += r.amount;
-          }
-        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Owner earnings ${Formatters.npr(earnings)}  |  Deposit refunds '
-              '${Formatters.npr(refunds)}',
+              totals.when(
+                data: (t) => 'All ${t.rows}: Owner earnings '
+                    '${Formatters.npr(t.earnings)}  |  Deposit refunds '
+                    '${Formatters.npr(t.refunds)}',
+                loading: () => 'Adding up',
+                error: (_, __) => 'The totals could not be loaded. Reload the '
+                    'page.',
+              ),
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Expanded(
-              child: ListView.separated(
-                itemCount: list.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
-                itemBuilder: (context, i) => _LedgerCard(
-                  row: list[i],
-                  busy: _busy.contains(list[i].id),
+              child: PagedListView(
+                page: list,
+                onMore: () => ref
+                    .read(adminLedgerProvider(widget.status).notifier)
+                    .loadMore(),
+                separator: const SizedBox(height: 8),
+                itemBuilder: (context, item) => _LedgerCard(
+                  row: item,
+                  busy: _busy.contains(item.id),
                   onMarkPaid: widget.status == LedgerStatus.due
-                      ? () => _markPaid(list[i])
+                      ? () => _markPaid(item)
                       : null,
                 ),
               ),

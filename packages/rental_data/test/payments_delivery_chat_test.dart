@@ -69,7 +69,7 @@ void main() {
       expect(b.intentId, a.intentId);
       expect(a.amount, 6300);
       expect(a.testMode, isTrue);
-      expect((await repo.adminList()).length, 1);
+      expect((await repo.adminList()).items.length, 1);
     });
 
     test('start refuses: no tick, switched off, wrong status', () async {
@@ -303,13 +303,16 @@ void main() {
 
     test('moderation: hiding needs a reason, twice is refused', () async {
       final repo = FakeAdminModerationRepository();
-      final review = (await repo.listReviews()).first;
+      final review = (await repo.listReviews()).items.first;
       expect(
         await _code(() => repo.setReviewHidden(review.id, hidden: true)),
         'REASON_REQUIRED',
       );
       await repo.setReviewHidden(review.id, hidden: true, reason: 'Abusive');
-      expect((await repo.listReviews(hiddenOnly: true)), hasLength(1));
+      expect(
+        (await repo.listReviews(hiddenOnly: true)).items,
+        hasLength(1),
+      );
       expect(
         await _code(
           () => repo.setReviewHidden(review.id, hidden: true, reason: 'x'),

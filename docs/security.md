@@ -27,6 +27,8 @@ Role, account status, KYC status and every money column are never client-writabl
 ## Rules to keep when adding code
 
 - Every new table: RLS on, explicit grants, no default access (the default privileges are revoked).
+- In a policy write `(SELECT auth.uid())` and `(SELECT public.is_admin())`, never the bare call: the bare one runs again for every row.
+  One read policy per table and role; two are both checked for every row.
 - Every new function: `SECURITY DEFINER`, `SET search_path = ''`, `REVOKE ... FROM PUBLIC, anon`, explicit `GRANT ... TO authenticated`, caller and status checks first. Internal helpers live in `rental_private` and are not granted to clients.
 - A view or read RPC that crosses an RLS boundary must expose no private column. `list_renter_inbox` returns only the Renter's first name; `admin_list_bookings` is admin-only.
 - Lock order for booking changes: item row, then booking row, then profiles. `renter_decide_booking` follows it (the auto-decline of overlapping requests would deadlock otherwise).

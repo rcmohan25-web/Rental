@@ -4,6 +4,7 @@
 | Document | Answers |
 | --- | --- |
 | [roadmap.md](roadmap.md) | What we build next, and why in that order |
+| [requirements.md](requirements.md) | What the product must do, and what of it is built |
 | [launch-checklist.md](launch-checklist.md) | What must be true before real customers use Rental |
 | [business-rules.md](business-rules.md) | Prices, deposits, late fees, who may do what |
 | [honesty-rules.md](honesty-rules.md) | What the product may and may not claim |
@@ -16,6 +17,8 @@
 | Document | Answers |
 | --- | --- |
 | [architecture.md](architecture.md) | How the parts fit together |
+| [design/marketplace-modes.md](design/marketplace-modes.md) | Proposed database and API changes for Phase 2. Not built |
+| [adr/](adr/README.md) | Why the important choices were made |
 | [api-contract.md](api-contract.md) | Every function, table and error code. The only contract |
 | [data-model.md](data-model.md), [state-machine.md](state-machine.md) | Tables; booking statuses and who may change them |
 | [security.md](security.md) | Who can read and write what, and how it is tested |

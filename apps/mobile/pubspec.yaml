@@ -1,5 +1,5 @@
 name: rental
-description: Rental by Sapati, Android app for Borrowers and Owners.
+description: Rental by Sapati, Android app for Renters and Owners.
 publish_to: none
 version: 1.0.0+1
 resolution: workspace

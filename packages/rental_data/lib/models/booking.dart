@@ -17,7 +17,7 @@ class Booking extends Equatable {
     required this.id,
     required this.itemId,
     required this.ownerId,
-    required this.borrowerId,
+    required this.renterId,
     required this.startDate,
     required this.endDate,
     required this.status,
@@ -53,7 +53,7 @@ class Booking extends Equatable {
         id: json['id'] as String,
         itemId: json['item_id'] as String,
         ownerId: json['lender_id'] as String,
-        borrowerId: json['borrower_id'] as String,
+        renterId: json['borrower_id'] as String,
         startDate: parseDate(json['start_date']),
         endDate: parseDate(json['end_date']),
         status: BookingStatus.fromWire(json['status'] as String),
@@ -95,7 +95,7 @@ class Booking extends Equatable {
 
   /// The Owner.
   final String ownerId;
-  final String borrowerId;
+  final String renterId;
 
   /// Inclusive date range.
   final DateTime startDate;
@@ -145,8 +145,8 @@ class Booking extends Equatable {
   final bool instant;
   final DateTime? paymentHoldUntil;
 
-  /// What the Borrower pays in total (fee + refundable deposit + delivery fee).
-  int get borrowerPays => rentalFee + deposit + deliveryFee;
+  /// What the Renter pays in total (fee + refundable deposit + delivery fee).
+  int get renterPays => rentalFee + deposit + deliveryFee;
 
   /// Only the fields the fake repositories need to change.
   Booking copyWith({
@@ -158,7 +158,7 @@ class Booking extends Equatable {
         id: id,
         itemId: itemId,
         ownerId: ownerId,
-        borrowerId: borrowerId,
+        renterId: renterId,
         startDate: startDate,
         endDate: endDate,
         status: status ?? this.status,
@@ -192,7 +192,7 @@ class Booking extends Equatable {
         'id': id,
         'item_id': itemId,
         'lender_id': ownerId,
-        'borrower_id': borrowerId,
+        'borrower_id': renterId,
         'start_date': formatDate(startDate),
         'end_date': formatDate(endDate),
         'status': status.wire,
@@ -232,7 +232,7 @@ class Booking extends Equatable {
         id,
         itemId,
         ownerId,
-        borrowerId,
+        renterId,
         startDate,
         endDate,
         status,

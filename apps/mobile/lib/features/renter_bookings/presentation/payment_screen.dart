@@ -13,7 +13,7 @@ import '../../item_details/application/idempotency.dart';
 import '../application/booking_providers.dart';
 
 /// Manual payment: scan the Sapati QR, pay the exact total, upload the screenshot and the
-/// reference, tick the borrower terms. Honest labels throughout: nothing here moves money.
+/// reference, tick the renter terms. Honest labels throughout: nothing here moves money.
 class PaymentScreen extends ConsumerStatefulWidget {
   const PaymentScreen({required this.bookingId, super.key});
 
@@ -77,7 +77,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     showDialog<void>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: Text('Borrower terms (version ${terms.version})'),
+        title: Text('Renter terms (version ${terms.version})'),
         content: SingleChildScrollView(child: Text(terms.body)),
         actions: [
           TextButton(
@@ -91,14 +91,14 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
 
   Future<void> _submit() async {
     final proof = _proof;
-    final terms = ref.read(borrowerTermsProvider(widget.bookingId)).value;
+    final terms = ref.read(renterTermsProvider(widget.bookingId)).value;
     if (proof == null || terms == null || !_accepted || _busy) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await ref.read(borrowerPaymentRepositoryProvider).submitPaymentProof(
+      await ref.read(renterPaymentRepositoryProvider).submitPaymentProof(
             bookingId: widget.bookingId,
             termsId: terms.id,
             termsAccepted: _accepted,
@@ -163,7 +163,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   }
 
   Widget _form(BuildContext context, Booking b) {
-    final terms = ref.watch(borrowerTermsProvider(b.id));
+    final terms = ref.watch(renterTermsProvider(b.id));
     final ready = _accepted &&
         _proof != null &&
         _reference.text.trim().isNotEmpty &&
@@ -211,7 +211,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 ),
                 const SizedBox(height: 12),
                 PrimaryButton(
-                  label: 'Pay ${Formatters.npr(b.borrowerPays)} with eSewa',
+                  label: 'Pay ${Formatters.npr(b.renterPays)} with eSewa',
                   onPressed: needsAddress
                       ? null
                       : () => context.push('/pay/esewa/${b.id}'),
@@ -264,7 +264,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Pay exactly ${Formatters.npr(b.borrowerPays)}',
+                    'Pay exactly ${Formatters.npr(b.renterPays)}',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   Text(
@@ -369,12 +369,12 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             loading: () => const SizedBox(height: 56, child: LoadingView()),
             error: (e, _) => ErrorState(
               message: friendlyBookingError(e),
-              onRetry: () => ref.invalidate(borrowerTermsProvider(b.id)),
+              onRetry: () => ref.invalidate(renterTermsProvider(b.id)),
             ),
             data: (t) => TermsCheckbox(
               value: _accepted,
               onChanged: (v) => setState(() => _accepted = v),
-              label: 'I have read and accept the borrower terms',
+              label: 'I have read and accept the renter terms',
               onReadTerms: () => _readTerms(t),
             ),
           ),

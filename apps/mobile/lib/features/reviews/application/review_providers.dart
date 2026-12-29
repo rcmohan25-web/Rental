@@ -13,7 +13,7 @@ final bookingReviewsProvider =
       ref.watch(reviewRepositoryProvider).bookingReviews(bookingId),
 );
 
-/// Average, count and the newest Borrower reviews of one item.
+/// Average, count and the newest Renter reviews of one item.
 final itemReviewsProvider =
     FutureProvider.autoDispose.family<ItemReviews, String>(
   (ref, itemId) => ref.watch(reviewRepositoryProvider).itemReviews(itemId),

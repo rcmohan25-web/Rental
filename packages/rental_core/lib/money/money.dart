@@ -16,9 +16,9 @@
 //   late-day rounding, cap at the deposit, fee paid to the Owner) was approved
 //   on 3 Dec 2026; the SQL mirror is rental_private.late_fee.
 //
-// - The Owner delivers the item and sets a delivery fee per listing. The Borrower pays it on top of
+// - The Owner delivers the item and sets a delivery fee per listing. The Renter pays it on top of
 //   fee and deposit and the Owner keeps all of it (no commission, decided 6 Dec 2026):
-//     borrowerPays  = rentalFee + deposit + deliveryFee
+//     renterPays  = rentalFee + deposit + deliveryFee
 //     ownerEarning = rentalFee - commission + deliveryFee
 //   The SQL mirror is the 7-argument rental_private.calculate_money (fixtures: the "delivery" section).
 //
@@ -52,11 +52,11 @@ class MoneyBreakdown {
   /// rentalFee - commission + deliveryFee (the Owner keeps the whole delivery fee).
   final int ownerEarning;
 
-  /// Set by the Owner per listing, paid by the Borrower, no commission on it.
+  /// Set by the Owner per listing, paid by the Renter, no commission on it.
   final int deliveryFee;
 
-  /// What the Borrower pays in total: rental fee, refundable deposit and delivery fee.
-  int get borrowerPays => rentalFee + deposit + deliveryFee;
+  /// What the Renter pays in total: rental fee, refundable deposit and delivery fee.
+  int get renterPays => rentalFee + deposit + deliveryFee;
 }
 
 /// Money calculations. Static functions only, nothing to instantiate.

@@ -69,7 +69,7 @@ class OwnerEarningsScreen extends ConsumerWidget {
                 if (lines.isEmpty)
                   const EmptyState(
                     title: 'No earnings yet',
-                    message: 'Earnings appear once a Borrower has paid for one '
+                    message: 'Earnings appear once a Renter has paid for one '
                         'of your items.',
                     icon: Icons.account_balance_wallet_outlined,
                   )
@@ -160,14 +160,14 @@ class _EarningTile extends StatelessWidget {
                 '${line.paidAt == null ? '' : ', ${Formatters.date(line.paidAt!.toLocal())}'}',
                 style: const TextStyle(color: BrandColors.textMuted),
               ),
-            // Rate the Borrower once the booking is completed.
+            // Rate the Renter once the booking is completed.
             if (line.bookingStatus == BookingStatus.completed)
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
                   onPressed: () => context.push('/reviews/${line.bookingId}'),
                   icon: const Icon(Icons.star_outline),
-                  label: const Text('Rate the Borrower'),
+                  label: const Text('Rate the Renter'),
                 ),
               ),
           ],

@@ -2,13 +2,13 @@ import 'package:equatable/equatable.dart';
 
 import '../models/models.dart';
 
-/// One request or booking in the Owner's inbox. Only the Borrower's first name is here:
+/// One request or booking in the Owner's inbox. Only the Renter's first name is here:
 /// no phone number and no address (they unlock after payment verification).
 class IncomingRequest extends Equatable {
   const IncomingRequest({
     required this.booking,
     required this.itemTitle,
-    required this.borrowerFirstName,
+    required this.renterFirstName,
   });
 
   /// Reads one element of the `list_renter_inbox` result.
@@ -18,15 +18,15 @@ class IncomingRequest extends Equatable {
           Map<String, dynamic>.from(json['booking'] as Map),
         ),
         itemTitle: (json['item_title'] as String?) ?? 'Item',
-        borrowerFirstName: (json['borrower_first_name'] as String?) ?? '',
+        renterFirstName: (json['borrower_first_name'] as String?) ?? '',
       );
 
   final Booking booking;
   final String itemTitle;
-  final String borrowerFirstName;
+  final String renterFirstName;
 
   @override
-  List<Object?> get props => [booking, itemTitle, borrowerFirstName];
+  List<Object?> get props => [booking, itemTitle, renterFirstName];
 }
 
 /// Owner-side booking calls (RPCs `list_renter_inbox` and `renter_decide_booking`).

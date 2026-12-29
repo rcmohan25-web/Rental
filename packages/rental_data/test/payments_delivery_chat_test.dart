@@ -24,7 +24,7 @@ Booking _booking(
     id: id,
     itemId: 'item-1',
     ownerId: FakeData.ownerAayushId,
-    borrowerId: FakeData.borrowerId,
+    renterId: FakeData.renterId,
     startDate: DateTime(2026, 12, 10),
     endDate: DateTime(2026, 12, 11),
     status: status,
@@ -172,7 +172,7 @@ void main() {
   group('Delivery and auto-accept', () {
     test('booking money includes the delivery fee', () {
       final b = _booking('b1', BookingStatus.requested, deliveryFee: 300);
-      expect(b.borrowerPays, 6300);
+      expect(b.renterPays, 6300);
       expect(b.ownerEarning, 2100);
       final back = Booking.fromJson(b.toJson());
       expect(back.deliveryFee, 300);

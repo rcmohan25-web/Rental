@@ -40,7 +40,7 @@ class FakeOwnerBookingRepository implements OwnerBookingRepository {
         IncomingRequest(
           booking: b,
           itemTitle: _title(b.itemId),
-          borrowerFirstName: 'Bikash',
+          renterFirstName: 'Bikash',
         ),
     ];
   }
@@ -56,7 +56,7 @@ class FakeOwnerBookingRepository implements OwnerBookingRepository {
     _mine(bookingId);
     return TermsDocument(
       id: 'fake-terms-owner',
-      title: 'owner terms',
+      title: 'renter terms',
       version: '1',
       body: '${HonestyTexts.termsTemplate}\n\n'
           'You describe the item honestly and hand it over only against the '

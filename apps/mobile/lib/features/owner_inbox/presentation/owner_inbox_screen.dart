@@ -55,14 +55,14 @@ class OwnerInboxScreen extends ConsumerWidget {
 String _statusNote(BookingStatus s) => switch (s) {
       BookingStatus.ownerAccepted =>
         'You accepted. Sapati is checking both IDs.',
-      BookingStatus.awaitingPayment => 'Waiting for the Borrower to pay.',
+      BookingStatus.awaitingPayment => 'Waiting for the Renter to pay.',
       BookingStatus.paymentSubmitted =>
         'The payment is being checked by Sapati.',
       BookingStatus.paymentVerified =>
-        'Payment verified. Meet the Borrower and hand the item over with the '
+        'Payment verified. Meet the Renter and hand the item over with the '
             'six-digit code.',
       BookingStatus.handedOver =>
-        'With the Borrower. Record the return when it is back.',
+        'With the Renter. Record the return when it is back.',
       BookingStatus.returned =>
         'Returned. Sapati settles it, then your earning becomes due.',
       BookingStatus.disputed =>
@@ -162,9 +162,9 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
             ),
             const SizedBox(height: 4),
             Text(
-              r.borrowerFirstName.isEmpty
-                  ? 'A Borrower'
-                  : 'From ${r.borrowerFirstName}',
+              r.renterFirstName.isEmpty
+                  ? 'A Renter'
+                  : 'From ${r.renterFirstName}',
             ),
             Text(Formatters.dateRange(b.startDate, b.endDate)),
             const SizedBox(height: 4),
@@ -184,12 +184,12 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
                   style: TextStyle(color: BrandColors.info),
                 ),
               ),
-            // Who the Borrower is, and the chat; where to deliver.
+            // Who the Renter is, and the chat; where to deliver.
             const SizedBox(height: 8),
             TrustSummaryCard(
-              userId: b.borrowerId,
-              fallbackName: r.borrowerFirstName,
-              role: 'Borrower',
+              userId: b.renterId,
+              fallbackName: r.renterFirstName,
+              role: 'Renter',
             ),
             if (ownerSeesDelivery(b.status)) ...[
               const SizedBox(height: 8),
@@ -199,7 +199,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
                 b.status != BookingStatus.expired &&
                 b.status != BookingStatus.cancelled) ...[
               const SizedBox(height: 8),
-              ChatButton(bookingId: b.id, otherParty: 'the Borrower'),
+              ChatButton(bookingId: b.id, otherParty: 'the Renter'),
               AgreementButton(booking: b),
             ],
             if (note.isNotEmpty) ...[
@@ -279,7 +279,7 @@ class _DeclineDialogState extends State<_DeclineDialog> {
         controller: _controller,
         maxLines: 2,
         decoration: const InputDecoration(
-          hintText: 'Reason (optional, the Borrower sees it)',
+          hintText: 'Reason (optional, the Renter sees it)',
         ),
       ),
       actions: [

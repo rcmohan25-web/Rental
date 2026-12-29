@@ -9,5 +9,6 @@ export 'enums.dart';
 export 'item.dart';
 export 'ledger_entry.dart';
 export 'profile.dart';
+export 'role_words.dart';
 export 'terms_acceptance.dart';
 export 'terms_document.dart';

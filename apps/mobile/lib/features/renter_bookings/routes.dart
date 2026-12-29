@@ -1,15 +1,15 @@
 import 'package:go_router/go_router.dart';
 
 import 'presentation/booking_detail_screen.dart';
-import 'presentation/borrower_bookings_screen.dart';
+import 'presentation/renter_bookings_screen.dart';
 import 'presentation/payment_screen.dart';
 
-/// Routes of the borrower_bookings feature.
+/// Routes of the renter_bookings feature.
 /// Aggregated by the app router, do not add paths anywhere else.
-final List<RouteBase> borrowerBookingsRoutes = [
+final List<RouteBase> renterBookingsRoutes = [
   GoRoute(
     path: '/bookings',
-    builder: (context, state) => const BorrowerBookingsScreen(),
+    builder: (context, state) => const RenterBookingsScreen(),
   ),
   GoRoute(
     path: '/bookings/:id',

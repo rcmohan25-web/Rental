@@ -8,9 +8,9 @@ import '../../../item_details/application/booking_error_messages.dart';
 import '../../application/delivery_providers.dart';
 import 'delivery_map.dart';
 
-/// Borrower: where the Owner will bring the item, with "Add" or "Change" until the payment.
-class BorrowerDeliveryCard extends ConsumerWidget {
-  const BorrowerDeliveryCard({required this.booking, super.key});
+/// Renter: where the Owner will bring the item, with "Add" or "Change" until the payment.
+class RenterDeliveryCard extends ConsumerWidget {
+  const RenterDeliveryCard({required this.booking, super.key});
 
   final Booking booking;
 
@@ -81,7 +81,7 @@ class BorrowerDeliveryCard extends ConsumerWidget {
   }
 }
 
-/// Owner: deliver to and collect from the Borrower's address. The address and pin are shown
+/// Owner: deliver to and collect from the Renter's address. The address and pin are shown
 /// only from payment_verified (server gate); before that the card says so.
 class OwnerDeliveryCard extends ConsumerWidget {
   const OwnerDeliveryCard({required this.booking, super.key});
@@ -109,7 +109,7 @@ class OwnerDeliveryCard extends ConsumerWidget {
             if (a == null)
               Text(
                 d.unlocked
-                    ? 'The Borrower has not set an address. Ask in the chat.'
+                    ? 'The Renter has not set an address. Ask in the chat.'
                     : 'The address is shared once the payment is verified.',
                 style: const TextStyle(color: BrandColors.textMuted),
               )

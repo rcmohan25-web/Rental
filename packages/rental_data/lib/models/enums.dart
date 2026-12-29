@@ -104,13 +104,18 @@ enum TermsStatus {
 /// [privacy] is the privacy policy: published and reviewed the same way, but
 /// only read, never ticked.
 enum TermsAudience {
-  general('general'),
-  borrower('borrower'),
-  owner('renter'),
-  privacy('privacy');
+  general('general', 'General'),
+  renter('borrower', 'Renter'),
+  owner('renter', 'Owner'),
+  privacy('privacy', 'Privacy policy');
 
-  const TermsAudience(this.wire);
+  const TermsAudience(this.wire, this.label);
+
+  /// The stored value. `renter` is the old word for the Owner, so never show it: use [label].
   final String wire;
+
+  /// Text shown in the UI.
+  final String label;
 
   static TermsAudience fromWire(String value) => values.firstWhere(
         (e) => e.wire == value,
@@ -152,8 +157,8 @@ enum BookingStatus {
         _ => false,
       };
 
-  /// The Borrower may cancel before payment (transition 2c).
-  bool get borrowerCanCancel => switch (this) {
+  /// The Renter may cancel before payment (transition 2c).
+  bool get renterCanCancel => switch (this) {
         BookingStatus.requested ||
         BookingStatus.ownerAccepted ||
         BookingStatus.awaitingPayment =>

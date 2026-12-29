@@ -2,16 +2,21 @@ import 'package:equatable/equatable.dart';
 
 import '../models/json_helpers.dart';
 
-/// Who wrote a review: the Borrower (about the Owner) or the Owner (about the Borrower).
+/// Who wrote a review: the Renter (about the Owner) or the Owner (about the Renter).
 enum ReviewerRole {
-  borrower('borrower'),
-  owner('renter');
+  renter('borrower', 'Renter'),
+  owner('renter', 'Owner');
 
-  const ReviewerRole(this.wire);
+  const ReviewerRole(this.wire, this.label);
+
+  /// The stored value. `renter` is the old word for the Owner, so never show it: use [label].
   final String wire;
 
+  /// Text shown in the UI.
+  final String label;
+
   static ReviewerRole fromWire(String? value) =>
-      value == 'renter' ? ReviewerRole.owner : ReviewerRole.borrower;
+      value == 'renter' ? ReviewerRole.owner : ReviewerRole.renter;
 }
 
 double? _toDouble(Object? value) => value is num
@@ -79,7 +84,7 @@ class BookingReviews extends Equatable {
   List<Object?> get props => [bookingId, canReview, mine, theirs];
 }
 
-/// One Borrower review shown on an item (first name only).
+/// One Renter review shown on an item (first name only).
 class ItemReview extends Equatable {
   const ItemReview({
     required this.rating,
@@ -91,8 +96,11 @@ class ItemReview extends Equatable {
   factory ItemReview.fromJson(Map<String, dynamic> json) => ItemReview(
         rating: (json['rating'] as num).toInt(),
         comment: json['comment'] as String?,
-        reviewerFirstName:
-            (json['reviewer_first_name'] as String?) ?? 'Borrower',
+        reviewerFirstName: switch (json['reviewer_first_name']) {
+          // The database writes "Borrower" when the person has no name.
+          null || 'Borrower' => 'Renter',
+          final name => name as String,
+        },
         createdAt: parseTimestamp(json['created_at']),
       );
 

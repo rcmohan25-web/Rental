@@ -58,8 +58,8 @@ const Map<String, String> _messages = {
   'CODE_USED': 'This handover is already recorded.',
   'CODE_LOCKED':
       'The handover code is locked after five wrong tries. Ask Sapati support '
-          'to reset it; the Borrower then sees a new code.',
-  'CODE_INVALID': 'Wrong handover code. Ask the Borrower to read it again.',
+          'to reset it; the Renter then sees a new code.',
+  'CODE_INVALID': 'Wrong handover code. Ask the Renter to read it again.',
   'NOTE_REQUIRED': 'Please describe the issue in a few words.',
   'INVALID_VALUE':
       'Please check the details: at most 5 photos, and a claim of 0 or more.',

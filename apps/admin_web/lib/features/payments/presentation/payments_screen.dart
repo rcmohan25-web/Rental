@@ -16,7 +16,7 @@ String _channelLabel(String? wire) {
 }
 
 /// Manual payment check: compare the proof and the Sapati account statement, then verify
-/// or reject with a reason. Verifying creates the handover code for the Borrower.
+/// or reject with a reason. Verifying creates the handover code for the Renter.
 class PaymentsScreen extends ConsumerWidget {
   const PaymentsScreen({super.key});
 
@@ -123,7 +123,7 @@ class _PaymentCardState extends ConsumerState<_PaymentCard> {
             bookingId: widget.payment.bookingId,
             amountReceived: amount,
           ),
-      'Payment verified. The Borrower can now see the handover code.',
+      'Payment verified. The Renter can now see the handover code.',
     );
   }
 
@@ -131,7 +131,7 @@ class _PaymentCardState extends ConsumerState<_PaymentCard> {
     final reason = await askReason(
       context,
       title: 'Why is this payment rejected?',
-      hint: 'The Borrower sees this and can submit again.',
+      hint: 'The Renter sees this and can submit again.',
       confirmLabel: 'Reject payment',
     );
     if (reason == null) return;
@@ -140,7 +140,7 @@ class _PaymentCardState extends ConsumerState<_PaymentCard> {
             bookingId: widget.payment.bookingId,
             reason: reason,
           ),
-      'Payment rejected. The Borrower can submit again.',
+      'Payment rejected. The Renter can submit again.',
     );
   }
 
@@ -154,7 +154,7 @@ class _PaymentCardState extends ConsumerState<_PaymentCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(p.itemTitle, style: Theme.of(context).textTheme.titleMedium),
-            Text('Borrower ${p.borrowerName}'),
+            Text('Renter ${p.renterName}'),
             Text('${_channelLabel(p.channel)}, reference ${p.reference}'),
             Text(
               'Submitted ${Formatters.dateTime(p.submittedAt.toLocal())}',

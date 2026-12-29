@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../features/agreement/routes.dart';
 import '../features/auth/application/auth_providers.dart';
 import '../features/auth/routes.dart';
-import '../features/borrower_bookings/routes.dart';
+import '../features/renter_bookings/routes.dart';
 import '../features/chat/routes.dart';
 import '../features/complaints/routes.dart';
 import '../features/delivery/routes.dart';
@@ -38,7 +38,7 @@ final mobileRouterProvider = Provider<GoRouter>((ref) {
             MainShell(location: state.uri.path, child: child),
         routes: [
           ...exploreRoutes,
-          ...borrowerBookingsRoutes,
+          ...renterBookingsRoutes,
           ...ownerListingsRoutes,
           ...profileKycRoutes,
         ],

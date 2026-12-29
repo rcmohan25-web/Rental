@@ -6,7 +6,7 @@ final deliveryRepositoryProvider = Provider<DeliveryRepository>(
   (ref) => RentalBackend.delivery(),
 );
 
-/// The Borrower's saved address (null when none).
+/// The Renter's saved address (null when none).
 final myAddressProvider = FutureProvider.autoDispose<DeliveryAddress?>(
   (ref) => ref.watch(deliveryRepositoryProvider).myAddress(),
 );
@@ -18,7 +18,7 @@ final bookingDeliveryProvider = FutureProvider.autoDispose
   (ref, key) => ref.watch(deliveryRepositoryProvider).bookingDelivery(key.id),
 );
 
-/// Statuses in which the Borrower may still change the delivery address.
+/// Statuses in which the Renter may still change the delivery address.
 bool deliveryAddressEditable(BookingStatus status) =>
     status == BookingStatus.requested ||
     status == BookingStatus.ownerAccepted ||

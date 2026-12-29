@@ -6,7 +6,7 @@ import 'package:rental_data/rental_data.dart';
 import '../../../item_details/application/booking_error_messages.dart';
 import '../../application/booking_providers.dart';
 
-/// After the handover: the Borrower confirms the item is fine, or reports a problem with a
+/// After the handover: the Renter confirms the item is fine, or reports a problem with a
 /// short note (Sapati sees it before the return). Once only.
 class ReceiptCard extends ConsumerStatefulWidget {
   const ReceiptCard({required this.booking, super.key});
@@ -25,7 +25,7 @@ class _ReceiptCardState extends ConsumerState<ReceiptCard> {
   Future<void> _confirm({required bool ok, String? note}) async {
     setState(() => _busy = true);
     try {
-      await ref.read(borrowerHandoverRepositoryProvider).confirmReceipt(
+      await ref.read(renterHandoverRepositoryProvider).confirmReceipt(
             bookingId: widget.booking.id,
             ok: ok,
             note: note,

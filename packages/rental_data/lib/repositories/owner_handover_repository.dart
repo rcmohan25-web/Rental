@@ -24,8 +24,8 @@ class HandoverCheck extends Equatable {
   const HandoverCheck({
     required this.bookingId,
     required this.itemTitle,
-    required this.borrowerName,
-    required this.borrowerVerified,
+    required this.renterName,
+    required this.renterVerified,
     required this.attemptsLeft,
     required this.locked,
     required this.used,
@@ -34,8 +34,8 @@ class HandoverCheck extends Equatable {
   factory HandoverCheck.fromJson(Map<String, dynamic> json) => HandoverCheck(
         bookingId: json['booking_id'] as String,
         itemTitle: (json['item_title'] as String?) ?? 'Item',
-        borrowerName: (json['borrower_name'] as String?) ?? '',
-        borrowerVerified: (json['borrower_verified'] as bool?) ?? false,
+        renterName: (json['borrower_name'] as String?) ?? '',
+        renterVerified: (json['borrower_verified'] as bool?) ?? false,
         attemptsLeft: nprOrNull(json['attempts_left']) ?? 0,
         locked: (json['locked'] as bool?) ?? false,
         used: (json['used'] as bool?) ?? false,
@@ -44,9 +44,9 @@ class HandoverCheck extends Equatable {
   final String bookingId;
   final String itemTitle;
 
-  /// The Borrower's full verified name, to compare with the original ID.
-  final String borrowerName;
-  final bool borrowerVerified;
+  /// The Renter's full verified name, to compare with the original ID.
+  final String renterName;
+  final bool renterVerified;
   final int attemptsLeft;
 
   /// Five wrong codes: only an admin can reset it.
@@ -59,8 +59,8 @@ class HandoverCheck extends Equatable {
   List<Object?> get props => [
         bookingId,
         itemTitle,
-        borrowerName,
-        borrowerVerified,
+        renterName,
+        renterVerified,
         attemptsLeft,
         locked,
         used,
@@ -202,8 +202,8 @@ abstract class OwnerHandoverRepository {
     required String code,
     required List<String> itemPhotoPaths,
     required Map<String, bool> checklist,
-    required String borrowerFacePath,
-    required String borrowerIdPhotoPath,
+    required String renterFacePath,
+    required String renterIdPhotoPath,
   });
 
   /// `record_return`. An issue ([noIssues] false) needs a [note] (NOTE_REQUIRED).

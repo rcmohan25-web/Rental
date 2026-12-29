@@ -5,7 +5,7 @@ import 'package:rental_core/rental_core.dart';
 
 import '../application/chat_providers.dart';
 
-/// "Message the Owner / Borrower" with the unread count.
+/// "Message the Owner / Renter" with the unread count.
 class ChatButton extends ConsumerWidget {
   const ChatButton({
     required this.bookingId,

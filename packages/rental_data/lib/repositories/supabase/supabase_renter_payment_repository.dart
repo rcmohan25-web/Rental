@@ -2,14 +2,14 @@ import 'package:rental_core/rental_core.dart' show AppException, PaymentChannel;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
-import '../borrower_payment_repository.dart';
+import '../renter_payment_repository.dart';
 import '../image_upload.dart';
 import 'supabase_helpers.dart';
 
-/// Borrower payment calls. The proof goes to the private `payment-proof` bucket under
+/// Renter payment calls. The proof goes to the private `payment-proof` bucket under
 /// `<user id>/<booking id>/`, which is the path the storage policy and the RPC both check.
-class SupabaseBorrowerPaymentRepository implements BorrowerPaymentRepository {
-  SupabaseBorrowerPaymentRepository(this._client);
+class SupabaseRenterPaymentRepository implements RenterPaymentRepository {
+  SupabaseRenterPaymentRepository(this._client);
 
   final SupabaseClient _client;
 

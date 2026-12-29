@@ -23,7 +23,7 @@ void main() {
       FakeBookingRepository(
         items: FakeItemRepository(),
         settings: FakeSettingsRepository(),
-        currentUserId: currentUserId ?? FakeData.borrowerId,
+        currentUserId: currentUserId ?? FakeData.renterId,
         kycStatus: kyc,
         clock: () => today,
       );
@@ -130,8 +130,8 @@ void main() {
       expect(b.deposit, 32000);
       expect(b.commissionAmount, 1050);
       expect(b.ownerEarning, 9450);
-      expect(b.borrowerPays, 42500);
-      expect(b.borrowerId, FakeData.borrowerId);
+      expect(b.renterPays, 42500);
+      expect(b.renterId, FakeData.renterId);
       expect(b.ownerId, FakeData.ownerPrasantaId);
     });
 
@@ -201,7 +201,7 @@ void main() {
       expect(await repo.blockedDates('item-2'), isEmpty);
     });
 
-    test('same Borrower, overlapping pending request: DUPLICATE_REQUEST',
+    test('same Renter, overlapping pending request: DUPLICATE_REQUEST',
         () async {
       final repo = newBookings();
       await repo.createBookingRequest(
@@ -317,7 +317,7 @@ void main() {
       );
     });
 
-    test('listMyBookings only returns this Borrower, newest first', () async {
+    test('listMyBookings only returns this Renter, newest first', () async {
       final repo = newBookings();
       await repo.createBookingRequest(
         itemId: 'item-2',
@@ -327,7 +327,7 @@ void main() {
       );
       final mine = await repo.listMyBookings();
       expect(mine.length, 1);
-      expect(mine.first.borrowerId, FakeData.borrowerId);
+      expect(mine.first.renterId, FakeData.renterId);
     });
 
     test('watchMyBookings emits the list and then every change', () async {

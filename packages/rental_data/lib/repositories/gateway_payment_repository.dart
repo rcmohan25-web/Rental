@@ -151,7 +151,7 @@ class GatewayPayment extends Equatable {
     this.completedAt,
     this.expiresAt,
     this.itemTitle,
-    this.borrowerName,
+    this.renterName,
     this.bookingStatus,
   });
 
@@ -168,7 +168,7 @@ class GatewayPayment extends Equatable {
         completedAt: parseTimestampOrNull(json['completed_at']),
         expiresAt: parseTimestampOrNull(json['expires_at']),
         itemTitle: json['item_title'] as String?,
-        borrowerName: json['borrower_name'] as String?,
+        renterName: json['borrower_name'] as String?,
         bookingStatus: json['booking_status'] as String?,
       );
 
@@ -190,7 +190,7 @@ class GatewayPayment extends Equatable {
 
   // Admin list only.
   final String? itemTitle;
-  final String? borrowerName;
+  final String? renterName;
   final String? bookingStatus;
 
   bool get isOpen =>
@@ -211,7 +211,7 @@ class GatewayPayment extends Equatable {
         completedAt,
         expiresAt,
         itemTitle,
-        borrowerName,
+        renterName,
         bookingStatus,
       ];
 }
@@ -221,7 +221,7 @@ abstract class GatewayPaymentRepository {
   /// Whether eSewa is offered, the instant-booking hold and the address rule.
   Future<PaymentOptions> options();
 
-  /// Records the borrower terms tick and opens an attempt. The same [idempotencyKey] returns the same
+  /// Records the renter terms tick and opens an attempt. The same [idempotencyKey] returns the same
   /// attempt (a double tap creates one payment). Errors: GATEWAY_DISABLED, INVALID_STATE,
   /// KYC_NOT_VERIFIED, TERMS_NOT_ACCEPTED, TERMS_VERSION_MISMATCH, ADDRESS_REQUIRED, FUNCTION_MISSING.
   Future<GatewayCheckout> start({
@@ -236,7 +236,7 @@ abstract class GatewayPaymentRepository {
   /// success redirect when the app saw it; a forged one fails with GATEWAY_MISMATCH.
   Future<GatewayVerification> verify(String intentId, {String? callbackData});
 
-  /// The newest attempt of a booking, null when there is none (Borrower and admins).
+  /// The newest attempt of a booking, null when there is none (Renter and admins).
   Future<GatewayPayment?> latest(String bookingId);
 
   /// Admins: every attempt, newest first, optionally one status. Read-only.

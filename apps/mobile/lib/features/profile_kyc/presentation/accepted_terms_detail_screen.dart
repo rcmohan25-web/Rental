@@ -59,7 +59,7 @@ class _AcceptedTermsDetailScreenState extends State<AcceptedTermsDetailScreen> {
         ),
       );
     }
-    final audience = a.terms.audience?.wire ?? 'general';
+    final audience = (a.terms.audience ?? TermsAudience.general).label;
     return Scaffold(
       appBar: AppBar(
         title: Text('Version ${a.terms.version}'),
@@ -75,13 +75,13 @@ class _AcceptedTermsDetailScreenState extends State<AcceptedTermsDetailScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            '${audience[0].toUpperCase()}${audience.substring(1)} terms',
+            '$audience terms',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
           Text(
             '${a.itemTitle}, ${Formatters.dateRange(a.startDate, a.endDate)}\n'
-            'Accepted as ${a.asOwner ? 'Owner' : 'Borrower'} on '
+            'Accepted as ${a.asOwner ? 'Owner' : 'Renter'} on '
             '${Formatters.dateTime(a.acceptedAt.toLocal())} '
             '(app ${a.appVersion.isEmpty ? '-' : a.appVersion})',
             style: const TextStyle(color: BrandColors.textMuted),

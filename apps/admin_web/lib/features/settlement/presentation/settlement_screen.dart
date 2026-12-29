@@ -12,7 +12,7 @@ import '../application/ledger_providers.dart';
 import 'payout_dialog.dart';
 
 /// Settlement and ledger: settle smooth returns, then record every payout (Owner earning) and
-/// refund (Borrower deposit) that an admin made OUTSIDE the app, with its reference.
+/// refund (Renter deposit) that an admin made OUTSIDE the app, with its reference.
 class SettlementScreen extends ConsumerStatefulWidget {
   const SettlementScreen({super.key});
 
@@ -355,7 +355,7 @@ class _LedgerCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text('${refund ? 'Borrower' : 'Owner'} ${row.userName}'),
+                  Text('${refund ? 'Renter' : 'Owner'} ${row.userName}'),
                   Text(
                     row.payoutText,
                     style: const TextStyle(color: BrandColors.textMuted),

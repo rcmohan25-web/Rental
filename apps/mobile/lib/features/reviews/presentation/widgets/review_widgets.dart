@@ -6,8 +6,8 @@ import 'package:rental_core/rental_core.dart';
 import '../../application/review_providers.dart';
 import 'stars.dart';
 
-/// On a completed booking: "Rate the Owner" (or Borrower) while not rated yet, otherwise the
-/// rating given. Hidden while loading or on error (rating is optional). Used by the Borrower booking
+/// On a completed booking: "Rate the Owner" (or Renter) while not rated yet, otherwise the
+/// rating given. Hidden while loading or on error (rating is optional). Used by the Renter booking
 /// screen and the Owner earnings list.
 class ReviewPromptCard extends ConsumerWidget {
   const ReviewPromptCard({
@@ -18,7 +18,7 @@ class ReviewPromptCard extends ConsumerWidget {
 
   final String bookingId;
 
-  /// "Owner" or "Borrower".
+  /// "Owner" or "Renter".
   final String otherPartyLabel;
 
   @override
@@ -49,7 +49,7 @@ class ReviewPromptCard extends ConsumerWidget {
   }
 }
 
-/// Item details: average rating, count and the newest Borrower reviews (first names only).
+/// Item details: average rating, count and the newest Renter reviews (first names only).
 class ItemRatingSection extends ConsumerWidget {
   const ItemRatingSection({required this.itemId, super.key});
 

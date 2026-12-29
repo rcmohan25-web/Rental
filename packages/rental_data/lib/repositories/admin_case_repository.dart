@@ -7,7 +7,7 @@ import 'ledger_kind.dart';
 
 /// Why a booking needs an admin. Wire values come from `admin_list_cases`.
 enum CaseFlag {
-  receiptConcern('receipt_concern', 'Borrower flagged a concern at pickup'),
+  receiptConcern('receipt_concern', 'Renter flagged a concern at pickup'),
   returnIssue('return_issue', 'Owner reported an issue at return'),
   damageReport('damage_report', 'Damage report open'),
   lateReturn('late_return', 'Returned late'),
@@ -120,8 +120,8 @@ class EvidenceRecord extends Equatable {
     required this.recordedAt,
     required this.itemPhotoUrls,
     this.checklist = const {},
-    this.borrowerFaceUrl,
-    this.borrowerIdPhotoUrl,
+    this.renterFaceUrl,
+    this.renterIdPhotoUrl,
     this.noIssues,
     this.note,
   });
@@ -144,8 +144,8 @@ class EvidenceRecord extends Equatable {
           urlFor(p as String),
       ],
       checklist: checklist,
-      borrowerFaceUrl: face == null ? null : urlFor(face),
-      borrowerIdPhotoUrl: id == null ? null : urlFor(id),
+      renterFaceUrl: face == null ? null : urlFor(face),
+      renterIdPhotoUrl: id == null ? null : urlFor(id),
       noIssues: json['no_issues'] as bool?,
       note: json['note'] as String?,
     );
@@ -155,9 +155,9 @@ class EvidenceRecord extends Equatable {
   final List<String> itemPhotoUrls;
   final Map<String, bool> checklist;
 
-  /// Pickup only: the Borrower's face and original ID, photographed by the Owner.
-  final String? borrowerFaceUrl;
-  final String? borrowerIdPhotoUrl;
+  /// Pickup only: the Renter's face and original ID, photographed by the Owner.
+  final String? renterFaceUrl;
+  final String? renterIdPhotoUrl;
 
   /// Return only.
   final bool? noIssues;
@@ -180,8 +180,8 @@ class EvidenceRecord extends Equatable {
         recordedAt,
         itemPhotoUrls,
         checklist,
-        borrowerFaceUrl,
-        borrowerIdPhotoUrl,
+        renterFaceUrl,
+        renterIdPhotoUrl,
         noIssues,
         note,
       ];
@@ -238,7 +238,7 @@ class DamageClaim extends Equatable {
       ];
 }
 
-/// The Borrower's receipt confirmation (OK, or a concern with a note).
+/// The Renter's receipt confirmation (OK, or a concern with a note).
 class ReceiptNote extends Equatable {
   const ReceiptNote({
     required this.conditionOk,

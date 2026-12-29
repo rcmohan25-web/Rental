@@ -39,7 +39,7 @@ class DeliveryAddress extends Equatable {
 }
 
 /// The delivery details of one booking (`get_booking_delivery`). For the Owner the address is null
-/// until payment_verified; [hasAddress] still says whether the Borrower has set one.
+/// until payment_verified; [hasAddress] still says whether the Renter has set one.
 class BookingDelivery extends Equatable {
   const BookingDelivery({
     required this.bookingId,
@@ -76,7 +76,7 @@ class BookingDelivery extends Equatable {
       [bookingId, deliveryFee, hasAddress, unlocked, address];
 }
 
-/// The Borrower's saved address and the delivery address of each booking: RPCs
+/// The Renter's saved address and the delivery address of each booking: RPCs
 /// `get_my_address`, `set_my_address`, `get_booking_delivery`, `set_booking_delivery`.
 abstract class DeliveryRepository {
   /// Null when nothing is saved yet.
@@ -87,7 +87,7 @@ abstract class DeliveryRepository {
 
   Future<BookingDelivery> bookingDelivery(String bookingId);
 
-  /// Borrower only, until the payment (INVALID_STATE afterwards). [saveAsDefault] also updates the
+  /// Renter only, until the payment (INVALID_STATE afterwards). [saveAsDefault] also updates the
   /// saved address.
   Future<BookingDelivery> setBookingDelivery(
     String bookingId,

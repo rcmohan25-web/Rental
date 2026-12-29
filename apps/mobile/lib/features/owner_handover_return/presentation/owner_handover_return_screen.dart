@@ -39,7 +39,7 @@ class OwnerHandoverReturnScreen extends ConsumerWidget {
             ? const EmptyState(
                 title: 'Nothing to hand over',
                 message: 'Bookings appear here once Sapati has verified the '
-                    "Borrower's payment.",
+                    "Renter's payment.",
                 icon: Icons.handshake_outlined,
               )
             : RefreshIndicator(
@@ -86,16 +86,16 @@ class HandoverBookingCard extends StatelessWidget {
         DateTime(today.year, today.month, today.day).isAfter(b.endDate);
     final (String note, String? action, String? path) = switch (b.status) {
       BookingStatus.paymentVerified => (
-          'Paid and verified. Bring the item to the Borrower\'s address, '
+          'Paid and verified. Bring the item to the Renter\'s address, '
               'check the ID and take the six-digit code.',
           'Hand over',
           '/handover/${b.id}',
         ),
       BookingStatus.handedOver => (
           overdue
-              ? 'The return date has passed. If the Borrower does not return '
+              ? 'The return date has passed. If the Renter does not return '
                   'it, Sapati opens a case.'
-              : 'With the Borrower until ${Formatters.date(b.endDate)}.',
+              : 'With the Renter until ${Formatters.date(b.endDate)}.',
           'Record return',
           '/handover/${b.id}/return',
         ),
@@ -134,9 +134,9 @@ class HandoverBookingCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              request.borrowerFirstName.isEmpty
-                  ? 'A Borrower'
-                  : 'Borrower ${request.borrowerFirstName}',
+              request.renterFirstName.isEmpty
+                  ? 'A Renter'
+                  : 'Renter ${request.renterFirstName}',
             ),
             Text(Formatters.dateRange(b.startDate, b.endDate)),
             Text(
@@ -147,14 +147,14 @@ class HandoverBookingCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(note),
             ],
-            // Deliver to and collect from the Borrower's pinned address.
+            // Deliver to and collect from the Renter's pinned address.
             const SizedBox(height: 8),
             OwnerDeliveryCard(booking: b),
             const SizedBox(height: 8),
-            ChatButton(bookingId: b.id, otherParty: 'the Borrower'),
+            ChatButton(bookingId: b.id, otherParty: 'the Renter'),
             // The rental agreement with signature lines.
             AgreementButton(booking: b),
-            // The same item photos the Borrower sees.
+            // The same item photos the Renter sees.
             if (hasHandoverPhotos(b.status)) ...[
               const SizedBox(height: 8),
               HandoverPhotosSection(bookingId: b.id),

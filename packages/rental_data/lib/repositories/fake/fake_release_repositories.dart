@@ -55,11 +55,11 @@ class FakeLegalInfoRepository implements LegalInfoRepository {
 }
 
 /// Builds the accepted terms from the shared fake bookings: the Owner ticked when the booking reached
-/// renter_accepted, the Borrower when the payment proof was sent.
+/// renter_accepted, the Renter when the payment proof was sent.
 class FakeTermsHistoryRepository implements TermsHistoryRepository {
   FakeTermsHistoryRepository({
     FakeBookingStore? store,
-    this.currentUserId = FakeData.borrowerId,
+    this.currentUserId = FakeData.renterId,
     this.latency = Duration.zero,
   }) : store = store ?? FakeBookingStore() {
     this.store.ensureSeeded(DateTime.now());
@@ -80,7 +80,7 @@ class FakeTermsHistoryRepository implements TermsHistoryRepository {
     BookingStatus.disputed,
   };
 
-  static const Set<BookingStatus> _borrowerTicked = {
+  static const Set<BookingStatus> _renterTicked = {
     BookingStatus.paymentSubmitted,
     BookingStatus.paymentVerified,
     BookingStatus.handedOver,
@@ -93,7 +93,7 @@ class FakeTermsHistoryRepository implements TermsHistoryRepository {
         TermsAudience.owner =>
           'You describe the item honestly and hand it over '
               'only against the handover code.',
-        TermsAudience.borrower =>
+        TermsAudience.renter =>
           'You return the item on time and in the condition you received it.',
         TermsAudience.general =>
           'Sapati operates the Rental platform. Payments '
@@ -119,7 +119,7 @@ class FakeTermsHistoryRepository implements TermsHistoryRepository {
     await Future<void>.delayed(latency);
     if (bookingId != null) {
       final b = store.byId(bookingId);
-      if (b.borrowerId != currentUserId && b.ownerId != currentUserId) {
+      if (b.renterId != currentUserId && b.ownerId != currentUserId) {
         _fail('NOT_ALLOWED');
       }
     }
@@ -128,13 +128,13 @@ class FakeTermsHistoryRepository implements TermsHistoryRepository {
       if (bookingId != null && b.id != bookingId) continue;
       final asOwner =
           b.ownerId == currentUserId && _ownerTicked.contains(b.status);
-      final asBorrower =
-          b.borrowerId == currentUserId && _borrowerTicked.contains(b.status);
-      if (!asOwner && !asBorrower) continue;
+      final asRenter =
+          b.renterId == currentUserId && _renterTicked.contains(b.status);
+      if (!asOwner && !asRenter) continue;
       final role = asOwner ? 'renter' : 'borrower';
       final at = b.createdAt.add(Duration(hours: asOwner ? 2 : 6));
       // Like the database: one row per tick, for the role's own terms.
-      final audience = asOwner ? TermsAudience.owner : TermsAudience.borrower;
+      final audience = asOwner ? TermsAudience.owner : TermsAudience.renter;
       out.add(
         AcceptedTerms(
           acceptanceId: 'acc-${b.id}-${audience.wire}',
@@ -188,7 +188,7 @@ class FakeAdminReleaseRepository implements AdminReleaseRepository {
           key: 'terms_active',
           label: 'Active terms for all three audiences',
           level: ReleaseLevel.ok,
-          detail: 'General, borrower and owner terms are published.',
+          detail: 'General, renter and owner terms are published.',
         ),
         ReleaseCheck(
           key: 'terms_reviewed',

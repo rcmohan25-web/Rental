@@ -6,7 +6,7 @@ import '../../models/models.dart';
 import '../booking_repository.dart';
 import 'supabase_helpers.dart';
 
-/// Borrower-side bookings. Writes go through RPCs only; reads use the participant RLS policy.
+/// Renter-side bookings. Writes go through RPCs only; reads use the participant RLS policy.
 class SupabaseBookingRepository implements BookingRepository {
   SupabaseBookingRepository(this._client);
 
@@ -77,7 +77,7 @@ class SupabaseBookingRepository implements BookingRepository {
         return Booking.fromJson(asRow(row));
       });
 
-  /// The list, then again whenever any of the Borrower's bookings changes (Supabase Realtime;
+  /// The list, then again whenever any of the Renter's bookings changes (Supabase Realtime;
   /// the `bookings` table is in the realtime publication since migration 20261127010100).
   @override
   Stream<List<Booking>> watchMyBookings() async* {

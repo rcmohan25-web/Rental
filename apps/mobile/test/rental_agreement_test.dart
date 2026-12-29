@@ -13,7 +13,7 @@ Booking _booking(String id, BookingStatus status) {
     id: id,
     itemId: 'item-1',
     ownerId: FakeData.ownerAayushId,
-    borrowerId: FakeData.borrowerId,
+    renterId: FakeData.renterId,
     startDate: DateTime(2026, 12, 10),
     endDate: DateTime(2026, 12, 11),
     status: status,
@@ -70,7 +70,7 @@ void main() {
       ..add(_booking('b1', BookingStatus.paymentVerified));
     await _pump(tester, FakeAgreementRepository(store: store));
     expect(find.text('Demo Owner Shrestha'), findsOneWidget);
-    expect(find.text('Demo Borrower'), findsOneWidget);
+    expect(find.text('Demo Renter'), findsOneWidget);
     expect(find.text(Formatters.npr(6000)), findsOneWidget);
     expect(find.text('Print or save PDF'), findsOneWidget);
     expect(find.text('Share PDF'), findsOneWidget);

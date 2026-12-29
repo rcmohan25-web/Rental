@@ -26,7 +26,7 @@ class FakeDeliveryRepository implements DeliveryRepository {
   final FakeBookingStore store;
   final Duration latency;
 
-  /// The signed-in Borrower of the fake session (the fakes have one).
+  /// The signed-in Renter of the fake session (the fakes have one).
   DeliveryAddress? saved;
   final Map<String, DeliveryAddress> byBooking = {};
 

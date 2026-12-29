@@ -29,7 +29,7 @@ const Map<String, String> _blockerText = {
 };
 
 /// One switch per listing plus "Apply to all". A request for an auto-accept listing goes straight to
-/// payment when both IDs are verified; the Borrower then has a short time to pay with eSewa.
+/// payment when both IDs are verified; the Renter then has a short time to pay with eSewa.
 class AutoAcceptScreen extends ConsumerStatefulWidget {
   const AutoAcceptScreen({super.key});
 
@@ -82,7 +82,7 @@ class _AutoAcceptScreenState extends ConsumerState<AutoAcceptScreen> {
       children: [
         Text(
           'With auto-accept, a request for a listing is accepted for you and '
-          'goes straight to payment when both IDs are verified. The Borrower '
+          'goes straight to payment when both IDs are verified. The Renter '
           'pays online with eSewa within ${s.holdMinutes ?? 30} minutes, or '
           'the dates are released. You still deliver and collect the item.',
         ),

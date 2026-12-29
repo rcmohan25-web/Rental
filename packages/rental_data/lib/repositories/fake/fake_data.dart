@@ -3,11 +3,11 @@ import '../../models/models.dart';
 /// Realistic Kathmandu Valley sample data for UI work. Fake or consented data
 /// only (docs/honesty-rules.md). Photos are placeholders from picsum.photos.
 abstract final class FakeData {
-  /// The signed-in Borrower in the fakes.
-  static const String borrowerId = 'user-borrower-1';
+  /// The signed-in Renter in the fakes.
+  static const String renterId = 'user-renter-1';
 
-  /// Another Borrower, used for a booking that blocks dates.
-  static const String otherBorrowerId = 'user-borrower-2';
+  /// Another Renter, used for a booking that blocks dates.
+  static const String otherRenterId = 'user-renter-2';
 
   static const String ownerAayushId = 'user-owner-1';
   static const String ownerPrasantaId = 'user-owner-2';
@@ -16,7 +16,7 @@ abstract final class FakeData {
   /// Ids of the published terms documents a booking snapshots.
   static const List<String> termsVersionIds = [
     'terms-general-v1',
-    'terms-borrower-v1',
+    'terms-renter-v1',
     'terms-owner-v1',
   ];
 
@@ -174,7 +174,7 @@ abstract final class FakeData {
     ),
   ];
 
-  /// A booking by another Borrower that blocks the camera for three days,
+  /// A booking by another Renter that blocks the camera for three days,
   /// starting five days from [today]. Lets the date picker show a clash.
   static List<Booking> seedBookings(DateTime today) {
     final start = DateTime(today.year, today.month, today.day + 5);
@@ -185,7 +185,7 @@ abstract final class FakeData {
         id: 'seed-booking-1',
         itemId: items.first.id,
         ownerId: items.first.ownerId,
-        borrowerId: otherBorrowerId,
+        renterId: otherRenterId,
         startDate: start,
         endDate: end,
         status: BookingStatus.paymentVerified,

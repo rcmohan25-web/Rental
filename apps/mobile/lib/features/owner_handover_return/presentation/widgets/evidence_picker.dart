@@ -37,7 +37,7 @@ class EvidencePicker extends ConsumerStatefulWidget {
   final int max;
   final bool frontCamera;
 
-  /// False for the Borrower's face and ID: those must be taken now, with the camera.
+  /// False for the Renter's face and ID: those must be taken now, with the camera.
   final bool allowGallery;
 
   @override

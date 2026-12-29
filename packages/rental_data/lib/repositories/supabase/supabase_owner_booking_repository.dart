@@ -6,7 +6,7 @@ import '../owner_booking_repository.dart';
 import 'supabase_helpers.dart';
 
 /// Owner inbox. The list comes from `list_renter_inbox`, because the Owner may not read the
-/// Borrower's profile (only the first name is returned).
+/// Renter's profile (only the first name is returned).
 class SupabaseOwnerBookingRepository implements OwnerBookingRepository {
   SupabaseOwnerBookingRepository(this._client);
 

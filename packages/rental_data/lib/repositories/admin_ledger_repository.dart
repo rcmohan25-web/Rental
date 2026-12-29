@@ -5,7 +5,7 @@ import '../models/models.dart';
 import 'image_upload.dart';
 import 'ledger_kind.dart';
 
-/// One payout (Owner earning) or refund (Borrower deposit) for the admin ledger screen.
+/// One payout (Owner earning) or refund (Renter deposit) for the admin ledger screen.
 /// [payoutDetails] and [phone] tell the admin where to send the money outside the app.
 class AdminLedgerRow extends Equatable {
   const AdminLedgerRow({

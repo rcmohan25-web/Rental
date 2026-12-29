@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../constants/honesty_texts.dart';
 import '../theme/brand_colors.dart';
 
-/// Reusable "I have read and accept" checkbox. Used for the borrower terms
+/// Reusable "I have read and accept" checkbox. Used for the renter terms
 /// (before payment) and the owner terms (right after Accept).
 ///
 /// The parent keeps the boolean and sends it to the server as

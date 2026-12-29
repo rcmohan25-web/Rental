@@ -14,7 +14,7 @@ Booking _booking(String id, BookingStatus status) {
     id: id,
     itemId: 'item-1',
     ownerId: FakeData.ownerAayushId,
-    borrowerId: FakeData.borrowerId,
+    renterId: FakeData.renterId,
     startDate: DateTime(2026, 12, 10),
     endDate: DateTime(2026, 12, 11),
     status: status,

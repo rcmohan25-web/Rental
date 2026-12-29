@@ -15,7 +15,7 @@ void main() {
   late FakeBookingStore store;
   late FakeAdminPaymentRepository payments;
   late FakeOwnerHandoverRepository owner;
-  late FakeBorrowerHandoverRepository borrower;
+  late FakeRenterHandoverRepository renter;
   late FakeAdminCaseRepository cases;
   late FakeAdminLedgerRepository ledger;
 
@@ -23,9 +23,9 @@ void main() {
     store = FakeBookingStore();
     payments = FakeAdminPaymentRepository(store: store);
     owner = FakeOwnerHandoverRepository(store: store);
-    borrower = FakeBorrowerHandoverRepository(
+    renter = FakeRenterHandoverRepository(
       store: store,
-      currentUserId: FakeData.otherBorrowerId,
+      currentUserId: FakeData.otherRenterId,
     );
     cases = FakeAdminCaseRepository(store: store);
     ledger = FakeAdminLedgerRepository(store: store);
@@ -50,22 +50,22 @@ void main() {
       code: code,
       itemPhotoPaths: [paths['item']!],
       checklist: {for (final k in HandoverChecklist.items.keys) k: true},
-      borrowerFacePath: paths['face']!,
-      borrowerIdPhotoPath: paths['id']!,
+      renterFacePath: paths['face']!,
+      renterIdPhotoPath: paths['id']!,
     );
   }
 
   test('smooth lifecycle: code, receipt, return, settle, payout', () async {
     await payments.verify(
       bookingId: 'demo-paid',
-      amountReceived: store.byId('demo-paid').borrowerPays,
+      amountReceived: store.byId('demo-paid').renterPays,
     );
     final code = store.handoverCodes['demo-paid']!;
     final wrong = code == '000000' ? '111111' : '000000';
 
     final check = await owner.handoverCheck('demo-paid');
     expect(check.attemptsLeft, 5);
-    expect(check.borrowerVerified, isTrue);
+    expect(check.renterVerified, isTrue);
 
     await expectLater(
       handOver('demo-paid', wrong),
@@ -80,11 +80,11 @@ void main() {
     await expectLater(handOver('demo-paid', code), _code('INVALID_STATE'));
 
     await expectLater(
-      borrower.confirmReceipt(bookingId: 'demo-paid', ok: false),
+      renter.confirmReceipt(bookingId: 'demo-paid', ok: false),
       _code('NOTE_REQUIRED'),
     );
-    await borrower.confirmReceipt(bookingId: 'demo-paid', ok: true);
-    expect((await borrower.receipt('demo-paid'))!.conditionOk, isTrue);
+    await renter.confirmReceipt(bookingId: 'demo-paid', ok: true);
+    expect((await renter.receipt('demo-paid'))!.conditionOk, isTrue);
 
     final back = await owner.uploadEvidence(
       'demo-paid',
@@ -104,7 +104,7 @@ void main() {
     await cases.settle('demo-paid');
     expect(store.byId('demo-paid').status, BookingStatus.completed);
 
-    final view = await borrower.settlement('demo-paid');
+    final view = await renter.settlement('demo-paid');
     expect(view.entries, hasLength(1));
     expect(view.refund!.amount, store.byId('demo-paid').deposit);
     expect(view.refund!.status, LedgerStatus.due);
@@ -120,7 +120,7 @@ void main() {
     );
     await ledger.markPaid(entryId: refund.id, reference: 'ESW-1');
     expect(
-      (await borrower.settlement('demo-paid')).refund!.status,
+      (await renter.settlement('demo-paid')).refund!.status,
       LedgerStatus.paid,
     );
 
@@ -134,7 +134,7 @@ void main() {
   test('five wrong codes lock; an admin reset gives a new code', () async {
     await payments.verify(
       bookingId: 'demo-paid',
-      amountReceived: store.byId('demo-paid').borrowerPays,
+      amountReceived: store.byId('demo-paid').renterPays,
     );
     final wrong =
         store.handoverCodes['demo-paid'] == '000000' ? '111111' : '000000';
@@ -156,7 +156,7 @@ void main() {
       cases.resetHandoverCode('demo-paid', reason: ' '),
       _code('REASON_REQUIRED'),
     );
-    await cases.resetHandoverCode('demo-paid', reason: 'Borrower mistyped');
+    await cases.resetHandoverCode('demo-paid', reason: 'Renter mistyped');
     expect((await owner.handoverCheck('demo-paid')).attemptsLeft, 5);
     await handOver('demo-paid', store.handoverCodes['demo-paid']!);
     expect(store.byId('demo-paid').status, BookingStatus.handedOver);
@@ -176,7 +176,7 @@ void main() {
     await expectLater(cases.settle('demo-damage'), _code('OPEN_CASE_EXISTS'));
 
     final detail = await cases.getCase('demo-damage');
-    expect(detail.pickup!.borrowerIdPhotoUrl, isNotNull);
+    expect(detail.pickup!.renterIdPhotoUrl, isNotNull);
     expect(detail.openClaim, isNotNull);
 
     await expectLater(

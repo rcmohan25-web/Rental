@@ -101,7 +101,7 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           const Text(
-            'Check the item with the Borrower present if you can. The photos '
+            'Check the item with the Renter present if you can. The photos '
             'are compared with the ones from the handover.',
           ),
           const SizedBox(height: 12),

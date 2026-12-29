@@ -99,7 +99,7 @@ class Item extends Equatable {
   /// Read-only joined field (profiles name), not a column of `items`.
   final String? ownerFirstName;
 
-  /// Set by the Owner, added to what the Borrower pays, kept in full by the Owner.
+  /// Set by the Owner, added to what the Renter pays, kept in full by the Owner.
   final int deliveryFee;
 
   /// Requests are accepted automatically (instant booking, online payment only).

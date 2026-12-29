@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rental/features/borrower_bookings/application/booking_providers.dart';
-import 'package:rental/features/borrower_bookings/presentation/payment_screen.dart';
+import 'package:rental/features/renter_bookings/application/booking_providers.dart';
+import 'package:rental/features/renter_bookings/presentation/payment_screen.dart';
 import 'package:rental/features/explore/application/catalog_providers.dart';
 import 'package:rental/shared/image_selector.dart';
 import 'package:rental_data/rental_data.dart';
@@ -60,7 +60,7 @@ void main() {
       clock: () => DateTime(2026, 11, 1),
       store: store,
     );
-    final payments = FakeBorrowerPaymentRepository(store: store);
+    final payments = FakeRenterPaymentRepository(store: store);
     final b = await tester.runAsync(
       () => bookings.createBookingRequest(
         itemId: 'item-2',
@@ -76,7 +76,7 @@ void main() {
       ProviderScope(
         overrides: [
           bookingRepositoryProvider.overrideWithValue(bookings),
-          borrowerPaymentRepositoryProvider.overrideWithValue(payments),
+          renterPaymentRepositoryProvider.overrideWithValue(payments),
           imageSelectorProvider.overrideWithValue(_FakeSelector()),
         ],
         child: MaterialApp(home: PaymentScreen(bookingId: b.id)),
@@ -92,7 +92,7 @@ void main() {
     await _pumpUntil(
       tester,
       () => find.byType(Checkbox).evaluate().isNotEmpty,
-      description: 'the borrower terms checkbox',
+      description: 'the renter terms checkbox',
     );
     ElevatedButton button() =>
         tester.widget<ElevatedButton>(find.byType(ElevatedButton).last);

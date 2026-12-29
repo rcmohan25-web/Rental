@@ -115,13 +115,13 @@ class _CaseBodyState extends ConsumerState<_CaseBody> {
       CaseDecision.noDeduction => (
           'Close without a deduction',
           'The Owner gets the normal earning (${Formatters.npr(b.ownerEarning)}) '
-              'and the Borrower the full deposit (${Formatters.npr(b.deposit)}).',
+              'and the Renter the full deposit (${Formatters.npr(b.deposit)}).',
           'Close case',
           'Case closed. Earning and refund are due.',
         ),
       CaseDecision.deduct => (
           'Close with a deduction',
-          'The amount moves from the Borrower refund to the Owner earning. '
+          'The amount moves from the Renter refund to the Owner earning. '
               '${HonestyTexts.claimsRecorded}',
           'Close with deduction',
           'Case closed with a deduction.',
@@ -164,7 +164,7 @@ class _CaseBodyState extends ConsumerState<_CaseBody> {
       () => ref
           .read(adminCaseRepositoryProvider)
           .resetHandoverCode(b.id, reason: reason),
-      'New code issued. The Borrower sees it in the app; five attempts again.',
+      'New code issued. The Renter sees it in the app; five attempts again.',
     );
   }
 
@@ -225,7 +225,7 @@ class _CaseBodyState extends ConsumerState<_CaseBody> {
                 Text('Reset ${d.code!.resetCount} times.'),
               const Text(
                 'Admins never see the code. A reset issues a new one to the '
-                'Borrower.',
+                'Renter.',
                 style: TextStyle(color: BrandColors.textMuted),
               ),
               if (b.status == BookingStatus.paymentVerified &&
@@ -255,15 +255,12 @@ class _CaseBodyState extends ConsumerState<_CaseBody> {
                     photos: [
                       for (final (i, url) in d.pickup!.itemPhotoUrls.indexed)
                         (label: 'Item ${i + 1}', url: url),
-                      if (d.pickup!.borrowerFaceUrl != null)
+                      if (d.pickup!.renterFaceUrl != null)
+                        (label: 'Renter face', url: d.pickup!.renterFaceUrl!),
+                      if (d.pickup!.renterIdPhotoUrl != null)
                         (
-                          label: 'Borrower face',
-                          url: d.pickup!.borrowerFaceUrl!
-                        ),
-                      if (d.pickup!.borrowerIdPhotoUrl != null)
-                        (
-                          label: 'Borrower original ID',
-                          url: d.pickup!.borrowerIdPhotoUrl!,
+                          label: 'Renter original ID',
+                          url: d.pickup!.renterIdPhotoUrl!,
                         ),
                     ],
                   ),
@@ -297,10 +294,10 @@ class _CaseBodyState extends ConsumerState<_CaseBody> {
                 ],
         ),
         _Section(
-          title: 'Borrower receipt',
+          title: 'Renter receipt',
           children: [
             if (d.receipt == null)
-              const Text('Not confirmed by the Borrower.')
+              const Text('Not confirmed by the Renter.')
             else ...[
               StatusChip(
                 label: d.receipt!.conditionOk

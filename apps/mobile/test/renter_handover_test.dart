@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rental/features/borrower_bookings/application/booking_providers.dart';
-import 'package:rental/features/borrower_bookings/application/next_step.dart';
-import 'package:rental/features/borrower_bookings/presentation/widgets/handover_cards.dart';
+import 'package:rental/features/renter_bookings/application/booking_providers.dart';
+import 'package:rental/features/renter_bookings/application/next_step.dart';
+import 'package:rental/features/renter_bookings/presentation/widgets/handover_cards.dart';
 import 'package:rental_data/rental_data.dart';
 
 /// Receipt confirmation, refund status and the next steps.
@@ -12,7 +12,7 @@ Booking _mine(BookingStatus status) {
   return Booking.fromJson({
     ...seed.toJson(),
     'id': 'b-phase3',
-    'borrower_id': FakeData.borrowerId,
+    'borrower_id': FakeData.renterId,
     'status': status.wire,
   });
 }
@@ -62,14 +62,14 @@ void main() {
     expect(kept.message, contains('deducted'));
   });
 
-  testWidgets('the Borrower reports a problem at receipt', (tester) async {
+  testWidgets('the Renter reports a problem at receipt', (tester) async {
     final store = FakeBookingStore()
       ..ensureSeeded(DateTime.now())
       ..add(_mine(BookingStatus.handedOver));
-    final repo = FakeBorrowerHandoverRepository(store: store);
+    final repo = FakeRenterHandoverRepository(store: store);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [borrowerHandoverRepositoryProvider.overrideWithValue(repo)],
+        overrides: [renterHandoverRepositoryProvider.overrideWithValue(repo)],
         child: MaterialApp(
           home: Scaffold(
             body: ReceiptCard(booking: store.byId('b-phase3')),

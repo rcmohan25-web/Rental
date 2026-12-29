@@ -12,12 +12,12 @@ import 'fake_identity_store.dart';
 
 Never _fail(String code) => throw AppException(code, code: code);
 
-/// In-memory notification centre: one notification per status of each booking of the fake Borrower
+/// In-memory notification centre: one notification per status of each booking of the fake Renter
 /// (built from the shared [FakeBookingStore]) plus a welcome note.
 class FakeNotificationRepository implements NotificationRepository {
   FakeNotificationRepository({
     FakeBookingStore? store,
-    this.currentUserId = FakeData.borrowerId,
+    this.currentUserId = FakeData.renterId,
     this.latency = Duration.zero,
   }) : store = store ?? FakeBookingStore() {
     this.store.ensureSeeded(DateTime.now());
@@ -41,8 +41,8 @@ class FakeNotificationRepository implements NotificationRepository {
       ),
     ];
     for (final b in store.bookings) {
-      final role = b.borrowerId == currentUserId
-          ? NotificationRole.borrower
+      final role = b.renterId == currentUserId
+          ? NotificationRole.renter
           : b.ownerId == currentUserId
               ? NotificationRole.owner
               : null;
@@ -125,7 +125,7 @@ class _FakeReview {
 class FakeReviewRepository implements ReviewRepository {
   FakeReviewRepository({
     FakeBookingStore? store,
-    this.currentUserId = FakeData.borrowerId,
+    this.currentUserId = FakeData.renterId,
     this.latency = Duration.zero,
   }) : store = store ?? FakeBookingStore() {
     this.store.ensureSeeded(DateTime.now());
@@ -135,7 +135,7 @@ class FakeReviewRepository implements ReviewRepository {
   final String currentUserId;
   final Duration latency;
 
-  /// Reviews live with the shared [FakeBookingStore] (like rows in one database), so the Borrower's
+  /// Reviews live with the shared [FakeBookingStore] (like rows in one database), so the Renter's
   /// and the Owner's repositories built on the same store see each other's reviews.
   static final Expando<List<_FakeReview>> _byStore = Expando('fakeReviews');
   List<_FakeReview> get _reviews => _byStore[store] ??= <_FakeReview>[];
@@ -156,8 +156,8 @@ class FakeReviewRepository implements ReviewRepository {
         rating: r.rating,
         comment: r.comment,
         createdAt: r.createdAt,
-        reviewerRole: r.reviewerId == b.borrowerId
-            ? ReviewerRole.borrower
+        reviewerRole: r.reviewerId == b.renterId
+            ? ReviewerRole.renter
             : ReviewerRole.owner,
       );
 
@@ -166,7 +166,7 @@ class FakeReviewRepository implements ReviewRepository {
     await Future<void>.delayed(latency);
     final b = _booking(bookingId);
     if (b == null ||
-        (b.borrowerId != currentUserId && b.ownerId != currentUserId)) {
+        (b.renterId != currentUserId && b.ownerId != currentUserId)) {
       _fail('NOT_ALLOWED');
     }
     final mine = _reviews.where(
@@ -196,7 +196,7 @@ class FakeReviewRepository implements ReviewRepository {
     }
     final b = _booking(bookingId);
     if (b == null ||
-        (b.borrowerId != currentUserId && b.ownerId != currentUserId)) {
+        (b.renterId != currentUserId && b.ownerId != currentUserId)) {
       _fail('NOT_ALLOWED');
     }
     if (b.status != BookingStatus.completed) _fail('INVALID_STATE');
@@ -221,7 +221,7 @@ class FakeReviewRepository implements ReviewRepository {
     final reviews = <ItemReview>[
       for (final r in _reviews)
         if (_booking(r.bookingId)?.itemId == itemId &&
-            _booking(r.bookingId)?.borrowerId == r.reviewerId)
+            _booking(r.bookingId)?.renterId == r.reviewerId)
           ItemReview(
             rating: r.rating,
             comment: r.comment,
@@ -263,8 +263,7 @@ class FakeReviewRepository implements ReviewRepository {
     final mine = [
       for (final r in _reviews)
         if (_booking(r.bookingId) case final b?)
-          if ((r.reviewerId == b.borrowerId ? b.ownerId : b.borrowerId) ==
-              userId)
+          if ((r.reviewerId == b.renterId ? b.ownerId : b.renterId) == userId)
             r.rating,
     ];
     if (mine.isEmpty) return const RatingSummary(average: 4.5, count: 2);
@@ -276,7 +275,7 @@ class FakeReviewRepository implements ReviewRepository {
 /// In-memory reports with the same rules as `submit_report`.
 class FakeReportRepository implements ReportRepository {
   FakeReportRepository({
-    this.currentUserId = FakeData.borrowerId,
+    this.currentUserId = FakeData.renterId,
     this.latency = Duration.zero,
   });
 
@@ -353,13 +352,13 @@ class FakeFavouriteRepository implements FavouriteRepository {
   }
 }
 
-/// In-memory account deletion: refuses while the fake Borrower has a booking in progress or a dispute,
+/// In-memory account deletion: refuses while the fake Renter has a booking in progress or a dispute,
 /// otherwise removes the signed-in fake account and signs out.
 class FakeAccountRepository implements AccountRepository {
   FakeAccountRepository({
     FakeIdentityStore? identity,
     FakeBookingStore? store,
-    this.bookingUserId = FakeData.borrowerId,
+    this.bookingUserId = FakeData.renterId,
     this.latency = Duration.zero,
   })  : identity = identity ?? FakeIdentityStore(),
         store = store ?? FakeBookingStore();
@@ -377,7 +376,7 @@ class FakeAccountRepository implements AccountRepository {
     final me = identity.me;
     if (me.role == UserRole.admin) _fail('CANNOT_TARGET_ADMIN');
     final mine = store.bookings.where(
-      (b) => b.borrowerId == bookingUserId || b.ownerId == bookingUserId,
+      (b) => b.renterId == bookingUserId || b.ownerId == bookingUserId,
     );
     if (mine.any((b) => b.status == BookingStatus.disputed)) {
       _fail('OPEN_CASE_EXISTS');

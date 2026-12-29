@@ -23,7 +23,7 @@ const Map<String, String> _messages = {
   // Handover, return and settlement.
   'NOTE_REQUIRED': 'Please write a note. It is kept in the audit log.',
   'OPEN_CASE_EXISTS':
-      'This booking has an issue (damage, a return issue or a Borrower '
+      'This booking has an issue (damage, a return issue or a Renter '
           'concern). Decide it in Disputes instead of settling it.',
   // No longer raised (late fee approved); kept for older servers.
   'LATE_RULE_NOT_APPROVED':

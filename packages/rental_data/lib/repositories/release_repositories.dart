@@ -267,7 +267,7 @@ class ReleaseCheck extends Equatable {
         key: json['key'] as String,
         label: (json['label'] as String?) ?? json['key'] as String,
         level: ReleaseLevel.fromWire(json['level'] as String?),
-        detail: (json['detail'] as String?) ?? '',
+        detail: roleWordsFromDb((json['detail'] as String?) ?? ''),
       );
 
   final String key;

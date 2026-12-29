@@ -17,9 +17,9 @@ NotificationCopy notificationCopy(AppNotification n) {
   final item = n.itemTitle ?? 'your booking';
   final owner = n.role == NotificationRole.owner;
   final booking = n.bookingId;
-  final borrowerRoute = booking == null ? null : '/bookings/$booking';
+  final renterRoute = booking == null ? null : '/bookings/$booking';
   final ownerHandover = booking == null ? null : '/handover/$booking';
-  final ownRoute = owner ? '/handover' : borrowerRoute;
+  final ownRoute = owner ? '/handover' : renterRoute;
 
   switch (n.event) {
     case 'welcome':
@@ -38,7 +38,7 @@ NotificationCopy notificationCopy(AppNotification n) {
           : NotificationCopy(
               'Request sent',
               'The Owner of $item must accept before anything is confirmed.',
-              route: borrowerRoute,
+              route: renterRoute,
             );
     case 'booking_declined':
       return NotificationCopy(
@@ -56,25 +56,25 @@ NotificationCopy notificationCopy(AppNotification n) {
       return NotificationCopy(
         'Booking cancelled',
         'The booking for $item was cancelled.',
-        route: owner ? '/inbox' : borrowerRoute,
+        route: owner ? '/inbox' : renterRoute,
       );
     case 'booking_renter_accepted':
       return owner
           ? NotificationCopy(
               'You accepted',
-              'Sapati checks both IDs, then the Borrower can pay for $item.',
+              'Sapati checks both IDs, then the Renter can pay for $item.',
               route: '/inbox',
             )
           : NotificationCopy(
               'Request accepted',
               'The Owner accepted $item. Sapati checks the order next.',
-              route: borrowerRoute,
+              route: renterRoute,
             );
     case 'booking_awaiting_payment':
       return owner
           ? NotificationCopy(
               'Waiting for payment',
-              'The Borrower can now pay for $item.',
+              'The Renter can now pay for $item.',
               route: '/inbox',
             )
           : NotificationCopy(
@@ -86,25 +86,25 @@ NotificationCopy notificationCopy(AppNotification n) {
       return NotificationCopy(
         'Payment sent for checking',
         'Sapati is checking the payment for $item.',
-        route: owner ? '/inbox' : borrowerRoute,
+        route: owner ? '/inbox' : renterRoute,
       );
     case 'booking_payment_verified':
       return owner
           ? NotificationCopy(
               'Payment verified',
-              'Hand over $item. Ask the Borrower for the 6-digit code.',
+              'Hand over $item. Ask the Renter for the 6-digit code.',
               route: ownerHandover,
             )
           : NotificationCopy(
               'Payment verified',
               'Show your handover code when you pick up $item.',
-              route: borrowerRoute,
+              route: renterRoute,
             );
     case 'booking_handed_over':
       return NotificationCopy(
         'Item handed over',
         owner
-            ? '$item is with the Borrower now.'
+            ? '$item is with the Renter now.'
             : 'Confirm you received $item in good condition.',
         route: ownRoute,
       );
@@ -118,7 +118,7 @@ NotificationCopy notificationCopy(AppNotification n) {
       return NotificationCopy(
         'Booking completed',
         owner
-            ? 'Your earning for $item is due. You can rate the Borrower.'
+            ? 'Your earning for $item is due. You can rate the Renter.'
             : 'Your deposit refund for $item is due. You can rate the Owner.',
         route: booking == null ? null : '/reviews/$booking',
       );
@@ -138,7 +138,7 @@ NotificationCopy notificationCopy(AppNotification n) {
       return NotificationCopy(
         'Deposit refunded',
         'Sapati recorded your deposit refund for $item.',
-        route: borrowerRoute,
+        route: renterRoute,
       );
     case 'reminder_return_tomorrow':
       return NotificationCopy(
@@ -160,7 +160,7 @@ NotificationCopy notificationCopy(AppNotification n) {
       return NotificationCopy(
         'Pickup day',
         owner
-            ? 'Hand over $item with the Borrower\'s code and ID check.'
+            ? 'Hand over $item with the Renter\'s code and ID check.'
             : 'Pick up $item and show your handover code.',
         route: ownRoute,
       );

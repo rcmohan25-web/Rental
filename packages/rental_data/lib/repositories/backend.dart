@@ -163,14 +163,14 @@ abstract final class RentalBackend {
         : SupabaseBookingRepository(client);
   }
 
-  static BorrowerPaymentRepository borrowerPayments() {
+  static RenterPaymentRepository renterPayments() {
     final client = _client;
     return client == null
-        ? FakeBorrowerPaymentRepository(
+        ? FakeRenterPaymentRepository(
             store: _bookingStore,
             latency: _fakeLatency,
           )
-        : SupabaseBorrowerPaymentRepository(client);
+        : SupabaseRenterPaymentRepository(client);
   }
 
   static OwnerBookingRepository ownerBookings() {
@@ -236,14 +236,14 @@ abstract final class RentalBackend {
         : SupabaseAdminUserRepository(client);
   }
 
-  static BorrowerHandoverRepository borrowerHandover() {
+  static RenterHandoverRepository renterHandover() {
     final client = _client;
     return client == null
-        ? FakeBorrowerHandoverRepository(
+        ? FakeRenterHandoverRepository(
             store: _bookingStore,
             latency: _fakeLatency,
           )
-        : SupabaseBorrowerHandoverRepository(client);
+        : SupabaseRenterHandoverRepository(client);
   }
 
   static OwnerHandoverRepository ownerHandover() {

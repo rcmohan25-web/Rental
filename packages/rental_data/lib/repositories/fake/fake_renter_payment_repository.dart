@@ -2,17 +2,17 @@ import 'package:rental_core/rental_core.dart'
     show AppException, HonestyTexts, PaymentChannel;
 
 import '../../models/models.dart';
-import '../borrower_payment_repository.dart';
+import '../renter_payment_repository.dart';
 import '../image_upload.dart';
 import 'fake_booking_store.dart';
 import 'fake_data.dart';
 
 /// In-memory payment calls that apply the same checks as the RPCs, on the shared
 /// [FakeBookingStore].
-class FakeBorrowerPaymentRepository implements BorrowerPaymentRepository {
-  FakeBorrowerPaymentRepository({
+class FakeRenterPaymentRepository implements RenterPaymentRepository {
+  FakeRenterPaymentRepository({
     FakeBookingStore? store,
-    this.currentUserId = FakeData.borrowerId,
+    this.currentUserId = FakeData.renterId,
     this.latency = Duration.zero,
   }) : store = store ?? FakeBookingStore() {
     this.store.ensureSeeded(DateTime.now());
@@ -29,7 +29,7 @@ class FakeBorrowerPaymentRepository implements BorrowerPaymentRepository {
 
   Booking _mine(String bookingId) {
     final b = store.byId(bookingId);
-    if (b.borrowerId != currentUserId) _fail('NOT_ALLOWED');
+    if (b.renterId != currentUserId) _fail('NOT_ALLOWED');
     return b;
   }
 

@@ -39,18 +39,19 @@ String pdfSafe(String text) {
   return out.toString();
 }
 
-/// File name for the share sheet, for example "rental-terms-borrower-2026-12-04.pdf".
+/// File name for the share sheet, for example "rental-terms-renter-2026-12-04.pdf".
 String termsPdfFileName(AcceptedTerms a) {
   final d = a.acceptedAt.toLocal();
   String two(int n) => n.toString().padLeft(2, '0');
-  final audience = a.terms.audience?.wire ?? 'terms';
+  final audience = a.terms.audience?.label.toLowerCase() ?? 'terms';
   return 'rental-terms-$audience-${d.year}-${two(d.month)}-${two(d.day)}.pdf';
 }
 
 /// One accepted terms version as a PDF: what was accepted, by which side, when and from which app
 /// version, followed by the full text. The honesty notes are always on the first page.
 Future<Uint8List> buildTermsPdf(AcceptedTerms a) {
-  final audience = a.terms.audience?.wire ?? 'general';
+  final audience =
+      (a.terms.audience ?? TermsAudience.general).label.toLowerCase();
   final doc = pw.Document(
     title:
         pdfSafe('${AppConstants.appName} $audience terms v${a.terms.version}'),
@@ -100,12 +101,15 @@ Future<Uint8List> buildTermsPdf(AcceptedTerms a) {
           'Booking',
           '${a.itemTitle}, ${Formatters.dateRange(a.startDate, a.endDate)}',
         ),
-        row('Accepted as', a.asOwner ? 'Owner' : 'Borrower'),
+        row('Accepted as', a.asOwner ? 'Owner' : 'Renter'),
         row(
           'Accepted at',
           '${Formatters.dateTime(a.acceptedAt.toLocal())} (device time)',
         ),
-        row('Terms version', '${a.terms.title}, version ${a.terms.version}'),
+        row(
+          'Terms version',
+          '${termsTitleFromDb(a.terms.title)}, version ${a.terms.version}',
+        ),
         row('App version', a.appVersion.isEmpty ? '-' : a.appVersion),
         row('Booking id', a.bookingId),
         if (a.archived)

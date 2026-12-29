@@ -133,7 +133,7 @@ class BookingCostCard extends StatelessWidget {
                 Formatters.npr(booking.deliveryFee),
               ),
             const Divider(),
-            row('Total', Formatters.npr(booking.borrowerPays), bold: true),
+            row('Total', Formatters.npr(booking.renterPays), bold: true),
             const SizedBox(height: 8),
             StatusChip(
               label: booking.instant

@@ -5,7 +5,7 @@ import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
 /// The item photos recorded at pickup and
-/// at return, shown to both parties of a booking. The Borrower's face and ID
+/// at return, shown to both parties of a booking. The Renter's face and ID
 /// photos are never part of it (admins only).
 final handoverPhotosRepositoryProvider = Provider<HandoverPhotosRepository>(
   (ref) => RentalBackend.handoverPhotos(),

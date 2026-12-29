@@ -35,7 +35,7 @@ class AcceptedTermsScreen extends ConsumerWidget {
                 title: 'Nothing accepted yet',
                 message:
                     'The Owner accepts the owner terms when accepting a request. '
-                    'The Borrower accepts the borrower terms just before paying.',
+                    'The Renter accepts the renter terms just before paying.',
                 icon: Icons.description_outlined,
               )
             : RefreshIndicator(
@@ -70,16 +70,16 @@ class _AcceptedTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final audience = a.terms.audience?.wire ?? 'general';
+    final audience = (a.terms.audience ?? TermsAudience.general).label;
     return ListTile(
       leading: Icon(
         a.asOwner ? Icons.storefront_outlined : Icons.shopping_bag_outlined,
         color: BrandColors.navy,
       ),
-      title: Text('${_capital(audience)} terms, version ${a.terms.version}'),
+      title: Text('$audience terms, version ${a.terms.version}'),
       subtitle: Text(
         '${a.itemTitle} (${Formatters.dateRange(a.startDate, a.endDate)})\n'
-        'Accepted as ${a.asOwner ? 'Owner' : 'Borrower'} on '
+        'Accepted as ${a.asOwner ? 'Owner' : 'Renter'} on '
         '${Formatters.dateTime(a.acceptedAt.toLocal())}'
         '${a.archived ? '\nA newer version exists; this booking keeps this one.' : ''}',
       ),
@@ -89,6 +89,3 @@ class _AcceptedTile extends StatelessWidget {
     );
   }
 }
-
-String _capital(String s) =>
-    s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);

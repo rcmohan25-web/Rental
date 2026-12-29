@@ -55,8 +55,8 @@ class SupabaseOwnerHandoverRepository implements OwnerHandoverRepository {
     required String code,
     required List<String> itemPhotoPaths,
     required Map<String, bool> checklist,
-    required String borrowerFacePath,
-    required String borrowerIdPhotoPath,
+    required String renterFacePath,
+    required String renterIdPhotoPath,
   }) =>
       guarded(() async {
         final result = asRow(
@@ -67,8 +67,8 @@ class SupabaseOwnerHandoverRepository implements OwnerHandoverRepository {
               'p_code': code.trim(),
               'p_item_photo_paths': itemPhotoPaths,
               'p_checklist': checklist,
-              'p_borrower_face_path': borrowerFacePath,
-              'p_borrower_id_photo_path': borrowerIdPhotoPath,
+              'p_borrower_face_path': renterFacePath,
+              'p_borrower_id_photo_path': renterIdPhotoPath,
             },
           ),
         );

@@ -4,7 +4,7 @@ import '../models/json_helpers.dart';
 import '../models/models.dart';
 import 'ledger_kind.dart';
 
-/// The Borrower's receipt confirmation (table `receipt_confirmations`).
+/// The Renter's receipt confirmation (table `receipt_confirmations`).
 class ReceiptRecord extends Equatable {
   const ReceiptRecord({
     required this.conditionOk,
@@ -20,7 +20,7 @@ class ReceiptRecord extends Equatable {
 
   final bool conditionOk;
 
-  /// The concern the Borrower described (only when [conditionOk] is false).
+  /// The concern the Renter described (only when [conditionOk] is false).
   final String? note;
   final DateTime confirmedAt;
 
@@ -94,7 +94,7 @@ class SettlementView extends Equatable {
   final BookingStatus status;
   final int deposit;
 
-  /// Only the caller's own rows: the refund for the Borrower, the earning for the Owner.
+  /// Only the caller's own rows: the refund for the Renter, the earning for the Owner.
   final List<SettlementLine> entries;
 
   /// no_deduction or deduct once Sapati closed a case.
@@ -105,7 +105,7 @@ class SettlementView extends Equatable {
   final bool isOverdue;
   final DateTime? returnedAt;
 
-  /// The Borrower's refund row, once the booking is settled.
+  /// The Renter's refund row, once the booking is settled.
   SettlementLine? get refund {
     for (final e in entries) {
       if (e.kind == LedgerEntryType.depositRefund) return e;
@@ -127,10 +127,10 @@ class SettlementView extends Equatable {
       ];
 }
 
-/// Borrower calls from handover to settlement. Each method maps to one RPC or read of docs/api-contract.md;
+/// Renter calls from handover to settlement. Each method maps to one RPC or read of docs/api-contract.md;
 /// failures throw AppException with the contract code.
-abstract class BorrowerHandoverRepository {
-  /// Null until the Borrower confirmed.
+abstract class RenterHandoverRepository {
+  /// Null until the Renter confirmed.
   Future<ReceiptRecord?> receipt(String bookingId);
 
   /// `confirm_receipt`: only in handed_over, once. A concern ([ok] false) needs a [note]

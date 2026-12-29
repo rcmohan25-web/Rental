@@ -132,8 +132,8 @@ class _AgreementScreenState extends ConsumerState<AgreementScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _Line('Owner', a.owner.printedName),
-                  _Line('Borrower', a.borrower.printedName),
-                  _Line('Borrower paid', Formatters.npr(a.borrowerTotal)),
+                  _Line('Renter', a.renter.printedName),
+                  _Line('Renter paid', Formatters.npr(a.renterTotal)),
                   _Line('Owner receives', Formatters.npr(a.ownerEarning)),
                   _Line(
                     'Issued',

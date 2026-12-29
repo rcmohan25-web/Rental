@@ -39,8 +39,8 @@ class FakeOwnerHandoverRepository implements OwnerHandoverRepository {
     return HandoverCheck(
       bookingId: b.id,
       itemTitle: store.itemTitle(b.itemId),
-      borrowerName: 'Bikash Thapa',
-      borrowerVerified: true,
+      renterName: 'Bikash Thapa',
+      renterVerified: true,
       attemptsLeft: state.attempts >= 5 ? 0 : 5 - state.attempts,
       locked: state.lockedAt != null,
       used: state.usedAt != null,
@@ -67,8 +67,8 @@ class FakeOwnerHandoverRepository implements OwnerHandoverRepository {
     required String code,
     required List<String> itemPhotoPaths,
     required Map<String, bool> checklist,
-    required String borrowerFacePath,
-    required String borrowerIdPhotoPath,
+    required String renterFacePath,
+    required String renterIdPhotoPath,
   }) async {
     await Future<void>.delayed(latency);
     store.recordHandover(
@@ -77,8 +77,8 @@ class FakeOwnerHandoverRepository implements OwnerHandoverRepository {
       code: code,
       itemPhotos: itemPhotoPaths,
       checklist: checklist,
-      facePath: borrowerFacePath,
-      idPath: borrowerIdPhotoPath,
+      facePath: renterFacePath,
+      idPath: renterIdPhotoPath,
     );
   }
 

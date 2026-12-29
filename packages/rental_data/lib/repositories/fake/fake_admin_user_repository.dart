@@ -56,7 +56,7 @@ class FakeAdminUserRepository implements AdminUserRepository {
       openBookings: 2,
     ),
     AdminUserRow(
-      id: FakeData.otherBorrowerId,
+      id: FakeData.otherRenterId,
       displayName: 'Bikash Thapa',
       role: UserRole.user,
       status: AccountStatus.active,

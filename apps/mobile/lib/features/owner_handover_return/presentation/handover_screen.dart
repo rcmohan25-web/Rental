@@ -6,9 +6,9 @@ import 'package:rental_data/rental_data.dart';
 import '../application/handover_providers.dart';
 import 'widgets/evidence_picker.dart';
 
-/// Handover of one booking (payment verified). The Owner checks the Borrower's original ID
-/// against the verified name, photographs the item, the Borrower's face and the ID, ticks the
-/// checklist and types the Borrower's six-digit code. Delivery cannot be recorded without all
+/// Handover of one booking (payment verified). The Owner checks the Renter's original ID
+/// against the verified name, photographs the item, the Renter's face and the ID, ticks the
+/// checklist and types the Renter's six-digit code. Delivery cannot be recorded without all
 /// of it.
 class HandoverScreen extends ConsumerStatefulWidget {
   const HandoverScreen({required this.bookingId, super.key});
@@ -54,8 +54,8 @@ class _HandoverScreenState extends ConsumerState<HandoverScreen> {
             code: _code.text.trim(),
             itemPhotoPaths: _itemPhotos,
             checklist: Map.of(_checklist),
-            borrowerFacePath: _face.single,
-            borrowerIdPhotoPath: _idPhoto.single,
+            renterFacePath: _face.single,
+            renterIdPhotoPath: _idPhoto.single,
           );
       ref
         ..invalidate(handoverBookingsProvider)
@@ -74,7 +74,7 @@ class _HandoverScreenState extends ConsumerState<HandoverScreen> {
       setState(
         () => _codeError = e.locked
             ? 'Locked after five wrong tries. Ask Sapati support to reset the '
-                'code; the Borrower then sees a new one.'
+                'code; the Renter then sees a new one.'
             : 'Wrong code. ${e.attemptsLeft} '
                 '${e.attemptsLeft == 1 ? 'try' : 'tries'} left.',
       );
@@ -112,7 +112,7 @@ class _HandoverScreenState extends ConsumerState<HandoverScreen> {
             return const EmptyState(
               title: 'Handover code locked',
               message: 'Five wrong codes were typed. Ask Sapati support to '
-                  'reset it; the Borrower then sees a new code in the app.',
+                  'reset it; the Renter then sees a new code in the app.',
               icon: Icons.lock_outline,
             );
           }
@@ -135,13 +135,13 @@ class _HandoverScreenState extends ConsumerState<HandoverScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '1. Check the Borrower',
+                  '1. Check the Renter',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
                 const Text('Verified name'),
                 Text(
-                  c.borrowerName.isEmpty ? 'Unknown' : c.borrowerName,
+                  c.renterName.isEmpty ? 'Unknown' : c.renterName,
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
@@ -150,12 +150,11 @@ class _HandoverScreenState extends ConsumerState<HandoverScreen> {
                 ),
                 const SizedBox(height: 4),
                 StatusChip(
-                  label: c.borrowerVerified
+                  label: c.renterVerified
                       ? 'ID checked by Sapati'
                       : 'ID not verified: do not hand over',
-                  tone: c.borrowerVerified
-                      ? StatusTone.success
-                      : StatusTone.danger,
+                  tone:
+                      c.renterVerified ? StatusTone.success : StatusTone.danger,
                 ),
                 const SizedBox(height: 8),
                 const Text(
@@ -193,7 +192,7 @@ class _HandoverScreenState extends ConsumerState<HandoverScreen> {
                 EvidencePicker(
                   bookingId: widget.bookingId,
                   kind: EvidenceKind.face,
-                  label: "The Borrower's face",
+                  label: "The Renter's face",
                   max: 1,
                   allowGallery: false,
                   onChanged: (paths) => setState(() => _face = paths),
@@ -202,7 +201,7 @@ class _HandoverScreenState extends ConsumerState<HandoverScreen> {
                 EvidencePicker(
                   bookingId: widget.bookingId,
                   kind: EvidenceKind.idPhoto,
-                  label: "The Borrower's original ID",
+                  label: "The Renter's original ID",
                   max: 1,
                   allowGallery: false,
                   onChanged: (paths) => setState(() => _idPhoto = paths),
@@ -248,7 +247,7 @@ class _HandoverScreenState extends ConsumerState<HandoverScreen> {
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'The Borrower reads the six-digit code from their app when '
+                  'The Renter reads the six-digit code from their app when '
                   'they receive the item. Never accept it by message.',
                 ),
                 const SizedBox(height: 8),
@@ -258,7 +257,7 @@ class _HandoverScreenState extends ConsumerState<HandoverScreen> {
                   maxLength: 6,
                   style: const TextStyle(fontSize: 24, letterSpacing: 6),
                   decoration: InputDecoration(
-                    labelText: 'Code from the Borrower',
+                    labelText: 'Code from the Renter',
                     helperText: '${c.attemptsLeft} '
                         '${c.attemptsLeft == 1 ? 'try' : 'tries'} left. It '
                         'locks after five wrong codes.',
@@ -275,7 +274,7 @@ class _HandoverScreenState extends ConsumerState<HandoverScreen> {
           label: 'Record handover',
           icon: Icons.handshake_outlined,
           loading: _busy,
-          onPressed: _ready && c.borrowerVerified ? _submit : null,
+          onPressed: _ready && c.renterVerified ? _submit : null,
         ),
         if (!_ready) ...[
           const SizedBox(height: 8),

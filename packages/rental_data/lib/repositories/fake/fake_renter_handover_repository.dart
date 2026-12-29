@@ -1,12 +1,12 @@
-import '../borrower_handover_repository.dart';
+import '../renter_handover_repository.dart';
 import 'fake_booking_store.dart';
 import 'fake_data.dart';
 
-/// In-memory Borrower receipt and settlement on the shared [FakeBookingStore].
-class FakeBorrowerHandoverRepository implements BorrowerHandoverRepository {
-  FakeBorrowerHandoverRepository({
+/// In-memory Renter receipt and settlement on the shared [FakeBookingStore].
+class FakeRenterHandoverRepository implements RenterHandoverRepository {
+  FakeRenterHandoverRepository({
     FakeBookingStore? store,
-    this.currentUserId = FakeData.borrowerId,
+    this.currentUserId = FakeData.renterId,
     this.latency = Duration.zero,
   }) : store = store ?? FakeBookingStore() {
     this.store.ensureSeeded(DateTime.now());

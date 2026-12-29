@@ -65,7 +65,7 @@ class FakeGatewayPaymentRepository implements GatewayPaymentRepository {
     final intent = GatewayPayment(
       intentId: 'fake-intent-${++_counter}',
       bookingId: bookingId,
-      amount: b.borrowerPays,
+      amount: b.renterPays,
       status: 'pending',
       createdAt: now,
       expiresAt: now.add(const Duration(minutes: 30)),
@@ -136,7 +136,7 @@ class FakeGatewayPaymentRepository implements GatewayPaymentRepository {
     final b = store.byId(intent.bookingId);
     final payable = (b.status == BookingStatus.awaitingPayment ||
             b.status == BookingStatus.paymentSubmitted) &&
-        intent.amount == b.borrowerPays;
+        intent.amount == b.renterPays;
     if (!payable) {
       _intents[index] = _copy(
         intent,

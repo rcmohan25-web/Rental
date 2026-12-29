@@ -4,7 +4,7 @@ import 'enums.dart';
 import 'json_helpers.dart';
 
 /// One row of `terms_documents`: `title`, text `version`, `content`, `status`
-/// (draft, published, archived). The three audiences (general, borrower,
+/// (draft, published, archived). The three audiences (general, renter,
 /// owner) and "exactly one active version per audience" are planned
 /// columns, so [audience] is optional until that migration exists.
 class TermsDocument extends Equatable {

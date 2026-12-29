@@ -19,7 +19,7 @@ void main() {
   final today = DateTime(2026, 11, 1);
   late FakeBookingStore store;
   late FakeBookingRepository bookings;
-  late FakeBorrowerPaymentRepository payments;
+  late FakeRenterPaymentRepository payments;
   late FakeAdminOrderRepository adminOrders;
   late FakeAdminPaymentRepository adminPayments;
 
@@ -31,7 +31,7 @@ void main() {
       clock: () => today,
       store: store,
     );
-    payments = FakeBorrowerPaymentRepository(store: store);
+    payments = FakeRenterPaymentRepository(store: store);
     adminOrders = FakeAdminOrderRepository(store: store);
     adminPayments = FakeAdminPaymentRepository(store: store);
   });
@@ -49,7 +49,7 @@ void main() {
     await adminOrders.approve(b.id);
     Future<void> pay({String? key}) => payments.submitPaymentProof(
           bookingId: b.id,
-          termsId: 'fake-terms-borrower',
+          termsId: 'fake-terms-renter',
           termsAccepted: true,
           channel: PaymentChannel.esewa,
           reference: 'ES-1',
@@ -72,7 +72,7 @@ void main() {
 
     await payments.submitPaymentProof(
       bookingId: b.id,
-      termsId: 'fake-terms-borrower',
+      termsId: 'fake-terms-renter',
       termsAccepted: true,
       channel: PaymentChannel.khalti,
       reference: 'KH-1',
@@ -87,7 +87,7 @@ void main() {
     expect(await errorCode(() => payments.handoverCode(b.id)), 'INVALID_STATE');
     expect((await payments.contact(b.id)).phone, isNull);
 
-    await adminPayments.verify(bookingId: b.id, amountReceived: b.borrowerPays);
+    await adminPayments.verify(bookingId: b.id, amountReceived: b.renterPays);
     expect(store.byId(b.id).status, BookingStatus.paymentVerified);
     expect(await payments.handoverCode(b.id), matches(r'^\d{6}$'));
     final contact = await payments.contact(b.id);
@@ -137,7 +137,7 @@ void main() {
     expect(record.reason, 'Amount not received');
   });
 
-  test('the Borrower watch stream follows store changes', () async {
+  test('the Renter watch stream follows store changes', () async {
     final seen = <int>[];
     final sub = bookings.watchMyBookings().listen((l) => seen.add(l.length));
     await Future<void>.delayed(Duration.zero);

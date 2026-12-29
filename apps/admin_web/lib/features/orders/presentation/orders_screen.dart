@@ -45,7 +45,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           ),
           const Text(
             'Approve an order only when both IDs are checked. Approval opens '
-            'payment for the Borrower. When "auto approve orders" is on in '
+            'payment for the Renter. When "auto approve orders" is on in '
             'Platform settings, orders with two checked IDs skip this step.',
             style: TextStyle(color: BrandColors.textMuted),
           ),
@@ -72,7 +72,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
               data: (list) => list.isEmpty
                   ? const EmptyState(
                       title: 'No orders here',
-                      message: 'Orders appear as Borrowers and Owners move on.',
+                      message: 'Orders appear as Renters and Owners move on.',
                       icon: Icons.receipt_long_outlined,
                     )
                   : ListView.separated(
@@ -138,7 +138,7 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
     final reason = await askReason(
       context,
       title: 'Why is this order declined?',
-      hint: 'The Borrower and the Owner see this.',
+      hint: 'The Renter and the Owner see this.',
       confirmLabel: 'Decline order',
     );
     if (reason == null) return;
@@ -173,12 +173,12 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
               ],
             ),
             const SizedBox(height: 4),
-            Text('Owner ${o.ownerName}  |  Borrower ${o.borrowerName}'),
+            Text('Owner ${o.ownerName}  |  Renter ${o.renterName}'),
             Text(Formatters.dateRange(b.startDate, b.endDate)),
             const SizedBox(height: 4),
             Text(
               'Fee ${Formatters.npr(b.rentalFee)} + deposit '
-              '${Formatters.npr(b.deposit)} = ${Formatters.npr(b.borrowerPays)}'
+              '${Formatters.npr(b.deposit)} = ${Formatters.npr(b.renterPays)}'
               '   (Sapati commission ${Formatters.npr(b.commissionAmount)})',
               style: const TextStyle(color: BrandColors.textMuted),
             ),
@@ -192,8 +192,8 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
                   tone: _kycTone(o.ownerKyc),
                 ),
                 StatusChip(
-                  label: 'Borrower ID ${_kycLabel(o.borrowerKyc)}',
-                  tone: _kycTone(o.borrowerKyc),
+                  label: 'Renter ID ${_kycLabel(o.renterKyc)}',
+                  tone: _kycTone(o.renterKyc),
                 ),
               ],
             ),

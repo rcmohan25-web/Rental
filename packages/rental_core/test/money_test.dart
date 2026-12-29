@@ -34,12 +34,12 @@ void main() {
         expect(r.deposit, e['deposit']);
         expect(r.commission, e['commission']);
         expect(r.ownerEarning, e['ownerEarning']);
-        expect(r.borrowerPays, e['borrowerPays']);
+        expect(r.renterPays, e['renterPays']);
       });
     }
   });
 
-  // The delivery fee goes to the Owner in full and is paid by the Borrower.
+  // The delivery fee goes to the Owner in full and is paid by the Renter.
   // The same cases are checked against rental_private.calculate_money in
   // supabase/tests/auto_accept_and_delivery.test.sql.
   group('Money.breakdown with a delivery fee (fixtures)', () {
@@ -63,7 +63,7 @@ void main() {
         expect(r.commission, e['commission']);
         expect(r.deliveryFee, e['deliveryFee']);
         expect(r.ownerEarning, e['ownerEarning']);
-        expect(r.borrowerPays, e['borrowerPays']);
+        expect(r.renterPays, e['renterPays']);
       });
     }
 
@@ -144,7 +144,7 @@ void main() {
       expect(r.deposit, 32000);
       expect(r.commission, 1050);
       expect(r.ownerEarning, 9450);
-      expect(r.borrowerPays, 42500);
+      expect(r.renterPays, 42500);
     });
   });
 
@@ -169,7 +169,7 @@ void main() {
       );
     });
 
-    test('low-value rental: Borrower pays fee plus the minimum', () {
+    test('low-value rental: Renter pays fee plus the minimum', () {
       final r = Money.breakdown(
         start: DateTime(2026, 12, 1),
         end: DateTime(2026, 12, 1),
@@ -180,7 +180,7 @@ void main() {
         minDepositAmount: 1000,
       );
       expect(r.deposit, 1000);
-      expect(r.borrowerPays, 1100);
+      expect(r.renterPays, 1100);
       expect(r.ownerEarning, 90);
     });
   });

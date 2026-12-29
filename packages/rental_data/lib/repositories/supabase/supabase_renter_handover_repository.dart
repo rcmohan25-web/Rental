@@ -1,12 +1,12 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../borrower_handover_repository.dart';
+import '../renter_handover_repository.dart';
 import 'supabase_helpers.dart';
 
-/// Borrower receipt (`confirm_receipt`, table `receipt_confirmations`, readable by the booking
+/// Renter receipt (`confirm_receipt`, table `receipt_confirmations`, readable by the booking
 /// parties) and settlement (`get_booking_settlement`).
-class SupabaseBorrowerHandoverRepository implements BorrowerHandoverRepository {
-  SupabaseBorrowerHandoverRepository(this._client);
+class SupabaseRenterHandoverRepository implements RenterHandoverRepository {
+  SupabaseRenterHandoverRepository(this._client);
 
   final SupabaseClient _client;
 

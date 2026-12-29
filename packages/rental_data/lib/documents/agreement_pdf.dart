@@ -4,9 +4,10 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:rental_core/rental_core.dart';
 
+import '../models/role_words.dart';
 import '../repositories/agreement_repository.dart';
 
-/// The rental agreement PDF, drawn the same way by the mobile app (Borrower and Owner) and the admin
+/// The rental agreement PDF, drawn the same way by the mobile app (Renter and Owner) and the admin
 /// panel (print). Two parties' names, the booking and money details, the accepted terms, signature lines for both
 /// parties and the fingerprint on every page. Built-in PDF fonts cover Latin-1 only: see [agreementPdfSafe].
 
@@ -224,7 +225,7 @@ Future<Uint8List> buildAgreementPdf(RentalAgreement a) {
           children: [
             party('Owner (lends the item)', a.owner),
             pw.SizedBox(width: 12),
-            party('Borrower (takes the item)', a.borrower),
+            party('Renter (takes the item)', a.renter),
           ],
         ),
         heading('The rental'),
@@ -252,7 +253,7 @@ Future<Uint8List> buildAgreementPdf(RentalAgreement a) {
           'Delivery fee',
           '${Formatters.npr(a.deliveryFee)} (all to the Owner)',
         ),
-        row('Borrower paid', Formatters.npr(a.borrowerTotal), bold: true),
+        row('Renter paid', Formatters.npr(a.renterTotal), bold: true),
         row('Sapati commission', Formatters.npr(a.commission)),
         row('Owner receives', Formatters.npr(a.ownerEarning), bold: true),
         if (lateX100 != null)
@@ -267,8 +268,8 @@ Future<Uint8List> buildAgreementPdf(RentalAgreement a) {
         else
           for (final t in a.terms)
             row(
-              t.role == 'renter' ? 'Owner' : 'Borrower',
-              '${t.title}, version ${t.version}, accepted '
+              t.role == 'renter' ? 'Owner' : 'Renter',
+              '${termsTitleFromDb(t.title)}, version ${t.version}, accepted '
               '${Formatters.dateTime(t.acceptedAt.toLocal())}',
             ),
         heading('Notes'),
@@ -286,7 +287,7 @@ Future<Uint8List> buildAgreementPdf(RentalAgreement a) {
           children: [
             signature('Owner', a.owner),
             pw.SizedBox(width: 32),
-            signature('Borrower', a.borrower),
+            signature('Renter', a.renter),
           ],
         ),
         pw.SizedBox(height: 18),

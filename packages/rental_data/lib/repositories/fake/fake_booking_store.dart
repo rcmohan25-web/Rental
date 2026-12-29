@@ -172,7 +172,7 @@ class FakeCodeState {
   int resetCount = 0;
 }
 
-/// The in-memory "database" shared by the booking fakes of the Borrower, the Owner and the
+/// The in-memory "database" shared by the booking fakes of the Renter, the Owner and the
 /// admin, so a request can be followed from the first tap to the payout without a server.
 /// It also holds handover, return, damage, case and ledger records and applies
 /// the same rules as the SQL (docs/api-contract.md). Fake data only.
@@ -262,7 +262,7 @@ class FakeBookingStore {
         reference: 'KHL-${b.id}',
         submittedAt: now.toUtc(),
         status: PaymentStatus.verified,
-        amountReceived: b.borrowerPays,
+        amountReceived: b.renterPays,
       );
     }
 
@@ -395,7 +395,7 @@ class FakeBookingStore {
         FakeLedgerRow(
           id: 'demo-ledger-refund',
           bookingId: settled.id,
-          userId: settled.borrowerId,
+          userId: settled.renterId,
           kind: 'deposit_refund',
           amount: settled.deposit,
           createdAt: now.subtract(const Duration(days: 17)),
@@ -528,7 +528,7 @@ class FakeBookingStore {
     String? note,
   }) {
     final b = byId(bookingId);
-    if (b.borrowerId != actorId) _fail('NOT_ALLOWED');
+    if (b.renterId != actorId) _fail('NOT_ALLOWED');
     if (b.status != BookingStatus.handedOver || receipts[bookingId] != null) {
       _fail('INVALID_STATE');
     }
@@ -880,7 +880,7 @@ class FakeBookingStore {
         );
     ledger
       ..add(row('lender_earning', b.ownerId, earning))
-      ..add(row('deposit_refund', b.borrowerId, refund));
+      ..add(row('deposit_refund', b.renterId, refund));
   }
 
   /// `admin_reset_handover_code`.
@@ -919,7 +919,7 @@ class FakeBookingStore {
   /// `get_booking_settlement` for [userId] (a party of the booking).
   Map<String, dynamic> settlementFor(String bookingId, String userId) {
     final b = byId(bookingId);
-    if (b.borrowerId != userId && b.ownerId != userId) _fail('NOT_ALLOWED');
+    if (b.renterId != userId && b.ownerId != userId) _fail('NOT_ALLOWED');
     final k = cases[b.id];
     return {
       'booking_id': b.id,
@@ -1027,7 +1027,7 @@ class FakeBookingStore {
       id: id,
       itemId: item.id,
       ownerId: item.ownerId,
-      borrowerId: FakeData.otherBorrowerId,
+      renterId: FakeData.otherRenterId,
       startDate: start,
       endDate: end,
       status: status,

@@ -9,8 +9,8 @@ import '../application/booking_providers.dart';
 import '../application/next_step.dart';
 
 /// My bookings: every request with its status and the next step. Updates live.
-class BorrowerBookingsScreen extends ConsumerWidget {
-  const BorrowerBookingsScreen({super.key});
+class RenterBookingsScreen extends ConsumerWidget {
+  const RenterBookingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -78,7 +78,7 @@ class _BookingCard extends ConsumerWidget {
                   ),
                   const Spacer(),
                   Text(
-                    Formatters.npr(booking.borrowerPays),
+                    Formatters.npr(booking.renterPays),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ],

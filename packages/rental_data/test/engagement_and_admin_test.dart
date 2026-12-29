@@ -11,7 +11,7 @@ Booking _booking(String id, BookingStatus status) {
   return Booking.fromJson({
     ...seed.toJson(),
     'id': id,
-    'borrower_id': FakeData.borrowerId,
+    'borrower_id': FakeData.renterId,
     'status': status.wire,
   });
 }
@@ -54,7 +54,7 @@ void main() {
         'theirs': null,
       });
       expect(r.mine!.rating, 5);
-      expect(r.mine!.reviewerRole, ReviewerRole.borrower);
+      expect(r.mine!.reviewerRole, ReviewerRole.renter);
       expect(r.theirs, isNull);
 
       final item = ItemReviews.fromJson({
@@ -212,7 +212,7 @@ void main() {
         throwsA(_code('ALREADY_REPORTED')),
       );
       await expectLater(
-        repo.reportUser(userId: FakeData.borrowerId, reason: 'Myself here'),
+        repo.reportUser(userId: FakeData.renterId, reason: 'Myself here'),
         throwsA(_code('NOT_ALLOWED')),
       );
       await expectLater(

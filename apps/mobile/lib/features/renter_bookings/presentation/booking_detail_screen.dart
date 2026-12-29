@@ -168,7 +168,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         const SizedBox(height: 12),
         // Where the Owner brings the item.
         if (showContact) ...[
-          BorrowerDeliveryCard(booking: b),
+          RenterDeliveryCard(booking: b),
           const SizedBox(height: 12),
         ],
         // Who the Owner is, and the booking chat.
@@ -187,7 +187,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           const SizedBox(height: 12),
         ],
         BookingTimeline(status: b.status),
-        if (b.status.borrowerCanCancel) ...[
+        if (b.status.renterCanCancel) ...[
           const SizedBox(height: 16),
           SecondaryButton(
             label: 'Cancel booking',

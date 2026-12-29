@@ -1,6 +1,6 @@
 import '../models/models.dart';
 
-/// Borrower-side booking calls. Each method maps to one RPC in
+/// Renter-side booking calls. Each method maps to one RPC in
 /// docs/api-contract.md. Failures throw AppException whose `code` is one of
 /// the contract's error codes (for example DATES_TAKEN).
 abstract class BookingRepository {
@@ -16,7 +16,7 @@ abstract class BookingRepository {
   /// `cancel_booking` (proposed in the contract).
   Future<Booking> cancelBooking(String bookingId, {String? reason});
 
-  /// The signed-in Borrower's bookings, newest first.
+  /// The signed-in Renter's bookings, newest first.
   Future<List<Booking>> listMyBookings();
 
   /// One booking the caller is a party to.

@@ -3,7 +3,7 @@ import 'package:rental_data/rental_data.dart';
 
 enum NextAction { none, pay, confirmReceipt }
 
-/// What the Borrower should do next, in plain words. Pure logic, unit tested.
+/// What the Renter should do next, in plain words. Pure logic, unit tested.
 class NextStep {
   const NextStep(
     this.title,
@@ -51,7 +51,7 @@ NextStep nextStepFor(
       }
       return NextStep(
         'Pay now',
-        'Pay ${Formatters.npr(b.borrowerPays)} (fee plus refundable deposit) '
+        'Pay ${Formatters.npr(b.renterPays)} (fee plus refundable deposit) '
             'to Sapati and upload your proof.',
         StatusTone.warning,
         action: NextAction.pay,

@@ -52,7 +52,7 @@ class CostBreakdownCard extends StatelessWidget {
             ),
             _Row(
               label: 'Total to pay after approval',
-              value: Formatters.npr(breakdown.borrowerPays),
+              value: Formatters.npr(breakdown.renterPays),
               bold: true,
             ),
             const SizedBox(height: 12),

@@ -19,7 +19,7 @@ void main() {
     late FakeBookingStore store;
     late FakeOwnerBookingRepository owner;
 
-    FakeBookingRepository borrower(String id) => FakeBookingRepository(
+    FakeBookingRepository renter(String id) => FakeBookingRepository(
           items: FakeItemRepository(),
           settings: FakeSettingsRepository(),
           currentUserId: id,
@@ -33,13 +33,13 @@ void main() {
     });
 
     test('accept needs the tick and declines overlapping requests', () async {
-      final first = await borrower(FakeData.borrowerId).createBookingRequest(
+      final first = await renter(FakeData.renterId).createBookingRequest(
         itemId: 'item-1',
         startDate: DateTime(2026, 11, 20),
         endDate: DateTime(2026, 11, 22),
         idempotencyKey: 'a',
       );
-      final second = await borrower('user-borrower-9').createBookingRequest(
+      final second = await renter('user-renter-9').createBookingRequest(
         itemId: 'item-1',
         startDate: DateTime(2026, 11, 21),
         endDate: DateTime(2026, 11, 23),
@@ -70,7 +70,7 @@ void main() {
     });
 
     test('only the owner of the item can decide', () async {
-      final b = await borrower(FakeData.borrowerId).createBookingRequest(
+      final b = await renter(FakeData.renterId).createBookingRequest(
         itemId: 'item-2',
         startDate: DateTime(2026, 11, 20),
         endDate: DateTime(2026, 11, 21),
@@ -80,7 +80,7 @@ void main() {
     });
 
     test('decline keeps an optional reason', () async {
-      final b = await borrower(FakeData.borrowerId).createBookingRequest(
+      final b = await renter(FakeData.renterId).createBookingRequest(
         itemId: 'item-1',
         startDate: DateTime(2026, 12, 1),
         endDate: DateTime(2026, 12, 1),
@@ -99,7 +99,7 @@ void main() {
         'borrower_first_name': 'Bikash',
       });
       expect(r.itemTitle, 'Camera');
-      expect(r.borrowerFirstName, 'Bikash');
+      expect(r.renterFirstName, 'Bikash');
       expect(r.booking.id, seed.id);
     });
 
@@ -108,7 +108,7 @@ void main() {
         'booking': seed.toJson(),
         'item_title': 'Camera',
         'lender_name': 'Lena Owner',
-        'borrower_name': 'Bikash Borrower',
+        'borrower_name': 'Bikash Renter',
         'lender_kyc': 'verified',
         'borrower_kyc': 'pending',
         'payment': {

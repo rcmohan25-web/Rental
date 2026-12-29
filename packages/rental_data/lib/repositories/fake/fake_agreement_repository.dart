@@ -12,7 +12,7 @@ class FakeAgreementRepository implements AgreementRepository {
     String Function(Booking booking)? meFor,
     this.latency = Duration.zero,
   })  : store = store ?? FakeBookingStore(),
-        meFor = meFor ?? ((b) => b.borrowerId);
+        meFor = meFor ?? ((b) => b.renterId);
 
   final FakeBookingStore store;
   final String Function(Booking booking) meFor;
@@ -44,7 +44,7 @@ class FakeAgreementRepository implements AgreementRepository {
     await Future<void>.delayed(latency);
     final b = store.byId(bookingId);
     final me = meFor(b);
-    final viewer = me == b.borrowerId
+    final viewer = me == b.renterId
         ? 'borrower'
         : me == b.ownerId
             ? 'renter'
@@ -73,10 +73,10 @@ class FakeAgreementRepository implements AgreementRepository {
       deliveryFee: b.deliveryFee,
       commission: b.commissionAmount,
       ownerEarning: b.ownerEarning,
-      borrowerTotal: b.rentalFee + b.deposit + b.deliveryFee,
+      renterTotal: b.rentalFee + b.deposit + b.deliveryFee,
       lateFeeMultiplierX100: b.lateFeeMultiplierX100,
-      borrower: const AgreementParty(
-        name: 'Demo Borrower',
+      renter: const AgreementParty(
+        name: 'Demo Renter',
         phone: '9800000002',
         idVerified: true,
       ),
@@ -90,13 +90,13 @@ class FakeAgreementRepository implements AgreementRepository {
       terms: [
         AgreementTerms(
           role: 'borrower',
-          title: 'Borrower terms',
+          title: 'borrower terms',
           version: '1',
           acceptedAt: now,
         ),
         AgreementTerms(
           role: 'renter',
-          title: 'Owner terms',
+          title: 'renter terms',
           version: '1',
           acceptedAt: now,
         ),

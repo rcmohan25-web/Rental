@@ -36,9 +36,9 @@ class FakeAdminOrderRepository implements AdminOrderRepository {
       booking: b,
       itemTitle: item?.title ?? 'Item',
       ownerName: item?.ownerFirstName ?? 'Owner',
-      borrowerName: 'Bikash Thapa',
+      renterName: 'Bikash Thapa',
       ownerKyc: KycStatus.verified,
-      borrowerKyc: KycStatus.verified,
+      renterKyc: KycStatus.verified,
       payment: row == null
           ? null
           : AdminPaymentInfo(

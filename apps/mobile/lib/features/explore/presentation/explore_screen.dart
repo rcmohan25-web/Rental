@@ -8,7 +8,7 @@ import '../../../shared/notification_bell.dart';
 import '../application/explore_controller.dart';
 import 'filter_sheet.dart';
 
-/// Borrower home: search, category chips, filters and the paginated list.
+/// Renter home: search, category chips, filters and the paginated list.
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
 

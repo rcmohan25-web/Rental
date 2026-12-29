@@ -54,7 +54,7 @@ void main() {
         'terms': {
           'id': 't1',
           'audience': 'renter',
-          'title': 'owner terms',
+          'title': 'renter terms',
           'version': '1',
           'content': 'Prototype terms.',
           'status': 'archived',
@@ -150,12 +150,12 @@ void main() {
       expect((await status.status()).minAppVersion, '1.2.0');
     });
 
-    test('terms history: the Borrower ticks at payment, the Owner at accept',
+    test('terms history: the Renter ticks at payment, the Owner at accept',
         () async {
       final store = FakeBookingStore();
-      final borrower = FakeTermsHistoryRepository(
+      final renter = FakeTermsHistoryRepository(
         store: store,
-        currentUserId: FakeData.otherBorrowerId,
+        currentUserId: FakeData.otherRenterId,
       );
       final owner = FakeTermsHistoryRepository(
         store: store,
@@ -163,11 +163,11 @@ void main() {
       );
       final stranger = FakeTermsHistoryRepository(store: store);
 
-      final mine = await borrower.myAcceptedTerms();
+      final mine = await renter.myAcceptedTerms();
       expect(mine, isNotEmpty);
       for (final a in mine) {
         final b = store.byId(a.bookingId);
-        expect(b.borrowerId, FakeData.otherBorrowerId);
+        expect(b.renterId, FakeData.otherRenterId);
         expect(
           b.status.index,
           greaterThanOrEqualTo(BookingStatus.paymentSubmitted.index),
@@ -176,7 +176,7 @@ void main() {
       }
       expect(
         mine.map((a) => a.terms.audience).toSet(),
-        {TermsAudience.borrower},
+        {TermsAudience.renter},
       );
       for (var i = 1; i < mine.length; i++) {
         expect(mine[i - 1].acceptedAt.isBefore(mine[i].acceptedAt), isFalse);
@@ -192,7 +192,7 @@ void main() {
         _code('NOT_ALLOWED'),
       );
       expect(
-        await borrower.myAcceptedTerms(bookingId: mine.first.bookingId),
+        await renter.myAcceptedTerms(bookingId: mine.first.bookingId),
         everyElement(
           isA<AcceptedTerms>()
               .having((a) => a.bookingId, 'booking', mine.first.bookingId),

@@ -407,8 +407,8 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
           label: 'Delivery fee (NPR)',
           controller: _deliveryFee,
           keyboardType: TextInputType.number,
-          helperText: 'You bring the item to the Borrower and collect it at '
-              'the end. The Borrower pays this on top; all of it is yours '
+          helperText: 'You bring the item to the Renter and collect it at '
+              'the end. The Renter pays this on top; all of it is yours '
               '(0 for free delivery).',
           validator: (v) {
             if ((v ?? '').trim().isEmpty) return null;

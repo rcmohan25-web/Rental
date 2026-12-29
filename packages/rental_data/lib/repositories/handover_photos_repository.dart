@@ -24,7 +24,7 @@ class HandoverPhotoSet extends Equatable {
 
 /// Both parties see the item photos taken at pickup and at return
 /// (`get_handover_photos` plus the `handover_party_read_item_photos` storage
-/// policy). The Borrower's face and ID photos are never included.
+/// policy). The Renter's face and ID photos are never included.
 abstract class HandoverPhotosRepository {
   /// Empty before the handover. NOT_ALLOWED for anyone but the two parties
   /// and admins.

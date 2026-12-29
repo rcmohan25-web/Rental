@@ -5,7 +5,7 @@ import '../models/json_helpers.dart';
 import '../models/models.dart';
 import 'image_upload.dart';
 
-/// The Borrower's latest payment of a booking (table `booking_payments`).
+/// The Renter's latest payment of a booking (table `booking_payments`).
 class PaymentRecord extends Equatable {
   const PaymentRecord({
     required this.status,
@@ -50,7 +50,7 @@ class PaymentRecord extends Equatable {
 
 /// What one party may know about the other (RPC `get_booking_contact`).
 /// First name and area are always there. Phone, address and the verified legal name are null
-/// until the server has verified the payment. For the Owner, [exactAddress] is the Borrower's
+/// until the server has verified the payment. For the Owner, [exactAddress] is the Renter's
 /// delivery address with its map pin ([latitude], [longitude]) and [deliveryNote].
 class BookingContact extends Equatable {
   const BookingContact({
@@ -105,11 +105,11 @@ class BookingContact extends Equatable {
       ];
 }
 
-/// Borrower-side payment calls. Each method maps to one RPC or read of docs/api-contract.md.
+/// Renter-side payment calls. Each method maps to one RPC or read of docs/api-contract.md.
 /// Failures throw AppException whose `code` is a contract error code.
-abstract class BorrowerPaymentRepository {
+abstract class RenterPaymentRepository {
   /// The terms version snapshotted on the booking for [audience] (tables `booking_terms`
-  /// and `terms_documents`). The Borrower sends its id back with the tick.
+  /// and `terms_documents`). The Renter sends its id back with the tick.
   Future<TermsDocument> bookingTerms(String bookingId, TermsAudience audience);
 
   /// Null when nothing was submitted yet.
@@ -130,7 +130,7 @@ abstract class BorrowerPaymentRepository {
     String? idempotencyKey,
   });
 
-  /// `get_handover_code`: only in payment_verified, only for the Borrower.
+  /// `get_handover_code`: only in payment_verified, only for the Renter.
   Future<String> handoverCode(String bookingId);
 
   /// `get_booking_contact`.

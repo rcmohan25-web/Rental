@@ -7,11 +7,11 @@ import '../../explore/application/catalog_providers.dart';
 /// payment record are fetched again when the booking moves on (for example to payment_verified).
 typedef BookingKey = ({String id, BookingStatus status});
 
-final borrowerPaymentRepositoryProvider = Provider<BorrowerPaymentRepository>(
-  (ref) => RentalBackend.borrowerPayments(),
+final renterPaymentRepositoryProvider = Provider<RenterPaymentRepository>(
+  (ref) => RentalBackend.renterPayments(),
 );
 
-/// The Borrower's bookings, newest first, pushed again whenever one changes.
+/// The Renter's bookings, newest first, pushed again whenever one changes.
 final myBookingsProvider = StreamProvider.autoDispose<List<Booking>>(
   (ref) => ref.watch(bookingRepositoryProvider).watchMyBookings(),
 );
@@ -19,44 +19,43 @@ final myBookingsProvider = StreamProvider.autoDispose<List<Booking>>(
 final latestPaymentProvider =
     FutureProvider.autoDispose.family<PaymentRecord?, BookingKey>(
   (ref, key) =>
-      ref.watch(borrowerPaymentRepositoryProvider).latestPayment(key.id),
+      ref.watch(renterPaymentRepositoryProvider).latestPayment(key.id),
 );
 
 final bookingContactProvider =
     FutureProvider.autoDispose.family<BookingContact, BookingKey>(
-  (ref, key) => ref.watch(borrowerPaymentRepositoryProvider).contact(key.id),
+  (ref, key) => ref.watch(renterPaymentRepositoryProvider).contact(key.id),
 );
 
-/// The borrower terms version snapshotted on the booking.
-final borrowerTermsProvider =
+/// The renter terms version snapshotted on the booking.
+final renterTermsProvider =
     FutureProvider.autoDispose.family<TermsDocument, String>(
   (ref, bookingId) => ref
-      .watch(borrowerPaymentRepositoryProvider)
-      .bookingTerms(bookingId, TermsAudience.borrower),
+      .watch(renterPaymentRepositoryProvider)
+      .bookingTerms(bookingId, TermsAudience.renter),
 );
 
-/// Fetched only when the Borrower taps "Show handover code".
+/// Fetched only when the Renter taps "Show handover code".
 final handoverCodeProvider = FutureProvider.autoDispose.family<String, String>(
   (ref, bookingId) =>
-      ref.watch(borrowerPaymentRepositoryProvider).handoverCode(bookingId),
+      ref.watch(renterPaymentRepositoryProvider).handoverCode(bookingId),
 );
 
 // ---------------------------------------------------------------- Handover, return and settlement
-final borrowerHandoverRepositoryProvider = Provider<BorrowerHandoverRepository>(
-  (ref) => RentalBackend.borrowerHandover(),
+final renterHandoverRepositoryProvider = Provider<RenterHandoverRepository>(
+  (ref) => RentalBackend.renterHandover(),
 );
 
-/// The Borrower's receipt confirmation, null until confirmed.
+/// The Renter's receipt confirmation, null until confirmed.
 final receiptProvider =
     FutureProvider.autoDispose.family<ReceiptRecord?, BookingKey>(
-  (ref, key) => ref.watch(borrowerHandoverRepositoryProvider).receipt(key.id),
+  (ref, key) => ref.watch(renterHandoverRepositoryProvider).receipt(key.id),
 );
 
 /// Deposit, refund row and Sapati's decision for a returned, disputed or completed booking.
 final settlementProvider =
     FutureProvider.autoDispose.family<SettlementView, BookingKey>(
-  (ref, key) =>
-      ref.watch(borrowerHandoverRepositoryProvider).settlement(key.id),
+  (ref, key) => ref.watch(renterHandoverRepositoryProvider).settlement(key.id),
 );
 
 /// The item name for a booking card. Falls back to "Item" when the item is not public any more.

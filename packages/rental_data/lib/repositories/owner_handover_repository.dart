@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 
 import '../models/json_helpers.dart';
 import '../models/models.dart';
@@ -156,24 +156,11 @@ class EarningTotals {
     required this.paid,
   });
 
-  factory EarningTotals.of(List<EarningLine> lines) {
-    var onHold = 0;
-    var due = 0;
-    var paid = 0;
-    for (final l in lines) {
-      switch (l.status) {
-        case LedgerStatus.onHold:
-          onHold += l.amount;
-        case LedgerStatus.due:
-          due += l.amount;
-        case LedgerStatus.paid:
-          paid += l.amount;
-        case LedgerStatus.cancelled:
-          break;
-      }
-    }
-    return EarningTotals(onHold: onHold, due: due, paid: paid);
-  }
+  factory EarningTotals.fromJson(Map<String, dynamic> json) => EarningTotals(
+        onHold: nprOrNull(json['on_hold']) ?? 0,
+        due: nprOrNull(json['due']) ?? 0,
+        paid: nprOrNull(json['paid']) ?? 0,
+      );
 
   final int onHold;
   final int due;
@@ -223,5 +210,11 @@ abstract class OwnerHandoverRepository {
   });
 
   /// `list_my_earnings`: settled rows plus earnings still on hold, newest first.
-  Future<List<EarningLine>> earnings();
+  Future<ListPage<EarningLine>> earnings({
+    String? after,
+    int limit = ListPage.size,
+  });
+
+  /// `get_my_earning_totals`: the sums over the whole list.
+  Future<EarningTotals> earningTotals();
 }

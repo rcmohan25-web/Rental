@@ -166,6 +166,14 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                 onRetry: () => ref.invalidate(adminUsersProvider(_query)),
               ),
               data: (list) => AdminDataTable(
+                more: list.hasMore
+                    ? MoreRows(
+                        page: list,
+                        onMore: () => ref
+                            .read(adminUsersProvider(_query).notifier)
+                            .loadMore(),
+                      )
+                    : null,
                 emptyTitle: _query.isEmpty ? 'No users yet' : 'No match',
                 columns: const [
                   'Name',
@@ -178,7 +186,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                   '',
                 ],
                 rows: [
-                  for (final u in list)
+                  for (final u in list.items)
                     [
                       Text(
                         u.role == UserRole.admin

@@ -39,8 +39,17 @@ void main() {
     for (final person in [owner, renter]) {
       await SupabaseKycRepository(person.client)
           .submitKyc(idPhoto: testPhoto, facePhoto: testPhoto);
-      final waiting = (await adminKyc.listPending())
-          .singleWhere((k) => k.userId == person.id);
+    }
+    // One at a time: the queue goes on where the last page ended.
+    final queue = <PendingKyc>[];
+    String? after;
+    do {
+      final page = await adminKyc.listPending(after: after, limit: 1);
+      queue.addAll(page.items);
+      after = page.next;
+    } while (after != null);
+    for (final person in [owner, renter]) {
+      final waiting = queue.singleWhere((k) => k.userId == person.id);
       expect(await LocalStack.download(waiting.idPhotoUrl), testPhoto.bytes);
       await adminKyc.review(userId: person.id, approve: true);
     }
@@ -82,7 +91,7 @@ void main() {
     // The Owner accepts with the terms. Both IDs are checked, so the order
     // needs no approval, and the dates are taken for everyone else.
     expect(
-      (await inbox.listIncoming()).map((r) => r.booking.id),
+      (await inbox.listIncoming()).items.map((r) => r.booking.id),
       contains(id),
     );
     await inbox.accept(
@@ -92,6 +101,9 @@ void main() {
       appVersion: appVersion,
     );
     expect(await status(), BookingStatus.awaitingPayment);
+    expect((await inbox.incoming(id))?.booking.id, id);
+    expect((await bookings.watchMyBooking(id).first)?.id, id);
+    expect((await bookings.listMyBookings()).items.single.id, id);
     expect(await bookings.blockedDates(item.id), hasLength(1));
 
     // The Renter says where to deliver and pays by QR.
@@ -117,6 +129,7 @@ void main() {
 
     // The admin compares the proof with the amount.
     final proof = (await adminPayments.listPending())
+        .items
         .singleWhere((p) => p.bookingId == id);
     expect(proof.expectedAmount, 8700);
     expect(await LocalStack.download(proof.proofUrl), testPhoto.bytes);
@@ -186,6 +199,7 @@ void main() {
     expect(await status(), BookingStatus.completed);
 
     final due = (await adminLedger.listLedger(status: LedgerStatus.due))
+        .items
         .where((row) => row.bookingId == id)
         .toList();
     expect({
@@ -202,7 +216,13 @@ void main() {
       LedgerStatus.paid,
     );
     final earning = (await ownerHandover.earnings())
+        .items
         .singleWhere((line) => line.bookingId == id);
     expect((earning.status, earning.amount), (LedgerStatus.paid, 4250));
+    expect((await ownerHandover.earningTotals()).paid, 4250);
+    expect(
+      (await adminLedger.totals(LedgerStatus.paid)).earnings,
+      greaterThanOrEqualTo(4250),
+    );
   });
 }

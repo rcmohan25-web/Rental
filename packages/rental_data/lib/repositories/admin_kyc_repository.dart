@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:equatable/equatable.dart';
 
 /// One ID waiting for an admin. The photo URLs are short-lived signed URLs.
@@ -30,7 +31,7 @@ class PendingKyc extends Equatable {
 /// checked by an admin, nothing automatic.
 abstract class AdminKycRepository {
   /// Oldest first.
-  Future<List<PendingKyc>> listPending();
+  Future<ListPage<PendingKyc>> listPending({String? after, int limit = 20});
 
   /// A rejection needs a [reason] (REASON_REQUIRED otherwise).
   Future<void> review({

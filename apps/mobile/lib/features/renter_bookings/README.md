@@ -4,7 +4,7 @@ My bookings, booking detail with the next-step banner, payment screen (QR, proof
 
 Layout
 - `routes.dart`: `/bookings`, `/bookings/:id`, `/bookings/:id/pay`.
-- `application/booking_providers.dart`: `myBookingsProvider` (stream), payment record, contact, renter terms, handover code and item title providers. The booking status is part of the key of the payment and contact providers, so they refetch when the booking moves on.
+- `application/booking_providers.dart`: `myBookingsProvider` (stream of the newest 50; `myBookingsLimitProvider` makes it longer), `myBookingProvider(id)` (one booking however old; the detail and payment screens use it), payment record, contact, renter terms, handover code and item title providers. The booking status is part of the key of the payment and contact providers, so they refetch when the booking moves on.
 - Also in `booking_providers.dart`: `renterHandoverRepositoryProvider`, `receiptProvider`, `settlementProvider`.
 - `application/next_step.dart`: `nextStepFor` (also takes the receipt and the settlement: Confirm receipt, Refund on the way, Deposit refunded, Item overdue) and `timelineIndex` (pure logic, unit tested).
 - `presentation/renter_bookings_screen.dart`, `booking_detail_screen.dart`, `payment_screen.dart`, `widgets/booking_cards.dart`, `widgets/handover_cards.dart` (`ReceiptCard`, `RefundCard`).

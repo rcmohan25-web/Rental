@@ -69,7 +69,9 @@ void main() {
     expect(await LocalStack.download(row.itemPhotoUrl!), testPhoto.bytes);
     final bell = await SupabaseNotificationRepository(owner.client).list();
     expect(
-      bell.singleWhere((n) => n.event == 'conversation_message').conversationId,
+      bell.items
+          .singleWhere((n) => n.event == 'conversation_message')
+          .conversationId,
       conversationId,
     );
     final answered = mine
@@ -104,6 +106,7 @@ void main() {
     await theirs.report(late.id, 'Only a test');
     final report = (await SupabaseAdminModerationRepository(admin.client)
             .listMessageReports())
+        .items
         .singleWhere((r) => r.messageId == late.id);
     expect(report.conversationId, conversationId);
     await theirs.setBlocked(renter.id, blocked: true);

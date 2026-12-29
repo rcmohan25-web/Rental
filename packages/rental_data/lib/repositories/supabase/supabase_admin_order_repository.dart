@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
@@ -11,15 +12,23 @@ class SupabaseAdminOrderRepository implements AdminOrderRepository {
   final SupabaseClient _client;
 
   @override
-  Future<List<AdminOrder>> listOrders({List<BookingStatus>? statuses}) =>
+  Future<ListPage<AdminOrder>> listOrders({
+    List<BookingStatus>? statuses,
+    bool newestFirst = false,
+    String? after,
+    int limit = ListPage.size,
+  }) =>
       guarded(() async {
-        final result = await _client.rpc(
+        final rows = await _client.rpc(
           'admin_list_bookings',
-          params: {'p_statuses': statuses?.map((s) => s.wire).toList()},
+          params: {
+            'p_statuses': statuses?.map((s) => s.wire).toList(),
+            'p_newest': newestFirst,
+            'p_limit': limit + 1,
+            'p_after': after,
+          },
         );
-        return [
-          for (final row in (result as List)) AdminOrder.fromJson(asRow(row)),
-        ];
+        return ListPage.fromRows(rows, limit, AdminOrder.fromJson);
       });
 
   @override

@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../admin_kyc_repository.dart';
@@ -14,19 +15,43 @@ class SupabaseAdminKycRepository implements AdminKycRepository {
   static const int _signedUrlSeconds = 300;
 
   @override
-  Future<List<PendingKyc>> listPending() => guarded(() async {
-        final rows = await _client
+  Future<ListPage<PendingKyc>> listPending({
+    String? after,
+    int limit = 20,
+  }) =>
+      guarded(() async {
+        var request = _client
             .from('kyc_submissions')
             .select(
-              'user_id, id_path, face_path, submitted_at, profiles!user_id(display_name)',
+              'id, user_id, id_path, face_path, submitted_at, profiles!user_id(display_name)',
             )
-            .eq('status', 'pending')
-            .order('submitted_at', ascending: true);
+            .eq('status', 'pending');
+        // Continue after the last row of the previous page.
+        if (after != null) {
+          final [at, id] = after.split('|');
+          request = request.or(
+            'submitted_at.gt."$at",and(submitted_at.eq."$at",id.gt.$id)',
+          );
+        }
+        final rows = await request
+            .order('submitted_at', ascending: true)
+            .order('id', ascending: true)
+            .limit(limit + 1);
+        final page = ListPage.fromRows(
+          [
+            for (final raw in rows)
+              {
+                ...raw,
+                'cursor': '${raw['submitted_at']}|${raw['id']}',
+              },
+          ],
+          limit,
+          (row) => row,
+        );
         final bucket = _client.storage.from('kyc');
-        return Future.wait([
-          for (final raw in rows)
+        final items = await Future.wait([
+          for (final row in page.items)
             () async {
-              final row = asRow(raw);
               final profile = row['profiles'];
               final name = profile is Map ? profile['display_name'] : null;
               return PendingKyc(
@@ -44,6 +69,7 @@ class SupabaseAdminKycRepository implements AdminKycRepository {
               );
             }(),
         ]);
+        return ListPage(items, next: page.next);
       });
 
   @override

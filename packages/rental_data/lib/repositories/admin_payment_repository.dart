@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:equatable/equatable.dart';
 
 /// A payment waiting for an admin. [proofUrl] is a short-lived signed URL.
@@ -42,7 +43,7 @@ class PendingPayment extends Equatable {
 /// Manual payment check (RPC `admin_verify_payment`). The app moves no money.
 abstract class AdminPaymentRepository {
   /// Oldest first.
-  Future<List<PendingPayment>> listPending();
+  Future<ListPage<PendingPayment>> listPending({String? after, int limit = 20});
 
   /// AMOUNT_MISMATCH when [amountReceived] differs from the expected amount.
   Future<void> verify({required String bookingId, required int amountReceived});

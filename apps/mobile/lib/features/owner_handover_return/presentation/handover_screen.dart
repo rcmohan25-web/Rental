@@ -57,9 +57,8 @@ class _HandoverScreenState extends ConsumerState<HandoverScreen> {
             renterFacePath: _face.single,
             renterIdPhotoPath: _idPhoto.single,
           );
-      ref
-        ..invalidate(handoverBookingsProvider)
-        ..invalidate(handoverCheckProvider(widget.bookingId));
+      refreshHandovers(ref);
+      ref.invalidate(handoverCheckProvider(widget.bookingId));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

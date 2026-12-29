@@ -141,13 +141,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                           : 'Nothing here',
                       icon: Icons.flag_outlined,
                     )
-                  : ListView.separated(
-                      itemCount: list.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 8),
-                      itemBuilder: (context, i) => _ReportCard(
-                        report: list[i],
-                        busy: _busy.contains(list[i].id),
-                        onDecide: () => _decide(list[i]),
+                  : PagedListView(
+                      page: list,
+                      onMore: () => ref
+                          .read(adminReportsProvider(_filter).notifier)
+                          .loadMore(),
+                      separator: const SizedBox(height: 8),
+                      itemBuilder: (context, row) => _ReportCard(
+                        report: row,
+                        busy: _busy.contains(row.id),
+                        onDecide: () => _decide(row),
                       ),
                     ),
             ),

@@ -5,21 +5,24 @@ import 'package:rental_data/rental_data.dart';
 
 import '../../shell/application/admin_error_messages.dart';
 import '../../shell/application/admin_providers.dart';
+import '../../shell/application/paged.dart';
 import '../../shell/presentation/ask_reason_dialog.dart';
 
 /// Review moderation and reported chat messages. Every decision is audited on the server.
-final adminReviewsProvider =
-    FutureProvider.autoDispose.family<List<AdminReview>, bool>(
-  (ref, hiddenOnly) => ref
-      .watch(adminModerationRepositoryProvider)
-      .listReviews(hiddenOnly: hiddenOnly),
+final adminReviewsProvider = AsyncNotifierProvider.autoDispose
+    .family<PagedNotifier<AdminReview>, ListPage<AdminReview>, bool>(
+  (hiddenOnly) => PagedNotifier((ref) {
+    final repo = ref.watch(adminModerationRepositoryProvider);
+    return (after) => repo.listReviews(hiddenOnly: hiddenOnly, after: after);
+  }),
 );
 
-final messageReportsProvider =
-    FutureProvider.autoDispose.family<List<MessageReport>, String?>(
-  (ref, status) => ref
-      .watch(adminModerationRepositoryProvider)
-      .listMessageReports(status: status),
+final messageReportsProvider = AsyncNotifierProvider.autoDispose
+    .family<PagedNotifier<MessageReport>, ListPage<MessageReport>, String?>(
+  (status) => PagedNotifier((ref) {
+    final repo = ref.watch(adminModerationRepositoryProvider);
+    return (after) => repo.listMessageReports(status: status, after: after);
+  }),
 );
 
 class ModerationScreen extends StatelessWidget {
@@ -108,6 +111,14 @@ class _ReviewsTabState extends ConsumerState<_ReviewsTab> {
               onRetry: () => ref.invalidate(adminReviewsProvider(_hiddenOnly)),
             ),
             data: (list) => AdminDataTable(
+              more: list.hasMore
+                  ? MoreRows(
+                      page: list,
+                      onMore: () => ref
+                          .read(adminReviewsProvider(_hiddenOnly).notifier)
+                          .loadMore(),
+                    )
+                  : null,
               emptyTitle: 'No reviews',
               columns: const [
                 'Date',
@@ -120,7 +131,7 @@ class _ReviewsTabState extends ConsumerState<_ReviewsTab> {
                 '',
               ],
               rows: [
-                for (final r in list)
+                for (final r in list.items)
                   [
                     Text(Formatters.date(r.createdAt.toLocal())),
                     Text(r.itemTitle ?? '-'),
@@ -213,11 +224,13 @@ class _ReportsTabState extends ConsumerState<_ReportsTab> {
                     title: 'No reports here',
                     icon: Icons.mark_chat_read_outlined,
                   )
-                : ListView.separated(
-                    itemCount: list.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, i) {
-                      final r = list[i];
+                : PagedListView(
+                    page: list,
+                    onMore: () => ref
+                        .read(messageReportsProvider(_status).notifier)
+                        .loadMore(),
+                    itemBuilder: (context, item) {
+                      final r = item;
                       return Card(
                         child: Padding(
                           padding: const EdgeInsets.all(16),

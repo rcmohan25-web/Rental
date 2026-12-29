@@ -12,73 +12,77 @@ import '../application/earnings_providers.dart';
 class OwnerEarningsScreen extends ConsumerWidget {
   const OwnerEarningsScreen({super.key});
 
+  void _reload(WidgetRef ref) => ref
+    ..invalidate(earningsProvider)
+    ..invalidate(earningTotalsProvider);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final earnings = ref.watch(earningsProvider);
+    final totals = ref.watch(earningTotalsProvider).value;
     return Scaffold(
       appBar: AppBar(title: const Text('Earnings')),
       body: earnings.when(
         loading: () => const LoadingView(message: 'Loading earnings'),
         error: (e, _) => ErrorState(
           message: friendlyHandoverError(e),
-          onRetry: () => ref.invalidate(earningsProvider),
+          onRetry: () => _reload(ref),
         ),
-        data: (lines) {
-          final totals = EarningTotals.of(lines);
-          return RefreshIndicator(
-            onRefresh: () => ref.refresh(earningsProvider.future),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _Total(
-                        label: 'On hold',
-                        amount: totals.onHold,
-                        tone: StatusTone.warning,
-                      ),
+        data: (lines) => RefreshIndicator(
+          onRefresh: () {
+            _reload(ref);
+            return ref.read(earningsProvider.future);
+          },
+          child: PagedListView(
+            page: lines,
+            onMore: () => ref.read(earningsProvider.notifier).loadMore(),
+            padding: const EdgeInsets.all(16),
+            separator: const SizedBox(height: 8),
+            itemBuilder: (context, line) => _EarningTile(line: line),
+            header: [
+              Row(
+                children: [
+                  Expanded(
+                    child: _Total(
+                      label: 'On hold',
+                      amount: totals?.onHold,
+                      tone: StatusTone.warning,
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _Total(
-                        label: 'Due to you',
-                        amount: totals.due,
-                        tone: StatusTone.info,
-                      ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _Total(
+                      label: 'Due to you',
+                      amount: totals?.due,
+                      tone: StatusTone.info,
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _Total(
-                        label: 'Paid',
-                        amount: totals.paid,
-                        tone: StatusTone.success,
-                      ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _Total(
+                      label: 'Paid',
+                      amount: totals?.paid,
+                      tone: StatusTone.success,
                     ),
-                  ],
+                  ),
+                ],
+              ),
+              const Text(
+                'Your earning is the rental fee minus the Sapati commission. '
+                'It is on hold until the item is back and Sapati settles the '
+                'booking. ${HonestyTexts.payoutsRecorded}',
+                style: TextStyle(color: BrandColors.textMuted),
+              ),
+              if (lines.isEmpty)
+                const EmptyState(
+                  title: 'No earnings yet',
+                  message: 'Earnings appear once a Renter has paid for one '
+                      'of your items.',
+                  icon: Icons.account_balance_wallet_outlined,
                 ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Your earning is the rental fee minus the Sapati commission. '
-                  'It is on hold until the item is back and Sapati settles the '
-                  'booking. ${HonestyTexts.payoutsRecorded}',
-                  style: TextStyle(color: BrandColors.textMuted),
-                ),
-                const SizedBox(height: 12),
-                if (lines.isEmpty)
-                  const EmptyState(
-                    title: 'No earnings yet',
-                    message: 'Earnings appear once a Renter has paid for one '
-                        'of your items.',
-                    icon: Icons.account_balance_wallet_outlined,
-                  )
-                else
-                  for (final line in lines) _EarningTile(line: line),
-              ],
-            ),
-          );
-        },
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -88,7 +92,9 @@ class _Total extends StatelessWidget {
   const _Total({required this.label, required this.amount, required this.tone});
 
   final String label;
-  final int amount;
+
+  /// Null while the sums load or when they could not be loaded.
+  final int? amount;
   final StatusTone tone;
 
   @override
@@ -102,7 +108,7 @@ class _Total extends StatelessWidget {
             StatusChip(label: label, tone: tone),
             const SizedBox(height: 8),
             Text(
-              Formatters.npr(amount),
+              amount == null ? '-' : Formatters.npr(amount!),
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ],

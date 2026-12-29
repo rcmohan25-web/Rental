@@ -20,8 +20,19 @@ class MessageBubbles extends StatelessWidget {
     return ListView.builder(
       reverse: true,
       padding: const EdgeInsets.all(12),
-      itemCount: messages.length,
+      itemCount:
+          messages.length + (messages.length >= chatMessageLimit ? 1 : 0),
       itemBuilder: (context, i) {
+        if (i == messages.length) {
+          return const Padding(
+            padding: EdgeInsets.all(12),
+            child: Text(
+              'Only the newest $chatMessageLimit messages are shown.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: BrandColors.textMuted),
+            ),
+          );
+        }
         final m = messages[messages.length - 1 - i];
         return _Bubble(
           message: m,

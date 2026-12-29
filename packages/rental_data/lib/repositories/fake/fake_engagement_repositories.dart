@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 
 import '../../models/models.dart';
 import '../notification_repository.dart';
@@ -65,9 +65,12 @@ class FakeNotificationRepository implements NotificationRepository {
   }
 
   @override
-  Future<List<AppNotification>> list({int limit = 50}) async {
+  Future<ListPage<AppNotification>> list({
+    String? after,
+    int limit = ListPage.size,
+  }) async {
     await Future<void>.delayed(latency);
-    return _all().take(limit.clamp(1, 100)).toList();
+    return ListPage.part(_all(), after, limit);
   }
 
   @override

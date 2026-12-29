@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:equatable/equatable.dart';
 
 import '../models/json_helpers.dart';
@@ -140,7 +141,12 @@ class MessageReport extends Equatable {
 /// Admin moderation: reviews, chat reports and the verified legal name. Every change is
 /// audited on the server.
 abstract class AdminModerationRepository {
-  Future<List<AdminReview>> listReviews({bool hiddenOnly = false});
+  /// Newest first.
+  Future<ListPage<AdminReview>> listReviews({
+    bool hiddenOnly = false,
+    String? after,
+    int limit = ListPage.size,
+  });
 
   /// Hiding needs a reason (REASON_REQUIRED); hiding twice is INVALID_STATE.
   Future<void> setReviewHidden(
@@ -149,7 +155,12 @@ abstract class AdminModerationRepository {
     String? reason,
   });
 
-  Future<List<MessageReport>> listMessageReports({String? status = 'open'});
+  /// Open reports oldest first, the others newest first.
+  Future<ListPage<MessageReport>> listMessageReports({
+    String? status = 'open',
+    String? after,
+    int limit = ListPage.size,
+  });
 
   /// [outcome] dismissed or actioned; a note is required (NOTE_REQUIRED).
   Future<void> resolveMessageReport(

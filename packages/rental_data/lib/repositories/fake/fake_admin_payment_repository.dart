@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 
 import '../../models/models.dart';
 import '../admin_payment_repository.dart';
@@ -19,26 +19,33 @@ class FakeAdminPaymentRepository implements AdminPaymentRepository {
   final Duration latency;
 
   @override
-  Future<List<PendingPayment>> listPending() async {
+  Future<ListPage<PendingPayment>> listPending({
+    String? after,
+    int limit = 20,
+  }) async {
     await Future<void>.delayed(latency);
     final list = store.bookings
         .where((b) => b.status == BookingStatus.paymentSubmitted)
         .toList()
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-    return [
-      for (final b in list)
-        PendingPayment(
-          bookingId: b.id,
-          itemTitle: _title(b.itemId),
-          renterName: 'Bikash Thapa',
-          channel: store.payments[b.id]?.channel,
-          reference: store.payments[b.id]?.reference ?? '',
-          proofUrl: 'https://picsum.photos/seed/proof-${b.id}/600/800',
-          expectedAmount: b.renterPays,
-          submittedAt:
-              store.payments[b.id]?.submittedAt ?? DateTime.now().toUtc(),
-        ),
-    ];
+    return ListPage.part(
+      [
+        for (final b in list)
+          PendingPayment(
+            bookingId: b.id,
+            itemTitle: _title(b.itemId),
+            renterName: 'Bikash Thapa',
+            channel: store.payments[b.id]?.channel,
+            reference: store.payments[b.id]?.reference ?? '',
+            proofUrl: 'https://picsum.photos/seed/proof-${b.id}/600/800',
+            expectedAmount: b.renterPays,
+            submittedAt:
+                store.payments[b.id]?.submittedAt ?? DateTime.now().toUtc(),
+          ),
+      ],
+      after,
+      limit,
+    );
   }
 
   String _title(String itemId) {

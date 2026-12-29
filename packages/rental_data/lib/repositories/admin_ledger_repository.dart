@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:equatable/equatable.dart';
 
 import '../models/json_helpers.dart';
@@ -90,11 +91,43 @@ class AdminLedgerRow extends Equatable {
       ];
 }
 
+/// The sums of the ledger rows with one status (`admin_ledger_totals`).
+class LedgerTotals extends Equatable {
+  const LedgerTotals({
+    required this.rows,
+    required this.earnings,
+    required this.refunds,
+  });
+
+  factory LedgerTotals.fromJson(Map<String, dynamic> json) => LedgerTotals(
+        rows: nprOrNull(json['rows']) ?? 0,
+        earnings: nprOrNull(json['earnings']) ?? 0,
+        refunds: nprOrNull(json['refunds']) ?? 0,
+      );
+
+  final int rows;
+
+  /// Owner earnings and deposit refunds in whole NPR.
+  final int earnings;
+  final int refunds;
+
+  @override
+  List<Object?> get props => [rows, earnings, refunds];
+}
+
 /// Settlement ledger (RPCs `admin_list_ledger`, `admin_mark_ledger_paid`). The app moves no money:
 /// the admin pays outside the app and records the reference here.
 abstract class AdminLedgerRepository {
-  /// Oldest first. Null [status] means every row.
-  Future<List<AdminLedgerRow>> listLedger({LedgerStatus? status});
+  /// Oldest first, or the last payment first with [newestFirst]. Null [status] means every row.
+  Future<ListPage<AdminLedgerRow>> listLedger({
+    LedgerStatus? status,
+    bool newestFirst = false,
+    String? after,
+    int limit = ListPage.size,
+  });
+
+  /// The sums over every row with [status], not only the pages read so far.
+  Future<LedgerTotals> totals(LedgerStatus status);
 
   /// Records a payout or refund made outside the app. REASON_REQUIRED without a [reference],
   /// INVALID_STATE when the row is not due (already paid, or nothing to pay). [proof] is an

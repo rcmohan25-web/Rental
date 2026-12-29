@@ -99,7 +99,7 @@ void main() {
     expect(store.byId('demo-paid').status, BookingStatus.returned);
 
     final settleQueue = await cases.listCases(CaseQueue.settle);
-    expect(settleQueue.map((c) => c.booking.id), contains('demo-paid'));
+    expect(settleQueue.items.map((c) => c.booking.id), contains('demo-paid'));
 
     await cases.settle('demo-paid');
     expect(store.byId('demo-paid').status, BookingStatus.completed);
@@ -110,7 +110,7 @@ void main() {
     expect(view.refund!.status, LedgerStatus.due);
 
     final due = await ledger.listLedger(status: LedgerStatus.due);
-    final refund = due.firstWhere(
+    final refund = due.items.firstWhere(
       (r) =>
           r.bookingId == 'demo-paid' && r.kind == LedgerEntryType.depositRefund,
     );
@@ -126,7 +126,7 @@ void main() {
 
     final earnings = await owner.earnings();
     expect(
-      earnings.where((e) => e.bookingId == 'demo-paid').single.status,
+      earnings.items.where((e) => e.bookingId == 'demo-paid').single.status,
       LedgerStatus.due,
     );
   });
@@ -148,7 +148,7 @@ void main() {
     );
     final queue = await cases.listCases(CaseQueue.handover);
     expect(
-      queue.firstWhere((c) => c.booking.id == 'demo-paid').flags,
+      queue.items.firstWhere((c) => c.booking.id == 'demo-paid').flags,
       contains(CaseFlag.codeLocked),
     );
 
@@ -164,7 +164,8 @@ void main() {
 
   test('damage case: dispute, then the whole deposit to the Owner', () async {
     final disputes = await cases.listCases(CaseQueue.disputes);
-    final damaged = disputes.firstWhere((c) => c.booking.id == 'demo-damage');
+    final damaged =
+        disputes.items.firstWhere((c) => c.booking.id == 'demo-damage');
     expect(
       damaged.flags,
       containsAll([
@@ -223,6 +224,7 @@ void main() {
       () async {
     // The late rule is approved, so a late return waits in Settle, not Disputes.
     final late = (await cases.listCases(CaseQueue.settle))
+        .items
         .firstWhere((c) => c.booking.id == 'demo-late');
     expect(late.flags, contains(CaseFlag.lateReturn));
     expect(late.lateDays, greaterThan(0));
@@ -256,22 +258,22 @@ void main() {
   test('users: search, suspend with a reason, admins protected', () async {
     final users = FakeAdminUserRepository();
     final found = await users.listUsers(search: 'sita');
-    expect(found.single.displayName, 'Sita Maharjan');
+    expect(found.items.single.displayName, 'Sita Maharjan');
     await expectLater(
       users.setStatus(
-        userId: found.single.id,
+        userId: found.items.single.id,
         status: AccountStatus.suspended,
         reason: '',
       ),
       _code('REASON_REQUIRED'),
     );
     await users.setStatus(
-      userId: found.single.id,
+      userId: found.items.single.id,
       status: AccountStatus.suspended,
       reason: 'Reported twice',
     );
     expect(
-      (await users.listUsers(search: 'sita')).single.status,
+      (await users.listUsers(search: 'sita')).items.single.status,
       AccountStatus.suspended,
     );
     await expectLater(

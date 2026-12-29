@@ -133,7 +133,7 @@ CREATE FUNCTION pg_temp.notes(p_user UUID, p_booking UUID, p_event TEXT) RETURNS
         AND booking_id IS NOT DISTINCT FROM p_booking AND event = p_event; $$;
 
 -- ---------------------------------------------------------------- A. privileges
-SELECT ok(NOT has_function_privilege('anon','public.list_my_notifications(integer,timestamp with time zone)','EXECUTE'),'anon cannot list notifications');
+SELECT ok(NOT has_function_privilege('anon','public.list_my_notifications(integer,timestamp with time zone,text)','EXECUTE'),'anon cannot list notifications');
 SELECT ok(NOT has_function_privilege('anon','public.admin_overview()','EXECUTE'),'anon cannot read the overview');
 SELECT ok(NOT has_function_privilege('anon','public.submit_review(uuid,integer,text)','EXECUTE'),'anon cannot review');
 SELECT ok(NOT has_function_privilege('anon','public.toggle_favourite(uuid)','EXECUTE'),'anon cannot save favourites');

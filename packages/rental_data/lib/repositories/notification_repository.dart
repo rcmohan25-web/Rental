@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:equatable/equatable.dart';
 
 import '../models/json_helpers.dart';
@@ -84,8 +85,11 @@ class AppNotification extends Equatable {
 /// The signed-in user's notification centre (RPCs `list_my_notifications`,
 /// `mark_notifications_read`, `count_unread_notifications`; Realtime on `notifications`).
 abstract class NotificationRepository {
-  /// Newest first, at most [limit] (1 to 100).
-  Future<List<AppNotification>> list({int limit = 50});
+  /// Newest first, at most [limit] (1 to 99) at a time.
+  Future<ListPage<AppNotification>> list({
+    String? after,
+    int limit = ListPage.size,
+  });
 
   /// Marks [ids] read, or every unread notification when [ids] is null. Returns how many changed.
   Future<int> markRead({List<String>? ids});

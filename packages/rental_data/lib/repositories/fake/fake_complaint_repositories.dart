@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 
 import '../complaint_repository.dart';
 
@@ -83,7 +83,11 @@ class FakeAdminComplaintRepository implements AdminComplaintRepository {
   final Duration latency;
 
   @override
-  Future<List<AdminComplaint>> list({bool open = true}) async {
+  Future<ListPage<AdminComplaint>> list({
+    bool open = true,
+    String? after,
+    int limit = ListPage.size,
+  }) async {
     await Future<void>.delayed(latency);
     final list = store.all.where((c) => c.status.isOpen == open).toList()
       ..sort(
@@ -91,14 +95,18 @@ class FakeAdminComplaintRepository implements AdminComplaintRepository {
             ? a.dueAt.compareTo(b.dueAt)
             : b.closedAt!.compareTo(a.closedAt!),
       );
-    return [
-      for (final c in list)
-        AdminComplaint(
-          complaint: c,
-          userName: 'Demo user',
-          closedByName: open ? null : 'Sapati Admin',
-        ),
-    ];
+    return ListPage.part(
+      [
+        for (final c in list)
+          AdminComplaint(
+            complaint: c,
+            userName: 'Demo user',
+            closedByName: open ? null : 'Sapati Admin',
+          ),
+      ],
+      after,
+      limit,
+    );
   }
 
   Future<void> _update(

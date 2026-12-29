@@ -10,7 +10,7 @@ flutter pub get
 dart format .
 flutter analyze                    # must say "No issues found!" (infos count)
 for d in packages/rental_core packages/rental_data apps/mobile apps/admin_web; do (cd "$d" && flutter test); done
-python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed   # expect 1,390 assertions, 0 failures
+python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed   # expect 1,457 assertions, 0 failures
 ```
 Everything must be clean before you touch a project.
 
@@ -173,3 +173,9 @@ where permission = 'marketplace_mode' and user_id = (select id from auth.users w
 
 **Release checks** shows the active mode, how many admins may switch it, and whether Peer-to-Peer terms are published and
 reviewed. The warning about these terms is expected until a lawyer wrote them.
+
+## 13. Speed and long lists
+
+Needs the migration `20270111010000_database_speed.sql`, then the admin panel from the same version. In this order: the new panel
+and the new app ask for pages that an older database does not know. Older apps and panels keep working after the migration.
+Creating the indexes blocks writes to a table for a moment (seconds at 100,000 accounts), so choose a quiet hour in production.

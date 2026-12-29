@@ -1,14 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:rental_data/rental_data.dart';
+
+import '../../../shared/paged.dart';
 
 /// The one place the mobile app picks its notification repository.
 final notificationRepositoryProvider = Provider<NotificationRepository>(
   (ref) => RentalBackend.notifications(),
 );
 
-/// The newest 100 notifications. Invalidate to reload.
-final notificationsProvider = FutureProvider.autoDispose<List<AppNotification>>(
-  (ref) => ref.watch(notificationRepositoryProvider).list(limit: 100),
+/// Notifications, newest first. Invalidate to reload.
+final notificationsProvider = AsyncNotifierProvider.autoDispose<
+    PagedNotifier<AppNotification>, ListPage<AppNotification>>(
+  () => PagedNotifier((ref) {
+    final repo = ref.watch(notificationRepositoryProvider);
+    return (after) => repo.list(after: after);
+  }),
 );
 
 /// Unread count for the bell, live (Supabase Realtime, or the fake store).

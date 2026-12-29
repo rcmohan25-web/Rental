@@ -47,7 +47,7 @@ class _DamageScreenState extends ConsumerState<DamageScreen> {
             photoPaths: _photos,
             claimedAmount: _claim!,
           );
-      ref.invalidate(handoverBookingsProvider);
+      refreshHandovers(ref);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

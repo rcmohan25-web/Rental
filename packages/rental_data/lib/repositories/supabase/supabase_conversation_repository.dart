@@ -100,7 +100,10 @@ class SupabaseConversationRepository implements ConversationRepository {
           asRow(
             await _client.rpc(
               'list_conversation_messages',
-              params: {'p_conversation_id': conversationId, 'p_limit': 200},
+              params: {
+                'p_conversation_id': conversationId,
+                'p_limit': chatMessageLimit,
+              },
             ),
           ),
         ),

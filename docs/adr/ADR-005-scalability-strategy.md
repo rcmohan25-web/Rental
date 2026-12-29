@@ -38,3 +38,47 @@ No cache servers, read replicas or microservices until that test shows a need.
 ## Consequences
 One migration changes many policies, so the full security suite runs against it. One million accounts is checked with the same
 script and ten times the rows, before that number is promised.
+
+## Result of 1 to 5 (build 7, 29 Dec 2026)
+Measured by `tools/sql_standalone/speed_check.py` on the same machine and data, before and after the migration
+`20270111010000_database_speed.sql`. Each time is the middle one of several reads.
+
+| Read | Before | After |
+| --- | --- | --- |
+| Explore, newest first | 40 ms | under 1 ms |
+| Explore, lowest price | 54 ms | under 1 ms |
+| Explore, highest price | 55 ms | under 1 ms |
+| Explore, category and area | 11 ms | under 1 ms |
+| Search, common word | 18 ms | under 1 ms |
+| Search, one listing | 30 ms | 2 ms |
+| Search, no result | 16 ms | under 1 ms |
+| Own bookings | under 1 ms | under 1 ms |
+| Own bookings, no filter sent | 901 ms | 19 ms |
+| Own payouts, no filter sent | 776 ms | 11 ms |
+| Own payments, no filter sent | 403 ms | 7 ms |
+| Requests for an Owner | 34 ms | 5 ms |
+| Earnings of an Owner | 14 ms | 8 ms |
+| Notifications | under 1 ms | under 1 ms |
+| Admin: overview | 46 ms | 30 ms |
+| Admin: orders to approve | 711 ms | 13 ms |
+| Admin: closed orders | 847 ms | 11 ms |
+| Admin: cases to settle | 3.2 s | 52 ms |
+| Admin: disputes | 3.6 s | 109 ms |
+| Admin: closed cases | 1.0 s | 44 ms |
+| Admin: payouts due | 30 ms | 13 ms |
+| Admin: payouts paid | 66 ms | 14 ms |
+| Admin: users | 45 ms | 7 ms |
+| Admin: find a user | 104 ms | 3 ms |
+| Admin: reviews | 36 ms | 3 ms |
+| Admin: reports | 1.6 s | 15 ms |
+| Admin: IDs to check | 93 ms | under 1 ms |
+| Admin: analytics, 30 days | 610 ms | 808 ms |
+| Admin: release checks | 2.3 s | 186 ms |
+
+- The access rules give the same rows as before: 14 people on 41 tables, 574 comparisons, no difference.
+- Requests for different listings no longer wait for each other. `check_requests.py` proves that, and that of 8 people who ask for
+  the same days one gets the item.
+- Analytics did not get faster (460 to 660 ms before, 600 to 800 ms after, in repeated runs). It is one admin page that is
+  seldom opened, so it was left alone.
+- The indexes take 208 MB instead of 136 MB at this size.
+- These times are for one reader on a test machine. The load test (6) is still open.

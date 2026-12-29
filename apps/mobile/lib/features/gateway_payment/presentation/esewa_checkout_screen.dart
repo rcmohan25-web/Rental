@@ -172,23 +172,22 @@ class _EsewaCheckoutScreenState extends ConsumerState<EsewaCheckoutScreen> {
         body: WebViewWidget(controller: web),
       );
     }
-    final bookings = ref.watch(myBookingsProvider);
+    final booking = ref.watch(myBookingProvider(widget.bookingId));
     return Scaffold(
       appBar: AppBar(title: const Text('Pay with eSewa')),
-      body: bookings.when(
+      body: booking.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorState(
-          onRetry: () => ref.invalidate(myBookingsProvider),
+          onRetry: () => ref.invalidate(myBookingProvider(widget.bookingId)),
         ),
-        data: (list) {
-          final matches = list.where((b) => b.id == widget.bookingId);
-          if (matches.isEmpty) {
+        data: (b) {
+          if (b == null) {
             return const EmptyState(
               title: 'Booking not found',
               icon: Icons.search_off,
             );
           }
-          return _body(context, matches.first);
+          return _body(context, b);
         },
       ),
     );

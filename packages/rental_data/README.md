@@ -15,6 +15,7 @@ lib/documents/                 PDF documents (the rental agreement)
 
 ## Rules
 - No `freezed`, no `build_runner`; `equatable` and hand-written `fromJson`/`toJson`. Only those know database names.
+- A list that can grow returns a `ListPage` (contract section 1.3), never a list that is cut off silently.
 - Every interface has a fake and a Supabase implementation, and the fake follows the same rules as the SQL.
 - A change to a model or an interface that changes the contract follows the steps in `CONTRIBUTING.md`.
 - `ledgerTypeFromDb` reads the database kind `lender_earning` as the model's `renter_earning`.

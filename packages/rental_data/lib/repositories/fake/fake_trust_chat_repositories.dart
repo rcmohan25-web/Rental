@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 
 import '../../models/models.dart';
 import '../admin_moderation_repository.dart';
@@ -282,12 +282,20 @@ class FakeAdminModerationRepository implements AdminModerationRepository {
   Never _fail(String code) => throw AppException(code, code: code);
 
   @override
-  Future<List<AdminReview>> listReviews({bool hiddenOnly = false}) async {
+  Future<ListPage<AdminReview>> listReviews({
+    bool hiddenOnly = false,
+    String? after,
+    int limit = ListPage.size,
+  }) async {
     await Future<void>.delayed(latency);
-    return [
-      for (final r in _reviews)
-        if (!hiddenOnly || r.hidden) r,
-    ];
+    return ListPage.part(
+      [
+        for (final r in _reviews)
+          if (!hiddenOnly || r.hidden) r,
+      ],
+      after,
+      limit,
+    );
   }
 
   @override
@@ -318,14 +326,20 @@ class FakeAdminModerationRepository implements AdminModerationRepository {
   }
 
   @override
-  Future<List<MessageReport>> listMessageReports({
+  Future<ListPage<MessageReport>> listMessageReports({
     String? status = 'open',
+    String? after,
+    int limit = ListPage.size,
   }) async {
     await Future<void>.delayed(latency);
-    return [
-      for (final r in _reports)
-        if (status == null || r.status == status) r,
-    ];
+    return ListPage.part(
+      [
+        for (final r in _reports)
+          if (status == null || r.status == status) r,
+      ],
+      after,
+      limit,
+    );
   }
 
   @override

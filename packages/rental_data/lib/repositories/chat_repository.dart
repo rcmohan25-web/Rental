@@ -63,6 +63,9 @@ class ChatMessage extends Equatable {
 }
 
 /// The conversation of one booking (`list_booking_messages`), oldest first.
+/// How many of the newest messages a conversation shows.
+const int chatMessageLimit = 200;
+
 class ChatThread extends Equatable {
   const ChatThread({
     required this.bookingId,

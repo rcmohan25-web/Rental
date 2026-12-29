@@ -32,7 +32,7 @@ void main() {
     );
 
     final row =
-        (await desk.list()).firstWhere((r) => r.complaint.id == sent.id);
+        (await desk.list()).items.firstWhere((r) => r.complaint.id == sent.id);
     expect(row.complaint.number, sent.number);
     await desk.startReview(sent.id);
     await desk.close(sent.id, upheld: true, answer: 'Only your ID photo.');

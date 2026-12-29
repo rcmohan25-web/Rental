@@ -1,6 +1,6 @@
 # Data model
 
-Matches the 47 migrations and `docs/api-contract.md` v2.14. Column notes list only what is not obvious from the SQL.
+Matches the 48 migrations and `docs/api-contract.md` v2.15. Column notes list only what is not obvious from the SQL.
 
 ```mermaid
 erDiagram
@@ -89,3 +89,19 @@ erDiagram
   check), `rental_private.payment_is_verified(b)` (manual or eSewa), 7-argument `calculate_money`, `mask_contact`,
   `release_checks`, `ops_alerts`, `prohibited_match(title)`; jobs `expire_payment_intents` and `release_payment_holds`. All RPCs: contract
   sections 5.3 to 5.7 and Appendix A.
+
+## Indexes for lists and search
+
+A list is fast when an index has its order. Each list below ends with `id`, so rows with the same time keep one order from page
+to page ([api-contract.md](api-contract.md), section 1.3).
+
+| List | Index |
+| --- | --- |
+| Explore: newest, by price, one category | `items_newest`, `items_price`, `items_category_newest` |
+| Search in titles, names and phone numbers | `items_title_words`, `profiles_name_words`, `profile_private_phone_part` (pg_trgm) |
+| Bookings of a Renter, of an Owner, by status | `bookings_borrower_newest`, `bookings_lender_newest`, `bookings_status_newest` |
+| Running and closed cases | `bookings_running`, `bookings_completed`, `complaints_closed` |
+| Payments, earnings and payouts | `booking_payments_booking`, `booking_payments_submitted_by`, `payment_intents_status_newest`, `ledger_user_newest`, `ledger_status_date` |
+| Users, IDs, reviews, reports, audit log | `profiles_newest`, `kyc_waiting`, `reviews_newest`, `reviews_reviewer`, `reports_*`, `message_reports_status_newest`, `audit_log_action` |
+
+A new list needs its own index in the same migration. Time it with `tools/sql_standalone/speed_check.py`.

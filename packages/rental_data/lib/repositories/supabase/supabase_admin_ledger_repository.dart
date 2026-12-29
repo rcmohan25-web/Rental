@@ -1,7 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 
 import '../admin_ledger_repository.dart';
 import '../image_upload.dart';
@@ -14,16 +14,32 @@ class SupabaseAdminLedgerRepository implements AdminLedgerRepository {
   final SupabaseClient _client;
 
   @override
-  Future<List<AdminLedgerRow>> listLedger({LedgerStatus? status}) =>
+  Future<ListPage<AdminLedgerRow>> listLedger({
+    LedgerStatus? status,
+    bool newestFirst = false,
+    String? after,
+    int limit = ListPage.size,
+  }) =>
       guarded(() async {
-        final result = await _client.rpc(
+        final rows = await _client.rpc(
           'admin_list_ledger',
-          params: {'p_status': status?.wire},
+          params: {
+            'p_status': status?.wire,
+            'p_newest': newestFirst,
+            'p_limit': limit + 1,
+            'p_after': after,
+          },
         );
-        return [
-          for (final row in (result as List))
-            AdminLedgerRow.fromJson(asRow(row)),
-        ];
+        return ListPage.fromRows(rows, limit, AdminLedgerRow.fromJson);
+      });
+
+  @override
+  Future<LedgerTotals> totals(LedgerStatus status) => guarded(() async {
+        final result = await _client.rpc(
+          'admin_ledger_totals',
+          params: {'p_status': status.wire},
+        );
+        return LedgerTotals.fromJson(asRow(result));
       });
 
   @override

@@ -327,7 +327,7 @@ SELECT throws_ok($$SELECT public.admin_resolve_case((SELECT id FROM ids WHERE na
 RESET ROLE;
 SELECT ok(NOT has_function_privilege('anon','public.record_handover(uuid,text,text[],jsonb,text,text)','EXECUTE'),'anon cannot record a handover');
 SELECT ok(NOT has_function_privilege('anon','public.admin_resolve_case(uuid,text,integer,text)','EXECUTE'),'anon cannot resolve');
-SELECT ok(NOT has_function_privilege('anon','public.list_my_earnings()','EXECUTE'),'anon cannot list earnings');
+SELECT ok(NOT has_function_privilege('anon','public.list_my_earnings(integer,text)','EXECUTE'),'anon cannot list earnings');
 SELECT ok(NOT has_function_privilege('authenticated','rental_private.flag_overdue_bookings()','EXECUTE'),'clients cannot run the overdue job');
 SELECT ok(NOT has_function_privilege('authenticated','rental_private.case_row(public.bookings)','EXECUTE'),'clients cannot call the case helper');
 SELECT ok(NOT has_table_privilege('authenticated','public.booking_cases','INSERT'),'clients cannot write cases');

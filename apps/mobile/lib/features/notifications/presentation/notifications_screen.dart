@@ -53,10 +53,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final list = ref.watch(notificationsProvider);
-    final hasUnread = list.maybeWhen(
-      data: (items) => items.any((n) => n.isUnread),
-      orElse: () => false,
-    );
+    // Counted by the server: an unread one can be further down than the loaded rows.
+    final hasUnread =
+        (ref.watch(unreadNotificationCountProvider).value ?? 0) > 0;
     return BackToExplore(
       child: Scaffold(
         appBar: AppBar(
@@ -96,25 +95,23 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       ),
                     ],
                   )
-                : ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    itemCount: items.length + 1,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
-                    itemBuilder: (context, i) {
-                      if (i == items.length) {
-                        return const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Text(
-                            HonestyTexts.notificationsInApp,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: BrandColors.textMuted,
-                            ),
-                          ),
-                        );
-                      }
-                      final n = items[i];
+                : PagedListView(
+                    page: items,
+                    onMore: () =>
+                        ref.read(notificationsProvider.notifier).loadMore(),
+                    separator: const Divider(height: 1),
+                    footer: const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text(
+                        HonestyTexts.notificationsInApp,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: BrandColors.textMuted,
+                        ),
+                      ),
+                    ),
+                    itemBuilder: (context, n) {
                       final copy = notificationCopy(n);
                       return ListTile(
                         leading: Icon(

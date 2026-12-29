@@ -39,12 +39,12 @@ class OwnerInboxScreen extends ConsumerWidget {
               )
             : RefreshIndicator(
                 onRefresh: () => ref.refresh(incomingRequestsProvider.future),
-                child: ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
+                child: PagedListView(
+                  page: list,
+                  onMore: () =>
+                      ref.read(incomingRequestsProvider.notifier).loadMore(),
                   padding: const EdgeInsets.all(16),
-                  itemCount: list.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, i) => _RequestCard(request: list[i]),
+                  itemBuilder: (context, item) => _RequestCard(request: item),
                 ),
               ),
       ),

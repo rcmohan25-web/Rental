@@ -139,7 +139,8 @@ void main() {
 
   test('the Renter watch stream follows store changes', () async {
     final seen = <int>[];
-    final sub = bookings.watchMyBookings().listen((l) => seen.add(l.length));
+    final sub =
+        bookings.watchMyBookings().listen((l) => seen.add(l.items.length));
     await Future<void>.delayed(Duration.zero);
     await request();
     await Future<void>.delayed(Duration.zero);

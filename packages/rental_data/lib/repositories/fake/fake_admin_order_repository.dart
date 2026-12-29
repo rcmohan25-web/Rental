@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 
 import '../../models/models.dart';
 import '../admin_order_repository.dart';
@@ -19,13 +19,22 @@ class FakeAdminOrderRepository implements AdminOrderRepository {
   final Duration latency;
 
   @override
-  Future<List<AdminOrder>> listOrders({List<BookingStatus>? statuses}) async {
+  Future<ListPage<AdminOrder>> listOrders({
+    List<BookingStatus>? statuses,
+    bool newestFirst = false,
+    String? after,
+    int limit = ListPage.size,
+  }) async {
     await Future<void>.delayed(latency);
     final list = store.bookings
         .where((b) => statuses == null || statuses.contains(b.status))
         .toList()
-      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-    return [for (final b in list) _toOrder(b)];
+      ..sort(
+        (a, b) => newestFirst
+            ? b.createdAt.compareTo(a.createdAt)
+            : a.createdAt.compareTo(b.createdAt),
+      );
+    return ListPage.part([for (final b in list) _toOrder(b)], after, limit);
   }
 
   AdminOrder _toOrder(Booking b) {

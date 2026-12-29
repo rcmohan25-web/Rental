@@ -44,7 +44,7 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
             noIssues: _noIssues!,
             note: _note.text.trim(),
           );
-      ref.invalidate(handoverBookingsProvider);
+      refreshHandovers(ref);
       if (!mounted) return;
       if (_noIssues!) {
         ScaffoldMessenger.of(context).showSnackBar(

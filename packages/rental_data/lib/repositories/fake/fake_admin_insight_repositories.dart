@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 
 import '../../models/models.dart';
 import '../admin_insight_repositories.dart';
@@ -354,12 +354,20 @@ class FakeAdminReportRepository implements AdminReportRepository {
   final List<AdminReportRow> _rows = [];
 
   @override
-  Future<List<AdminReportRow>> list({
+  Future<ListPage<AdminReportRow>> list({
     ReportStatus? status = ReportStatus.open,
+    String? after,
+    int limit = ListPage.size,
   }) async {
     await Future<void>.delayed(latency);
-    return _rows.where((r) => status == null || r.status == status).toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final rows =
+        _rows.where((r) => status == null || r.status == status).toList()
+          ..sort(
+            (a, b) => status == ReportStatus.open
+                ? a.createdAt.compareTo(b.createdAt)
+                : b.createdAt.compareTo(a.createdAt),
+          );
+    return ListPage.part(rows, after, limit);
   }
 
   @override

@@ -1,12 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:rental_data/rental_data.dart';
 
 import '../../shell/application/admin_providers.dart';
+import '../../shell/application/paged.dart';
 
 /// One case queue (handover, settle, disputes, closed). Invalidate to reload.
-final adminCasesProvider =
-    FutureProvider.autoDispose.family<List<AdminCase>, CaseQueue>(
-  (ref, queue) => ref.watch(adminCaseRepositoryProvider).listCases(queue),
+final adminCasesProvider = AsyncNotifierProvider.autoDispose
+    .family<PagedNotifier<AdminCase>, ListPage<AdminCase>, CaseQueue>(
+  (queue) => PagedNotifier((ref) {
+    final repo = ref.watch(adminCaseRepositoryProvider);
+    return (after) => repo.listCases(queue, after: after);
+  }),
 );
 
 /// One case with fresh signed evidence URLs. Invalidate to reload.

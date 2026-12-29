@@ -126,13 +126,16 @@ class _AdminComplaintsScreenState extends ConsumerState<AdminComplaintsScreen> {
                       title: _open ? 'No open complaints' : 'Nothing here',
                       icon: Icons.feedback_outlined,
                     )
-                  : ListView.separated(
-                      itemCount: list.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 8),
-                      itemBuilder: (context, i) {
-                        final c = list[i].complaint;
+                  : PagedListView(
+                      page: list,
+                      onMore: () => ref
+                          .read(adminComplaintsProvider(_open).notifier)
+                          .loadMore(),
+                      separator: const SizedBox(height: 8),
+                      itemBuilder: (context, item) {
+                        final c = item.complaint;
                         return _ComplaintCard(
-                          row: list[i],
+                          row: item,
                           busy: _busy.contains(c.id),
                           onReview: () => _run(
                             c,

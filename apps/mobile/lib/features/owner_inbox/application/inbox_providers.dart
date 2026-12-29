@@ -2,15 +2,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
+import '../../../shared/paged.dart';
+
 /// The one place the owner_inbox feature picks its repository.
 final ownerBookingRepositoryProvider = Provider<OwnerBookingRepository>(
   (ref) => RentalBackend.ownerBookings(),
 );
 
 /// Requests and bookings of the signed-in Owner, newest first. Invalidate after any change.
-final incomingRequestsProvider =
-    FutureProvider.autoDispose<List<IncomingRequest>>(
-  (ref) => ref.watch(ownerBookingRepositoryProvider).listIncoming(),
+final incomingRequestsProvider = AsyncNotifierProvider.autoDispose<
+    PagedNotifier<IncomingRequest>, ListPage<IncomingRequest>>(
+  () => PagedNotifier((ref) {
+    final repo = ref.watch(ownerBookingRepositoryProvider);
+    return (after) => repo.listIncoming(after: after);
+  }),
 );
 
 /// The owner terms version snapshotted on one booking.

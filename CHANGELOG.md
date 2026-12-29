@@ -43,11 +43,16 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
   limits, reports and blocking included. (v2.14).
 - **Marketplace Settings** in the admin panel: the active mode, what each mode means, the history, and a switch that needs a
   reason and the typed name of the mode. If another admin was faster, nothing is overwritten.
+- **Long lists page by page** in the app and the admin panel: a list that is not complete says so and offers **Show more**. Work
+  queues start with what waits longest, and the sums above the ledger and in Earnings count every row (v2.15).
 - **The app in both modes:** in Peer-to-Peer a listing shows the asking price, says that Sapati does not handle money there, and
   offers **Contact Owner**. New: first message with the terms, Messages list, conversations, block and report, blocked people,
   and switches for message notifications. If the mode changes while a listing is open, the app says that nothing was sent.
 
 ### Changed
+- **Faster database:** Explore, search, access rules and admin lists use indexes, and requests for different listings no longer wait
+  for each other. Measured with 100,000 accounts: search and Explore under 3 ms, admin queues 0.1 s instead of up to 3.6 s
+  ([ADR-005](docs/adr/ADR-005-scalability-strategy.md)).
 - **New words: the Owner lends, the Renter takes.** Before, the app said Renter for the person who lends and Borrower for the
   person who takes. The app, admin panel, push, e-mail, PDFs and documents use the new words. Database names stay, so
   installed apps keep working; the contract explains the old ones (v2.12.1).
@@ -63,6 +68,10 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 - The in-app text about notifications now says that push and e-mail exist.
 
 ### Fixed
+- **Nothing is hidden at the end of a list any more.** Admin lists stopped after 200 or 500 rows without a word, so the newest
+  orders and payouts could be out of reach.
+- An Owner with more than 100 newer requests no longer loses sight of a running rental in Handovers.
+- An old booking opens from a notification even when it is not in the loaded part of "My bookings".
 - **Notifications is never a dead end:** when it, a listing or a conversation is the first screen of the app, the arrow and the
   phone's back button lead to Explore instead of closing the app.
 - After a failed read the app showed a loading circle for up to 38 seconds before the error, also when trying again could not

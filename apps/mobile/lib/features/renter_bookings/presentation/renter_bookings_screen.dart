@@ -22,6 +22,8 @@ class RenterBookingsScreen extends ConsumerWidget {
         actions: const [MessagesButton(), NotificationBell()],
       ),
       body: bookings.when(
+        // Keep the list on the screen while a longer one loads.
+        skipLoadingOnReload: true,
         loading: () => const LoadingView(message: 'Loading your bookings'),
         error: (e, _) => ErrorState(
           onRetry: () => ref.invalidate(myBookingsProvider),
@@ -36,11 +38,11 @@ class RenterBookingsScreen extends ConsumerWidget {
                   onPressed: () => context.go('/explore'),
                 ),
               )
-            : ListView.separated(
+            : PagedListView(
+                page: bookings.isLoading ? list.waiting() : list,
+                onMore: () => ref.read(myBookingsLimitProvider.notifier).more(),
                 padding: const EdgeInsets.all(16),
-                itemCount: list.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (context, i) => _BookingCard(booking: list[i]),
+                itemBuilder: (context, item) => _BookingCard(booking: item),
               ),
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../admin_case_repository.dart';
@@ -14,14 +15,21 @@ class SupabaseAdminCaseRepository implements AdminCaseRepository {
   static const int _signedUrlSeconds = 600;
 
   @override
-  Future<List<AdminCase>> listCases(CaseQueue queue) => guarded(() async {
-        final result = await _client.rpc(
+  Future<ListPage<AdminCase>> listCases(
+    CaseQueue queue, {
+    String? after,
+    int limit = ListPage.size,
+  }) =>
+      guarded(() async {
+        final rows = await _client.rpc(
           'admin_list_cases',
-          params: {'p_queue': queue.wire},
+          params: {
+            'p_queue': queue.wire,
+            'p_limit': limit + 1,
+            'p_after': after,
+          },
         );
-        return [
-          for (final row in (result as List)) AdminCase.fromJson(asRow(row)),
-        ];
+        return ListPage.fromRows(rows, limit, AdminCase.fromJson);
       });
 
   @override

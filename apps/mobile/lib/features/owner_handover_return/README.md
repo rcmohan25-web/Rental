@@ -4,7 +4,7 @@ Handover with evidence and the Renter's six-digit code, return with photos, dama
 
 Layout
 - `routes.dart`: `/handover` (list), `/handover/:id` (hand over), `/handover/:id/return`, `/handover/:id/damage`.
-- `application/handover_providers.dart`: `ownerHandoverRepositoryProvider`, `handoverBookingsProvider` (payment verified to disputed), `handoverBookingProvider(id)`, `handoverCheckProvider(id)`, `friendlyHandoverError`.
+- `application/handover_providers.dart`: `ownerHandoverRepositoryProvider`, `handoverBookingsProvider` (payment verified to disputed, filtered by the server), `refreshHandovers`, `handoverBookingProvider(id)`, `handoverCheckProvider(id)`, `friendlyHandoverError`.
 - `presentation/owner_handover_return_screen.dart`: one card per booking with its next step; `HandoverBookingCard`.
 - `presentation/handover_screen.dart`: 1 check the Renter (verified full name, "ID checked by Sapati", ID-misuse warning), 2 photos (item 1 to 5, Renter face, original ID; camera only for face and ID), 3 checklist (every line), 4 code. The button stays disabled until everything is there. A wrong code shows the tries left; five lock it (only an admin can reset).
 - `presentation/return_screen.dart`: photos, "No issues" or "There is an issue" with a note, then an offer to report damage.

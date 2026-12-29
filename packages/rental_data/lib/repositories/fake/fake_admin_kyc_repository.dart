@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, ListPage;
 
 import '../../models/models.dart';
 import '../admin_kyc_repository.dart';
@@ -20,23 +20,30 @@ class FakeAdminKycRepository implements AdminKycRepository {
   }
 
   @override
-  Future<List<PendingKyc>> listPending() async {
+  Future<ListPage<PendingKyc>> listPending({
+    String? after,
+    int limit = 20,
+  }) async {
     await Future<void>.delayed(latency);
     _requireAdmin();
     final pending = store.accounts
         .where((a) => a.kyc == KycStatus.pending && a.submittedAt != null)
         .toList()
       ..sort((a, b) => a.submittedAt!.compareTo(b.submittedAt!));
-    return [
-      for (final a in pending)
-        PendingKyc(
-          userId: a.id,
-          displayName: a.fullName,
-          submittedAt: a.submittedAt!,
-          idPhotoUrl: 'https://picsum.photos/seed/id-${a.id}/800/500',
-          facePhotoUrl: 'https://picsum.photos/seed/face-${a.id}/600/600',
-        ),
-    ];
+    return ListPage.part(
+      [
+        for (final a in pending)
+          PendingKyc(
+            userId: a.id,
+            displayName: a.fullName,
+            submittedAt: a.submittedAt!,
+            idPhotoUrl: 'https://picsum.photos/seed/id-${a.id}/800/500',
+            facePhotoUrl: 'https://picsum.photos/seed/face-${a.id}/600/600',
+          ),
+      ],
+      after,
+      limit,
+    );
   }
 
   @override

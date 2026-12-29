@@ -143,6 +143,7 @@ void main() {
     await cases.settle(b.id);
     expect(store.byId(b.id).status, BookingStatus.completed);
     final due = (await ledger.listLedger(status: LedgerStatus.due))
+        .items
         .where((r) => r.bookingId == b.id)
         .toList();
     expect(due, hasLength(2));
@@ -177,7 +178,7 @@ void main() {
     // 10. The Renter's notification centre shows the booking at its final status.
     final list = await notes.list(limit: 100);
     expect(
-      list.where((n) => n.bookingId == b.id).map((n) => n.event),
+      list.items.where((n) => n.bookingId == b.id).map((n) => n.event),
       contains('booking_completed'),
     );
     expect(store.byId(b.id).renterId, renterId);

@@ -1,3 +1,4 @@
+import 'package:rental_core/rental_core.dart' show ListPage;
 import 'package:equatable/equatable.dart';
 
 import '../models/json_helpers.dart';
@@ -240,5 +241,9 @@ abstract class GatewayPaymentRepository {
   Future<GatewayPayment?> latest(String bookingId);
 
   /// Admins: every attempt, newest first, optionally one status. Read-only.
-  Future<List<GatewayPayment>> adminList({String? status});
+  Future<ListPage<GatewayPayment>> adminList({
+    String? status,
+    String? after,
+    int limit = ListPage.size,
+  });
 }

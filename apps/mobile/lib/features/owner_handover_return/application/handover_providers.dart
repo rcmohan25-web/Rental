@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
+import '../../../shared/paged.dart';
+
 /// The one place the Owner handover and return screens pick their repositories.
 final ownerHandoverRepositoryProvider = Provider<OwnerHandoverRepository>(
   (ref) => RentalBackend.ownerHandover(),
@@ -19,25 +21,34 @@ const Set<BookingStatus> handoverStatuses = {
   BookingStatus.disputed,
 };
 
-/// The Owner's bookings from payment verified to the return. Invalidate after any change.
-final handoverBookingsProvider =
-    FutureProvider.autoDispose<List<IncomingRequest>>((ref) async {
-  final all =
-      await ref.watch(handoverBookingsRepositoryProvider).listIncoming();
-  return all.where((r) => handoverStatuses.contains(r.booking.status)).toList();
-});
+/// The Owner's bookings from payment verified to the return, newest first. After any change, call
+/// [refreshHandovers].
+final handoverBookingsProvider = AsyncNotifierProvider.autoDispose<
+    PagedNotifier<IncomingRequest>, ListPage<IncomingRequest>>(
+  () => PagedNotifier((ref) {
+    final repo = ref.watch(handoverBookingsRepositoryProvider);
+    return (after) =>
+        repo.listIncoming(statuses: handoverStatuses, after: after);
+  }),
+);
 
-/// One booking of the Owner, from the same list (null when it is not there any more).
+/// One booking of the Owner, however old it is (null when it is not in this part of the journey).
 final handoverBookingProvider =
     FutureProvider.autoDispose.family<IncomingRequest?, String>(
   (ref, bookingId) async {
-    final list = await ref.watch(handoverBookingsProvider.future);
-    for (final r in list) {
-      if (r.booking.id == bookingId) return r;
-    }
-    return null;
+    final found =
+        await ref.watch(handoverBookingsRepositoryProvider).incoming(bookingId);
+    return found != null && handoverStatuses.contains(found.booking.status)
+        ? found
+        : null;
   },
 );
+
+void refreshHandovers(WidgetRef ref) {
+  ref
+    ..invalidate(handoverBookingsProvider)
+    ..invalidate(handoverBookingProvider);
+}
 
 /// Verified name, attempts left and lock state for the handover screen.
 final handoverCheckProvider =

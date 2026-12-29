@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../chat_repository.dart';
 import '../conversation_repository.dart';
 import 'supabase_helpers.dart';
+import 'table_changes.dart';
 
 /// Peer-to-Peer conversations through the RPCs; realtime through `booking_messages`, which holds the
 /// messages of both kinds of chat (RLS limits it to the two people and admins).
@@ -108,9 +109,12 @@ class SupabaseConversationRepository implements ConversationRepository {
   @override
   Stream<ConversationThread> watchThread(String conversationId) async* {
     yield await thread(conversationId);
-    final changes = _client
-        .from('booking_messages')
-        .stream(primaryKey: ['id']).eq('conversation_id', conversationId);
+    final changes = tableChanges(
+      _client,
+      table: 'booking_messages',
+      column: 'conversation_id',
+      value: conversationId,
+    );
     await for (final _ in changes) {
       yield await thread(conversationId);
     }

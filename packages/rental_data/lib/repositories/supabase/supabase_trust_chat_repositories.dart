@@ -6,6 +6,7 @@ import '../chat_repository.dart';
 import '../image_upload.dart';
 import '../trust_repository.dart';
 import 'supabase_helpers.dart';
+import 'table_changes.dart';
 
 String _me(SupabaseClient client) {
   final id = client.auth.currentUser?.id;
@@ -40,9 +41,12 @@ class SupabaseChatRepository implements ChatRepository {
   @override
   Stream<ChatThread> watchThread(String bookingId) async* {
     yield await thread(bookingId);
-    final changes = _client
-        .from('booking_messages')
-        .stream(primaryKey: ['id']).eq('booking_id', bookingId);
+    final changes = tableChanges(
+      _client,
+      table: 'booking_messages',
+      column: 'booking_id',
+      value: bookingId,
+    );
     await for (final _ in changes) {
       yield await thread(bookingId);
     }

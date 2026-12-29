@@ -5,6 +5,7 @@ import '../../models/json_helpers.dart';
 import '../../models/models.dart';
 import '../booking_repository.dart';
 import 'supabase_helpers.dart';
+import 'table_changes.dart';
 
 /// Renter-side bookings. Writes go through RPCs only; reads use the participant RLS policy.
 class SupabaseBookingRepository implements BookingRepository {
@@ -82,9 +83,12 @@ class SupabaseBookingRepository implements BookingRepository {
   @override
   Stream<List<Booking>> watchMyBookings() async* {
     yield await listMyBookings();
-    final changes = _client
-        .from('bookings')
-        .stream(primaryKey: ['id']).eq('borrower_id', _userId());
+    final changes = tableChanges(
+      _client,
+      table: 'bookings',
+      column: 'borrower_id',
+      value: _userId(),
+    );
     await for (final _ in changes) {
       yield await listMyBookings();
     }

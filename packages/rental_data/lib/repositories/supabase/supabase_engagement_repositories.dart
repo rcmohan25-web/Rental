@@ -6,6 +6,7 @@ import '../notification_repository.dart';
 import '../review_repository.dart';
 import '../safety_repositories.dart';
 import 'supabase_helpers.dart';
+import 'table_changes.dart';
 
 String _uid(SupabaseClient client) {
   final id = client.auth.currentUser?.id;
@@ -55,14 +56,14 @@ class SupabaseNotificationRepository implements NotificationRepository {
   @override
   Stream<int> watchUnreadCount() async* {
     yield await unreadCount();
-    final changes = _client
-        .from('notifications')
-        .stream(primaryKey: ['id'])
-        .eq('user_id', _uid(_client))
-        .order('created_at')
-        .limit(500);
-    await for (final rows in changes) {
-      yield rows.where((row) => row['read_at'] == null).length;
+    final changes = tableChanges(
+      _client,
+      table: 'notifications',
+      column: 'user_id',
+      value: _uid(_client),
+    );
+    await for (final _ in changes) {
+      yield await unreadCount();
     }
   }
 }

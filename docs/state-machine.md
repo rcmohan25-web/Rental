@@ -57,6 +57,12 @@ the case, not a state.
 
 Overdue is a derived flag set by a scheduled job (or by an admin opening the case), not a status. Escalated is a timestamp on the case (`booking_cases.escalated_at`), not a status. A late return without other issues is settled by `settle_booking` with the approved late fee; a late return with damage or a concern is still decided with `admin_resolve_case`.
 
+## Marketplace mode
+
+The active mode is checked once, when a booking begins. In Peer-to-Peer `create_booking_request` answers `MODE_NOT_ACTIVE`.
+Every step after that ignores the active mode, so a booking always finishes under the rules it began with.
+`supabase/tests/marketplace_modes.test.sql` takes one booking through the whole diagram with a switch after every step.
+
 ## Scheduled jobs
 
 | Job | Schedule (pg_cron) | What it changes |

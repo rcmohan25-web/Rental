@@ -126,3 +126,14 @@ roadmap. Rules for cancelling after payment do not exist yet (milestone 2.2).
 | Complaints | Anyone with an account, also a suspended one, can send one and gets a number and a deadline (`complaint_response_days`, 15 until a lawyer confirms it). At most 5 open at once. An admin answers in writing; a closed complaint stays closed. Money and damage of a booking stay with Disputes. |
 | Trust | "ID verified" means checked by an admin; the legal name is the name on the checked ID, entered by an admin. Badges: ID verified, phone added, 5+ rentals, top rated (4.5 from 3+ reviews). |
 | Operations | Free tiers during development: daily operations check with an issue as the alert, weekly encrypted bucket backup, Sentry free tier without personal data, an enforced content security policy on the admin panel. |
+
+## 13. Marketplace modes
+
+| Mode | What Sapati does |
+| --- | --- |
+| **Managed Rental** (active) | Everything above: request, payment, deposit, handover, return, settlement, disputes |
+| **Peer-to-Peer** (not built for users yet) | Shows listings and lets the two people talk. No payment, deposit, commission or handover code |
+
+- One mode is active for everyone. An admin with the permission switches it, always with a reason, and every switch is recorded.
+- A switch changes only what can begin. Running bookings finish as Managed Rental, with their deposit and settlement.
+- Peer-to-Peer cannot be switched on before its own terms are published.

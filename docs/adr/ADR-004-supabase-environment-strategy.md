@@ -7,7 +7,7 @@ There are two Supabase projects, rental-dev and rental-demo. Both were audited o
 
 | Criterion | rental-dev | rental-demo |
 | --- | --- | --- |
-| Schema | All 45 migrations | The same; columns, rules, functions, indexes and grants are identical |
+| Schema | All 46 migrations | The same; columns, rules, functions, indexes and grants are identical |
 | Data | Test data | Demo and test accounts, with bookings that involved no real money |
 | Row level security | On for every table | On for every table |
 | Backups | None by Supabase | Weekly encrypted dump; restore never tried |

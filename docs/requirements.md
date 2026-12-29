@@ -32,19 +32,19 @@ built: [design/marketplace-modes.md](design/marketplace-modes.md). When: [roadma
 ### Marketplace mode
 | # | Requirement | State |
 | --- | --- | --- |
-| M1 | One mode applies to the whole app: `managed_rental` or `peer_to_peer`. The server decides it; an app never does | Planned |
-| M2 | An admin with the mode permission switches it in the panel, after a confirmation and with a reason | Planned |
-| M3 | A switch changes only new interactions. Every existing booking and conversation keeps the rules it began with | Planned |
-| M4 | Each booking and conversation stores its mode and configuration version. Neither ever changes | Planned |
-| M5 | Two admins cannot overwrite each other: a switch based on an old version is refused | Planned |
-| M6 | Every switch records the admin, both modes, the version, the reason and the time | Planned |
-| M7 | A request sent while the mode changes is handled completely under one mode | Planned |
+| M1 | One mode applies to the whole app: `managed_rental` or `peer_to_peer`. The server decides it; an app never does | Built |
+| M2 | An admin with the mode permission switches it in the panel, after a confirmation and with a reason | Built in the database; page planned |
+| M3 | A switch changes only new interactions. Every existing booking and conversation keeps the rules it began with | Built for bookings |
+| M4 | Each booking and conversation stores its mode and configuration version. Neither ever changes | Built for bookings |
+| M5 | Two admins cannot overwrite each other: a switch based on an old version is refused | Built |
+| M6 | Every switch records the admin, both modes, the version, the reason and the time | Built |
+| M7 | A request sent while the mode changes is handled completely under one mode | Built for bookings |
 
 ### Managed Rental
 | # | Requirement | State |
 | --- | --- | --- |
 | R1 | Request, acceptance, payment, handover, return, settlement and disputes as in [business-rules.md](business-rules.md) | Built |
-| R2 | New requests are refused while Peer-to-Peer is active; running bookings continue to the end | Planned |
+| R2 | New requests are refused while Peer-to-Peer is active; running bookings continue to the end | Built |
 | R3 | Real online payments and refunds | Open: merchant account and lawyer |
 
 ### Peer-to-Peer

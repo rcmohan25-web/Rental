@@ -37,6 +37,8 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
   draft until a lawyer checked it, and drones are switched off in it (v2.12).
 - **Live tests:** the apps' data layer runs against a real Supabase stack in CI, including one booking from sign-up, ID check and
   payment proof to handover, return and payout.
+- **Marketplace mode in the database:** Managed Rental or Peer-to-Peer, switched by an admin with a special permission and a
+  reason. Every booking keeps the mode it began with. Managed Rental stays active; there is no page for it yet (v2.13).
 
 ### Changed
 - **New words: the Owner lends, the Renter takes.** Before, the app said Renter for the person who lends and Borrower for the

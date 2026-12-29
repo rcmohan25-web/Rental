@@ -6,8 +6,8 @@ Appendix A lists every function and is generated from the migrations.
 | | |
 | --- | --- |
 | Precedence | `docs/business-rules.md` > this contract > the code |
-| Matches | the 45 migrations in `supabase/migrations/` (up to `20270108010000_prohibited_items.sql`) and `packages/rental_data` |
-| Proof | 1,202 SQL assertions in 19 suites, 0 failures (standalone runner); Appendix A is generated from the migrations |
+| Matches | the 46 migrations in `supabase/migrations/` (up to `20270109010000_marketplace_modes.sql`) and `packages/rental_data` |
+| Proof | 1,272 SQL assertions in 20 suites, 0 failures (standalone runner); Appendix A is generated from the migrations |
 
 ## 0. How this contract changes
 
@@ -101,7 +101,9 @@ Full column notes and the ER diagram: `docs/data-model.md`.
 | `booking_message_originals` | The unmasked text when masking changed it. Admin only (through `admin_list_message_reports`). |
 | `message_reports` | Reported chat messages, status `open`/`dismissed`/`actioned`. No client access. |
 | `bookings` | Section 2.2. No client update grant. |
-| `terms_documents` | `audience` (`general`/`borrower`/`renter`/`privacy`), text `version`, `content`, `status`, `is_active`, `published_at`, `archived_at`, `reviewed_by`, `reviewed_at`, `review_note`. Published text is immutable. |
+| `marketplace_config` | Exactly one row: `active_mode`, `version`, `updated_at`, `updated_by`. No client access; section 5.6a. |
+| `admin_permissions` | `user_id`, `permission` (`marketplace_mode`), `granted_at`. Written in SQL only. No client access. |
+| `terms_documents` | `audience` (`general`/`borrower`/`renter`/`privacy`/`peer_to_peer`), text `version`, `content`, `status`, `is_active`, `published_at`, `archived_at`, `reviewed_by`, `reviewed_at`, `review_note`. Published text is immutable. |
 | `booking_terms` | The three versions snapshotted on a booking, one row per audience. |
 | `terms_acceptances` | Immutable tick record: booking, user, role, terms id, accepted version, server time, `app_version`. |
 | `general_terms_acceptances` | The general-terms version accepted with each tick (one row per `terms_acceptances` row, written by a trigger). |
@@ -132,6 +134,7 @@ Views: `public_items` (public cards with `lender_first_name`, never the address;
 Identity and dates: `id`, `item_id`, `lender_id`, `borrower_id`, `start_date`, `end_date`, `rental_days` (generated), `status`.
 Snapshot (all set together): `commission_rate`, `deposit_rate`, `min_deposit_amount`, `late_fee_multiplier`, `return_grace_hours`, `agreed_daily_rate`, `declared_value_snapshot`, `rental_fee`, `deposit_amount`, `commission_amount`, `lender_earning`, `snapshot_recorded_at`.
 `delivery_fee` (snapshot, immutable), `instant` (auto-accepted), `payment_hold_until`.
+Marketplace: `marketplace_mode`, `marketplace_config_version`; set by the server on insert, never changed (`SNAPSHOT_IMMUTABLE`).
 Workflow: `expires_at`, `receipt_confirmed_at`, `returned_at`, `decline_reason`, `is_overdue` (flag, not a status), `terms_version_ids` (compatibility only; `booking_terms` is canonical).
 
 **The 12 statuses** (no others): `requested`, `declined`, `expired`, `cancelled`, `renter_accepted`, `awaiting_payment`, `payment_submitted`, `payment_verified`, `handed_over`, `returned`, `completed`, `disputed`.
@@ -208,7 +211,7 @@ Diagram: `docs/state-machine.md`. Every change is an RPC or a scheduled job; the
 
 | # | From | Trigger | To | Caller and guards |
 | --- | --- | --- | --- | --- |
-| 1 | new | `create_booking_request` | `requested` | Renter; ID submitted; active; item public and not own; dates free (also the open-ended block, section 6); settings and terms present; snapshot taken |
+| 1 | new | `create_booking_request` | `requested` | Managed Rental active; Renter; ID submitted; active; item public and not own; dates free (also the open-ended block, section 6); settings and terms present; snapshot taken |
 | 2 | `requested` | `renter_decide_booking` (decline) | `declined` | Owner, optional reason |
 | 3 | `requested` | job `expire_requests` | `expired` | after `request_expiry_hours` |
 | 4 | `requested`, `renter_accepted`, `awaiting_payment` | `cancel_booking` | `cancelled` | Renter |
@@ -278,7 +281,7 @@ Helpers `is_admin()`, `is_active_user()`, `can_rent()`, `item_is_public()`, `ite
 
 | RPC | Caller | Returns | Errors |
 | --- | --- | --- | --- |
-| `create_booking_request(p_item_id, p_start_date, p_end_date, p_idempotency_key?)` | Renter | booking summary with the snapshot | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `OWN_ITEM`, `ITEM_UNAVAILABLE`, `INVALID_DATES`, `DATES_TAKEN`, `DUPLICATE_REQUEST`, `SETTING_UNAVAILABLE`, `TERMS_UNAVAILABLE`, `INVALID_MONEY` |
+| `create_booking_request(p_item_id, p_start_date, p_end_date, p_idempotency_key?)` | Renter | booking summary with the snapshot | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `OWN_ITEM`, `ITEM_UNAVAILABLE`, `INVALID_DATES`, `DATES_TAKEN`, `DUPLICATE_REQUEST`, `SETTING_UNAVAILABLE`, `TERMS_UNAVAILABLE`, `INVALID_MONEY`, `MODE_NOT_ACTIVE` (a repeat with the same key still returns the first booking) |
 | `renter_decide_booking(p_booking_id, p_accept, p_terms_accepted, p_terms_id?, p_reason?, p_app_version?)` | Owner | `{id, status}` | `NOT_ALLOWED`, `INVALID_STATE`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `DATES_TAKEN`, `ITEM_UNAVAILABLE` |
 | `list_renter_inbox()` | Owner | `{booking, item_title, borrower_first_name}[]` | |
 | `admin_list_bookings(p_statuses)` | admin | `{booking, item_title, lender_name, borrower_name, lender_kyc, borrower_kyc, payment}[]` | `NOT_ADMIN` |
@@ -404,11 +407,28 @@ admin panel. Signing is optional; the accepted terms apply either way.
 | `admin_analytics(p_days = 30)` | admin | `{days, from, to, totals, daily[], status_counts, by_category[], by_area[], people}`; 7 to 365 days | `NOT_ADMIN` |
 | `admin_list_audit_log(p_action?, p_limit = 100, p_before_id?)` | admin | `{entries[], actions[]}` | `NOT_ADMIN` |
 | `admin_run_jobs()` | admin | rows changed per job (-1 = failed); audited `run_jobs` | `NOT_ADMIN` |
-| `admin_release_status()` | admin | `{generated_at, checks[{key, label, level, detail}], terms[], app}`; checks `settings`, `terms_active`, `terms_reviewed`, `privacy_policy`, `company_details`, `prohibited_items`, `admins`, `admin_two_step`, `buckets`, `rls`, `definer_path`, `anon_surface`, `jobs`, `code_secret`, `app_version` | `NOT_ADMIN` |
+| `admin_release_status()` | admin | `{generated_at, checks[{key, label, level, detail}], terms[], app}`; checks `settings`, `terms_active`, `terms_reviewed`, `privacy_policy`, `company_details`, `prohibited_items`, `marketplace_mode`, `peer_terms`, `admins`, `admin_two_step`, `buckets`, `rls`, `definer_path`, `anon_surface`, `jobs`, `code_secret`, `app_version` | `NOT_ADMIN` |
 | `get_app_status()` | anyone, also signed out | `{min_app_version, service_notice}` | |
 | `get_legal_info()` | anyone, also signed out | `{company{<each company key>: text or null}, privacy{version, content, published_at, reviewed} or null}` | |
 | `get_my_terms_acceptances(p_booking_id?)` | signed in | own acceptances with the full accepted text, item and dates | `NOT_AUTHENTICATED`, `NOT_ALLOWED` |
 | `admin_delivery_status()` | admin | `{pg_net, vault_configured, devices, last_24h{<channel>_<status>: n}, last_errors[]}` | `NOT_ALLOWED` |
+
+### 5.6a Marketplace mode
+
+One mode is active for the whole marketplace: `managed_rental` or `peer_to_peer`. It decides only what may **begin**.
+Every booking stores the mode and configuration version it began with, and no function for a running booking reads the
+active mode.
+
+| RPC | Caller | Returns | Errors |
+| --- | --- | --- | --- |
+| `get_marketplace_config()` | signed in | `{active_mode, version}` | `NOT_AUTHENTICATED` |
+| `admin_get_marketplace_config()` | admin | `{active_mode, version, updated_at, updated_by_name, can_change, peer_terms_published, open_managed_bookings, history[{at, by_name, from_mode, to_mode, version, reason}]}`; the last 50 switches, newest first | `NOT_ADMIN` |
+| `admin_set_marketplace_mode(p_mode, p_expected_version, p_reason)` | admin with the permission `marketplace_mode` | `{active_mode, version, updated_at}`; audited `set_marketplace_mode` | `NOT_ADMIN`, `PERMISSION_REQUIRED`, `INVALID_VALUE` (unknown mode, reason over 500), `REASON_REQUIRED`, `STALE_VERSION`, `INVALID_STATE` (already active), `TERMS_UNAVAILABLE` (no published Peer-to-Peer terms) |
+
+- **One at a time.** A switch takes the advisory lock 624003 alone; a new request shares it. A request is therefore handled
+  completely under one mode, and of two admins with the same version exactly one succeeds.
+- **Permission.** A row in `admin_permissions`, written in SQL only. Existing admins got it with the migration; new admins do not.
+- **Until Peer-to-Peer is built** (section 13) do not switch a real marketplace: nothing new could begin.
 
 ### 5.7 Service role only
 
@@ -448,6 +468,7 @@ through pg_net with the Vault secrets `rental_functions_url` and `rental_cron_se
 - **Owner tick** inside `renter_decide_booking` (accept); **Renter tick** inside `submit_payment_proof`. Each writes one immutable `terms_acceptances` row with the role version, server time and app version. A false flag or a version other than the snapshot is refused.
 - **General terms.** Every `terms_acceptances` row also writes one `general_terms_acceptances` row (trigger) with the general version of the same booking snapshot, the same time and app version, and the source acceptance id. It is a separate table so the role foreign key of `terms_acceptances` stays exact. Users read their own rows; admins read all; nobody writes them. Bookings ticked before Build 1.1 have no general row (no backfill).
 - A tick is a recorded acceptance, not a certified e-signature. Sapati legal's review is recorded with `admin_record_terms_review`; users still see "Prototype terms, not legal advice".
+- **Peer-to-Peer terms:** the audience `peer_to_peer`. Published, versioned and reviewed like the others, never part of a booking. The mode cannot be switched to Peer-to-Peer before they are published.
 
 ## 8. Handover code
 
@@ -498,6 +519,9 @@ JPEG, PNG and WebP only, under 5 MiB. Private files are served by short-lived si
 | `RATE_LIMITED` | more than 20 chat messages a minute / 5 complaints open already |
 | `AGREEMENT_NOT_READY` | no rental agreement before `payment_verified` |
 | `TWO_STEP_REQUIRED` | an admin without the second step tried to require it |
+| `MODE_NOT_ACTIVE` | this kind of interaction cannot begin in the active marketplace mode; read the mode again |
+| `STALE_VERSION` | someone else switched the mode first; read again |
+| `PERMISSION_REQUIRED` | an admin without the needed permission |
 | `CONTACT_LOCKED` | reserved, not raised |
 
 Integrity codes (generic message in the app, code logged): `INVALID_SNAPSHOT`, `SNAPSHOT_REQUIRED`, `SNAPSHOT_IMMUTABLE`, `TERMS_SNAPSHOT_INCOMPLETE`, `TERMS_IMMUTABLE`, `AGREEMENT_IMMUTABLE`, `LEGACY_RECONCILIATION_REQUIRED`, `PAYMENT_NOT_VERIFIED`, `HANDOVER_MISSING`, `RETURN_EVIDENCE_MISSING`, `LEDGER_MISMATCH`.
@@ -513,6 +537,7 @@ Every interface has a fake (`repositories/fake/`) and a Supabase implementation 
 | Item | Note |
 | --- | --- |
 | Live (real-money) eSewa, Khalti gateway, automatic payouts and refunds, escrow, insurance, automated KYC | `docs/limitations.md` |
+| Peer-to-Peer conversations, blocking, terms acceptance | [design](design/marketplace-modes.md); no function exists yet |
 
 ## 14. Change log
 
@@ -538,15 +563,16 @@ Every interface has a fake (`repositories/fake/`) and a Supabase implementation 
 | v2.11 | 29 Dec 2026 | Complaints: table `complaints`, setting `complaint_response_days`, `submit_complaint`, `list_my_complaints`, `admin_list_complaints`, `admin_update_complaint`, four notification events, alert `complaints_open`. Additive. |
 | v2.12 | 29 Dec 2026 | Prohibited items: table `prohibited_items`, `PROHIBITED_ITEM` on publishing, `get_prohibited_items`, `admin_list_prohibited_items`, `admin_save_prohibited_item`, setting `prohibited_items_approved`, release check `prohibited_items`. An older app shows its general error for the new code. |
 | v2.12.1 | 29 Dec 2026 | Wording only: Owner lends, Renter takes; section 1.1 explains the old words in the database. No function, column or value changed. |
+| v2.13 | 29 Dec 2026 | Marketplace mode: tables `marketplace_config` and `admin_permissions`, two columns on `bookings`, `get_marketplace_config`, `admin_get_marketplace_config`, `admin_set_marketplace_mode`, terms audience `peer_to_peer`, release checks `marketplace_mode` and `peer_terms`; `create_booking_request` can answer `MODE_NOT_ACTIVE`. Managed Rental stays active, so nothing changes for users. Deploy the admin panel before publishing Peer-to-Peer terms: an older panel cannot read that audience. |
 
 ## Appendix A. Generated function reference
 
 <!-- BEGIN GENERATED RPC REFERENCE -->
-Generated by `tools/sql_standalone/rpc_reference.py` from the 45 migrations in `supabase/migrations/`.
+Generated by `tools/sql_standalone/rpc_reference.py` from the 46 migrations in `supabase/migrations/`.
 Do not edit this block by hand: rerun the tool after a migration. Trigger functions and the `btree_gist` extension
 functions are left out. "Executable by" is the EXECUTE privilege; every function also checks the caller itself.
 
-### A.1 Callable by the apps (102)
+### A.1 Callable by the apps (105)
 
 | Function | Arguments | Returns | Security definer | Executable by |
 | --- | --- | --- | --- | --- |
@@ -555,6 +581,7 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `admin_approve_order` | `p_booking_id uuid, p_approve boolean, p_reason text` | `jsonb` | yes | authenticated, service_role |
 | `admin_delivery_status` | `-` | `jsonb` | yes | authenticated, service_role |
 | `admin_get_case` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `admin_get_marketplace_config` | `-` | `jsonb` | yes | authenticated, service_role |
 | `admin_hide_review` | `p_review_id uuid, p_hidden boolean, p_reason text` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_audit_log` | `p_action text, p_limit integer, p_before_id bigint` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_bookings` | `p_statuses text[]` | `jsonb` | yes | authenticated, service_role |
@@ -580,6 +607,7 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `admin_run_jobs` | `-` | `jsonb` | yes | authenticated, service_role |
 | `admin_save_prohibited_item` | `p_id uuid, p_name text, p_examples text, p_words text[], p_allowed text[], p_active boolean` | `jsonb` | yes | authenticated, service_role |
 | `admin_set_legal_name` | `p_user_id uuid, p_legal_name text` | `jsonb` | yes | authenticated, service_role |
+| `admin_set_marketplace_mode` | `p_mode text, p_expected_version bigint, p_reason text` | `jsonb` | yes | authenticated, service_role |
 | `admin_set_user_status` | `p_user_id uuid, p_status text, p_reason text` | `jsonb` | yes | authenticated, service_role |
 | `admin_update_complaint` | `p_complaint_id uuid, p_status text, p_answer text` | `jsonb` | yes | authenticated, service_role |
 | `admin_update_setting` | `p_key text, p_value jsonb` | `jsonb` | yes | authenticated, service_role |
@@ -607,6 +635,7 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `get_item_reviews` | `p_item_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `get_late_fee_preview` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `get_legal_info` | `-` | `jsonb` | yes | anon, authenticated, service_role |
+| `get_marketplace_config` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_address` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_kyc_status` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_notification_preferences` | `-` | `jsonb` | yes | authenticated, service_role |

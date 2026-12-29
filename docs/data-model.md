@@ -1,6 +1,6 @@
 # Data model
 
-Matches the 44 migrations and `docs/api-contract.md` v2.11. Column notes list only what is not obvious from the SQL.
+Matches the 45 migrations and `docs/api-contract.md` v2.12. Column notes list only what is not obvious from the SQL.
 
 ```mermaid
 erDiagram
@@ -52,6 +52,7 @@ erDiagram
 | `reviews` | Adds `rating` (1 to 5), `reviewer_role` (borrower or renter); `comment` optional (1 to 500). One per party per completed booking, written only by `submit_review`. |
 | `reports` | Adds `status` (open, dismissed, actioned), `resolution_note`, `resolved_by`, `resolved_at`. Triggers: no duplicate open report from the same person on the same target; admins notified. |
 | `complaints` | Complaint to Sapati: `number` (`C-2027-00001`, from a sequence, unique), `user_id`, optional `booking_id`, `category`, `description` (10 to 2000), `status` (received, in_review, resolved, rejected), `created_at`, `due_at` (from `complaint_response_days` at that moment), `answer`, `closed_at`, `closed_by`. Closed rows have an answer, open ones have none. No client grants: only the four complaint functions. |
+| `prohibited_items` | What cannot be listed: `name` (unique), `examples`, `words` and `allowed` (plain lower-case phrases), `active`, `updated_at`, `updated_by`. Rows are switched off, never deleted. The trigger `items_check_prohibited` on `items` reads it. No client grants. |
 | `favourites` | `(user_id, item_id)` primary key, `created_at`. Own rows readable; written only by `toggle_favourite`. |
 | `profiles.deleted_at`, `handover_records.identity_purged_at` | Account deletion time; time the handover ID and face photos were deleted by the retention job. The `profiles -> auth.users` foreign key is dropped. |
 | `terms_documents.reviewed_by`, `reviewed_at`, `review_note` | Legal sign-off of a published version, written only by `admin_record_terms_review` (active version only; never changes the text). Both or neither set. |
@@ -76,5 +77,5 @@ erDiagram
 - `admin_run_jobs`, `list_my_notifications`, `mark_notifications_read`, `count_unread_notifications`, `submit_review`, `get_booking_reviews`, `get_item_reviews`, `get_user_rating`, `submit_report`, `admin_list_reports`, `admin_resolve_report`, `submit_complaint`, `list_my_complaints`, `admin_list_complaints`, `admin_update_complaint`, `toggle_favourite`, `admin_overview`, `admin_analytics`, `admin_list_audit_log`, `request_account_deletion`, `service_identity_photos_due`, `service_mark_identity_purged` (service role). Jobs in `rental_private`: `run_job`, `run_all_jobs`, `send_reminders`, `flag_escalation_due`, `flag_overdue_bookings` (now notifies admins). New setting key `id_photo_retention_days`.
 - `rental_private.borrower_total(b)` (fee + deposit + delivery fee, used by every exact-amount
   check), `rental_private.payment_is_verified(b)` (manual or eSewa), 7-argument `calculate_money`, `mask_contact`,
-  `release_checks`, `ops_alerts`; jobs `expire_payment_intents` and `release_payment_holds`. All RPCs: contract
+  `release_checks`, `ops_alerts`, `prohibited_match(title)`; jobs `expire_payment_intents` and `release_payment_holds`. All RPCs: contract
   sections 5.3 to 5.7 and Appendix A.

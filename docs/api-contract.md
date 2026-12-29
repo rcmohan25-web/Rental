@@ -1,13 +1,13 @@
 # Rental by Sapati: API contract
 
-**Version 2.11** (29 Dec 2026). This is the only API contract in the repository. Section 14 lists what each version changed;
+**Version 2.12** (29 Dec 2026). This is the only API contract in the repository. Section 14 lists what each version changed;
 Appendix A lists every function and is generated from the migrations.
 
 | | |
 | --- | --- |
 | Precedence | `docs/business-rules.md` > this contract > the code |
-| Matches | the 44 migrations in `supabase/migrations/` (up to `20270107010000_complaints.sql`) and `packages/rental_data` |
-| Proof | 1,157 SQL assertions in 18 suites, 0 failures (standalone runner); Appendix A is generated from the migrations |
+| Matches | the 45 migrations in `supabase/migrations/` (up to `20270108010000_prohibited_items.sql`) and `packages/rental_data` |
+| Proof | 1,202 SQL assertions in 19 suites, 0 failures (standalone runner); Appendix A is generated from the migrations |
 
 ## 0. How this contract changes
 
@@ -142,6 +142,7 @@ Workflow: `expires_at`, `receipt_confirmed_at`, `returned_at`, `decline_reason`,
 | `delivery_address_required` | boolean | A delivery address is needed before paying (`ADDRESS_REQUIRED`); missing = off | **true**  |
 | `admin_two_step_required` | boolean | Every admin needs the second sign-in step; missing = off. Turning it on needs a session that passed it (`TWO_STEP_REQUIRED`) | not set |
 | `complaint_response_days` | whole days 1 to 90 | Deadline of a new complaint; open complaints keep theirs | **15** (draft, a lawyer must confirm it) |
+| `prohibited_items_approved` | boolean | Sapati and a lawyer agreed to the prohibited items list; missing = off. `admin_save_prohibited_item` switches it off | not set |
 | `company_name`, `company_registration_number`, `company_pan`, `company_listing_number`, `company_address`, `company_contact_person`, `support_email`, `support_phone` | string ≤ 200, one line, `""` = not filled in | Company details for every reader of `get_legal_info`. The e-mail and the phone are checked for their form | not set |
 
 - Migrations seed only the three approved financial values; the rest come from `supabase/seed/seed.sql` or the admin panel. A missing setting makes the dependent RPC fail with `SETTING_UNAVAILABLE`; it never falls back to 0.
@@ -246,6 +247,14 @@ Helpers `is_admin()`, `is_active_user()`, `can_rent()`, `item_is_public()`, `ite
 | `get_public_settings()` | signed in | booking-related settings (section 3.1) | |
 | `get_blocked_dates(p_item_id)` | signed in | `{ranges: [{start_date, end_date}], blocked_from}`; no user ids | |
 | `toggle_favourite(p_item_id)` | signed in | `{item_id, favourite}` | `ITEM_UNAVAILABLE` |
+
+**Prohibited items.** Publishing a listing, or changing the title of a published one, raises `PROHIBITED_ITEM` when the title contains a word of a group that is switched on. Whole words, any case, punctuation ignored; a group's allowed phrases are taken out first ("toy pistol"). Drafts are free, and published listings are not touched by a later change of the list. Only the title is read. Group: `{id, name, examples, words[], allowed[], active}`.
+
+| RPC | Who | Returns | Errors |
+| --- | --- | --- | --- |
+| `get_prohibited_items()` | signed in | `{approved, items[group]}`, only groups that are on | `NOT_AUTHENTICATED` |
+| `admin_list_prohibited_items()` | admin | `{approved, items[group], listings[{id, title, group}]}`: every group, and published listings that match today | `NOT_ADMIN` |
+| `admin_save_prohibited_item(p_id, p_name, p_examples, p_words, p_allowed, p_active)` | admin; `p_id` null adds a group | the group with cleaned words. Audited `save_prohibited_item`, takes the approval back | `NOT_ADMIN`, `NOT_FOUND`, `INVALID_VALUE` |
 
 ### 5.3 Request to payment
 
@@ -377,7 +386,7 @@ admin panel. Signing is optional; the accepted terms apply either way.
 | `admin_analytics(p_days = 30)` | admin | `{days, from, to, totals, daily[], status_counts, by_category[], by_area[], people}`; 7 to 365 days | `NOT_ADMIN` |
 | `admin_list_audit_log(p_action?, p_limit = 100, p_before_id?)` | admin | `{entries[], actions[]}` | `NOT_ADMIN` |
 | `admin_run_jobs()` | admin | rows changed per job (-1 = failed); audited `run_jobs` | `NOT_ADMIN` |
-| `admin_release_status()` | admin | `{generated_at, checks[{key, label, level, detail}], terms[], app}`; checks `settings`, `terms_active`, `terms_reviewed`, `privacy_policy`, `company_details`, `admins`, `admin_two_step`, `buckets`, `rls`, `definer_path`, `anon_surface`, `jobs`, `code_secret`, `app_version` | `NOT_ADMIN` |
+| `admin_release_status()` | admin | `{generated_at, checks[{key, label, level, detail}], terms[], app}`; checks `settings`, `terms_active`, `terms_reviewed`, `privacy_policy`, `company_details`, `prohibited_items`, `admins`, `admin_two_step`, `buckets`, `rls`, `definer_path`, `anon_surface`, `jobs`, `code_secret`, `app_version` | `NOT_ADMIN` |
 | `get_app_status()` | anyone, also signed out | `{min_app_version, service_notice}` | |
 | `get_legal_info()` | anyone, also signed out | `{company{<each company key>: text or null}, privacy{version, content, published_at, reviewed} or null}` | |
 | `get_my_terms_acceptances(p_booking_id?)` | signed in | own acceptances with the full accepted text, item and dates | `NOT_AUTHENTICATED`, `NOT_ALLOWED` |
@@ -456,6 +465,7 @@ JPEG, PNG and WebP only, under 5 MiB. Private files are served by short-lived si
 | `NOT_ALLOWED`, `NOT_ADMIN`, `CANNOT_TARGET_ADMIN`, `NOT_FOUND` | not a party / not an admin / admin target / no such row |
 | `KYC_REQUIRED`, `KYC_NOT_VERIFIED` | no ID submitted / not both verified |
 | `PHONE_REQUIRED`, `INVALID_PHONE`, `PHONE_TAKEN` | no saved mobile number / not a Nepali mobile number / used by another account |
+| `PROHIBITED_ITEM` | the title is on the prohibited items list |
 | `INVALID_STATE`, `ITEM_UNAVAILABLE`, `OWN_ITEM` | wrong status / not bookable / own item |
 | `INVALID_DATES`, `DATES_TAKEN`, `DUPLICATE_REQUEST` | bad range / reserved / identical live request |
 | `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `TERMS_UNAVAILABLE` | no tick / not the snapshot / no published terms |
@@ -508,15 +518,16 @@ Every interface has a fake (`repositories/fake/`) and a Supabase implementation 
 | v2.9 | 29 Dec 2026 | Second sign-in step for admins: `is_admin()` checks it, setting `admin_two_step_required`, `TWO_STEP_REQUIRED`, release check `admin_two_step`. No signature changed; an admin without an authenticator app notices nothing while the setting is off. |
 | v2.10 | 29 Dec 2026 | Company details and privacy policy: eight text settings, terms audience `privacy`, `get_legal_info` (also signed out), release checks `privacy_policy` and `company_details`. Additive. |
 | v2.11 | 29 Dec 2026 | Complaints: table `complaints`, setting `complaint_response_days`, `submit_complaint`, `list_my_complaints`, `admin_list_complaints`, `admin_update_complaint`, four notification events, alert `complaints_open`. Additive. |
+| v2.12 | 29 Dec 2026 | Prohibited items: table `prohibited_items`, `PROHIBITED_ITEM` on publishing, `get_prohibited_items`, `admin_list_prohibited_items`, `admin_save_prohibited_item`, setting `prohibited_items_approved`, release check `prohibited_items`. An older app shows its general error for the new code. |
 
 ## Appendix A. Generated function reference
 
 <!-- BEGIN GENERATED RPC REFERENCE -->
-Generated by `tools/sql_standalone/rpc_reference.py` from the 44 migrations in `supabase/migrations/`.
+Generated by `tools/sql_standalone/rpc_reference.py` from the 45 migrations in `supabase/migrations/`.
 Do not edit this block by hand: rerun the tool after a migration. Trigger functions and the `btree_gist` extension
 functions are left out. "Executable by" is the EXECUTE privilege; every function also checks the caller itself.
 
-### A.1 Callable by the apps (99)
+### A.1 Callable by the apps (102)
 
 | Function | Arguments | Returns | Security definer | Executable by |
 | --- | --- | --- | --- | --- |
@@ -533,6 +544,7 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `admin_list_gateway_payments` | `p_status text, p_limit integer` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_ledger` | `p_status text` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_message_reports` | `p_status text` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_prohibited_items` | `-` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_reports` | `p_status text` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_reviews` | `p_hidden_only boolean, p_limit integer` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_users` | `p_search text` | `jsonb` | yes | authenticated, service_role |
@@ -547,6 +559,7 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `admin_resolve_report` | `p_report_id uuid, p_outcome text, p_note text, p_pause_item boolean` | `jsonb` | yes | authenticated, service_role |
 | `admin_review_kyc` | `p_user_id uuid, p_decision text, p_reason text` | `jsonb` | yes | authenticated, service_role |
 | `admin_run_jobs` | `-` | `jsonb` | yes | authenticated, service_role |
+| `admin_save_prohibited_item` | `p_id uuid, p_name text, p_examples text, p_words text[], p_allowed text[], p_active boolean` | `jsonb` | yes | authenticated, service_role |
 | `admin_set_legal_name` | `p_user_id uuid, p_legal_name text` | `jsonb` | yes | authenticated, service_role |
 | `admin_set_user_status` | `p_user_id uuid, p_status text, p_reason text` | `jsonb` | yes | authenticated, service_role |
 | `admin_update_complaint` | `p_complaint_id uuid, p_status text, p_answer text` | `jsonb` | yes | authenticated, service_role |
@@ -580,6 +593,7 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `get_my_notification_preferences` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_phone_status` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_terms_acceptances` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `get_prohibited_items` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_public_settings` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_rental_agreement` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `get_user_rating` | `p_user_id uuid` | `jsonb` | yes | authenticated, service_role |

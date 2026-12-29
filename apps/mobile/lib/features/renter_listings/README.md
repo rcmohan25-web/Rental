@@ -8,6 +8,10 @@ Layout
 - `application/listing_error_messages.dart`: friendly text for contract error codes, `parseNpr`.
 - `presentation/renter_listings_screen.dart`: the Renter's items with status chips, Pause, Publish, Edit, Delete, and the Add listing button.
 - `presentation/listing_form_screen.dart`: the form. "Publish" saves as active, "Save as draft" as draft. The exact address is private.
+- `presentation/prohibited_items_screen.dart`: `/listings/prohibited`, what cannot be listed.
+
+Prohibited items: before publishing, the form checks the title against the list and names the word. The database checks it
+again (`PROHIBITED_ITEM`), also when the list could not be loaded. Drafts are not checked.
 
 ID gate: Add listing and Publish call `ensureIdSubmitted` (`shared/id_gate.dart`). The database also enforces it (`KYC_REQUIRED`).
 Saving order (in `SupabaseListingRepository`): upload photos, save a draft, save the private address, then publish. A failure in the middle leaves a draft, never a public listing without an address.

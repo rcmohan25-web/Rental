@@ -40,6 +40,9 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
   Area? _area;
   List<ListingPhoto> _photos = [];
   ItemStatus? _status;
+
+  /// The title of a published listing as it was. It is not checked again.
+  String? _publishedTitle;
   bool _loading = false;
   bool _saving = false;
   String? _error;
@@ -104,6 +107,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
         _area = area;
         _photos = listing.photos;
         _status = item.status;
+        if (item.status == ItemStatus.active) _publishedTitle = item.title;
         _loading = false;
       });
     } catch (e) {
@@ -198,6 +202,18 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
     if (publish && !await ensureIdSubmitted(context, ref)) return;
     setState(() => _saving = true);
     try {
+      // Before the photos are uploaded. The database checks it again.
+      if (publish && input.title.trim() != _publishedTitle) {
+        final match = await _prohibitedMatch(input.title);
+        if (!mounted) return;
+        if (match != null) {
+          setState(() {
+            _saving = false;
+            _error = prohibitedItemText(match);
+          });
+          return;
+        }
+      }
       final repository = ref.read(listingRepositoryProvider);
       if (_editing) {
         await repository.updateListing(widget.itemId!, input);
@@ -219,6 +235,15 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
     }
   }
 
+  /// Null as well when the list cannot be loaded: the database has the last word.
+  Future<ProhibitedMatch?> _prohibitedMatch(String title) async {
+    try {
+      return (await ref.read(prohibitedItemsProvider.future)).match(title);
+    } catch (_) {
+      return null;
+    }
+  }
+
   String? _required(String? v) =>
       (v ?? '').trim().isEmpty ? 'This field is required.' : null;
 
@@ -229,6 +254,8 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Keeps the list loaded while the form is open.
+    ref.watch(prohibitedItemsProvider);
     return Scaffold(
       appBar: AppBar(title: Text(_editing ? 'Edit listing' : 'Add listing')),
       body: _loading
@@ -306,7 +333,14 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
           textInputAction: TextInputAction.next,
           validator: _required,
         ),
-        const SizedBox(height: 12),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => context.push('/listings/prohibited'),
+            icon: const Icon(Icons.block),
+            label: const Text('What you cannot list'),
+          ),
+        ),
         DropdownButtonFormField<String>(
           initialValue: _category,
           decoration: const InputDecoration(labelText: 'Category'),

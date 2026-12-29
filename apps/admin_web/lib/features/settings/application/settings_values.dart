@@ -159,6 +159,13 @@ const List<SettingSpec> settingSpecs = [
     maximum: 90,
   ),
   SettingSpec(
+    SettingKeys.prohibitedItemsApproved,
+    'Prohibited items list approved',
+    'Switch on after a lawyer checked the list under Prohibited items. Any '
+        'change of the list switches it off again.',
+    SettingKind.flag,
+  ),
+  SettingSpec(
     SettingKeys.autoApproveOrders,
     'Auto approve orders',
     'When both IDs are checked, skip the manual order approval.',

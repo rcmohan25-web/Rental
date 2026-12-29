@@ -47,3 +47,9 @@ Write to the support address shown in the app under Help and contact, or send a 
 6. What is the minimum age for an account?
 7. A rental agreement and a delivery address stay after the account is deleted. For how long is that allowed?
 8. Must the policy also be published in Nepali?
+
+Outside the policy, for the same meeting:
+
+9. Is 15 days the right deadline for answering a complaint, and what must the first confirmation say?
+10. Which items may not be rented out? The draft list is in the admin panel under **Prohibited items**.
+11. Drones are allowed for now. May they be rented out, and which permit or registration must the owner and the Borrower have?

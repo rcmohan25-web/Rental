@@ -13,12 +13,18 @@ abstract final class RentalBackend {
   static final FakeIdentityStore _identity = FakeIdentityStore();
   static final FakeListingRepository _fakeListings = FakeListingRepository(
     latency: _fakeLatency,
+    prohibited: _fakeProhibited,
   );
 
   /// One shared in-memory booking "database" for every fake.
   static final FakeBookingStore _bookingStore = FakeBookingStore();
   static final FakeAdminSettingsRepository _fakeAdminSettings =
       FakeAdminSettingsRepository(latency: _fakeLatency);
+  static final FakeProhibitedItemsRepository _fakeProhibited =
+      FakeProhibitedItemsRepository(
+    settings: _fakeAdminSettings,
+    latency: _fakeLatency,
+  );
   static final FakeAdminTermsRepository _fakeAdminTerms =
       FakeAdminTermsRepository(latency: _fakeLatency);
 
@@ -328,6 +334,13 @@ abstract final class RentalBackend {
     return client == null
         ? _fakeAppStatus
         : SupabaseAppStatusRepository(client);
+  }
+
+  static ProhibitedItemsRepository prohibitedItems() {
+    final client = _client;
+    return client == null
+        ? _fakeProhibited
+        : SupabaseProhibitedItemsRepository(client);
   }
 
   // Complaints to Sapati.

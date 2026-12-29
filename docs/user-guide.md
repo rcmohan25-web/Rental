@@ -34,7 +34,7 @@ How each role uses Rental. Words in **bold** are the buttons and screens in the 
 ## Renter
 
 1. **Listings** > add a listing: 1 to 5 photos, title, category, condition, declared value (sets the deposit), daily
-   price, delivery fee, area, rules. Pause or delete it later.
+   price, delivery fee, area, rules. Pause or delete it later. **What you cannot list** shows the prohibited items.
 2. **Auto-accept** (lightning icon) books valid requests at once. Otherwise, in the **Requests inbox**, **Accept** opens the renter terms; tick to accept (overlapping requests are declined
    automatically) or **Decline** with an optional reason.
 3. After Sapati verifies the payment you see the delivery address. Bring the item, then **Hand over the item**: compare the Borrower's original ID with the verified name,
@@ -70,6 +70,7 @@ example Google Authenticator). Lost phone: ask the owner of the platform.
 | Reports | Decide reports, pause a reported listing |
 | Moderation | Hide reviews, handle reported chat messages |
 | Rental agreements | Open, print and check the agreement of a booking |
+| Prohibited items | Words that stop a listing title, in groups. Add, change or switch a group off; it applies at once |
 | Terms manager | Publish a new version per audience (applies to new requests only), and the privacy policy (applies at once) |
 | Platform settings | Commission, deposit rate and minimum, late fee, grace, expiry, legal period, retention, auto-approval (new requests only) |
 | Analytics, Audit log | Activity charts; every admin change with before and after |

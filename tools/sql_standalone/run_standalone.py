@@ -46,6 +46,7 @@ SUITES = [
     ("admin_two_step.test.sql", None),
     ("legal_info.test.sql", None),
     ("complaints.test.sql", None),
+    ("prohibited_items.test.sql", None),
 ]
 
 

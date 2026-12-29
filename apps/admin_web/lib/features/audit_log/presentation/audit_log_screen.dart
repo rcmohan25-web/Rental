@@ -27,6 +27,7 @@ const Map<String, String> auditActionLabels = {
   'mark_ledger_paid': 'Payout or refund recorded',
   'run_jobs': 'Scheduled checks run by hand',
   'resolve_report': 'Report decided',
+  'save_prohibited_item': 'Prohibited items changed',
   'update_complaint': 'Complaint updated',
   'delete_account': 'Account deleted by its owner',
 };

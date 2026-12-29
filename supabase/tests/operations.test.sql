@@ -18,8 +18,8 @@ $$;
 SELECT pg_temp.as_user('c1600000-0000-0000-0000-000000000002');
 SET LOCAL ROLE authenticated;
 SELECT is((SELECT string_agg(c->>'key',',' ORDER BY c->>'key' COLLATE "C") FROM jsonb_array_elements(public.admin_release_status()->'checks') c),
- 'admin_two_step,admins,anon_surface,app_version,buckets,code_secret,company_details,definer_path,jobs,privacy_policy,rls,settings,terms_active,terms_reviewed',
- 'the admin Release checks keep the same fourteen checks');
+ 'admin_two_step,admins,anon_surface,app_version,buckets,code_secret,company_details,definer_path,jobs,privacy_policy,prohibited_items,rls,settings,terms_active,terms_reviewed',
+ 'the admin Release checks keep the same fifteen checks');
 SELECT is((SELECT c->>'level' FROM jsonb_array_elements(public.admin_release_status()->'checks') c WHERE c->>'key'='anon_surface'),
  'ok','signed-out access is still minimal');
 SELECT throws_ok($$SELECT public.service_ops_status()$$,'42501',NULL,'an admin session cannot call the service status');
@@ -42,7 +42,7 @@ CREATE TEMP TABLE s1 AS SELECT public.service_ops_status() AS j;
 RESET ROLE;
 GRANT SELECT ON s1 TO PUBLIC;
 SELECT ok((SELECT j->>'level' IN ('ok','warn','fail') FROM s1),'the status has a level');
-SELECT is((SELECT jsonb_array_length(j->'checks') FROM s1),14,'with every release check');
+SELECT is((SELECT jsonb_array_length(j->'checks') FROM s1),15,'with every release check');
 SELECT is((SELECT count(*)::INTEGER FROM s1, jsonb_array_elements(j->'alerts') a WHERE a->>'key'='job_failures'),0,
  'no job failure yet');
 INSERT INTO rental_private.job_runs(job,started_at,finished_at,error) VALUES ('send_reminders',NOW(),NOW(),'boom');

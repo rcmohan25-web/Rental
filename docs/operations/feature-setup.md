@@ -10,7 +10,7 @@ flutter pub get
 dart format .
 flutter analyze                    # must say "No issues found!" (infos count)
 for d in packages/rental_core packages/rental_data apps/mobile apps/admin_web; do (cd "$d" && flutter test); done
-python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed   # expect 1,157 assertions, 0 failures
+python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed   # expect 1,202 assertions, 0 failures
 ```
 Everything must be clean before you touch a project.
 
@@ -143,3 +143,13 @@ complaint e-mails are left out; the bell in the app is right at once.
 2. Send a complaint in the app: **Profile > Help and contact > Send a complaint**. It shows a number and a date.
 3. Answer it in the admin panel under **Complaints**. The sender gets a notification and reads the answer in the app.
 4. Decide who reads this page every working day. Every open complaint is in the daily check, and a late one fails it.
+
+## 11. Prohibited items
+
+Needs the migration `20270108010000_prohibited_items.sql` (part 2), then the admin panel from the same version. It works at
+once with a **draft** list: weapons, explosives and fireworks, vehicles, medicine and drugs, alcohol and tobacco, protected
+wildlife, identity papers and uniforms, fake goods. The group **Drones** is there but switched off.
+
+1. **Prohibited items** in the admin panel: read every group. Decide about drones, and let the lawyer check the list.
+2. The page shows published listings that match. They stay public until someone pauses them.
+3. When the list is final, switch on **Settings > Prohibited items list approved**. This removes the draft label in the app.

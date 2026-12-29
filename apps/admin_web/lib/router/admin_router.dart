@@ -11,6 +11,7 @@ import '../features/moderation/routes.dart';
 import '../features/orders/routes.dart';
 import '../features/overview/routes.dart';
 import '../features/payments/routes.dart';
+import '../features/prohibited_items/routes.dart';
 import '../features/release/routes.dart';
 import '../features/reports/routes.dart';
 import '../features/settings/routes.dart';
@@ -56,6 +57,7 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
           ...reportsRoutes,
           ...moderationRoutes,
           ...agreementsRoutes,
+          ...prohibitedItemsRoutes,
           ...termsManagerRoutes,
           ...settingsRoutes,
           ...analyticsRoutes,

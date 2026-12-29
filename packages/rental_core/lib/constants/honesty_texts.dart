@@ -137,4 +137,13 @@ abstract final class HonestyTexts {
   static const String badgesMeaning =
       '"ID verified" means an admin checked the ID. Ratings come only from '
       'completed bookings.';
+
+  /// Prohibited items. The check reads the title only.
+  static const String prohibitedItemsCheck =
+      'These things cannot be listed. The app checks the title of a listing, '
+      'and Sapati can pause a listing that is on the list under another name.';
+
+  static const String prohibitedItemsDraft =
+      'This list is a draft and may still change. If you are not sure about '
+      'an item, ask support first.';
 }

@@ -5,7 +5,7 @@
 | Unit | Money, models, repository rules on in-memory data | `flutter test`, CI |
 | Widget | Screens and what they allow | `flutter test`, CI |
 | SQL | Every database rule, amount and permission, as real client roles | standalone runner and Supabase stack, CI |
-| Live | The apps' data layer against a real Supabase: accounts and the e-mails they need | local stack (`tools/run_live_tests.sh`), CI |
+| Live | The apps' data layer against a real Supabase: accounts and their e-mails, two-step sign-in, one booking from sign-up to payout | local stack (`tools/run_live_tests.sh`), CI |
 | Edge Functions | Signature and callback helpers of eSewa | `deno test`, by hand |
 | Device | The app starts and every tab opens, on in-memory data | by hand |
 | Manual | The whole flow on two phones and Chrome | [release test matrix](../operations/release-test-matrix.md) |

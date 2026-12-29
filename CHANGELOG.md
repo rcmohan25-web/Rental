@@ -26,7 +26,8 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
   these settings with `tools/setup_auth.mjs`.
 - **Two-step sign-in for admins** with an authenticator app. The database refuses an admin session that owes the second
   step; a setting requires it from every admin, and Release checks counts who has not set it up (v2.9).
-- **Live tests:** the apps' data layer runs against a real Supabase stack in CI.
+- **Live tests:** the apps' data layer runs against a real Supabase stack in CI, including one booking from sign-up, ID check and
+  payment proof to handover, return and payout.
 
 ### Changed
 - **A release build without usable backend keys refuses to start** and shows a code, instead of running on in-memory data

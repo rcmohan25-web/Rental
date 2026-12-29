@@ -44,6 +44,28 @@ abstract final class LocalStack {
     return '98${(n % 100000000).toString().padLeft(8, '0')}';
   }
 
+  /// A retry key no earlier run used.
+  static String newUuid() {
+    final n = DateTime.now().microsecondsSinceEpoch * 1000 + _counter++;
+    return '00000000-0000-4000-8000-'
+        '${(n % 0x1000000000000).toRadixString(16).padLeft(12, '0')}';
+  }
+
+  /// The bytes behind a signed photo address, as a browser would load them.
+  static Future<List<int>> download(String address) async {
+    final http = HttpClient();
+    try {
+      final response = await (await http.getUrl(Uri.parse(address))).close();
+      final bytes = await response.expand((part) => part).toList();
+      if (response.statusCode != 200) {
+        throw StateError('${response.statusCode}: ${utf8.decode(bytes)}');
+      }
+      return bytes;
+    } finally {
+      http.close();
+    }
+  }
+
   /// The six-digit code in the newest e-mail to [email] whose subject contains
   /// [subject].
   static Future<String> codeFor(String email, {required String subject}) async {

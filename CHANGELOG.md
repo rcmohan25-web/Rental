@@ -39,6 +39,9 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
   payment proof to handover, return and payout.
 
 ### Changed
+- **The plan follows the Phase 2 specification** (two marketplace modes, production readiness): requirements, seven decision
+  records, a design for the database and API, and a new build order in the roadmap. Documents only; nothing in the product
+  changed.
 - **A release build without usable backend keys refuses to start** and shows a code, instead of running on in-memory data
   with a known admin login. The release and admin deploy workflows stop for the same reasons.
 - New look for the app and the admin panel (Plus Jakarta Sans, navy headers, soft cards, floating bottom bar).

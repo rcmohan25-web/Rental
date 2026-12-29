@@ -4,6 +4,57 @@ How Rental goes from a working prototype to a service real people can use. Writt
 the dates: each milestone removes a reason why the next one would be unsafe. Nothing here is built yet unless it says
 **Done** or **Built**.
 
+> **Phase 2 comes first.** The owner's specification of 29 Dec 2026 adds a second way of working, Peer-to-Peer, and asks for
+> production readiness at 100,000 accounts. It is the newer instruction, so it sets the order. What was left of the earlier
+> milestones is placed below. In this section **Owner lends and Renter takes**
+> ([ADR-007](adr/ADR-007-owner-and-renter-names.md)); the older sections still use Renter and Borrower.
+
+## Phase 2: two marketplace modes and production readiness
+
+Requirements: [requirements.md](requirements.md). Design: [design/marketplace-modes.md](design/marketplace-modes.md).
+Each build is one or more pull requests, and the next starts when the previous one is merged.
+
+| Build | Contents | Done when | Specification |
+| --- | --- | --- | --- |
+| 1. Audit and design | Audit of the code and both databases, requirements, decision records, database and API design | The owner approved the design | P2-01, P2-02 |
+| 2. Owner and Renter names | The new words in the app, panel, push, e-mail, PDF, terms and documents; Dart code renamed | Nobody reads "Borrower" any more; a test proves that each old database value still means the same person | P2-02 |
+| 3. Marketplace configuration | Mode, version, permission, audit, mode on every booking, server check | Switching works in the database, and a booking survives a switch at every step | P2-03 |
+| 4. Peer-to-Peer server | Conversations, terms, blocking, limits, reports, push | Two people can talk about a listing on a real Supabase stack; strangers see nothing | P2-04 |
+| 5. Marketplace Settings | The admin page with confirmation, history and a safe answer to a stale version | An admin can switch and see who did it before | P2-05 |
+| 6. App in both modes | Mode-dependent listing page, Messages, contact, block and report; Notifications can always be left | Both modes pass their widget tests, and every way into Notifications leads out again | P2-04, P2-06 |
+| 7. Speed of the database | Indexes, shared locks, policies, paged admin lists ([ADR-005](adr/ADR-005-scalability-strategy.md)) | Measured again at 100,000 accounts, all security tests green | P2-07 |
+| 8. Journeys and design system | Shorter sign-up and listing form, search, one style for empty, error and success, accessibility | Accessibility review without open serious points | P2-06 |
+| 9. Production and load test | rental-prod, secrets, backups with a tried restore, alerts, load test, rollback practice | The restore worked and the speed goals are written down | P2-07 |
+| 10. Release | Acceptance on two phones and Chrome, all documents, release, monitoring | The [launch checklist](launch-checklist.md) has no open line for a closed pilot | P2-08 |
+
+Build 9 needs a purchase and accounts from the owner. The first switch to Peer-to-Peer needs the new app on people's phones
+and Peer-to-Peer terms from the lawyer.
+
+### Where the earlier milestones went
+| Earlier milestone | Now |
+| --- | --- |
+| 2.0: what is left (production project, restore, sign-in settings, crash reports) | Build 9 |
+| 2.1: company papers, legal texts, record keeping, incident plan | In parallel, by the owner; needed for build 10. Peer-to-Peer terms are a new question for the lawyer |
+| 2.2: live payments | After Phase 2, and needed only for Managed Rental with real money |
+| 2.3, 2.4, 3.0 | After Phase 2, in the same order |
+
+### What happens to each document
+| Document | Action | Build |
+| --- | --- | --- |
+| Requirements, decision records | New | 1 |
+| API contract, data model, security | Update with every database change | 3, 4, 7 |
+| Business rules, state machine | Update: both modes, what a switch does | 3, 4 |
+| Architecture | Update: target structure, context and data flow diagrams | 4 |
+| Admin guide | Split from the user guide and extended with the mode | 5 |
+| User guide, honesty rules, limitations | Update: words, then Peer-to-Peer | 2, 6 |
+| Class diagram of the main models | New, short, in the architecture document | 6 |
+| Testing | Update: isolation, concurrency and load tests | 3, 9 |
+| Environments, release runbook, backup and restore | Update for production | 9 |
+| README, launch checklist | Update | 2, 10 |
+| `design/marketplace-modes.md` | Remove once everything in it is built and in the contract | 10 |
+
+## Earlier milestones
+
 | Milestone | Outcome | Needs from outside the code |
 | --- | --- | --- |
 | [2.0 Production foundations](#20-production-foundations) | The system can hold real people's data safely | Paid Supabase plan, a domain, password manager |
@@ -131,5 +182,5 @@ The pilot decides the order. Current candidates:
 | How are deposits held? | See 2.1 | Ask the lawyer first |
 
 ## How this list is used
-Work on one milestone at a time. Each line becomes an issue and one or more small pull requests. When a line is done, move
+Work on one build or milestone at a time. Each line becomes an issue and one or more small pull requests. When a line is done, move
 it to `CHANGELOG.md` and tick the matching line in the launch checklist.

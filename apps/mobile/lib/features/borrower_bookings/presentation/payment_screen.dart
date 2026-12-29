@@ -169,7 +169,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         _reference.text.trim().isNotEmpty &&
         terms.value != null;
     // eSewa in test mode (no admin check). Instant bookings are paid online only,
-    // and the Renter needs a delivery address before anyone pays.
+    // and the Owner needs a delivery address before anyone pays.
     final options = ref.watch(paymentOptionsProvider).value;
     final gatewayOn = options?.gatewayOn ?? false;
     final delivery =
@@ -183,7 +183,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           child: ListTile(
             leading: const Icon(Icons.location_on_outlined),
             title: const Text('Add the delivery address first'),
-            subtitle: const Text(HonestyTexts.deliveryByRenter),
+            subtitle: const Text(HonestyTexts.deliveryByOwner),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/delivery/address?booking=${b.id}'),
           ),

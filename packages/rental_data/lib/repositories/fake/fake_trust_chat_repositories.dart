@@ -75,7 +75,7 @@ class FakeChatRepository implements ChatRepository {
   Booking _party(String bookingId) {
     final b = store.byId(bookingId);
     final me = meFor(b);
-    if (b.borrowerId != me && b.lenderId != me) _fail('NOT_ALLOWED');
+    if (b.borrowerId != me && b.ownerId != me) _fail('NOT_ALLOWED');
     return b;
   }
 

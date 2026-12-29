@@ -81,7 +81,7 @@ class _AcceptedTermsDetailScreenState extends State<AcceptedTermsDetailScreen> {
           const SizedBox(height: 8),
           Text(
             '${a.itemTitle}, ${Formatters.dateRange(a.startDate, a.endDate)}\n'
-            'Accepted as ${a.asRenter ? 'Renter' : 'Borrower'} on '
+            'Accepted as ${a.asOwner ? 'Owner' : 'Borrower'} on '
             '${Formatters.dateTime(a.acceptedAt.toLocal())} '
             '(app ${a.appVersion.isEmpty ? '-' : a.appVersion})',
             style: const TextStyle(color: BrandColors.textMuted),

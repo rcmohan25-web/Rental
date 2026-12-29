@@ -46,7 +46,7 @@ void main() {
     });
 
     test('booking status wire names match the contract', () {
-      expect(BookingStatus.renterAccepted.wire, 'renter_accepted');
+      expect(BookingStatus.ownerAccepted.wire, 'renter_accepted');
       expect(BookingStatus.awaitingPayment.wire, 'awaiting_payment');
       expect(BookingStatus.paymentSubmitted.wire, 'payment_submitted');
       expect(BookingStatus.paymentVerified.wire, 'payment_verified');
@@ -56,7 +56,7 @@ void main() {
     test('blocksDates matches the prevent_double_booking constraint', () {
       final blocking = BookingStatus.values.where((s) => s.blocksDates);
       expect(blocking.toSet(), {
-        BookingStatus.renterAccepted,
+        BookingStatus.ownerAccepted,
         BookingStatus.awaitingPayment,
         BookingStatus.paymentSubmitted,
         BookingStatus.paymentVerified,
@@ -72,7 +72,7 @@ void main() {
       );
       expect(cancellable.toSet(), {
         BookingStatus.requested,
-        BookingStatus.renterAccepted,
+        BookingStatus.ownerAccepted,
         BookingStatus.awaitingPayment,
       });
     });
@@ -190,7 +190,7 @@ void main() {
       final item = FakeData.items.first;
       final back = Item.fromJson({
         ...item.toJson(),
-        'lender_first_name': item.lenderFirstName,
+        'lender_first_name': item.ownerFirstName,
       });
       expect(back, item);
       expect(item.coverPhoto, item.photoUrls.first);
@@ -257,7 +257,7 @@ void main() {
         id: 'l1',
         bookingId: 'b1',
         userId: 'u1',
-        entryType: LedgerEntryType.renterEarning,
+        entryType: LedgerEntryType.ownerEarning,
         amount: 9450,
         status: LedgerStatus.due,
         createdAt: created,

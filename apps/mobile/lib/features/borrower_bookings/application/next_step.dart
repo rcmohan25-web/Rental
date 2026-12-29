@@ -29,11 +29,11 @@ NextStep nextStepFor(
   switch (b.status) {
     case BookingStatus.requested:
       return const NextStep(
-        'Waiting for the Renter',
-        'The Renter must accept first. Nothing has been charged.',
+        'Waiting for the Owner',
+        'The Owner must accept first. Nothing has been charged.',
         StatusTone.info,
       );
-    case BookingStatus.renterAccepted:
+    case BookingStatus.ownerAccepted:
       return const NextStep(
         'Waiting for Sapati',
         'An admin checks both IDs, then payment opens here.',
@@ -65,7 +65,7 @@ NextStep nextStepFor(
     case BookingStatus.paymentVerified:
       return const NextStep(
         'Collect the item',
-        'Meet the Renter. Show your handover code only when you receive the item.',
+        'Meet the Owner. Show your handover code only when you receive the item.',
         StatusTone.success,
       );
     case BookingStatus.handedOver:
@@ -81,7 +81,7 @@ NextStep nextStepFor(
       }
       return NextStep(
         'Item with you',
-        'Return it to the Renter by ${Formatters.date(b.endDate)}. The Renter '
+        'Return it to the Owner by ${Formatters.date(b.endDate)}. The Owner '
             'records the return with photos.',
         StatusTone.info,
       );
@@ -132,7 +132,7 @@ NextStep nextStepFor(
       if (settlement?.isOverdue == true && settlement?.returnedAt == null) {
         return const NextStep(
           'Item overdue',
-          'The return date has passed. Return the item to the Renter now. '
+          'The return date has passed. Return the item to the Owner now. '
               'Sapati holds your deposit until this is settled.',
           StatusTone.danger,
         );
@@ -148,7 +148,7 @@ NextStep nextStepFor(
         'Declined',
         b.declineReason == 'dates_taken'
             ? 'Another request for these dates was accepted first.'
-            : (b.declineReason ?? 'The Renter declined this request.'),
+            : (b.declineReason ?? 'The Owner declined this request.'),
         StatusTone.danger,
       );
     case BookingStatus.cancelled:
@@ -160,7 +160,7 @@ NextStep nextStepFor(
     case BookingStatus.expired:
       return const NextStep(
         'Expired',
-        'The Renter did not answer in time. You can send a new request.',
+        'The Owner did not answer in time. You can send a new request.',
         StatusTone.neutral,
       );
   }
@@ -169,7 +169,7 @@ NextStep nextStepFor(
 /// Position of a status on the happy path, or -1 for a status that ended the booking.
 int timelineIndex(BookingStatus s) => switch (s) {
       BookingStatus.requested => 0,
-      BookingStatus.renterAccepted => 1,
+      BookingStatus.ownerAccepted => 1,
       BookingStatus.awaitingPayment => 2,
       BookingStatus.paymentSubmitted => 3,
       BookingStatus.paymentVerified => 4,
@@ -184,7 +184,7 @@ int timelineIndex(BookingStatus s) => switch (s) {
 
 const List<String> timelineLabels = [
   'Requested',
-  'Renter accepted',
+  'Owner accepted',
   'Payment open',
   'Payment submitted',
   'Payment verified',

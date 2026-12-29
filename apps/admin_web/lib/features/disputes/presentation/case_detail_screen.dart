@@ -80,7 +80,7 @@ class _CaseBodyState extends ConsumerState<_CaseBody> {
       builder: (dialog) => AlertDialog(
         title: const Text('Settle this booking?'),
         content: Text(
-          'The Renter earning (${Formatters.npr(b.renterEarning)}) and the full '
+          'The Owner earning (${Formatters.npr(b.ownerEarning)}) and the full '
           'deposit refund (${Formatters.npr(b.deposit)}) become due. You pay '
           'them outside the app and record each one in Settlement and ledger.',
         ),
@@ -107,21 +107,21 @@ class _CaseBodyState extends ConsumerState<_CaseBody> {
     final (title, explanation, confirm, done) = switch (decision) {
       CaseDecision.openDispute => (
           'Open a dispute',
-          'The booking moves to "In dispute". The Renter earning stays on hold '
+          'The booking moves to "In dispute". The Owner earning stays on hold '
               'until you close the case.',
           'Open dispute',
           'Dispute opened.',
         ),
       CaseDecision.noDeduction => (
           'Close without a deduction',
-          'The Renter gets the normal earning (${Formatters.npr(b.renterEarning)}) '
+          'The Owner gets the normal earning (${Formatters.npr(b.ownerEarning)}) '
               'and the Borrower the full deposit (${Formatters.npr(b.deposit)}).',
           'Close case',
           'Case closed. Earning and refund are due.',
         ),
       CaseDecision.deduct => (
           'Close with a deduction',
-          'The amount moves from the Borrower refund to the Renter earning. '
+          'The amount moves from the Borrower refund to the Owner earning. '
               '${HonestyTexts.claimsRecorded}',
           'Close with deduction',
           'Case closed with a deduction.',
@@ -197,7 +197,7 @@ class _CaseBodyState extends ConsumerState<_CaseBody> {
             _kv('Rental fee', Formatters.npr(b.rentalFee)),
             _kv('Deposit held by Sapati', Formatters.npr(b.deposit)),
             _kv('Sapati commission', Formatters.npr(b.commissionAmount)),
-            _kv('Renter earning', Formatters.npr(b.renterEarning)),
+            _kv('Owner earning', Formatters.npr(b.ownerEarning)),
             _kv('Daily rate', Formatters.npr(b.dailyPrice)),
             if (flags.contains(CaseFlag.lateReturn) ||
                 flags.contains(CaseFlag.overdue))
@@ -243,7 +243,7 @@ class _CaseBodyState extends ConsumerState<_CaseBody> {
             ],
           ),
         _Section(
-          title: 'Pickup evidence (Renter)',
+          title: 'Pickup evidence (Owner)',
           children: d.pickup == null
               ? const [Text('No handover recorded yet.')]
               : [
@@ -322,7 +322,7 @@ class _CaseBodyState extends ConsumerState<_CaseBody> {
           ],
         ),
         _Section(
-          title: 'Return evidence (Renter)',
+          title: 'Return evidence (Owner)',
           children: d.returned == null
               ? const [Text('No return recorded yet.')]
               : [
@@ -332,8 +332,8 @@ class _CaseBodyState extends ConsumerState<_CaseBody> {
                   const SizedBox(height: 4),
                   StatusChip(
                     label: d.returned!.noIssues == true
-                        ? 'Renter: no issues'
-                        : 'Renter reported an issue',
+                        ? 'Owner: no issues'
+                        : 'Owner reported an issue',
                     tone: d.returned!.noIssues == true
                         ? StatusTone.success
                         : StatusTone.danger,
@@ -573,7 +573,7 @@ class _DecisionSection extends StatelessWidget {
         '${decisionLabel(detail.record?.decision)}. Pay what is due in '
             'Settlement and ledger.',
       if (b.status == BookingStatus.disputed && !hasReturn && !escalated)
-        'The item is not back. Close the case after the Renter records the '
+        'The item is not back. Close the case after the Owner records the '
             'return, or escalate after the legal action period.',
       if (b.status == BookingStatus.disputed && !escalated && period == null)
         'Set "legal action period" in Platform settings to allow escalation.',

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../formatters/formatters.dart';
 import '../theme/brand_colors.dart';
 
-/// Listing card used in explore and the renter's listings.
+/// Listing card used in explore and the owner's listings.
 class ItemCard extends StatelessWidget {
   const ItemCard({
     required this.title,

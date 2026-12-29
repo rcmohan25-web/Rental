@@ -38,7 +38,7 @@ class DeliveryAddress extends Equatable {
   List<Object?> get props => [address, latitude, longitude, note];
 }
 
-/// The delivery details of one booking (`get_booking_delivery`). For the Renter the address is null
+/// The delivery details of one booking (`get_booking_delivery`). For the Owner the address is null
 /// until payment_verified; [hasAddress] still says whether the Borrower has set one.
 class BookingDelivery extends Equatable {
   const BookingDelivery({
@@ -67,7 +67,7 @@ class BookingDelivery extends Equatable {
   final int deliveryFee;
   final bool hasAddress;
 
-  /// payment_verified or later: the Renter may see the address.
+  /// payment_verified or later: the Owner may see the address.
   final bool unlocked;
   final DeliveryAddress? address;
 

@@ -13,7 +13,7 @@ Booking _booking(String id, BookingStatus status) {
   return Booking(
     id: id,
     itemId: 'item-1',
-    lenderId: FakeData.lenderAayushId,
+    ownerId: FakeData.ownerAayushId,
     borrowerId: FakeData.borrowerId,
     startDate: DateTime(2026, 12, 10),
     endDate: DateTime(2026, 12, 11),
@@ -26,7 +26,7 @@ Booking _booking(String id, BookingStatus status) {
     commissionRateBps: 1000,
     depositRateBps: 2000,
     commissionAmount: 200,
-    renterEarning: 1800,
+    ownerEarning: 1800,
     termsVersionIds: const ['g', 'b', 'r'],
     createdAt: now,
     updatedAt: now,

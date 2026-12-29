@@ -56,9 +56,9 @@ class AdminOrder extends Equatable {
   const AdminOrder({
     required this.booking,
     required this.itemTitle,
-    required this.lenderName,
+    required this.ownerName,
     required this.borrowerName,
-    required this.lenderKyc,
+    required this.ownerKyc,
     required this.borrowerKyc,
     this.payment,
   });
@@ -69,9 +69,9 @@ class AdminOrder extends Equatable {
           Map<String, dynamic>.from(json['booking'] as Map),
         ),
         itemTitle: (json['item_title'] as String?) ?? 'Item',
-        lenderName: (json['lender_name'] as String?) ?? 'Unnamed Renter',
+        ownerName: (json['lender_name'] as String?) ?? 'Unnamed Owner',
         borrowerName: (json['borrower_name'] as String?) ?? 'Unnamed Borrower',
-        lenderKyc: KycStatus.fromWire(json['lender_kyc'] as String),
+        ownerKyc: KycStatus.fromWire(json['lender_kyc'] as String),
         borrowerKyc: KycStatus.fromWire(json['borrower_kyc'] as String),
         payment: json['payment'] == null
             ? null
@@ -82,23 +82,23 @@ class AdminOrder extends Equatable {
 
   final Booking booking;
   final String itemTitle;
-  final String lenderName;
+  final String ownerName;
   final String borrowerName;
-  final KycStatus lenderKyc;
+  final KycStatus ownerKyc;
   final KycStatus borrowerKyc;
   final AdminPaymentInfo? payment;
 
   /// Approval and payment need both IDs checked by an admin.
   bool get bothVerified =>
-      lenderKyc == KycStatus.verified && borrowerKyc == KycStatus.verified;
+      ownerKyc == KycStatus.verified && borrowerKyc == KycStatus.verified;
 
   @override
   List<Object?> get props => [
         booking,
         itemTitle,
-        lenderName,
+        ownerName,
         borrowerName,
-        lenderKyc,
+        ownerKyc,
         borrowerKyc,
         payment,
       ];

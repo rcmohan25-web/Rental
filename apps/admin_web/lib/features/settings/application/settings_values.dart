@@ -93,7 +93,7 @@ const List<SettingSpec> settingSpecs = [
   SettingSpec(
     SettingKeys.commissionRate,
     'Commission rate (%)',
-    'Sapati share of the rental fee. The Renter pays no extra fee.',
+    'Sapati share of the rental fee. The Owner pays no extra fee.',
     SettingKind.percent,
   ),
   SettingSpec(
@@ -118,7 +118,7 @@ const List<SettingSpec> settingSpecs = [
     SettingKeys.lateFeeMultiplier,
     'Late fee multiplier',
     'Late fee per late day = daily price x this, taken from the deposit (never more) '
-        'and paid to the Renter. Applies to new requests.',
+        'and paid to the Owner. Applies to new requests.',
     SettingKind.multiplier,
   ),
   SettingSpec(
@@ -197,7 +197,7 @@ const List<SettingSpec> settingSpecs = [
   SettingSpec(
     SettingKeys.deliveryAddressRequired,
     'Delivery address required',
-    'The Borrower must pin a delivery address before paying (the Renter '
+    'The Borrower must pin a delivery address before paying (the Owner '
         'delivers). Applies at once.',
     SettingKind.flag,
   ),

@@ -129,10 +129,10 @@ void main() {
       expect(b.rentalFee, 10500);
       expect(b.deposit, 32000);
       expect(b.commissionAmount, 1050);
-      expect(b.renterEarning, 9450);
+      expect(b.ownerEarning, 9450);
       expect(b.borrowerPays, 42500);
       expect(b.borrowerId, FakeData.borrowerId);
-      expect(b.lenderId, FakeData.lenderPrasantaId);
+      expect(b.ownerId, FakeData.ownerPrasantaId);
     });
 
     test('same idempotency key returns the same booking', () async {
@@ -182,7 +182,7 @@ void main() {
         return (await repo.blockedDates('item-1')).length;
       }
 
-      expect(await blockedWith(BookingStatus.renterAccepted), 1);
+      expect(await blockedWith(BookingStatus.ownerAccepted), 1);
       expect(await blockedWith(BookingStatus.returned), 1);
       expect(await blockedWith(BookingStatus.disputed), 1);
       expect(await blockedWith(BookingStatus.requested), 0);
@@ -258,7 +258,7 @@ void main() {
     });
 
     test('own item gives OWN_ITEM', () async {
-      final repo = newBookings(currentUserId: FakeData.lenderPrasantaId);
+      final repo = newBookings(currentUserId: FakeData.ownerPrasantaId);
       final code = await errorCode(
         () => repo.createBookingRequest(
           itemId: 'item-1',

@@ -5,7 +5,7 @@ import '../models/json_helpers.dart';
 /// Which side of the booking the notification is for, so the app opens the right screen.
 enum NotificationRole {
   borrower('borrower'),
-  renter('renter'),
+  owner('renter'),
   admin('admin'),
   none('none');
 

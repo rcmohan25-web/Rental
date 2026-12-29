@@ -69,7 +69,7 @@ class FakeAdminOverviewRepository implements AdminOverviewRepository {
       counts: {
         'kyc_pending':
             identity.accounts.where((a) => a.kyc == KycStatus.pending).length,
-        'orders_to_approve': _status(BookingStatus.renterAccepted),
+        'orders_to_approve': _status(BookingStatus.ownerAccepted),
         'payments_to_verify': _status(BookingStatus.paymentSubmitted),
         'handovers_waiting': _status(BookingStatus.paymentVerified),
         'returned_to_settle': _status(BookingStatus.returned),
@@ -332,8 +332,8 @@ class FakeAdminReportRepository implements AdminReportRepository {
         itemId: item.id,
         itemTitle: item.title,
         itemStatus: item.status.wire,
-        targetUserId: item.lenderId,
-        targetUserName: item.lenderFirstName ?? 'Renter',
+        targetUserId: item.ownerId,
+        targetUserName: item.ownerFirstName ?? 'Owner',
         targetUserStatus: 'active',
       ),
       AdminReportRow(
@@ -343,7 +343,7 @@ class FakeAdminReportRepository implements AdminReportRepository {
         status: ReportStatus.open,
         reporterId: FakeData.borrowerId,
         reporterName: 'Demo Borrower',
-        targetUserId: FakeData.lenderAayushId,
+        targetUserId: FakeData.ownerAayushId,
         targetUserName: 'Aayush Karki',
         targetUserStatus: 'active',
       ),

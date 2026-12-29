@@ -23,7 +23,7 @@ class FakeAdminUserRepository implements AdminUserRepository {
 
   static final List<AdminUserRow> _demo = [
     AdminUserRow(
-      id: FakeData.lenderPrasantaId,
+      id: FakeData.ownerPrasantaId,
       displayName: 'Prasanta Shrestha',
       role: UserRole.user,
       status: AccountStatus.active,
@@ -34,7 +34,7 @@ class FakeAdminUserRepository implements AdminUserRepository {
       openBookings: 3,
     ),
     AdminUserRow(
-      id: FakeData.lenderSitaId,
+      id: FakeData.ownerSitaId,
       displayName: 'Sita Maharjan',
       role: UserRole.user,
       status: AccountStatus.active,
@@ -45,7 +45,7 @@ class FakeAdminUserRepository implements AdminUserRepository {
       openBookings: 2,
     ),
     AdminUserRow(
-      id: FakeData.lenderAayushId,
+      id: FakeData.ownerAayushId,
       displayName: 'Aayush Karki',
       role: UserRole.user,
       status: AccountStatus.active,

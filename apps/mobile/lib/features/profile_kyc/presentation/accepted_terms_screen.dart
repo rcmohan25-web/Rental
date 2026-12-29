@@ -34,7 +34,7 @@ class AcceptedTermsScreen extends ConsumerWidget {
             ? const EmptyState(
                 title: 'Nothing accepted yet',
                 message:
-                    'The Renter accepts the renter terms when accepting a request. '
+                    'The Owner accepts the owner terms when accepting a request. '
                     'The Borrower accepts the borrower terms just before paying.',
                 icon: Icons.description_outlined,
               )
@@ -73,13 +73,13 @@ class _AcceptedTile extends StatelessWidget {
     final audience = a.terms.audience?.wire ?? 'general';
     return ListTile(
       leading: Icon(
-        a.asRenter ? Icons.storefront_outlined : Icons.shopping_bag_outlined,
+        a.asOwner ? Icons.storefront_outlined : Icons.shopping_bag_outlined,
         color: BrandColors.navy,
       ),
       title: Text('${_capital(audience)} terms, version ${a.terms.version}'),
       subtitle: Text(
         '${a.itemTitle} (${Formatters.dateRange(a.startDate, a.endDate)})\n'
-        'Accepted as ${a.asRenter ? 'Renter' : 'Borrower'} on '
+        'Accepted as ${a.asOwner ? 'Owner' : 'Borrower'} on '
         '${Formatters.dateTime(a.acceptedAt.toLocal())}'
         '${a.archived ? '\nA newer version exists; this booking keeps this one.' : ''}',
       ),

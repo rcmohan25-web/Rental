@@ -45,7 +45,7 @@ void main() {
 
   test('The same retry key creates one payment', () async {
     final b = await request();
-    store.replace(b.copyWith(status: BookingStatus.renterAccepted));
+    store.replace(b.copyWith(status: BookingStatus.ownerAccepted));
     await adminOrders.approve(b.id);
     Future<void> pay({String? key}) => payments.submitPaymentProof(
           bookingId: b.id,
@@ -65,8 +65,8 @@ void main() {
 
   test('the whole request-to-payment path works on the shared store', () async {
     final b = await request();
-    // The Renter accepting is a separate fake; here the store is moved on directly.
-    store.replace(b.copyWith(status: BookingStatus.renterAccepted));
+    // The Owner accepting is a separate fake; here the store is moved on directly.
+    store.replace(b.copyWith(status: BookingStatus.ownerAccepted));
     await adminOrders.approve(b.id);
     expect(store.byId(b.id).status, BookingStatus.awaitingPayment);
 

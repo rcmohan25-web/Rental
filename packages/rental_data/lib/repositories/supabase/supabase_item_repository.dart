@@ -6,7 +6,7 @@ import '../item_repository.dart';
 import 'supabase_helpers.dart';
 
 /// Public listings from the `public_items` view (active, not deleted, owner
-/// active with an ID submitted; Renter first name; no exact address).
+/// active with an ID submitted; Owner first name; no exact address).
 class SupabaseItemRepository implements ItemRepository {
   SupabaseItemRepository(this._client);
 
@@ -107,7 +107,7 @@ class SupabaseItemRepository implements ItemRepository {
   Item _toItem(Map<String, dynamic> row) {
     final paths = List<String>.from(row['photo_paths'] as List? ?? const []);
     final bucket = _client.storage.from('item-photos');
-    // The Renter's profile photo from the public avatars bucket.
+    // The Owner's profile photo from the public avatars bucket.
     final avatar = row['lender_avatar_path'] as String?;
     return Item.fromJson({
       ...row,

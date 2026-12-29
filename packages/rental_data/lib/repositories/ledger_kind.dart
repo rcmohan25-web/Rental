@@ -4,12 +4,12 @@ import '../models/models.dart';
 /// enum calls the first one `renter_earning`, so every repository reads the kind through this
 /// function instead of [LedgerEntryType.fromWire].
 LedgerEntryType ledgerTypeFromDb(String value) => value == 'lender_earning'
-    ? LedgerEntryType.renterEarning
+    ? LedgerEntryType.ownerEarning
     : LedgerEntryType.fromWire(value);
 
 /// Text for one ledger kind, the same in the admin panel and the app.
 String ledgerTypeLabel(LedgerEntryType type) => switch (type) {
-      LedgerEntryType.renterEarning => 'Renter earning',
+      LedgerEntryType.ownerEarning => 'Owner earning',
       LedgerEntryType.depositRefund => 'Deposit refund',
       LedgerEntryType.rentalFee => 'Rental fee',
       LedgerEntryType.commission => 'Sapati commission',

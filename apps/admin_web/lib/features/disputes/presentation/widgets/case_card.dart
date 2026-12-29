@@ -51,11 +51,11 @@ class CaseCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              Text('Renter ${o.lenderName}  |  Borrower ${o.borrowerName}'),
+              Text('Owner ${o.ownerName}  |  Borrower ${o.borrowerName}'),
               Text(Formatters.dateRange(b.startDate, b.endDate)),
               Text(
-                'Deposit held ${Formatters.npr(b.deposit)}  |  Renter earning '
-                '${Formatters.npr(b.renterEarning)}',
+                'Deposit held ${Formatters.npr(b.deposit)}  |  Owner earning '
+                '${Formatters.npr(b.ownerEarning)}',
                 style: const TextStyle(color: BrandColors.textMuted),
               ),
               if (item.flags.isNotEmpty) ...[

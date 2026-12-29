@@ -5,7 +5,7 @@ import '../../models/models.dart';
 import '../listing_repository.dart';
 import 'supabase_helpers.dart';
 
-/// Renter-side listing writes. Direct table writes are allowed by the column
+/// Owner-side listing writes. Direct table writes are allowed by the column
 /// grants and RLS from the core migrations; the publish checks (ID, minimum
 /// declared value, photos) run in the `validate_listing` trigger.
 class SupabaseListingRepository implements ListingRepository {
@@ -73,7 +73,7 @@ class SupabaseListingRepository implements ListingRepository {
       };
 
   Future<void> _savePickup(String itemId, ListingInput input) async {
-    // The Renter delivers, so the app no longer asks for a pick-up address. An old one stays.
+    // The Owner delivers, so the app no longer asks for a pick-up address. An old one stays.
     if (input.exactAddress.trim().isEmpty) return;
     final instructions = (input.pickupInstructions ?? '').trim();
     final values = {

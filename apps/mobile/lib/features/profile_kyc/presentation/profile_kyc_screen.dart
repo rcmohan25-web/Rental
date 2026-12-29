@@ -157,7 +157,7 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
         Card(
           child: Column(
             children: [
-              // Where Renters deliver.
+              // Where Owners deliver.
               ListTile(
                 leading: const Icon(Icons.location_on_outlined),
                 title: const Text('Delivery address'),

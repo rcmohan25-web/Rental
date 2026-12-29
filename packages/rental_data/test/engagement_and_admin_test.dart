@@ -29,7 +29,7 @@ void main() {
         'role': 'renter',
       });
       expect(n.isUnread, isTrue);
-      expect(n.role, NotificationRole.renter);
+      expect(n.role, NotificationRole.owner);
       expect(n.markedRead(DateTime.utc(2026, 12, 10)).isUnread, isFalse);
       expect(
         AppNotification.fromJson({

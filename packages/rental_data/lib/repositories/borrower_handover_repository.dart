@@ -94,7 +94,7 @@ class SettlementView extends Equatable {
   final BookingStatus status;
   final int deposit;
 
-  /// Only the caller's own rows: the refund for the Borrower, the earning for the Renter.
+  /// Only the caller's own rows: the refund for the Borrower, the earning for the Owner.
   final List<SettlementLine> entries;
 
   /// no_deduction or deduct once Sapati closed a case.

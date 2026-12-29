@@ -5,11 +5,11 @@ import '../listing_repository.dart';
 import 'fake_data.dart';
 import 'fake_prohibited_items_repository.dart';
 
-/// In-memory listings of one Renter. Applies the same rules the database
+/// In-memory listings of one Owner. Applies the same rules the database
 /// trigger applies when a listing is published.
 class FakeListingRepository implements ListingRepository {
   FakeListingRepository({
-    this.ownerId = FakeData.lenderAayushId,
+    this.ownerId = FakeData.ownerAayushId,
     this.ownerFirstName = 'Aayush',
     this.kycOk = true,
     this.minDeclaredValue = 2000,
@@ -84,8 +84,8 @@ class FakeListingRepository implements ListingRepository {
   ) =>
       Item(
         id: id,
-        lenderId: ownerId,
-        lenderFirstName: ownerFirstName,
+        ownerId: ownerId,
+        ownerFirstName: ownerFirstName,
         category: input.category,
         title: input.title.trim(),
         description: input.description.trim(),

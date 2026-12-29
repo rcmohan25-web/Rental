@@ -2,16 +2,16 @@ import 'package:equatable/equatable.dart';
 
 import '../models/json_helpers.dart';
 
-/// Who wrote a review: the Borrower (about the Renter) or the Renter (about the Borrower).
+/// Who wrote a review: the Borrower (about the Owner) or the Owner (about the Borrower).
 enum ReviewerRole {
   borrower('borrower'),
-  renter('renter');
+  owner('renter');
 
   const ReviewerRole(this.wire);
   final String wire;
 
   static ReviewerRole fromWire(String? value) =>
-      value == 'renter' ? ReviewerRole.renter : ReviewerRole.borrower;
+      value == 'renter' ? ReviewerRole.owner : ReviewerRole.borrower;
 }
 
 double? _toDouble(Object? value) => value is num

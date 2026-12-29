@@ -46,7 +46,7 @@ class FakeAgreementRepository implements AgreementRepository {
     final me = meFor(b);
     final viewer = me == b.borrowerId
         ? 'borrower'
-        : me == b.lenderId
+        : me == b.ownerId
             ? 'renter'
             : 'admin';
     final existing = _issued[bookingId];
@@ -72,7 +72,7 @@ class FakeAgreementRepository implements AgreementRepository {
       deposit: b.deposit,
       deliveryFee: b.deliveryFee,
       commission: b.commissionAmount,
-      renterEarning: b.renterEarning,
+      ownerEarning: b.ownerEarning,
       borrowerTotal: b.rentalFee + b.deposit + b.deliveryFee,
       lateFeeMultiplierX100: b.lateFeeMultiplierX100,
       borrower: const AgreementParty(
@@ -80,9 +80,9 @@ class FakeAgreementRepository implements AgreementRepository {
         phone: '9800000002',
         idVerified: true,
       ),
-      renter: const AgreementParty(
-        name: 'Demo Renter',
-        legalName: 'Demo Renter Shrestha',
+      owner: const AgreementParty(
+        name: 'Demo Owner',
+        legalName: 'Demo Owner Shrestha',
         phone: '9800000001',
         idVerified: true,
       ),
@@ -96,7 +96,7 @@ class FakeAgreementRepository implements AgreementRepository {
         ),
         AgreementTerms(
           role: 'renter',
-          title: 'Renter terms',
+          title: 'Owner terms',
           version: '1',
           acceptedAt: now,
         ),

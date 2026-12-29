@@ -10,11 +10,11 @@ import '../application/terms_providers.dart';
 String _audienceLabel(TermsAudience a) => switch (a) {
       TermsAudience.general => 'General',
       TermsAudience.borrower => 'Borrower',
-      TermsAudience.renter => 'Renter',
+      TermsAudience.owner => 'Owner',
       TermsAudience.privacy => 'Privacy policy',
     };
 
-/// Three term sets (general, borrower, renter) and the privacy policy. Publishing creates a new version and
+/// Three term sets (general, borrower, owner) and the privacy policy. Publishing creates a new version and
 /// archives the old one. Old versions stay readable so every acceptance can be traced.
 class TermsManagerScreen extends ConsumerStatefulWidget {
   const TermsManagerScreen({super.key});

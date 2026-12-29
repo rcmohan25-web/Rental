@@ -265,7 +265,7 @@ class _EsewaCheckoutScreenState extends ConsumerState<EsewaCheckoutScreen> {
                 child: ListTile(
                   leading: const Icon(Icons.location_on_outlined),
                   title: const Text('Add the delivery address first'),
-                  subtitle: const Text(HonestyTexts.deliveryByRenter),
+                  subtitle: const Text(HonestyTexts.deliveryByOwner),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () =>
                       context.push('/delivery/address?booking=${b.id}'),

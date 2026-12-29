@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:rental_core/rental_core.dart' show AppException, Money;
 
 import '../../models/models.dart';
-import '../renter_handover_repository.dart'
+import '../owner_handover_repository.dart'
     show HandoverChecklist, HandoverCodeRejected;
 import 'fake_data.dart';
 
@@ -172,7 +172,7 @@ class FakeCodeState {
   int resetCount = 0;
 }
 
-/// The in-memory "database" shared by the booking fakes of the Borrower, the Renter and the
+/// The in-memory "database" shared by the booking fakes of the Borrower, the Owner and the
 /// admin, so a request can be followed from the first tap to the payout without a server.
 /// It also holds handover, return, damage, case and ledger records and applies
 /// the same rules as the SQL (docs/api-contract.md). Fake data only.
@@ -220,7 +220,7 @@ class FakeBookingStore {
       _demo(
         'demo-accepted',
         FakeData.items[1],
-        BookingStatus.renterAccepted,
+        BookingStatus.ownerAccepted,
         today,
         12,
       ),
@@ -240,7 +240,7 @@ class FakeBookingStore {
     );
   }
 
-  /// Demo cases for the admin screens and the Renter earnings: one per queue.
+  /// Demo cases for the admin screens and the Owner earnings: one per queue.
   void ensureCaseDemo(DateTime today) {
     if (_caseDemo) return;
     _caseDemo = true;
@@ -370,7 +370,7 @@ class FakeBookingStore {
       ..attempts = 5
       ..lockedAt = now;
 
-    // Settled earlier: the Renter earning is due, the refund already paid.
+    // Settled earlier: the Owner earning is due, the refund already paid.
     final settled = _demo(
       'demo-settled',
       FakeData.items[7],
@@ -385,9 +385,9 @@ class FakeBookingStore {
         FakeLedgerRow(
           id: 'demo-ledger-earning',
           bookingId: settled.id,
-          userId: settled.lenderId,
+          userId: settled.ownerId,
           kind: 'lender_earning',
-          amount: settled.renterEarning,
+          amount: settled.ownerEarning,
           createdAt: now.subtract(const Duration(days: 17)),
         ),
       )
@@ -448,9 +448,9 @@ class FakeBookingStore {
     return matches.isEmpty ? 'Item' : matches.first.title;
   }
 
-  String? _lenderName(String itemId) {
+  String? _ownerName(String itemId) {
     final matches = FakeData.items.where((i) => i.id == itemId);
-    return matches.isEmpty ? 'Renter' : matches.first.lenderFirstName;
+    return matches.isEmpty ? 'Owner' : matches.first.ownerFirstName;
   }
 
   FakeCodeState codeState(String bookingId) =>
@@ -484,7 +484,7 @@ class FakeBookingStore {
     required String idPath,
   }) {
     final b = byId(bookingId);
-    if (b.lenderId != actorId) _fail('NOT_ALLOWED');
+    if (b.ownerId != actorId) _fail('NOT_ALLOWED');
     if (b.status != BookingStatus.paymentVerified) _fail('INVALID_STATE');
     final state = codeState(bookingId);
     if (state.usedAt != null) _fail('CODE_USED');
@@ -551,7 +551,7 @@ class FakeBookingStore {
     String? note,
   }) {
     final b = byId(bookingId);
-    if (b.lenderId != actorId) _fail('NOT_ALLOWED');
+    if (b.ownerId != actorId) _fail('NOT_ALLOWED');
     final allowed = b.status == BookingStatus.handedOver ||
         (b.status == BookingStatus.disputed && returns[bookingId] == null);
     if (!allowed || pickups[bookingId] == null) _fail('INVALID_STATE');
@@ -583,7 +583,7 @@ class FakeBookingStore {
     required int claimedAmount,
   }) {
     final b = byId(bookingId);
-    if (b.lenderId != actorId) _fail('NOT_ALLOWED');
+    if (b.ownerId != actorId) _fail('NOT_ALLOWED');
     final allowed = b.status == BookingStatus.returned ||
         (b.status == BookingStatus.disputed && returns[bookingId] != null);
     if (!allowed) _fail('INVALID_STATE');
@@ -639,7 +639,7 @@ class FakeBookingStore {
     return {
       'booking': bookingJson(b),
       'item_title': itemTitle(b.itemId),
-      'lender_name': _lenderName(b.itemId),
+      'lender_name': _ownerName(b.itemId),
       'borrower_name': 'Bikash Thapa',
       'lender_kyc': 'verified',
       'borrower_kyc': 'verified',
@@ -762,7 +762,7 @@ class FakeBookingStore {
         ..resolutionNote = 'Late return: $days day(s), late fee NPR $fee.'
         ..resolvedAt = DateTime.now();
     }
-    _writeLedger(b, b.renterEarning + fee, b.deposit - fee);
+    _writeLedger(b, b.ownerEarning + fee, b.deposit - fee);
     replace(
       b.copyWith(
         status: BookingStatus.completed,
@@ -847,7 +847,7 @@ class FakeBookingStore {
         recoverable = b.declaredValue > deduct ? b.declaredValue - deduct : 0;
       }
     }
-    _writeLedger(b, b.renterEarning + deduct, b.deposit - deduct);
+    _writeLedger(b, b.ownerEarning + deduct, b.deposit - deduct);
     for (final d in damage[b.id] ?? const <FakeDamage>[]) {
       d.status = 'resolved';
     }
@@ -879,7 +879,7 @@ class FakeBookingStore {
           paidAt: amount == 0 ? now : null,
         );
     ledger
-      ..add(row('lender_earning', b.lenderId, earning))
+      ..add(row('lender_earning', b.ownerId, earning))
       ..add(row('deposit_refund', b.borrowerId, refund));
   }
 
@@ -919,13 +919,13 @@ class FakeBookingStore {
   /// `get_booking_settlement` for [userId] (a party of the booking).
   Map<String, dynamic> settlementFor(String bookingId, String userId) {
     final b = byId(bookingId);
-    if (b.borrowerId != userId && b.lenderId != userId) _fail('NOT_ALLOWED');
+    if (b.borrowerId != userId && b.ownerId != userId) _fail('NOT_ALLOWED');
     final k = cases[b.id];
     return {
       'booking_id': b.id,
       'status': b.status.wire,
       'deposit_amount': b.deposit,
-      'lender_earning': b.renterEarning,
+      'lender_earning': b.ownerEarning,
       'returned_at': returnedAt[b.id]?.toUtc().toIso8601String(),
       'is_overdue': overdue.contains(b.id),
       'decision': k?.decision,
@@ -939,7 +939,7 @@ class FakeBookingStore {
     };
   }
 
-  /// `list_my_earnings` for the Renter [userId].
+  /// `list_my_earnings` for the Owner [userId].
   List<Map<String, dynamic>> earningsFor(String userId) {
     final rows = <Map<String, dynamic>>[];
     for (final e in ledger) {
@@ -961,11 +961,11 @@ class FakeBookingStore {
       BookingStatus.disputed,
     };
     for (final b in bookings) {
-      if (b.lenderId != userId || !pending.contains(b.status)) continue;
+      if (b.ownerId != userId || !pending.contains(b.status)) continue;
       rows.add({
         ..._earningBase(b),
         'ledger_id': null,
-        'amount': b.renterEarning,
+        'amount': b.ownerEarning,
         'status': 'on_hold',
         'reference': null,
         'paid_at': null,
@@ -994,7 +994,7 @@ class FakeBookingStore {
           ...e.toJson(),
           'item_title': itemTitle(byId(e.bookingId).itemId),
           'user_name': e.kind == 'lender_earning'
-              ? _lenderName(byId(e.bookingId).itemId)
+              ? _ownerName(byId(e.bookingId).itemId)
               : 'Bikash Thapa',
           'phone': '98000000${e.kind == 'lender_earning' ? '01' : '02'}',
           'payout_details':
@@ -1026,7 +1026,7 @@ class FakeBookingStore {
     return Booking(
       id: id,
       itemId: item.id,
-      lenderId: item.lenderId,
+      ownerId: item.ownerId,
       borrowerId: FakeData.otherBorrowerId,
       startDate: start,
       endDate: end,
@@ -1039,7 +1039,7 @@ class FakeBookingStore {
       commissionRateBps: 1000,
       depositRateBps: 2000,
       commissionAmount: m.commission,
-      renterEarning: m.renterEarning,
+      ownerEarning: m.ownerEarning,
       termsVersionIds: FakeData.termsVersionIds,
       createdAt: now,
       updatedAt: now,

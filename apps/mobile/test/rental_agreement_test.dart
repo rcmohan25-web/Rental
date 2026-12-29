@@ -12,7 +12,7 @@ Booking _booking(String id, BookingStatus status) {
   return Booking(
     id: id,
     itemId: 'item-1',
-    lenderId: FakeData.lenderAayushId,
+    ownerId: FakeData.ownerAayushId,
     borrowerId: FakeData.borrowerId,
     startDate: DateTime(2026, 12, 10),
     endDate: DateTime(2026, 12, 11),
@@ -25,7 +25,7 @@ Booking _booking(String id, BookingStatus status) {
     commissionRateBps: 1000,
     depositRateBps: 2000,
     commissionAmount: 200,
-    renterEarning: 1800,
+    ownerEarning: 1800,
     termsVersionIds: const ['g', 'b', 'r'],
     createdAt: now,
     updatedAt: now,
@@ -69,7 +69,7 @@ void main() {
     final store = FakeBookingStore()
       ..add(_booking('b1', BookingStatus.paymentVerified));
     await _pump(tester, FakeAgreementRepository(store: store));
-    expect(find.text('Demo Renter Shrestha'), findsOneWidget);
+    expect(find.text('Demo Owner Shrestha'), findsOneWidget);
     expect(find.text('Demo Borrower'), findsOneWidget);
     expect(find.text(Formatters.npr(6000)), findsOneWidget);
     expect(find.text('Print or save PDF'), findsOneWidget);

@@ -5,7 +5,7 @@ import '../../shell/application/admin_providers.dart';
 
 /// The filter chips of the Orders screen.
 enum OrderFilter {
-  needsApproval('Needs approval', [BookingStatus.renterAccepted]),
+  needsApproval('Needs approval', [BookingStatus.ownerAccepted]),
   requested('Requested', [BookingStatus.requested]),
   awaitingPayment('Awaiting payment', [BookingStatus.awaitingPayment]),
   paymentSubmitted('Payment submitted', [BookingStatus.paymentSubmitted]),

@@ -106,7 +106,7 @@ enum TermsStatus {
 enum TermsAudience {
   general('general'),
   borrower('borrower'),
-  renter('renter'),
+  owner('renter'),
   privacy('privacy');
 
   const TermsAudience(this.wire);
@@ -124,7 +124,7 @@ enum BookingStatus {
   declined('declined'),
   expired('expired'),
   cancelled('cancelled'),
-  renterAccepted('renter_accepted'),
+  ownerAccepted('renter_accepted'),
   awaitingPayment('awaiting_payment'),
   paymentSubmitted('payment_submitted'),
   paymentVerified('payment_verified'),
@@ -141,7 +141,7 @@ enum BookingStatus {
   /// renter_accepted through disputed block; requested, declined, expired,
   /// cancelled and completed do not.
   bool get blocksDates => switch (this) {
-        BookingStatus.renterAccepted ||
+        BookingStatus.ownerAccepted ||
         BookingStatus.awaitingPayment ||
         BookingStatus.paymentSubmitted ||
         BookingStatus.paymentVerified ||
@@ -155,7 +155,7 @@ enum BookingStatus {
   /// The Borrower may cancel before payment (transition 2c).
   bool get borrowerCanCancel => switch (this) {
         BookingStatus.requested ||
-        BookingStatus.renterAccepted ||
+        BookingStatus.ownerAccepted ||
         BookingStatus.awaitingPayment =>
           true,
         _ => false,
@@ -194,7 +194,7 @@ enum PaymentStatus {
 enum LedgerEntryType {
   rentalFee('rental_fee'),
   commission('commission'),
-  renterEarning('renter_earning'),
+  ownerEarning('renter_earning'),
   lateFee('late_fee'),
   damageDeduction('damage_deduction'),
   depositRefund('deposit_refund'),

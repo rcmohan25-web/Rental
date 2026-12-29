@@ -8,7 +8,7 @@ import 'ledger_kind.dart';
 /// Why a booking needs an admin. Wire values come from `admin_list_cases`.
 enum CaseFlag {
   receiptConcern('receipt_concern', 'Borrower flagged a concern at pickup'),
-  returnIssue('return_issue', 'Renter reported an issue at return'),
+  returnIssue('return_issue', 'Owner reported an issue at return'),
   damageReport('damage_report', 'Damage report open'),
   lateReturn('late_return', 'Returned late'),
   overdue('overdue', 'Not returned in time'),
@@ -54,7 +54,7 @@ enum CaseDecision {
   /// Close the case: full refund, normal earning.
   noDeduction('no_deduction'),
 
-  /// Close the case: part or all of the deposit goes to the Renter.
+  /// Close the case: part or all of the deposit goes to the Owner.
   deduct('deduct'),
 
   /// Mark the case for the offline legal process (after the legal action period).
@@ -155,7 +155,7 @@ class EvidenceRecord extends Equatable {
   final List<String> itemPhotoUrls;
   final Map<String, bool> checklist;
 
-  /// Pickup only: the Borrower's face and original ID, photographed by the Renter.
+  /// Pickup only: the Borrower's face and original ID, photographed by the Owner.
   final String? borrowerFaceUrl;
   final String? borrowerIdPhotoUrl;
 
@@ -187,7 +187,7 @@ class EvidenceRecord extends Equatable {
       ];
 }
 
-/// A Renter's damage claim.
+/// An Owner's damage claim.
 class DamageClaim extends Equatable {
   const DamageClaim({
     required this.id,
@@ -475,7 +475,7 @@ abstract class AdminCaseRepository {
   Future<AdminCaseDetail> getCase(String bookingId);
 
   /// `settle_booking`: on-time and late returns without other issues. A late return gets the late
-  /// fee approved on 3 Dec 2026 (taken from the deposit, capped, paid to the Renter). OPEN_CASE_EXISTS
+  /// fee approved on 3 Dec 2026 (taken from the deposit, capped, paid to the Owner). OPEN_CASE_EXISTS
   /// when there is another flag; SETTING_UNAVAILABLE when a late return lacks the late-rule settings.
   Future<void> settle(String bookingId);
 

@@ -132,7 +132,7 @@ class FakeBorrowerPaymentRepository implements BorrowerPaymentRepository {
       BookingStatus.disputed,
     }.contains(b.status);
     return BookingContact(
-      firstName: item?.lenderFirstName ?? 'Renter',
+      firstName: item?.ownerFirstName ?? 'Owner',
       area: item?.area?.label ?? '',
       unlocked: unlocked,
       phone: unlocked ? '9800000000' : null,

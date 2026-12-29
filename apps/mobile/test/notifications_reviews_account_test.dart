@@ -44,7 +44,7 @@ void main() {
       bookingId: 'b1',
       itemTitle: 'Tent',
       createdAt: DateTime.utc(2026, 12, 10),
-      role: NotificationRole.renter,
+      role: NotificationRole.owner,
     );
     expect(notificationCopy(verified).route, '/handover/b1');
     expect(notificationCopy(verified).body, contains('6-digit code'));

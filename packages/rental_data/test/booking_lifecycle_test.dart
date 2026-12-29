@@ -5,7 +5,7 @@ import 'package:rental_core/rental_core.dart' show AppException, PaymentChannel;
 import 'package:rental_data/rental_data.dart';
 
 /// The whole lifecycle in one run, through the same repository calls the three
-/// apps make, on one shared fake store: request, renter terms tick, admin approval, borrower terms tick
+/// apps make, on one shared fake store: request, owner terms tick, admin approval, borrower terms tick
 /// and payment, verification, handover code, receipt, return, settlement, payouts, both ratings, the
 /// accepted terms and the notification centre. The SQL suites check the same rules on the database.
 final ImageUpload _photo = ImageUpload(bytes: Uint8List.fromList([1, 2, 3]));
@@ -17,29 +17,29 @@ void main() {
   test('request to payout, end to end', () async {
     final store = FakeBookingStore();
     final borrowerId = FakeData.borrowerId;
-    final renterId = FakeData.lenderPrasantaId; // owner of item-1
+    final ownerId = FakeData.ownerPrasantaId; // owner of item-1
     final item = FakeData.items.first;
-    expect(item.lenderId, renterId);
+    expect(item.ownerId, ownerId);
 
     final bookings = FakeBookingRepository(
       items: FakeItemRepository(),
       settings: FakeSettingsRepository(),
       store: store,
     );
-    final inbox = FakeRenterBookingRepository(store: store);
+    final inbox = FakeOwnerBookingRepository(store: store);
     final orders = FakeAdminOrderRepository(store: store);
     final pay = FakeBorrowerPaymentRepository(store: store);
     final verify = FakeAdminPaymentRepository(store: store);
-    final renter = FakeRenterHandoverRepository(store: store);
+    final owner = FakeOwnerHandoverRepository(store: store);
     final borrower = FakeBorrowerHandoverRepository(store: store);
     final cases = FakeAdminCaseRepository(store: store);
     final ledger = FakeAdminLedgerRepository(store: store);
     final borrowerReviews = FakeReviewRepository(store: store);
-    final renterReviews =
-        FakeReviewRepository(store: store, currentUserId: renterId);
+    final ownerReviews =
+        FakeReviewRepository(store: store, currentUserId: ownerId);
     final borrowerTerms = FakeTermsHistoryRepository(store: store);
-    final renterTerms =
-        FakeTermsHistoryRepository(store: store, currentUserId: renterId);
+    final ownerTerms =
+        FakeTermsHistoryRepository(store: store, currentUserId: ownerId);
     final notes = FakeNotificationRepository(store: store);
 
     // 1. Borrower: request (dates far from every demo booking).
@@ -55,11 +55,11 @@ void main() {
     expect(b.status, BookingStatus.requested);
     expect(b.days, 3);
     expect(b.borrowerPays, b.rentalFee + b.deposit);
-    expect(b.renterEarning, b.rentalFee - b.commissionAmount);
+    expect(b.ownerEarning, b.rentalFee - b.commissionAmount);
     expect(await borrowerTerms.myAcceptedTerms(bookingId: b.id), isEmpty);
 
-    // 2. Renter: accept only with the tick.
-    final rTerms = await inbox.renterTerms(b.id);
+    // 2. Owner: accept only with the tick.
+    final rTerms = await inbox.ownerTerms(b.id);
     await expectLater(
       inbox.accept(
         bookingId: b.id,
@@ -75,9 +75,9 @@ void main() {
       termsAccepted: true,
       appVersion: '1.0.0+1',
     );
-    expect(store.byId(b.id).status, BookingStatus.renterAccepted);
+    expect(store.byId(b.id).status, BookingStatus.ownerAccepted);
     expect(
-      (await renterTerms.myAcceptedTerms(bookingId: b.id)).first.asRenter,
+      (await ownerTerms.myAcceptedTerms(bookingId: b.id)).first.asOwner,
       isTrue,
     );
 
@@ -117,10 +117,10 @@ void main() {
     final code = await pay.handoverCode(b.id);
     expect(code, matches(r'^\d{6}$'));
 
-    // 6. Renter: handover with evidence and the code.
+    // 6. Owner: handover with evidence and the code.
     Future<String> up(EvidenceKind kind) =>
-        renter.uploadEvidence(b.id, _photo, kind);
-    await renter.recordHandover(
+        owner.uploadEvidence(b.id, _photo, kind);
+    await owner.recordHandover(
       bookingId: b.id,
       code: code,
       itemPhotoPaths: [await up(EvidenceKind.item)],
@@ -130,9 +130,9 @@ void main() {
     );
     expect(store.byId(b.id).status, BookingStatus.handedOver);
 
-    // 7. Borrower confirms receipt; Renter records the return.
+    // 7. Borrower confirms receipt; Owner records the return.
     await borrower.confirmReceipt(bookingId: b.id, ok: true);
-    await renter.recordReturn(
+    await owner.recordReturn(
       bookingId: b.id,
       photoPaths: [await up(EvidenceKind.returned)],
       noIssues: true,
@@ -151,8 +151,8 @@ void main() {
       b.deposit,
     );
     expect(
-      due.firstWhere((r) => r.kind == LedgerEntryType.renterEarning).amount,
-      b.renterEarning,
+      due.firstWhere((r) => r.kind == LedgerEntryType.ownerEarning).amount,
+      b.ownerEarning,
     );
     for (final r in due) {
       await ledger.markPaid(entryId: r.id, reference: 'PAID-${r.kind.name}');
@@ -164,7 +164,7 @@ void main() {
 
     // 9. Both rate once.
     await borrowerReviews.submit(bookingId: b.id, rating: 5, comment: 'Great');
-    await renterReviews.submit(bookingId: b.id, rating: 4);
+    await ownerReviews.submit(bookingId: b.id, rating: 4);
     await expectLater(
       borrowerReviews.submit(bookingId: b.id, rating: 3),
       _code('ALREADY_REVIEWED'),

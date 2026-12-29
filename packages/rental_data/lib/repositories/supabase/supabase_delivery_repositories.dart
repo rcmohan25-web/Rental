@@ -72,7 +72,7 @@ class SupabaseDeliveryRepository implements DeliveryRepository {
       });
 }
 
-/// Renter auto-accept through the RPCs.
+/// Owner auto-accept through the RPCs.
 class SupabaseAutoAcceptRepository implements AutoAcceptRepository {
   SupabaseAutoAcceptRepository(this._client);
 

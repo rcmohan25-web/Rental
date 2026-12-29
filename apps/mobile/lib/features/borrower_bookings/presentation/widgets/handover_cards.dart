@@ -107,7 +107,7 @@ class _ReceiptCardState extends ConsumerState<ReceiptCard> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Text(
-                      'Check the item now, in front of the Renter if you can. '
+                      'Check the item now, in front of the Owner if you can. '
                       'If something is damaged or missing, report it before '
                       'you use the item, so it is not counted against your '
                       'deposit.',

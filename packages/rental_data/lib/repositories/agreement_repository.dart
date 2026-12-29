@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 int _int(Object? v) => v == null ? 0 : (v as num).round();
 int? _intOrNull(Object? v) => v == null ? null : (v as num).round();
 
-/// One party on the agreement (Borrower or Renter).
+/// One party on the agreement (Borrower or Owner).
 class AgreementParty extends Equatable {
   const AgreementParty({
     required this.name,
@@ -53,7 +53,7 @@ class AgreementTerms extends Equatable {
         acceptedAt: DateTime.parse(json['accepted_at'] as String),
       );
 
-  /// borrower or renter.
+  /// borrower or owner.
   final String role;
   final String title;
   final String version;
@@ -77,10 +77,10 @@ class RentalAgreement extends Equatable {
     required this.deposit,
     required this.deliveryFee,
     required this.commission,
-    required this.renterEarning,
+    required this.ownerEarning,
     required this.borrowerTotal,
     required this.borrower,
-    required this.renter,
+    required this.owner,
     required this.terms,
     required this.notes,
     required this.fingerprint,
@@ -111,14 +111,14 @@ class RentalAgreement extends Equatable {
       deposit: _int(money['deposit_amount']),
       deliveryFee: _int(money['delivery_fee']),
       commission: _int(money['commission_amount']),
-      renterEarning: _int(money['lender_earning']),
+      ownerEarning: _int(money['lender_earning']),
       borrowerTotal: _int(money['borrower_total']),
       lateFeeMultiplierX100:
           lateFactor == null ? null : (lateFactor * 100).round(),
       borrower: AgreementParty.fromJson(
         (json['borrower'] as Map?)?.cast<String, dynamic>(),
       ),
-      renter: AgreementParty.fromJson(
+      owner: AgreementParty.fromJson(
         (json['renter'] as Map?)?.cast<String, dynamic>(),
       ),
       deliveryAddress: delivery?['address'] as String?,
@@ -147,13 +147,13 @@ class RentalAgreement extends Equatable {
   final int deposit;
   final int deliveryFee;
   final int commission;
-  final int renterEarning;
+  final int ownerEarning;
   final int borrowerTotal;
 
   /// 150 = 1.5x.
   final int? lateFeeMultiplierX100;
   final AgreementParty borrower;
-  final AgreementParty renter;
+  final AgreementParty owner;
   final String? deliveryAddress;
   final List<AgreementTerms> terms;
   final List<String> notes;
@@ -162,7 +162,7 @@ class RentalAgreement extends Equatable {
   final String fingerprint;
   final DateTime issuedAt;
 
-  /// borrower, renter or admin.
+  /// borrower, owner or admin.
   final String viewer;
 
   /// The fingerprint in groups of eight for print, for example "1a2b3c4d 5e6f...".
@@ -195,11 +195,11 @@ class RentalAgreement extends Equatable {
         deposit,
         deliveryFee,
         commission,
-        renterEarning,
+        ownerEarning,
         borrowerTotal,
         lateFeeMultiplierX100,
         borrower,
-        renter,
+        owner,
         deliveryAddress,
         terms,
         notes,

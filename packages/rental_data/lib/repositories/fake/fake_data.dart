@@ -9,23 +9,23 @@ abstract final class FakeData {
   /// Another Borrower, used for a booking that blocks dates.
   static const String otherBorrowerId = 'user-borrower-2';
 
-  static const String lenderAayushId = 'user-lender-1';
-  static const String lenderPrasantaId = 'user-lender-2';
-  static const String lenderSitaId = 'user-lender-3';
+  static const String ownerAayushId = 'user-owner-1';
+  static const String ownerPrasantaId = 'user-owner-2';
+  static const String ownerSitaId = 'user-owner-3';
 
   /// Ids of the published terms documents a booking snapshots.
   static const List<String> termsVersionIds = [
     'terms-general-v1',
     'terms-borrower-v1',
-    'terms-renter-v1',
+    'terms-owner-v1',
   ];
 
   /// The camera of the plan's worked example is [items] index 0.
   static final List<Item> items = [
     _item(
       1,
-      lender: lenderPrasantaId,
-      lenderName: 'Prasanta',
+      owner: ownerPrasantaId,
+      ownerName: 'Prasanta',
       category: 'Cameras',
       title: 'Sony Alpha A7 III Camera',
       description:
@@ -39,8 +39,8 @@ abstract final class FakeData {
     ),
     _item(
       2,
-      lender: lenderSitaId,
-      lenderName: 'Sita',
+      owner: ownerSitaId,
+      ownerName: 'Sita',
       category: 'Cameras',
       title: 'Canon EOS 90D with 18-135mm lens',
       description: 'DSLR kit with bag, charger and one battery.',
@@ -51,8 +51,8 @@ abstract final class FakeData {
     ),
     _item(
       3,
-      lender: lenderPrasantaId,
-      lenderName: 'Prasanta',
+      owner: ownerPrasantaId,
+      ownerName: 'Prasanta',
       category: 'Projectors',
       title: 'Epson Full HD Projector',
       description: 'Bright 3,600 lumen projector. HDMI cable and screen stand '
@@ -64,8 +64,8 @@ abstract final class FakeData {
     ),
     _item(
       4,
-      lender: lenderAayushId,
-      lenderName: 'Aayush',
+      owner: ownerAayushId,
+      ownerName: 'Aayush',
       category: 'Gaming consoles',
       title: 'PlayStation 5 Console',
       description: 'Disc edition with two controllers and three games.',
@@ -76,8 +76,8 @@ abstract final class FakeData {
     ),
     _item(
       5,
-      lender: lenderSitaId,
-      lenderName: 'Sita',
+      owner: ownerSitaId,
+      ownerName: 'Sita',
       category: 'Gaming consoles',
       title: 'Nintendo Switch OLED',
       description: 'With dock, two Joy-Con controllers and a carry case.',
@@ -88,8 +88,8 @@ abstract final class FakeData {
     ),
     _item(
       6,
-      lender: lenderAayushId,
-      lenderName: 'Aayush',
+      owner: ownerAayushId,
+      ownerName: 'Aayush',
       category: 'Camping gear',
       title: '4-Person Camping Tent',
       description: 'Waterproof dome tent with rain fly and groundsheet.',
@@ -100,8 +100,8 @@ abstract final class FakeData {
     ),
     _item(
       7,
-      lender: lenderSitaId,
-      lenderName: 'Sita',
+      owner: ownerSitaId,
+      ownerName: 'Sita',
       category: 'Camping gear',
       title: 'Hiking Backpack 65L',
       description: 'Comfortable trekking backpack with rain cover.',
@@ -112,8 +112,8 @@ abstract final class FakeData {
     ),
     _item(
       8,
-      lender: lenderPrasantaId,
-      lenderName: 'Prasanta',
+      owner: ownerPrasantaId,
+      ownerName: 'Prasanta',
       category: 'Tools',
       title: 'Bosch Cordless Drill Set',
       description: 'Drill driver with two batteries, charger and bit set.',
@@ -124,8 +124,8 @@ abstract final class FakeData {
     ),
     _item(
       9,
-      lender: lenderAayushId,
-      lenderName: 'Aayush',
+      owner: ownerAayushId,
+      ownerName: 'Aayush',
       category: 'Musical instruments',
       title: 'Yamaha F310 Acoustic Guitar',
       description: 'Steel-string acoustic guitar with a padded bag and strap.',
@@ -136,8 +136,8 @@ abstract final class FakeData {
     ),
     _item(
       10,
-      lender: lenderSitaId,
-      lenderName: 'Sita',
+      owner: ownerSitaId,
+      ownerName: 'Sita',
       category: 'Musical instruments',
       title: 'Casio Digital Piano 88 keys',
       description: 'Weighted keys, stand and sustain pedal included.',
@@ -148,8 +148,8 @@ abstract final class FakeData {
     ),
     _item(
       11,
-      lender: lenderPrasantaId,
-      lenderName: 'Prasanta',
+      owner: ownerPrasantaId,
+      ownerName: 'Prasanta',
       category: 'Cameras',
       title: 'DJI Mini 3 Drone',
       description: 'Under 250 g drone with three batteries and a carry bag.',
@@ -161,8 +161,8 @@ abstract final class FakeData {
     ),
     _item(
       12,
-      lender: lenderAayushId,
-      lenderName: 'Aayush',
+      owner: ownerAayushId,
+      ownerName: 'Aayush',
       category: 'Other',
       title: 'JBL PartyBox Speaker',
       description: 'Loud portable party speaker with lights and a microphone '
@@ -184,7 +184,7 @@ abstract final class FakeData {
       Booking(
         id: 'seed-booking-1',
         itemId: items.first.id,
-        lenderId: items.first.lenderId,
+        ownerId: items.first.ownerId,
         borrowerId: otherBorrowerId,
         startDate: start,
         endDate: end,
@@ -197,7 +197,7 @@ abstract final class FakeData {
         commissionRateBps: 1000,
         depositRateBps: 2000,
         commissionAmount: 1050,
-        renterEarning: 9450,
+        ownerEarning: 9450,
         lateFeeMultiplierX100: 150,
         returnGraceHours: 24,
         termsVersionIds: termsVersionIds,
@@ -210,8 +210,8 @@ abstract final class FakeData {
 
   static Item _item(
     int n, {
-    required String lender,
-    required String lenderName,
+    required String owner,
+    required String ownerName,
     required String category,
     required String title,
     required String description,
@@ -223,8 +223,8 @@ abstract final class FakeData {
   }) =>
       Item(
         id: 'item-$n',
-        lenderId: lender,
-        lenderFirstName: lenderName,
+        ownerId: owner,
+        ownerFirstName: ownerName,
         category: category,
         title: title,
         description: description,

@@ -18,7 +18,7 @@ void main() {
         'booking_id': 'b1',
         'item_title': 'Camera',
       })!;
-      expect(n.role, NotificationRole.renter);
+      expect(n.role, NotificationRole.owner);
       expect(notificationCopy(n).route, '/handover/b1');
     });
 

@@ -173,14 +173,14 @@ abstract final class RentalBackend {
         : SupabaseBorrowerPaymentRepository(client);
   }
 
-  static RenterBookingRepository renterBookings() {
+  static OwnerBookingRepository ownerBookings() {
     final client = _client;
     return client == null
-        ? FakeRenterBookingRepository(
+        ? FakeOwnerBookingRepository(
             store: _bookingStore,
             latency: _fakeLatency,
           )
-        : SupabaseRenterBookingRepository(client);
+        : SupabaseOwnerBookingRepository(client);
   }
 
   static AdminOrderRepository adminOrders() {
@@ -246,14 +246,14 @@ abstract final class RentalBackend {
         : SupabaseBorrowerHandoverRepository(client);
   }
 
-  static RenterHandoverRepository renterHandover() {
+  static OwnerHandoverRepository ownerHandover() {
     final client = _client;
     return client == null
-        ? FakeRenterHandoverRepository(
+        ? FakeOwnerHandoverRepository(
             store: _bookingStore,
             latency: _fakeLatency,
           )
-        : SupabaseRenterHandoverRepository(client);
+        : SupabaseOwnerHandoverRepository(client);
   }
 
   // Notifications, reviews, safety, account and admin insight.

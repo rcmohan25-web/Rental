@@ -12,7 +12,7 @@ import 'fake_data.dart';
 /// In-memory bookings that apply the same checks as `create_booking_request`
 /// (docs/api-contract.md section 6.1), so screens can be built and tested
 /// before the database exists. The bookings live in a
-/// [FakeBookingStore] that the Renter and admin fakes share.
+/// [FakeBookingStore] that the Owner and admin fakes share.
 class FakeBookingRepository implements BookingRepository {
   FakeBookingRepository({
     required this.items,
@@ -66,7 +66,7 @@ class FakeBookingRepository implements BookingRepository {
     } on AppException {
       _fail('ITEM_UNAVAILABLE');
     }
-    if (item.lenderId == currentUserId) _fail('OWN_ITEM');
+    if (item.ownerId == currentUserId) _fail('OWN_ITEM');
 
     final today = _dateOnly(_clock());
     final start = _dateOnly(startDate);
@@ -101,7 +101,7 @@ class FakeBookingRepository implements BookingRepository {
     final booking = Booking(
       id: _store.nextId(),
       itemId: item.id,
-      lenderId: item.lenderId,
+      ownerId: item.ownerId,
       borrowerId: currentUserId,
       startDate: start,
       endDate: end,
@@ -115,7 +115,7 @@ class FakeBookingRepository implements BookingRepository {
       depositRateBps: s.depositRateBps,
       minDepositAmount: minDeposit,
       commissionAmount: amounts.commission,
-      renterEarning: amounts.renterEarning,
+      ownerEarning: amounts.ownerEarning,
       lateFeeMultiplierX100: s.lateFeeMultiplierX100,
       returnGraceHours: s.returnGraceHours,
       termsVersionIds: FakeData.termsVersionIds,
@@ -156,7 +156,7 @@ class FakeBookingRepository implements BookingRepository {
     await Future<void>.delayed(latency);
     for (final b in _bookings) {
       final isParty =
-          b.borrowerId == currentUserId || b.lenderId == currentUserId;
+          b.borrowerId == currentUserId || b.ownerId == currentUserId;
       if (b.id == bookingId && isParty) return b;
     }
     _fail('NOT_ALLOWED');

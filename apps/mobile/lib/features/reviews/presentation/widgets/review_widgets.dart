@@ -6,9 +6,9 @@ import 'package:rental_core/rental_core.dart';
 import '../../application/review_providers.dart';
 import 'stars.dart';
 
-/// On a completed booking: "Rate the Renter" (or Borrower) while not rated yet, otherwise the
+/// On a completed booking: "Rate the Owner" (or Borrower) while not rated yet, otherwise the
 /// rating given. Hidden while loading or on error (rating is optional). Used by the Borrower booking
-/// screen and the Renter earnings list.
+/// screen and the Owner earnings list.
 class ReviewPromptCard extends ConsumerWidget {
   const ReviewPromptCard({
     required this.bookingId,
@@ -18,7 +18,7 @@ class ReviewPromptCard extends ConsumerWidget {
 
   final String bookingId;
 
-  /// "Renter" or "Borrower".
+  /// "Owner" or "Borrower".
   final String otherPartyLabel;
 
   @override

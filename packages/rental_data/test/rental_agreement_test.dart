@@ -9,7 +9,7 @@ Booking _booking(String id, BookingStatus status) {
   return Booking(
     id: id,
     itemId: 'item-1',
-    lenderId: FakeData.lenderAayushId,
+    ownerId: FakeData.ownerAayushId,
     borrowerId: FakeData.borrowerId,
     startDate: DateTime(2026, 12, 10),
     endDate: DateTime(2026, 12, 11),
@@ -22,7 +22,7 @@ Booking _booking(String id, BookingStatus status) {
     commissionRateBps: 1000,
     depositRateBps: 2000,
     commissionAmount: 200,
-    renterEarning: 2100,
+    ownerEarning: 2100,
     termsVersionIds: const ['g', 'b', 'r'],
     createdAt: now,
     updatedAt: now,
@@ -54,7 +54,7 @@ Map<String, dynamic> _json() => {
       },
       'borrower': {'name': 'Bina Borrower', 'phone': '9841700002'},
       'renter': {
-        'name': 'Rita Renter',
+        'name': 'Rita Owner',
         'legal_name': 'Rita Kumari Shrestha',
         'phone': '9841700001',
         'id_verified': true,
@@ -82,7 +82,7 @@ void main() {
       expect(a.borrowerTotal, 3200);
       expect(a.deliveryFee, 200);
       expect(a.lateFeeMultiplierX100, 150);
-      expect(a.renter.printedName, 'Rita Kumari Shrestha');
+      expect(a.owner.printedName, 'Rita Kumari Shrestha');
       expect(a.borrower.printedName, 'Bina Borrower');
       expect(a.deliveryAddress, 'Jhamsikhel, Lalitpur');
       expect(a.terms.single.version, 'b17');

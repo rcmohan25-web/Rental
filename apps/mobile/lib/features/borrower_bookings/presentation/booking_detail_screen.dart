@@ -159,26 +159,26 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           RefundCard(booking: b),
           const SizedBox(height: 12),
         ],
-        // Rate the Renter once Sapati completes the booking.
+        // Rate the Owner once Sapati completes the booking.
         if (b.status == BookingStatus.completed) ...[
-          ReviewPromptCard(bookingId: b.id, otherPartyLabel: 'Renter'),
+          ReviewPromptCard(bookingId: b.id, otherPartyLabel: 'Owner'),
           const SizedBox(height: 12),
         ],
         BookingCostCard(booking: b),
         const SizedBox(height: 12),
-        // Where the Renter brings the item.
+        // Where the Owner brings the item.
         if (showContact) ...[
           BorrowerDeliveryCard(booking: b),
           const SizedBox(height: 12),
         ],
-        // Who the Renter is, and the booking chat.
+        // Who the Owner is, and the booking chat.
         TrustSummaryCard(
-          userId: b.lenderId,
-          fallbackName: 'Renter',
-          role: 'Renter',
+          userId: b.ownerId,
+          fallbackName: 'Owner',
+          role: 'Owner',
         ),
         const SizedBox(height: 8),
-        ChatButton(bookingId: b.id, otherParty: 'the Renter'),
+        ChatButton(bookingId: b.id, otherParty: 'the Owner'),
         // The rental agreement with signature lines.
         AgreementButton(booking: b),
         const SizedBox(height: 12),
@@ -210,11 +210,11 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
             onPressed: () => showReportDialog(
               context,
               ref,
-              userId: b.lenderId,
-              targetName: 'the Renter',
+              userId: b.ownerId,
+              targetName: 'the Owner',
             ),
             icon: const Icon(Icons.flag_outlined),
-            label: const Text('Report a problem with the Renter'),
+            label: const Text('Report a problem with the Owner'),
           ),
         ),
         Center(

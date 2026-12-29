@@ -56,7 +56,7 @@ class AutoAcceptStatus extends Equatable {
         ],
       );
 
-  /// The active renter terms version (the standing tick covers exactly this version).
+  /// The active owner terms version (the standing tick covers exactly this version).
   final String? termsId;
   final String? termsVersion;
 
@@ -91,12 +91,12 @@ class AutoAcceptStatus extends Equatable {
       ];
 }
 
-/// Renter auto-accept: RPCs `get_auto_accept_status`, `accept_standing_renter_terms`,
+/// Owner auto-accept: RPCs `get_auto_accept_status`, `accept_standing_renter_terms`,
 /// `set_auto_accept`.
 abstract class AutoAcceptRepository {
   Future<AutoAcceptStatus> status();
 
-  /// One tick for the current renter terms version. TERMS_VERSION_MISMATCH when [termsId] is not active.
+  /// One tick for the current owner terms version. TERMS_VERSION_MISMATCH when [termsId] is not active.
   Future<AutoAcceptStatus> acceptStandingTerms({
     required String termsId,
     required String appVersion,

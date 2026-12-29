@@ -24,7 +24,7 @@ class ProhibitedItem extends Equatable {
   final String? id;
   final String name;
 
-  /// Shown to the Renter.
+  /// Shown to the Owner.
   final String examples;
 
   /// Whole words or phrases that stop a title.

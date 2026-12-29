@@ -100,7 +100,7 @@ Future<Uint8List> buildTermsPdf(AcceptedTerms a) {
           'Booking',
           '${a.itemTitle}, ${Formatters.dateRange(a.startDate, a.endDate)}',
         ),
-        row('Accepted as', a.asRenter ? 'Renter' : 'Borrower'),
+        row('Accepted as', a.asOwner ? 'Owner' : 'Borrower'),
         row(
           'Accepted at',
           '${Formatters.dateTime(a.acceptedAt.toLocal())} (device time)',

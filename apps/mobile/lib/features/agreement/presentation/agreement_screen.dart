@@ -131,10 +131,10 @@ class _AgreementScreenState extends ConsumerState<AgreementScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _Line('Renter', a.renter.printedName),
+                  _Line('Owner', a.owner.printedName),
                   _Line('Borrower', a.borrower.printedName),
                   _Line('Borrower paid', Formatters.npr(a.borrowerTotal)),
-                  _Line('Renter receives', Formatters.npr(a.renterEarning)),
+                  _Line('Owner receives', Formatters.npr(a.ownerEarning)),
                   _Line(
                     'Issued',
                     Formatters.dateTime(a.issuedAt.toLocal()),

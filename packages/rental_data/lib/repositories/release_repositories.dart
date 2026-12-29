@@ -222,7 +222,7 @@ class AcceptedTerms extends Equatable {
   /// True when a newer version has replaced it since (the accepted text still applies to this booking).
   final bool archived;
 
-  bool get asRenter => role == 'renter';
+  bool get asOwner => role == 'renter';
 
   @override
   List<Object?> get props => [

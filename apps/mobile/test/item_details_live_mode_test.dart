@@ -7,8 +7,8 @@ import 'package:rental_data/rental_data.dart';
 
 Item _noPhotos(Item item) => Item(
       id: item.id,
-      lenderId: item.lenderId,
-      lenderFirstName: item.lenderFirstName,
+      ownerId: item.ownerId,
+      ownerFirstName: item.ownerFirstName,
       category: item.category,
       title: item.title,
       description: item.description,

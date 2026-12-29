@@ -54,7 +54,7 @@ void main() {
         'terms': {
           'id': 't1',
           'audience': 'renter',
-          'title': 'renter terms',
+          'title': 'owner terms',
           'version': '1',
           'content': 'Prototype terms.',
           'status': 'archived',
@@ -63,8 +63,8 @@ void main() {
           'archived': true,
         },
       });
-      expect(a.asRenter, isTrue);
-      expect(a.terms.audience, TermsAudience.renter);
+      expect(a.asOwner, isTrue);
+      expect(a.terms.audience, TermsAudience.owner);
       expect(a.terms.body, 'Prototype terms.');
       expect(a.archived, isTrue);
       expect(a.endDate, DateTime(2026, 12, 12));
@@ -150,16 +150,16 @@ void main() {
       expect((await status.status()).minAppVersion, '1.2.0');
     });
 
-    test('terms history: the Borrower ticks at payment, the Renter at accept',
+    test('terms history: the Borrower ticks at payment, the Owner at accept',
         () async {
       final store = FakeBookingStore();
       final borrower = FakeTermsHistoryRepository(
         store: store,
         currentUserId: FakeData.otherBorrowerId,
       );
-      final renter = FakeTermsHistoryRepository(
+      final owner = FakeTermsHistoryRepository(
         store: store,
-        currentUserId: FakeData.lenderPrasantaId,
+        currentUserId: FakeData.ownerPrasantaId,
       );
       final stranger = FakeTermsHistoryRepository(store: store);
 
@@ -182,9 +182,9 @@ void main() {
         expect(mine[i - 1].acceptedAt.isBefore(mine[i].acceptedAt), isFalse);
       }
 
-      final theirs = await renter.myAcceptedTerms();
+      final theirs = await owner.myAcceptedTerms();
       expect(theirs, isNotEmpty);
-      expect(theirs.every((a) => a.asRenter), isTrue);
+      expect(theirs.every((a) => a.asOwner), isTrue);
 
       expect(await stranger.myAcceptedTerms(), isEmpty);
       await expectLater(

@@ -72,8 +72,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
               data: (list) => list.isEmpty
                   ? const EmptyState(
                       title: 'No orders here',
-                      message:
-                          'Orders appear as Borrowers and Renters move on.',
+                      message: 'Orders appear as Borrowers and Owners move on.',
                       icon: Icons.receipt_long_outlined,
                     )
                   : ListView.separated(
@@ -139,7 +138,7 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
     final reason = await askReason(
       context,
       title: 'Why is this order declined?',
-      hint: 'The Borrower and the Renter see this.',
+      hint: 'The Borrower and the Owner see this.',
       confirmLabel: 'Decline order',
     );
     if (reason == null) return;
@@ -155,7 +154,7 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
   Widget build(BuildContext context) {
     final o = widget.order;
     final b = o.booking;
-    final canAct = b.status == BookingStatus.renterAccepted;
+    final canAct = b.status == BookingStatus.ownerAccepted;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -174,7 +173,7 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
               ],
             ),
             const SizedBox(height: 4),
-            Text('Renter ${o.lenderName}  |  Borrower ${o.borrowerName}'),
+            Text('Owner ${o.ownerName}  |  Borrower ${o.borrowerName}'),
             Text(Formatters.dateRange(b.startDate, b.endDate)),
             const SizedBox(height: 4),
             Text(
@@ -189,8 +188,8 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
               runSpacing: 8,
               children: [
                 StatusChip(
-                  label: 'Renter ID ${_kycLabel(o.lenderKyc)}',
-                  tone: _kycTone(o.lenderKyc),
+                  label: 'Owner ID ${_kycLabel(o.ownerKyc)}',
+                  tone: _kycTone(o.ownerKyc),
                 ),
                 StatusChip(
                   label: 'Borrower ID ${_kycLabel(o.borrowerKyc)}',

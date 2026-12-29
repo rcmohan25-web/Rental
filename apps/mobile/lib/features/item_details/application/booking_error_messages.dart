@@ -46,7 +46,7 @@ const Map<String, String> _messages = {
   'FUNCTION_MISSING': 'Online payment is not set up on this server yet.',
   'ONLINE_PAYMENT_ONLY': 'This instant booking is paid online with eSewa only.',
   'ADDRESS_REQUIRED':
-      'Please add the delivery address before you pay. The Renter brings '
+      'Please add the delivery address before you pay. The Owner brings '
           'the item there.',
   'RATE_LIMITED': 'You are sending messages too fast. Please wait a minute.',
   'ALREADY_REPORTED': 'You have already reported this. Sapati is checking it.',

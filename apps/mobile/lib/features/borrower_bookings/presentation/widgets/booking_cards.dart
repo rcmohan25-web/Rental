@@ -126,7 +126,7 @@ class BookingCostCard extends StatelessWidget {
               Formatters.npr(booking.rentalFee),
             ),
             row('Refundable deposit', Formatters.npr(booking.deposit)),
-            // Delivery and collection by the Renter (all of it goes to the Renter).
+            // Delivery and collection by the Owner (all of it goes to the Owner).
             if (booking.deliveryFee > 0)
               row(
                 'Delivery and collection',
@@ -148,7 +148,7 @@ class BookingCostCard extends StatelessWidget {
   }
 }
 
-/// The Renter's first name and area always; phone and exact address only after the server has
+/// The Owner's first name and area always; phone and exact address only after the server has
 /// verified the payment.
 class ContactCard extends ConsumerWidget {
   const ContactCard({required this.booking, super.key});
@@ -168,13 +168,13 @@ class ContactCard extends ConsumerWidget {
           data: (c) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Renter', style: Theme.of(context).textTheme.titleMedium),
+              Text('Owner', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 4),
-              Text(c.firstName.isEmpty ? 'Renter' : c.firstName),
+              Text(c.firstName.isEmpty ? 'Owner' : c.firstName),
               if (c.area.isNotEmpty) Text(c.area),
               const SizedBox(height: 8),
-              // The Renter delivers, so no pick-up address is shown. The name on the
-              // Renter's checked ID.
+              // The Owner delivers, so no pick-up address is shown. The name on the
+              // Owner's checked ID.
               if (c.unlocked) ...[
                 if (c.legalName != null) Text('Name on ID: ${c.legalName}'),
                 if (c.phone != null) Text('Phone: ${c.phone}'),
@@ -192,7 +192,7 @@ class ContactCard extends ConsumerWidget {
   }
 }
 
-/// The six-digit code the Renter needs to hand the item over. Hidden until tapped.
+/// The six-digit code the Owner needs to hand the item over. Hidden until tapped.
 class HandoverCodeCard extends ConsumerStatefulWidget {
   const HandoverCodeCard({required this.bookingId, super.key});
 
@@ -219,8 +219,8 @@ class _HandoverCodeCardState extends ConsumerState<HandoverCodeCard> {
             ),
             const SizedBox(height: 4),
             const Text(
-              'Read this code to the Renter only when you receive the item. '
-              'Never send it in a message. The Renter types it in to hand the '
+              'Read this code to the Owner only when you receive the item. '
+              'Never send it in a message. The Owner types it in to hand the '
               'item over.',
             ),
             const SizedBox(height: 12),

@@ -2,7 +2,7 @@
 
 How Rental goes from a working prototype to a service real people can use. Written 29 Dec 2026. The order matters more than
 the dates: each milestone removes a reason why the next one would be unsafe. Nothing here is built yet unless it says
-**Done**.
+**Done** or **Built**.
 
 | Milestone | Outcome | Needs from outside the code |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ Milestones 2.1 and 2.2 depend on papers that take weeks, so **start their paperw
 | 2 | A separate `rental-prod` project, with its own secrets, deploy step and approval | The release points at the demo project |
 | 3 | **Done.** Forgot password, change password, change e-mail | A user who forgot the password was locked out |
 | 4 | **Built, to switch on.** E-mail confirmation on, longer minimum password | On in the repository and the local stack. The hosted projects still have confirmation off and a minimum of 6; `tools/setup_auth.mjs` switches them, after the new app version is out |
-| 5 | **Built, to switch on.** Two-step sign-in for admins | One admin password opened every ID photo. Each admin sets it up in the panel, then one of them requires it in Settings |
+| 5 | **Done.** Two-step sign-in for admins | One admin password opened every ID photo. Live and required on rental-demo since 29 Dec 2026 |
 | 6 | Real backups and a tested restore, including photos | Weekly dumps only; the restore has never been tried |
 | 7 | **Done.** Content-Security-Policy enforced on the admin panel | It only reported |
 | 8 | **Built, one step left.** Supabase, Sentry and uptime alerts that reach a person | Waiting payments and reports only showed in a log. The daily check and a new uptime check now open an issue assigned to the owner. Left: a free Sentry account for crash reports |
@@ -49,9 +49,9 @@ This table is a reading of news reports, not legal advice. A lawyer has to confi
 
 | # | In the product | In the company |
 | --- | --- | --- |
-| 1 | Company name, registration number, address and contact person shown in the app and on the web | Register the business and the platform |
+| 1 | **Built for the app, to fill in.** Company name, registration number, address and contact person shown in the app and on the web. Admins fill them in under Settings. Left: the website (2.3) | Register the business and the platform |
 | 2 | Complaint form with a number, a status and a deadline | Name a person who handles complaints |
-| 3 | Privacy policy and support contact linked from sign-up, Profile and the store page (missing today) | Have the policy written; decide how long each kind of data is kept |
+| 3 | **Built, wording to approve.** Privacy policy and support contact linked from sign-up, log-in and Profile. The [draft](legal/privacy-policy-draft.md) lists the questions for the lawyer. Left: the store page (2.3) | Have the policy written; decide how long each kind of data is kept |
 | 4 | Final terms for Borrowers, Renters and general use; remove "prototype" labels only after the review is recorded | Legal review, in Nepali and English |
 | 5 | Prohibited and restricted items list, enforced when a listing is created | Decide the list (weapons, drones, vehicles, medicine) |
 | 6 | Cancellation and refund rules shown before paying | Decide them; see 2.2 |

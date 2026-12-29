@@ -67,7 +67,7 @@ example Google Authenticator). Lost phone: ask the owner of the platform.
 | Reports | Decide reports, pause a reported listing |
 | Moderation | Hide reviews, handle reported chat messages |
 | Rental agreements | Open, print and check the agreement of a booking |
-| Terms manager | Publish a new version per audience (applies to new requests only) |
+| Terms manager | Publish a new version per audience (applies to new requests only), and the privacy policy (applies at once) |
 | Platform settings | Commission, deposit rate and minimum, late fee, grace, expiry, legal period, retention, auto-approval (new requests only) |
 | Analytics, Audit log | Activity charts; every admin change with before and after |
 | Release checks | Go-live checklist, legal review of the terms, minimum app version, service notice |

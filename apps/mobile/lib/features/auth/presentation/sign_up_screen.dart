@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 
 import '../../../shared/auth_brand_top.dart';
+import '../../legal/presentation/legal_links.dart';
 import '../application/auth_error_messages.dart';
 import '../application/auth_providers.dart';
 import 'confirm_email_screen.dart';
@@ -143,6 +144,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
               onPressed: () => context.go('/login'),
               child: const Text('Already have an account? Log in'),
             ),
+            const LegalLinks(),
           ],
         ),
       ),

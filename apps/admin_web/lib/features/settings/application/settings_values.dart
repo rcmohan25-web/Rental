@@ -1,7 +1,18 @@
 import 'package:rental_core/rental_core.dart';
 
 /// How a setting is typed and shown. Rates are typed as percent but stored as fractions.
-enum SettingKind { percent, wholeNpr, hours, days, minutes, multiplier, flag }
+enum SettingKind {
+  percent,
+  wholeNpr,
+  hours,
+  days,
+  minutes,
+  multiplier,
+  flag,
+
+  /// One line, at most 200 characters. May be empty.
+  text
+}
 
 class SettingSpec {
   const SettingSpec(
@@ -20,6 +31,59 @@ class SettingSpec {
   /// Smallest allowed number (expiry and legal period must be above 0).
   final num minimum;
 }
+
+/// Shown to everyone in the app (Help and contact), also before sign-in.
+/// Copy them from the registration papers, never guess.
+const List<SettingSpec> companySpecs = [
+  SettingSpec(
+    SettingKeys.companyName,
+    'Company name',
+    'The registered legal name.',
+    SettingKind.text,
+  ),
+  SettingSpec(
+    SettingKeys.companyRegistrationNumber,
+    'Company registration number',
+    'From the registration certificate.',
+    SettingKind.text,
+  ),
+  SettingSpec(
+    SettingKeys.companyPan,
+    'PAN or VAT number',
+    'From the tax office.',
+    SettingKind.text,
+  ),
+  SettingSpec(
+    SettingKeys.companyListingNumber,
+    'E-commerce listing number',
+    'Given by the Department of Commerce when the platform is registered.',
+    SettingKind.text,
+  ),
+  SettingSpec(
+    SettingKeys.companyAddress,
+    'Registered address',
+    'As on the registration certificate.',
+    SettingKind.text,
+  ),
+  SettingSpec(
+    SettingKeys.companyContactPerson,
+    'Contact person for complaints',
+    'Name of the person users can turn to. Ask this person first.',
+    SettingKind.text,
+  ),
+  SettingSpec(
+    SettingKeys.supportEmail,
+    'Support e-mail',
+    'An address someone reads every day. Empty: ${AppConstants.supportEmail}.',
+    SettingKind.text,
+  ),
+  SettingSpec(
+    SettingKeys.supportPhone,
+    'Support phone',
+    'For example +977 1 5550123.',
+    SettingKind.text,
+  ),
+];
 
 const List<SettingSpec> settingSpecs = [
   SettingSpec(
@@ -128,7 +192,24 @@ const List<SettingSpec> settingSpecs = [
 
 /// Turns what the admin typed into the value the database stores.
 /// Throws a FormatException whose message is safe to show.
-num parseSettingInput(SettingSpec spec, String text) {
+Object parseSettingInput(SettingSpec spec, String text) {
+  if (spec.kind == SettingKind.text) {
+    final line = text.trim();
+    if (line.length > 200) {
+      throw const FormatException('Use at most 200 characters.');
+    }
+    if (line.isNotEmpty &&
+        spec.key == SettingKeys.supportEmail &&
+        !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(line)) {
+      throw const FormatException('Enter an e-mail address.');
+    }
+    if (line.isNotEmpty &&
+        spec.key == SettingKeys.supportPhone &&
+        !RegExp(r'^\+?[0-9][0-9 ()-]{5,19}$').hasMatch(line)) {
+      throw const FormatException('Enter a phone number.');
+    }
+    return line;
+  }
   final raw = text.trim().replaceAll(',', '');
   switch (spec.kind) {
     case SettingKind.percent:
@@ -161,12 +242,14 @@ num parseSettingInput(SettingSpec spec, String text) {
       }
       return n;
     case SettingKind.flag:
+    case SettingKind.text:
       throw const FormatException('Use the switch.');
   }
 }
 
 /// Text for the input box from a stored value.
 String formatSettingValue(SettingSpec spec, Object? value) {
+  if (value is String) return value;
   if (value is! num) return '';
   switch (spec.kind) {
     case SettingKind.percent:
@@ -180,6 +263,7 @@ String formatSettingValue(SettingSpec spec, Object? value) {
     case SettingKind.minutes:
       return '${value.toInt()}';
     case SettingKind.flag:
+    case SettingKind.text:
       return '';
   }
 }

@@ -37,8 +37,26 @@ void main() {
     expect(formatSettingValue(commission, null), '');
   });
 
+  test('company details are one line of text and may be empty', () {
+    SettingSpec company(String key) =>
+        companySpecs.firstWhere((s) => s.key == key);
+    final name = company(SettingKeys.companyName);
+    expect(parseSettingInput(name, ' A, B & Co. '), 'A, B & Co.');
+    expect(parseSettingInput(name, ''), '');
+    expect(() => parseSettingInput(name, 'x' * 201), throwsFormatException);
+    expect(formatSettingValue(name, 'A, B & Co.'), 'A, B & Co.');
+
+    final email = company(SettingKeys.supportEmail);
+    expect(parseSettingInput(email, 'help@sapati.test'), 'help@sapati.test');
+    expect(parseSettingInput(email, ''), '');
+    expect(() => parseSettingInput(email, 'nobody'), throwsFormatException);
+    final phone = company(SettingKeys.supportPhone);
+    expect(parseSettingInput(phone, '+977 1 5550123'), '+977 1 5550123');
+    expect(() => parseSettingInput(phone, 'call me'), throwsFormatException);
+  });
+
   test('every setting key is covered once', () {
-    final keys = settingSpecs.map((s) => s.key).toList();
+    final keys = [...settingSpecs, ...companySpecs].map((s) => s.key).toList();
     expect(keys.toSet().length, keys.length);
     expect(SettingKeys.all.toSet().difference(keys.toSet()), isEmpty);
   });

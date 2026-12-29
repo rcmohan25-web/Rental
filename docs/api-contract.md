@@ -1,13 +1,13 @@
 # Rental by Sapati: API contract
 
-**Version 2.9** (29 Dec 2026). This is the only API contract in the repository. Section 14 lists what each version changed;
+**Version 2.10** (29 Dec 2026). This is the only API contract in the repository. Section 14 lists what each version changed;
 Appendix A lists every function and is generated from the migrations.
 
 | | |
 | --- | --- |
 | Precedence | `docs/business-rules.md` > this contract > the code |
-| Matches | the 42 migrations in `supabase/migrations/` (up to `20270105010000_admin_two_step_sign_in.sql`) and `packages/rental_data` |
-| Proof | 1,076 SQL assertions in 16 suites, 0 failures (standalone runner); Appendix A is generated from the migrations |
+| Matches | the 43 migrations in `supabase/migrations/` (up to `20270106010000_company_details_and_privacy.sql`) and `packages/rental_data` |
+| Proof | 1,110 SQL assertions in 17 suites, 0 failures (standalone runner); Appendix A is generated from the migrations |
 
 ## 0. How this contract changes
 
@@ -83,7 +83,7 @@ Full column notes and the ER diagram: `docs/data-model.md`.
 | `booking_message_originals` | The unmasked text when masking changed it. Admin only (through `admin_list_message_reports`). |
 | `message_reports` | Reported chat messages, status `open`/`dismissed`/`actioned`. No client access. |
 | `bookings` | Section 2.2. No client update grant. |
-| `terms_documents` | `audience` (`general`/`borrower`/`renter`), text `version`, `content`, `status`, `is_active`, `published_at`, `archived_at`, `reviewed_by`, `reviewed_at`, `review_note`. Published text is immutable. |
+| `terms_documents` | `audience` (`general`/`borrower`/`renter`/`privacy`), text `version`, `content`, `status`, `is_active`, `published_at`, `archived_at`, `reviewed_by`, `reviewed_at`, `review_note`. Published text is immutable. |
 | `booking_terms` | The three versions snapshotted on a booking, one row per audience. |
 | `terms_acceptances` | Immutable tick record: booking, user, role, terms id, accepted version, server time, `app_version`. |
 | `general_terms_acceptances` | The general-terms version accepted with each tick (one row per `terms_acceptances` row, written by a trigger). |
@@ -141,6 +141,7 @@ Workflow: `expires_at`, `receipt_confirmed_at`, `returned_at`, `decline_reason`,
 | `payment_hold_minutes` | whole minutes 5 to 1440 | Time an instant booking waits for its online payment | **30** (approved 5 Dec 2026) |
 | `delivery_address_required` | boolean | A delivery address is needed before paying (`ADDRESS_REQUIRED`); missing = off | **true**  |
 | `admin_two_step_required` | boolean | Every admin needs the second sign-in step; missing = off. Turning it on needs a session that passed it (`TWO_STEP_REQUIRED`) | not set |
+| `company_name`, `company_registration_number`, `company_pan`, `company_listing_number`, `company_address`, `company_contact_person`, `support_email`, `support_phone` | string ≤ 200, one line, `""` = not filled in | Company details for every reader of `get_legal_info`. The e-mail and the phone are checked for their form | not set |
 
 - Migrations seed only the three approved financial values; the rest come from `supabase/seed/seed.sql` or the admin panel. A missing setting makes the dependent RPC fail with `SETTING_UNAVAILABLE`; it never falls back to 0.
 - Changes apply to bookings created afterwards. `get_public_settings` returns the booking-related keys only (not retention, version or notice; those come from `get_app_status`).
@@ -214,7 +215,7 @@ Overdue is a flag and escalated is a timestamp; neither is a status.
 
 ## 5. RPCs by area
 
-All RPCs are granted to `authenticated` only, except `get_app_status` and the internal helper `item_is_public` (also `anon`). Exact signatures: Appendix A.
+All RPCs are granted to `authenticated` only, except `get_app_status`, `get_legal_info` and the internal helper `item_is_public` (also `anon`). Exact signatures: Appendix A.
 
 ### 5.1 Identity and accounts
 
@@ -366,8 +367,9 @@ admin panel. Signing is optional; the accepted terms apply either way.
 | `admin_analytics(p_days = 30)` | admin | `{days, from, to, totals, daily[], status_counts, by_category[], by_area[], people}`; 7 to 365 days | `NOT_ADMIN` |
 | `admin_list_audit_log(p_action?, p_limit = 100, p_before_id?)` | admin | `{entries[], actions[]}` | `NOT_ADMIN` |
 | `admin_run_jobs()` | admin | rows changed per job (-1 = failed); audited `run_jobs` | `NOT_ADMIN` |
-| `admin_release_status()` | admin | `{generated_at, checks[{key, label, level, detail}], terms[], app}`; checks `settings`, `terms_active`, `terms_reviewed`, `admins`, `buckets`, `rls`, `definer_path`, `anon_surface`, `jobs`, `code_secret`, `app_version` | `NOT_ADMIN` |
+| `admin_release_status()` | admin | `{generated_at, checks[{key, label, level, detail}], terms[], app}`; checks `settings`, `terms_active`, `terms_reviewed`, `privacy_policy`, `company_details`, `admins`, `admin_two_step`, `buckets`, `rls`, `definer_path`, `anon_surface`, `jobs`, `code_secret`, `app_version` | `NOT_ADMIN` |
 | `get_app_status()` | anyone, also signed out | `{min_app_version, service_notice}` | |
+| `get_legal_info()` | anyone, also signed out | `{company{<each company key>: text or null}, privacy{version, content, published_at, reviewed} or null}` | |
 | `get_my_terms_acceptances(p_booking_id?)` | signed in | own acceptances with the full accepted text, item and dates | `NOT_AUTHENTICATED`, `NOT_ALLOWED` |
 | `admin_delivery_status()` | admin | `{pg_net, vault_configured, devices, last_24h{<channel>_<status>: n}, last_errors[]}` | `NOT_ALLOWED` |
 
@@ -404,6 +406,7 @@ through pg_net with the Vault secrets `rental_functions_url` and `rental_cron_se
 ## 7. Terms
 
 - Three audiences, exactly one active published version each; publishing archives the previous one; published text is immutable.
+- **Privacy policy:** the audience `privacy`. Published, versioned and reviewed like the terms, but never ticked and never part of a booking. The app calls it a draft until its review is recorded (`get_legal_info`, `reviewed`).
 - `create_booking_request` snapshots the three versions in `booking_terms`.
 - **Renter tick** inside `renter_decide_booking` (accept); **Borrower tick** inside `submit_payment_proof`. Each writes one immutable `terms_acceptances` row with the role version, server time and app version. A false flag or a version other than the snapshot is refused.
 - **General terms.** Every `terms_acceptances` row also writes one `general_terms_acceptances` row (trigger) with the general version of the same booking snapshot, the same time and app version, and the source acceptance id. It is a separate table so the role foreign key of `terms_acceptances` stays exact. Users read their own rows; admins read all; nobody writes them. Bookings ticked before Build 1.1 have no general row (no backfill).
@@ -493,15 +496,16 @@ Every interface has a fake (`repositories/fake/`) and a Supabase implementation 
 | v2.7 | 6 Dec 2026 | `rental_private.release_checks` shared by `admin_release_status` (same output) and `service_ops_status`; `service_bucket_objects`; Edge Functions `ops-check`, `backup-manifest`. |
 | v2.8 | 6 Dec 2026 | `rental_agreements`, `get_rental_agreement`, `verify_rental_agreement`, `AGREEMENT_NOT_READY`, `AGREEMENT_IMMUTABLE`, audit action `print_agreement`. Additive. |
 | v2.9 | 29 Dec 2026 | Second sign-in step for admins: `is_admin()` checks it, setting `admin_two_step_required`, `TWO_STEP_REQUIRED`, release check `admin_two_step`. No signature changed; an admin without an authenticator app notices nothing while the setting is off. |
+| v2.10 | 29 Dec 2026 | Company details and privacy policy: eight text settings, terms audience `privacy`, `get_legal_info` (also signed out), release checks `privacy_policy` and `company_details`. Additive. |
 
 ## Appendix A. Generated function reference
 
 <!-- BEGIN GENERATED RPC REFERENCE -->
-Generated by `tools/sql_standalone/rpc_reference.py` from the 42 migrations in `supabase/migrations/`.
+Generated by `tools/sql_standalone/rpc_reference.py` from the 43 migrations in `supabase/migrations/`.
 Do not edit this block by hand: rerun the tool after a migration. Trigger functions and the `btree_gist` extension
 functions are left out. "Executable by" is the EXECUTE privilege; every function also checks the caller itself.
 
-### A.1 Callable by the apps (94)
+### A.1 Callable by the apps (95)
 
 | Function | Arguments | Returns | Security definer | Executable by |
 | --- | --- | --- | --- | --- |
@@ -557,6 +561,7 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `get_handover_photos` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `get_item_reviews` | `p_item_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `get_late_fee_preview` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `get_legal_info` | `-` | `jsonb` | yes | anon, authenticated, service_role |
 | `get_my_address` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_kyc_status` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_notification_preferences` | `-` | `jsonb` | yes | authenticated, service_role |

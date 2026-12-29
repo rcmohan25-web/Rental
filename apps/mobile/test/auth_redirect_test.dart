@@ -17,6 +17,8 @@ void main() {
         '/onboarding',
         '/login',
         '/sign-up',
+        '/privacy',
+        '/help',
       ]) {
         expect(mobileRedirect(userId: null, location: path), isNull);
       }
@@ -31,6 +33,11 @@ void main() {
       for (final path in ['/splash', '/welcome', '/onboarding', '/login']) {
         expect(mobileRedirect(userId: 'u1', location: path), '/explore');
       }
+    });
+
+    test('the policy and the help stay open after signing in', () {
+      expect(mobileRedirect(userId: 'u1', location: '/privacy'), isNull);
+      expect(mobileRedirect(userId: 'u1', location: '/help'), isNull);
     });
 
     test('sign-up is not skipped, so the optional ID step still shows', () {

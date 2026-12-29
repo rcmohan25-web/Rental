@@ -19,6 +19,27 @@ abstract final class HonestyTexts {
   static const String termsTemplate =
       'Prototype terms, not legal advice. Sapati\'s legal team reviews the '
       'wording before real use.';
+
+  /// Shown above a privacy policy without a recorded legal review.
+  static const String privacyDraft =
+      'Draft wording. No lawyer has approved this policy yet.';
+
+  /// Shown while no privacy policy is published.
+  static const String privacyNotPublished =
+      'The full privacy policy is not published yet. This is a short summary '
+      'of what the app does with your data.';
+
+  /// The summary itself (also in About).
+  static const String privacySummary =
+      'Your ID and face photo are private: only Sapati admins see them, to '
+      'check your identity. Handover ID and face photos of a booking without '
+      'a dispute are deleted 30 days after it is completed. Phone numbers and '
+      'exact addresses are shared only between the two people of a booking, '
+      'and only after the payment is verified.';
+
+  /// Shown while the company details are not filled in.
+  static const String companyNotRegistered =
+      'Sapati has not published its registration details yet.';
   static const String tickIsAcceptance =
       'Ticking this box records your acceptance. It is not a certified '
       'electronic signature.';

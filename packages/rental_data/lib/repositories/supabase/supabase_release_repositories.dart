@@ -18,6 +18,19 @@ class SupabaseAppStatusRepository implements AppStatusRepository {
       });
 }
 
+/// `get_legal_info` (also callable before sign-in).
+class SupabaseLegalInfoRepository implements LegalInfoRepository {
+  SupabaseLegalInfoRepository(this._client);
+
+  final SupabaseClient _client;
+
+  @override
+  Future<LegalInfo> info() => guarded(() async {
+        final result = await _client.rpc('get_legal_info');
+        return LegalInfo.fromJson(asRow(result));
+      });
+}
+
 /// `get_my_terms_acceptances`.
 class SupabaseTermsHistoryRepository implements TermsHistoryRepository {
   SupabaseTermsHistoryRepository(this._client);

@@ -1,6 +1,6 @@
 # Data model
 
-Matches the 42 migrations and `docs/api-contract.md` v2.9. Column notes list only what is not obvious from the SQL.
+Matches the 43 migrations and `docs/api-contract.md` v2.10. Column notes list only what is not obvious from the SQL.
 
 ```mermaid
 erDiagram
@@ -55,6 +55,7 @@ erDiagram
 | `profiles.deleted_at`, `handover_records.identity_purged_at` | Account deletion time; time the handover ID and face photos were deleted by the retention job. The `profiles -> auth.users` foreign key is dropped. |
 | `terms_documents.reviewed_by`, `reviewed_at`, `review_note` | Legal sign-off of a published version, written only by `admin_record_terms_review` (active version only; never changes the text). Both or neither set. |
 | `app_settings` keys `min_app_version` (text `1.2.3`), `service_notice` (text, at most 280 characters, empty = none) | Read by everyone, also signed out, through `get_app_status()`. |
+| `app_settings` company keys (`company_*`, `support_email`, `support_phone`), `terms_documents` with audience `privacy` | Company details and privacy policy, read by everyone, also signed out, through `get_legal_info()`. The policy is never in `booking_terms`. |
 | handover code secret | In Supabase Vault (`vault.decrypted_secrets`, name `rental_handover_code_secret`) when Vault exists; the migration copies the existing secret, checks it and empties `rental_private.handover_code_secret`. Without Vault (plain PostgreSQL) the table keeps it. Read only through `rental_private.handover_secret()`. |
 | `rental_private.job_runs` | One row per scheduled job run: job, start, end, rows changed, error, who triggered it (null = pg_cron). Pruned after 30 days. |
 

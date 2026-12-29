@@ -2,6 +2,8 @@ import 'package:rental_core/rental_core.dart' show AppException, HonestyTexts;
 
 import '../../models/models.dart';
 import '../release_repositories.dart';
+import 'fake_admin_settings_repository.dart';
+import 'fake_admin_terms_repository.dart';
 import 'fake_booking_store.dart';
 import 'fake_data.dart';
 
@@ -21,6 +23,35 @@ class FakeAppStatusRepository implements AppStatusRepository {
 
   @override
   Future<AppStatus> status() async => current;
+}
+
+/// Reads what the fake admin panel saved, like the database does. No review is
+/// ever recorded here, so the policy stays labelled as a draft.
+class FakeLegalInfoRepository implements LegalInfoRepository {
+  FakeLegalInfoRepository({
+    FakeAdminSettingsRepository? settings,
+    FakeAdminTermsRepository? terms,
+  })  : settings = settings ?? FakeAdminSettingsRepository(),
+        terms = terms ?? FakeAdminTermsRepository();
+
+  final FakeAdminSettingsRepository settings;
+  final FakeAdminTermsRepository terms;
+
+  @override
+  Future<LegalInfo> info() async {
+    final policy = terms.active(TermsAudience.privacy);
+    return LegalInfo(
+      company: CompanyDetails.fromJson(settings.values),
+      privacy: policy == null
+          ? null
+          : PrivacyPolicy(
+              version: policy.version,
+              body: policy.body,
+              publishedAt: policy.publishedAt ?? policy.createdAt,
+              reviewed: false,
+            ),
+    );
+  }
 }
 
 /// Builds the accepted terms from the shared fake bookings: the Renter ticked when the booking reached
@@ -67,6 +98,7 @@ class FakeTermsHistoryRepository implements TermsHistoryRepository {
         TermsAudience.general =>
           'Sapati operates the Rental platform. Payments '
               'are manual and verified by an admin.',
+        TermsAudience.privacy => HonestyTexts.privacySummary,
       };
 
   /// The fake text of one audience (the same wording the other fakes show at the tick).
@@ -168,6 +200,20 @@ class FakeAdminReleaseRepository implements AdminReleaseRepository {
                   'Fine for the prototype; required before real users.',
         ),
         const ReleaseCheck(
+          key: 'privacy_policy',
+          label: 'Privacy policy published',
+          level: ReleaseLevel.ok,
+          detail: 'Shown at sign-up and in Profile. '
+              'The line above says whether it was reviewed.',
+        ),
+        const ReleaseCheck(
+          key: 'company_details',
+          label: 'Company details shown to users',
+          level: ReleaseLevel.warn,
+          detail: 'Not filled in: company name, company registration number. '
+              'Required before real users.',
+        ),
+        const ReleaseCheck(
           key: 'admins',
           label: 'Admin accounts',
           level: ReleaseLevel.ok,
@@ -204,7 +250,7 @@ class FakeAdminReleaseRepository implements AdminReleaseRepository {
           label: 'Signed-out access is minimal',
           level: ReleaseLevel.ok,
           detail:
-              'Signed-out users can call only item_is_public and get_app_status.',
+              'Signed-out users can call only item_is_public, get_app_status and get_legal_info.',
         ),
         const ReleaseCheck(
           key: 'jobs',

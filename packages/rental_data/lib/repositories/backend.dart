@@ -329,6 +329,16 @@ abstract final class RentalBackend {
         : SupabaseAppStatusRepository(client);
   }
 
+  static LegalInfoRepository legalInfo() {
+    final client = _client;
+    return client == null
+        ? FakeLegalInfoRepository(
+            settings: _fakeAdminSettings,
+            terms: _fakeAdminTerms,
+          )
+        : SupabaseLegalInfoRepository(client);
+  }
+
   static TermsHistoryRepository termsHistory() {
     final client = _client;
     return client == null

@@ -28,6 +28,9 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
   step; a setting requires it from every admin, and Release checks counts who has not set it up (v2.9).
 - **Alerts that reach a person:** payments, refunds and reports that wait for an admin, failed checks and outages open a GitHub
   issue assigned to the owner. It closes by itself.
+- **Help and contact, company details and a privacy policy** in the app, open before sign-in too. Admins fill in the
+  details under Settings and publish the policy under Terms. Until a legal review is recorded the app calls it a draft
+  (v2.10).
 - **Live tests:** the apps' data layer runs against a real Supabase stack in CI, including one booking from sign-up, ID check and
   payment proof to handover, return and payout.
 

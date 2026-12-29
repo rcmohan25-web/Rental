@@ -11,9 +11,10 @@ String _audienceLabel(TermsAudience a) => switch (a) {
       TermsAudience.general => 'General',
       TermsAudience.borrower => 'Borrower',
       TermsAudience.renter => 'Renter',
+      TermsAudience.privacy => 'Privacy policy',
     };
 
-/// Three term sets (general, borrower, renter). Publishing creates a new version and
+/// Three term sets (general, borrower, renter) and the privacy policy. Publishing creates a new version and
 /// archives the old one. Old versions stay readable so every acceptance can be traced.
 class TermsManagerScreen extends ConsumerStatefulWidget {
   const TermsManagerScreen({super.key});
@@ -26,11 +27,20 @@ class _TermsManagerScreenState extends ConsumerState<TermsManagerScreen> {
   TermsAudience _audience = TermsAudience.borrower;
   bool _busy = false;
 
+  /// The privacy policy is read, not ticked, so it applies to everyone at once.
+  String get _note => _audience == TermsAudience.privacy
+      ? 'Everyone can read it at once, also before signing in. The app calls '
+          'it a draft until you record the legal review in Release checks.'
+      : '${HonestyTexts.termsTemplate} ${HonestyTexts.appliesToNewRequests}';
+
   Future<void> _publish(TermsDocument? active) async {
     final body = await showDialog<String>(
       context: context,
       builder: (_) => _PublishTermsDialog(
-        title: 'New ${_audienceLabel(_audience)} terms',
+        title: _audience == TermsAudience.privacy
+            ? 'New privacy policy'
+            : 'New ${_audienceLabel(_audience)} terms',
+        note: _note,
         initialText: active?.body ?? '',
       ),
     );
@@ -66,9 +76,9 @@ class _TermsManagerScreenState extends ConsumerState<TermsManagerScreen> {
             'Terms manager',
             style: Theme.of(context).textTheme.titleLarge,
           ),
-          const Text(
-            '${HonestyTexts.termsTemplate} ${HonestyTexts.appliesToNewRequests}',
-            style: TextStyle(color: BrandColors.textMuted),
+          Text(
+            _note,
+            style: const TextStyle(color: BrandColors.textMuted),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -177,9 +187,14 @@ class _TermsManagerScreenState extends ConsumerState<TermsManagerScreen> {
 
 /// Publish dialog. Owns its controller and disposes it after the closing animation.
 class _PublishTermsDialog extends StatefulWidget {
-  const _PublishTermsDialog({required this.title, required this.initialText});
+  const _PublishTermsDialog({
+    required this.title,
+    required this.note,
+    required this.initialText,
+  });
 
   final String title;
+  final String note;
   final String initialText;
 
   @override
@@ -206,9 +221,7 @@ class _PublishTermsDialogState extends State<_PublishTermsDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '${HonestyTexts.termsTemplate} ${HonestyTexts.appliesToNewRequests}',
-            ),
+            Text(widget.note),
             const SizedBox(height: 12),
             TextField(controller: _controller, maxLines: 12),
           ],

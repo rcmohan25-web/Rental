@@ -39,6 +39,8 @@ const Set<String> _signedOutPaths = {
   '/forgot-password',
   '/sign-up',
   '/confirm-email',
+  '/privacy',
+  '/help',
 };
 
 /// Screens a signed-in user is moved away from. '/sign-up' and '/confirm-email'

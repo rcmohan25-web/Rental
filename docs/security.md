@@ -101,8 +101,8 @@ the same works: the SQL editor uses your Supabase login, not the panel. Protect 
   not exist (plain PostgreSQL). The migration copies the existing secret into Vault, reads it back, compares it and only
   then empties the plain table, so codes already issued keep working. No secret anywhere raises `CODE_SECRET_MISSING`
   (never an empty key). Not executable by any client role.
-- **Signed-out surface.** Exactly two functions are executable by `anon`: `item_is_public` and `get_app_status` (which
-  returns only the minimum version and the notice). `rental_private.anon_allowed_functions()` is the allow-list the
+- **Signed-out surface.** Exactly three functions are executable by `anon`: `item_is_public`, `get_app_status` (only
+  the minimum version and the notice) and `get_legal_info` (only the company details and the published privacy policy). `rental_private.anon_allowed_functions()` is the allow-list the
   release check compares against.
 - **Go-live checklist** (`admin_release_status`, admin only): RLS on every `public` table, a fixed `search_path` on
   every security-definer function in `public` and `rental_private`, private buckets private, the anon surface equal to

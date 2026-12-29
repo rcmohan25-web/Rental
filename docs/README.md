@@ -8,6 +8,7 @@
 | [business-rules.md](business-rules.md) | Prices, deposits, late fees, who may do what |
 | [honesty-rules.md](honesty-rules.md) | What the product may and may not claim |
 | [limitations.md](limitations.md) | What is automatic, what a person does, what is missing |
+| [legal/privacy-policy-draft.md](legal/privacy-policy-draft.md) | Draft privacy policy with questions for the lawyer. Not approved |
 | [user-guide.md](user-guide.md) | How Borrowers, Renters and admins use it |
 | [brand/README.md](brand/README.md) | Colours, icons, images |
 

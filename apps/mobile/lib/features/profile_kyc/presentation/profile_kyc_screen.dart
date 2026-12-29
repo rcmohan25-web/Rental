@@ -207,6 +207,20 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
               ),
               const Divider(height: 1),
               ListTile(
+                leading: const Icon(Icons.privacy_tip_outlined),
+                title: const Text('Privacy policy'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/privacy'),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.support_agent),
+                title: const Text('Help and contact'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/help'),
+              ),
+              const Divider(height: 1),
+              ListTile(
                 leading: const Icon(Icons.info_outline),
                 title: const Text('About ${AppConstants.appName}'),
                 trailing: const Icon(Icons.chevron_right),
@@ -233,8 +247,7 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
         ),
         const SizedBox(height: 8),
         const Text(
-          '${AppConstants.appName} is run by ${AppConstants.companyName}. '
-          'Support: ${AppConstants.supportEmail}',
+          '${AppConstants.appName} is run by ${AppConstants.companyName}.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12, color: BrandColors.textMuted),
         ),

@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, HonestyTexts;
 
 import '../../models/models.dart';
 import '../admin_terms_repository.dart';
@@ -24,16 +24,22 @@ class FakeAdminTermsRepository implements AdminTermsRepository {
     _counter++;
     return TermsDocument(
       id: 'fake-terms-$_counter',
-      title: '${a.wire} terms',
+      title: a == TermsAudience.privacy ? 'privacy policy' : '${a.wire} terms',
       version: '$version',
       body: body ??
-          'Prototype terms, not legal advice. Sapati operates the Rental platform.',
+          (a == TermsAudience.privacy
+              ? HonestyTexts.privacySummary
+              : 'Prototype terms, not legal advice. Sapati operates the Rental platform.'),
       status: status,
       audience: a,
       createdAt: DateTime.now().toUtc().add(Duration(seconds: _counter)),
       publishedAt: DateTime.now().toUtc(),
     );
   }
+
+  /// The published version of [audience], for the other fakes.
+  TermsDocument? active(TermsAudience audience) =>
+      _docs.where((d) => d.audience == audience && d.isActive).firstOrNull;
 
   @override
   Future<List<TermsDocument>> listAll() async {

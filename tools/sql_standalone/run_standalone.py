@@ -44,6 +44,7 @@ SUITES = [
     ("operations.test.sql", None),
     ("rental_agreement.test.sql", None),
     ("admin_two_step.test.sql", None),
+    ("legal_info.test.sql", None),
 ]
 
 

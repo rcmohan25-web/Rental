@@ -163,24 +163,24 @@ abstract final class RentalBackend {
         : SupabaseBookingRepository(client);
   }
 
-  static BorrowerPaymentRepository borrowerPayments() {
+  static RenterPaymentRepository renterPayments() {
     final client = _client;
     return client == null
-        ? FakeBorrowerPaymentRepository(
+        ? FakeRenterPaymentRepository(
             store: _bookingStore,
             latency: _fakeLatency,
           )
-        : SupabaseBorrowerPaymentRepository(client);
+        : SupabaseRenterPaymentRepository(client);
   }
 
-  static RenterBookingRepository renterBookings() {
+  static OwnerBookingRepository ownerBookings() {
     final client = _client;
     return client == null
-        ? FakeRenterBookingRepository(
+        ? FakeOwnerBookingRepository(
             store: _bookingStore,
             latency: _fakeLatency,
           )
-        : SupabaseRenterBookingRepository(client);
+        : SupabaseOwnerBookingRepository(client);
   }
 
   static AdminOrderRepository adminOrders() {
@@ -236,16 +236,6 @@ abstract final class RentalBackend {
         : SupabaseAdminUserRepository(client);
   }
 
-  static BorrowerHandoverRepository borrowerHandover() {
-    final client = _client;
-    return client == null
-        ? FakeBorrowerHandoverRepository(
-            store: _bookingStore,
-            latency: _fakeLatency,
-          )
-        : SupabaseBorrowerHandoverRepository(client);
-  }
-
   static RenterHandoverRepository renterHandover() {
     final client = _client;
     return client == null
@@ -254,6 +244,16 @@ abstract final class RentalBackend {
             latency: _fakeLatency,
           )
         : SupabaseRenterHandoverRepository(client);
+  }
+
+  static OwnerHandoverRepository ownerHandover() {
+    final client = _client;
+    return client == null
+        ? FakeOwnerHandoverRepository(
+            store: _bookingStore,
+            latency: _fakeLatency,
+          )
+        : SupabaseOwnerHandoverRepository(client);
   }
 
   // Notifications, reviews, safety, account and admin insight.

@@ -13,13 +13,13 @@
 //   The minimum (`min_deposit_amount`) is a whole-NPR admin setting for
 //   low-value items (docs/business-rules.md). Zero means no minimum.
 // - APPROVED: 20% deposit, 10% commission, 1.5x multiplier. The late rule (grace period,
-//   late-day rounding, cap at the deposit, fee paid to the Renter) was approved
+//   late-day rounding, cap at the deposit, fee paid to the Owner) was approved
 //   on 3 Dec 2026; the SQL mirror is rental_private.late_fee.
 //
-// - The Renter delivers the item and sets a delivery fee per listing. The Borrower pays it on top of
-//   fee and deposit and the Renter keeps all of it (no commission, decided 6 Dec 2026):
-//     borrowerPays  = rentalFee + deposit + deliveryFee
-//     renterEarning = rentalFee - commission + deliveryFee
+// - The Owner delivers the item and sets a delivery fee per listing. The Renter pays it on top of
+//   fee and deposit and the Owner keeps all of it (no commission, decided 6 Dec 2026):
+//     renterPays  = rentalFee + deposit + deliveryFee
+//     ownerEarning = rentalFee - commission + deliveryFee
 //   The SQL mirror is the 7-argument rental_private.calculate_money (fixtures: the "delivery" section).
 //
 // The SQL function rental_private.calculate_money gives exactly the same
@@ -33,7 +33,7 @@ class MoneyBreakdown {
     required this.rentalFee,
     required this.deposit,
     required this.commission,
-    required this.renterEarning,
+    required this.ownerEarning,
     this.deliveryFee = 0,
   });
 
@@ -46,17 +46,17 @@ class MoneyBreakdown {
   /// Refundable deposit: max(declared value x deposit rate, minimum), rounded.
   final int deposit;
 
-  /// Platform commission on the rental fee (taken from the Renter's earning).
+  /// Platform commission on the rental fee (taken from the Owner's earning).
   final int commission;
 
-  /// rentalFee - commission + deliveryFee (the Renter keeps the whole delivery fee).
-  final int renterEarning;
+  /// rentalFee - commission + deliveryFee (the Owner keeps the whole delivery fee).
+  final int ownerEarning;
 
-  /// Set by the Renter per listing, paid by the Borrower, no commission on it.
+  /// Set by the Owner per listing, paid by the Renter, no commission on it.
   final int deliveryFee;
 
-  /// What the Borrower pays in total: rental fee, refundable deposit and delivery fee.
-  int get borrowerPays => rentalFee + deposit + deliveryFee;
+  /// What the Renter pays in total: rental fee, refundable deposit and delivery fee.
+  int get renterPays => rentalFee + deposit + deliveryFee;
 }
 
 /// Money calculations. Static functions only, nothing to instantiate.
@@ -151,7 +151,7 @@ abstract final class Money {
         minDepositAmount: minDepositAmount,
       ),
       commission: commission,
-      renterEarning: fee - commission + deliveryFee,
+      ownerEarning: fee - commission + deliveryFee,
       deliveryFee: deliveryFee,
     );
   }

@@ -47,7 +47,7 @@ class AdminUserRow extends Equatable {
   final String? phone;
   final Area? area;
 
-  /// Bookings that are not finished yet (as Borrower or Renter).
+  /// Bookings that are not finished yet (as Renter or Owner).
   final int openBookings;
 
   @override

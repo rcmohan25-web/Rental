@@ -1,6 +1,6 @@
 # Data model
 
-Matches the 45 migrations and `docs/api-contract.md` v2.12. Column notes list only what is not obvious from the SQL.
+Matches the 45 migrations and `docs/api-contract.md` v2.12.1. Column notes list only what is not obvious from the SQL.
 
 ```mermaid
 erDiagram
@@ -34,22 +34,22 @@ erDiagram
 | `profiles` | `id` = auth user id. `role` (user, admin), `status` (active, suspended, deleted), `kyc_status` (none, pending, verified, rejected) are protected: clients cannot update them (column grants). `display_name` comes from sign-up metadata. |
 | `profile_private` | Owner and admin only: `phone`, `area` (wire value such as `lalitpur`), `payout_details`. |
 | `kyc_submissions` | Admin read only. One pending row per user. File paths live under `kyc/<user_id>/`. |
-| `items` | `lender_id` is the Renter. `status` draft, active, paused. `deleted_at`: soft delete, set only by `delete_item`. Publishing runs the `validate_listing` trigger. |
-| `item_pickup_details` | Exact address and instructions. Owner and admin only; the Borrower gets it through `get_booking_contact` after payment is verified. |
+| `items` | `lender_id` is the Owner. `status` draft, active, paused. `deleted_at`: soft delete, set only by `delete_item`. Publishing runs the `validate_listing` trigger. |
+| `item_pickup_details` | Exact address and instructions. Owner and admin only; the Renter gets it through `get_booking_contact` after payment is verified. |
 | `bookings` | 12 statuses, overlap constraint `prevent_double_booking`, immutable snapshot (rates, minimum deposit, agreed rate, declared value, fee, deposit, commission, earning). Clients have no write access; every change is an RPC. **Realtime** is on for this table (RLS still applies). |
-| `booking_payments` | One row per submission. **`channel`**: esewa, khalti or bank. `status` submitted, verified, rejected; `reason` for rejections. One `submitted` row per booking at a time. Proof files live at `payment-proof/<borrower id>/<booking id>/`. |
+| `booking_payments` | One row per submission. **`channel`**: esewa, khalti or bank. `status` submitted, verified, rejected; `reason` for rejections. One `submitted` row per booking at a time. Proof files live at `payment-proof/<renter id>/<booking id>/`. |
 | **`booking_handover_codes`** | `nonce`, `code_hash`, `attempts`, `locked_at`, `used_at`, `reset_count`. **No policy and no grant**: not even an admin can read it through the API. The six digits are derived on demand from a server secret (`rental_private.handover_code_secret`) and the nonce, so the plain code is never stored. Created by `admin_verify_payment`. |
 | **`idempotency_keys`** | `(user_id, operation, key)` with the stored result. Used by `create_booking_request` so a retry returns the same booking. No client access. |
 | `app_settings` | Admin-only table. Public read through `get_public_settings()`. Keys: commission_rate, deposit_rate, min_deposit_amount, late_fee_multiplier, return_grace_hours, legal_action_period_days, request_expiry_hours, min_declared_value, auto_approve_orders. |
 | `terms_documents`, `booking_terms`, `terms_acceptances` | Three audiences, one active published version each; published text is immutable; acceptance rows are immutable. |
-| `handover_records` | `stage` pickup or return. Pickup: 1 to 5 item photos, a non-empty `checklist`, the Borrower face and original-ID photos (two different files). Return: 1 to 5 photos, `no_issues`, a `note` when there is an issue. Written only by `record_handover` and `record_return`. Admin read only. Files at `handover/<renter id>/<booking id>/`. |
-| `damage_reports` | Renter claim after the return: description, 1 to 5 photos, `claimed_amount`, `status` open, escalated or resolved, **`escalated_at`**. One open (or escalated) report per booking. Admin read only. |
+| `handover_records` | `stage` pickup or return. Pickup: 1 to 5 item photos, a non-empty `checklist`, the Renter face and original-ID photos (two different files). Return: 1 to 5 photos, `no_issues`, a `note` when there is an issue. Written only by `record_handover` and `record_return`. Admin read only. Files at `handover/<owner id>/<booking id>/`. |
+| `damage_reports` | Owner claim after the return: description, 1 to 5 photos, `claimed_amount`, `status` open, escalated or resolved, **`escalated_at`**. One open (or escalated) report per booking. Admin read only. |
 | `receipt_confirmations` | One per booking: `condition_ok`, `note` (required when not OK). Readable by the booking parties. |
 | **`booking_cases`** | One row per booking that needed an admin: `opened_*` (dispute), `escalated_*` (legal process), `decision` (no_deduction or deduct), `deduction_amount`, `recoverable_amount` (what is above the deposit, recorded for offline recovery), `resolution_note`, `resolved_by`, `resolved_at`. **Admin read only**; the parties see only the decision and the amount through `get_booking_settlement`. |
-| `ledger_entries` | Two rows per completed booking: `lender_earning` (Renter) and `deposit_refund` (Borrower). `status` due or paid (a 0 amount is written as paid with reference `NOTHING_DUE`). `reference`, `paid_at` and **`proof_path`** are set by `admin_mark_ledger_paid`. Owner and admin read. The Dart model calls `lender_earning` `renter_earning`: read it with `ledgerTypeFromDb`. |
+| `ledger_entries` | Two rows per completed booking: `lender_earning` (Owner) and `deposit_refund` (Renter). `status` due or paid (a 0 amount is written as paid with reference `NOTHING_DUE`). `reference`, `paid_at` and **`proof_path`** are set by `admin_mark_ledger_paid`. Owner and admin read. The Dart model calls `lender_earning` `renter_earning`: read it with `ledgerTypeFromDb`. |
 | `rental_agreements` | One frozen agreement per booking (`content`, SHA-256 `fingerprint`, `issued_at`), written on the first `get_rental_agreement` from `payment_verified` on; no client grants; update and delete raise `AGREEMENT_IMMUTABLE`. |
 | `notifications`, `reports`, `reviews`, `audit_log` | Recipient-only notifications (realtime), user reports, private review foundation, append-through-RPC audit. |
-| `reviews` | Adds `rating` (1 to 5), `reviewer_role` (borrower or renter); `comment` optional (1 to 500). One per party per completed booking, written only by `submit_review`. |
+| `reviews` | Adds `rating` (1 to 5), `reviewer_role` (`borrower` or `renter`, the old words: contract section 1.1); `comment` optional (1 to 500). One per party per completed booking, written only by `submit_review`. |
 | `reports` | Adds `status` (open, dismissed, actioned), `resolution_note`, `resolved_by`, `resolved_at`. Triggers: no duplicate open report from the same person on the same target; admins notified. |
 | `complaints` | Complaint to Sapati: `number` (`C-2027-00001`, from a sequence, unique), `user_id`, optional `booking_id`, `category`, `description` (10 to 2000), `status` (received, in_review, resolved, rejected), `created_at`, `due_at` (from `complaint_response_days` at that moment), `answer`, `closed_at`, `closed_by`. Closed rows have an answer, open ones have none. No client grants: only the four complaint functions. |
 | `prohibited_items` | What cannot be listed: `name` (unique), `examples`, `words` and `allowed` (plain lower-case phrases), `active`, `updated_at`, `updated_by`. Rows are switched off, never deleted. The trigger `items_check_prohibited` on `items` reads it. No client grants. |
@@ -63,7 +63,7 @@ erDiagram
 
 | `payment_intents`; `booking_payments.source`, `intent_id` | One row per eSewa attempt (`transaction_uuid`, `amount` = snapshot total, `status`, `gateway_ref`). A completed attempt adds a verified `booking_payments` row with `source = gateway` and the path `gateway/esewa/<transaction>` (no file). No client access to intents. |
 | `items.delivery_fee`, `items.auto_accept`; `bookings.delivery_fee`, `instant`, `payment_hold_until` | The delivery fee is part of the snapshot (immutable) and of `lender_earning` (check constraint `booking_snapshot_values` updated). `auto_accept` has no column grant (RPC only). |
-| `booking_delivery`, `profile_private.address_*`, `renter_standing_terms` | Delivery address and pin per booking (Nepal bounding box), the Borrower's default address, the Renter's standing tick per renter-terms version. No client access. |
+| `booking_delivery`, `profile_private.address_*`, `renter_standing_terms` | Delivery address and pin per booking (Nepal bounding box), the Renter's default address, the Owner's standing tick per owner-terms version. No client access. |
 | `profiles.avatar_path`, `profile_private.legal_name`, `reviews.hidden_*` | Profile photo in the public `avatars` bucket; verified legal name (admin only); review moderation. |
 | `booking_messages`, `booking_message_originals`, `message_reports` | Chat (RLS: parties and admins, realtime), unmasked originals (admins only), reports of messages. |
 

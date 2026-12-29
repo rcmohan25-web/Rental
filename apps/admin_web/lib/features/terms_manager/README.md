@@ -1,6 +1,6 @@
 # terms_manager
 
-Three term sets (general, borrower, renter) with versions and one active version each.
+Three term sets (general, renter, owner) with versions and one active version each.
 Publishing a new version archives the old one (RPC `admin_publish_terms`); history stays readable.
 Shows "Prototype terms, not legal advice" and "Applies to new requests from now on".
 

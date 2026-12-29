@@ -49,13 +49,13 @@ String maskContactDetails(String text) {
 
 /// Chat offline with the server's rules (open from the request on, masking until payment_verified, one
 /// message per client id). The fake session plays both sides, so [meFor] says who "I" am in a booking
-/// (by default the Borrower). Fake data only.
+/// (by default the Renter). Fake data only.
 class FakeChatRepository implements ChatRepository {
   FakeChatRepository({
     required this.store,
     String Function(Booking booking)? meFor,
     this.latency = Duration.zero,
-  }) : meFor = meFor ?? ((b) => b.borrowerId);
+  }) : meFor = meFor ?? ((b) => b.renterId);
 
   final FakeBookingStore store;
 
@@ -75,7 +75,7 @@ class FakeChatRepository implements ChatRepository {
   Booking _party(String bookingId) {
     final b = store.byId(bookingId);
     final me = meFor(b);
-    if (b.borrowerId != me && b.lenderId != me) _fail('NOT_ALLOWED');
+    if (b.renterId != me && b.ownerId != me) _fail('NOT_ALLOWED');
     return b;
   }
 

@@ -10,15 +10,15 @@ Who may see and do what, and how it is tested. Details of each rule are in the m
 | `items`, `item_pickup_details` | active, not deleted, owner eligible (cards only) | own rows; writes only own items | read all |
 | `profiles` | none | own row; may change `display_name` only | read all |
 | `profile_private` | none | own row (phone, area, payout) | read all |
-| `bookings` and booking records | none | only as Borrower or Renter of the booking, read only | read all |
-| Borrower phone and exact address | none | only through `get_booking_contact`, and only when the booking is payment_verified or later; the Renter never gets an address | same function |
+| `bookings` and booking records | none | only as Renter or Owner of the booking, read only | read all |
+| Renter phone and exact address | none | only through `get_booking_contact`, and only when the booking is payment_verified or later; the Owner never gets an address | same function |
 | `booking_payments` | none | submitter reads own | read all |
-| `booking_handover_codes` | none | **no access**; the Borrower of a payment_verified booking reads the code through `get_handover_code` | **no access**; can only reset (`admin_reset_handover_code`) |
+| `booking_handover_codes` | none | **no access**; the Renter of a payment_verified booking reads the code through `get_handover_code` | **no access**; can only reset (`admin_reset_handover_code`) |
 | `app_settings` | none | `get_public_settings()` (whitelist) | read all, write through `admin_update_setting` |
 | `kyc`, `handover` buckets | none | upload into own folder; **cannot read back**; handover uploads only for own bookings from payment_verified to disputed | read |
 | `booking_cases` | none | **no access**; the decision and amount only through `get_booking_settlement` | read |
 | `ledger_entries` | none | own rows; payee sees `reference` and `paid_at` | read all; marks paid through `admin_mark_ledger_paid` |
-| Borrower full verified name | none | the Renter of a payment_verified booking, through `get_handover_check` (never the ID photo) | read |
+| Renter full verified name | none | the Owner of a payment_verified booking, through `get_handover_check` (never the ID photo) | read |
 | `payment-proof` bucket | none | uploader reads own; upload only while the booking is awaiting_payment or payment_submitted | read |
 | `item-photos` bucket | read | write into own folder; referenced photos cannot be changed or deleted | |
 
@@ -28,7 +28,7 @@ Role, account status, KYC status and every money column are never client-writabl
 
 - Every new table: RLS on, explicit grants, no default access (the default privileges are revoked).
 - Every new function: `SECURITY DEFINER`, `SET search_path = ''`, `REVOKE ... FROM PUBLIC, anon`, explicit `GRANT ... TO authenticated`, caller and status checks first. Internal helpers live in `rental_private` and are not granted to clients.
-- A view or read RPC that crosses an RLS boundary must expose no private column. `list_renter_inbox` returns only the Borrower's first name; `admin_list_bookings` is admin-only.
+- A view or read RPC that crosses an RLS boundary must expose no private column. `list_renter_inbox` returns only the Renter's first name; `admin_list_bookings` is admin-only.
 - Lock order for booking changes: item row, then booking row, then profiles. `renter_decide_booking` follows it (the auto-decline of overlapping requests would deadlock otherwise).
 - Error transport: RPC errors are `RAISE EXCEPTION '<CODE>'`; the app maps the PostgREST message to the code.
 - A failed attempt must not be rolled back with its counter: `record_handover` **returns** `{error: CODE_INVALID or CODE_LOCKED, attempts_left}` for a wrong code instead of raising, so the attempt counter and the 5-try lock persist. Evidence is checked **before** the code, so a missing photo never costs an attempt. The fifth wrong code locks and notifies the admins; only `admin_reset_handover_code` unlocks.
@@ -44,8 +44,8 @@ Role, account status, KYC status and every money column are never client-writabl
 
 `python3 -B tools/sql_standalone/run_standalone.py` runs every suite on plain PostgreSQL, and CI repeats them on the full
 Supabase stack with real pgTAP. Try these by hand before a release as well: open another user's payment proof URL, read the
-handover code as the Renter and as an admin, read an address before payment is verified, call `admin_verify_payment` as a
-Borrower.
+handover code as the Owner and as an admin, read an address before payment is verified, call `admin_verify_payment` as a
+Renter.
 
 ## Accounts, jobs and engagement
 
@@ -131,7 +131,7 @@ your own role, status or ID status; writing booking status, settings, ledger, au
 another person's booking, private profile, ID submission, ID photo, handover photo, payment proof, ledger, audit log,
 notifications or address; uploading into another user's ID folder; requesting without an ID, while suspended or for
 your own item; skipping either terms tick or ticking the wrong version; a proof from another folder; contact before
-verification; the admin or the Renter reading the code; guessing the code; handover without the ID photo; every admin
+verification; the admin or the Owner reading the code; guessing the code; handover without the ID photo; every admin
 function as a user; the wrong amount; out-of-range rates; the snapshot rule; booking taken dates.
 
 ## Payments, delivery, chat and operations
@@ -140,7 +140,7 @@ function as a user; the wrong amount; out-of-range rates; the snapshot rule; boo
   The amount comes from the snapshot on the server. The success callback is only a hint: its HMAC signature and
   transaction must match, then the server asks eSewa's status API; only `COMPLETE` with the exact amount verifies.
   Service functions are granted to `service_role` only; the app cannot read `payment_intents`.
-- **Delivery address:** stored only in RPC-only tables/columns; the Renter reads it from `payment_verified` (same gate as
+- **Delivery address:** stored only in RPC-only tables/columns; the Owner reads it from `payment_verified` (same gate as
   the phone). Pins are limited to Nepal's bounding box.
 - **Chat:** RLS lets only the two parties and admins read `booking_messages` (also over Realtime); no direct writes;
   20 messages a minute; contact details masked before payment; unmasked originals readable only by admins for reports.

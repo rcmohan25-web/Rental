@@ -9,8 +9,8 @@ Booking _booking(String id, BookingStatus status) {
   return Booking(
     id: id,
     itemId: 'item-1',
-    lenderId: FakeData.lenderAayushId,
-    borrowerId: FakeData.borrowerId,
+    ownerId: FakeData.ownerAayushId,
+    renterId: FakeData.renterId,
     startDate: DateTime(2026, 12, 10),
     endDate: DateTime(2026, 12, 11),
     status: status,
@@ -22,7 +22,7 @@ Booking _booking(String id, BookingStatus status) {
     commissionRateBps: 1000,
     depositRateBps: 2000,
     commissionAmount: 200,
-    renterEarning: 2100,
+    ownerEarning: 2100,
     termsVersionIds: const ['g', 'b', 'r'],
     createdAt: now,
     updatedAt: now,
@@ -52,9 +52,9 @@ Map<String, dynamic> _json() => {
         'late_fee_multiplier': 1.50,
         'currency': 'NPR',
       },
-      'borrower': {'name': 'Bina Borrower', 'phone': '9841700002'},
+      'borrower': {'name': 'Bina Renter', 'phone': '9841700002'},
       'renter': {
-        'name': 'Rita Renter',
+        'name': 'Rita Owner',
         'legal_name': 'Rita Kumari Shrestha',
         'phone': '9841700001',
         'id_verified': true,
@@ -63,7 +63,7 @@ Map<String, dynamic> _json() => {
       'terms': [
         {
           'role': 'borrower',
-          'title': 'Borrower terms',
+          'title': 'borrower terms',
           'version': 'b17',
           'accepted_at': '2026-12-06T10:00:00+05:45',
         },
@@ -79,11 +79,11 @@ void main() {
     test('reads the database shape (numeric amounts to whole NPR)', () {
       final a = RentalAgreement.fromJson(_json());
       expect(a.itemTitle, 'Camera');
-      expect(a.borrowerTotal, 3200);
+      expect(a.renterTotal, 3200);
       expect(a.deliveryFee, 200);
       expect(a.lateFeeMultiplierX100, 150);
-      expect(a.renter.printedName, 'Rita Kumari Shrestha');
-      expect(a.borrower.printedName, 'Bina Borrower');
+      expect(a.owner.printedName, 'Rita Kumari Shrestha');
+      expect(a.renter.printedName, 'Bina Renter');
       expect(a.deliveryAddress, 'Jhamsikhel, Lalitpur');
       expect(a.terms.single.version, 'b17');
       expect(a.viewer, 'renter');
@@ -115,7 +115,7 @@ void main() {
         ..add(_booking('b2', BookingStatus.paymentVerified));
       final repo = FakeAgreementRepository(store: store);
       final a = await repo.agreement('b2');
-      expect(a.borrowerTotal, 6300, reason: 'rent + deposit + delivery fee');
+      expect(a.renterTotal, 6300, reason: 'rent + deposit + delivery fee');
       expect(a.fingerprint, hasLength(64));
       expect(await repo.agreement('b2'), same(a));
       expect(

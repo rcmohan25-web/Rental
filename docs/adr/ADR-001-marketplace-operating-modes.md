@@ -1,6 +1,6 @@
 # ADR-001: Two operating modes in one application
 
-**Status:** Proposed, 29 Dec 2026 · **Approver:** Mohan Rokaya
+**Status:** Accepted, 29 Dec 2026 · **Approver:** Mohan Rokaya
 
 ## Context
 Rental works today as a managed service: Sapati handles payment, deposit and settlement. Phase 2 adds a second way of

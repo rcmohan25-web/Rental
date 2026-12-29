@@ -75,7 +75,7 @@ class TrustSummaryCard extends ConsumerWidget {
   /// Shown while loading or when the summary cannot be read.
   final String fallbackName;
 
-  /// "Renter" or "Borrower".
+  /// "Owner" or "Renter".
   final String role;
 
   @override

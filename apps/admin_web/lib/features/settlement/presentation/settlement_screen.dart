@@ -11,8 +11,8 @@ import '../../shell/application/admin_providers.dart';
 import '../application/ledger_providers.dart';
 import 'payout_dialog.dart';
 
-/// Settlement and ledger: settle smooth returns, then record every payout (Renter earning) and
-/// refund (Borrower deposit) that an admin made OUTSIDE the app, with its reference.
+/// Settlement and ledger: settle smooth returns, then record every payout (Owner earning) and
+/// refund (Renter deposit) that an admin made OUTSIDE the app, with its reference.
 class SettlementScreen extends ConsumerStatefulWidget {
   const SettlementScreen({super.key});
 
@@ -194,7 +194,7 @@ class _ClosedList extends ConsumerWidget {
                   onOpen: () => context.go('/disputes/${c.booking.id}'),
                   trailing: Text(
                     '${decisionLabel(c.decision)}'
-                    '${(c.deductionAmount ?? 0) > 0 ? ': ${Formatters.npr(c.deductionAmount!)} to the Renter' : ''}'
+                    '${(c.deductionAmount ?? 0) > 0 ? ': ${Formatters.npr(c.deductionAmount!)} to the Owner' : ''}'
                     '${(c.recoverableAmount ?? 0) > 0 ? '. Claim to recover offline: ${Formatters.npr(c.recoverableAmount!)}' : ''}',
                   ),
                 );
@@ -294,7 +294,7 @@ class _LedgerListState extends ConsumerState<_LedgerList> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Renter earnings ${Formatters.npr(earnings)}  |  Deposit refunds '
+              'Owner earnings ${Formatters.npr(earnings)}  |  Deposit refunds '
               '${Formatters.npr(refunds)}',
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
@@ -355,7 +355,7 @@ class _LedgerCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text('${refund ? 'Borrower' : 'Renter'} ${row.userName}'),
+                  Text('${refund ? 'Renter' : 'Owner'} ${row.userName}'),
                   Text(
                     row.payoutText,
                     style: const TextStyle(color: BrandColors.textMuted),

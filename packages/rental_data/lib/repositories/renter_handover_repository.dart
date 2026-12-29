@@ -1,227 +1,146 @@
 import 'package:equatable/equatable.dart';
-import 'package:rental_core/rental_core.dart' show AppException;
 
 import '../models/json_helpers.dart';
 import '../models/models.dart';
-import 'image_upload.dart';
 import 'ledger_kind.dart';
 
-/// The handover checklist. Keys go to the server with the handover (`p_checklist`); the Renter
-/// must tick every line before the handover can be recorded.
-abstract final class HandoverChecklist {
-  static const Map<String, String> items = {
-    'item_matches_listing': 'The item matches the listing and its photos',
-    'accessories_complete': 'All parts and accessories are included',
-    'condition_photographed': 'I photographed the item as it is now',
-    'id_matches_verified_name':
-        'The original ID shows the verified name on this screen',
-    'face_matches_id': 'The person in front of me matches the ID photo',
-  };
-}
-
-/// What the Renter needs on the handover screen (`get_handover_check`). Never the code.
-class HandoverCheck extends Equatable {
-  const HandoverCheck({
-    required this.bookingId,
-    required this.itemTitle,
-    required this.borrowerName,
-    required this.borrowerVerified,
-    required this.attemptsLeft,
-    required this.locked,
-    required this.used,
+/// The Renter's receipt confirmation (table `receipt_confirmations`).
+class ReceiptRecord extends Equatable {
+  const ReceiptRecord({
+    required this.conditionOk,
+    required this.confirmedAt,
+    this.note,
   });
 
-  factory HandoverCheck.fromJson(Map<String, dynamic> json) => HandoverCheck(
-        bookingId: json['booking_id'] as String,
-        itemTitle: (json['item_title'] as String?) ?? 'Item',
-        borrowerName: (json['borrower_name'] as String?) ?? '',
-        borrowerVerified: (json['borrower_verified'] as bool?) ?? false,
-        attemptsLeft: nprOrNull(json['attempts_left']) ?? 0,
-        locked: (json['locked'] as bool?) ?? false,
-        used: (json['used'] as bool?) ?? false,
+  factory ReceiptRecord.fromJson(Map<String, dynamic> json) => ReceiptRecord(
+        conditionOk: (json['condition_ok'] as bool?) ?? true,
+        note: json['note'] as String?,
+        confirmedAt: parseTimestamp(json['confirmed_at']),
       );
 
-  final String bookingId;
-  final String itemTitle;
+  final bool conditionOk;
 
-  /// The Borrower's full verified name, to compare with the original ID.
-  final String borrowerName;
-  final bool borrowerVerified;
-  final int attemptsLeft;
-
-  /// Five wrong codes: only an admin can reset it.
-  final bool locked;
-
-  /// The handover is already recorded.
-  final bool used;
+  /// The concern the Renter described (only when [conditionOk] is false).
+  final String? note;
+  final DateTime confirmedAt;
 
   @override
-  List<Object?> get props => [
-        bookingId,
-        itemTitle,
-        borrowerName,
-        borrowerVerified,
-        attemptsLeft,
-        locked,
-        used,
-      ];
+  List<Object?> get props => [conditionOk, note, confirmedAt];
 }
 
-/// A wrong handover code. The server counts it (it is returned, not raised, so the counter
-/// survives), and the repository throws this so screens can show [attemptsLeft].
-class HandoverCodeRejected extends AppException {
-  const HandoverCodeRejected({required this.attemptsLeft, required this.locked})
-      : super(
-          locked ? 'The handover code is locked.' : 'Wrong handover code.',
-          code: locked ? 'CODE_LOCKED' : 'CODE_INVALID',
-        );
-
-  final int attemptsLeft;
-  final bool locked;
-}
-
-/// What a photo is for. The value is the start of the file name in the private bucket.
-enum EvidenceKind {
-  item('item'),
-  face('face'),
-  idPhoto('id'),
-  returned('return'),
-  damage('damage');
-
-  const EvidenceKind(this.prefix);
-  final String prefix;
-}
-
-/// One line of the Renter's earnings (`list_my_earnings`).
-class EarningLine extends Equatable {
-  const EarningLine({
-    required this.bookingId,
-    required this.itemTitle,
-    required this.startDate,
-    required this.endDate,
-    required this.bookingStatus,
+/// One of the caller's own ledger rows for a booking.
+class SettlementLine extends Equatable {
+  const SettlementLine({
+    required this.id,
+    required this.kind,
     required this.amount,
     required this.status,
-    this.ledgerId,
     this.reference,
     this.paidAt,
   });
 
-  factory EarningLine.fromJson(Map<String, dynamic> json) => EarningLine(
-        bookingId: json['booking_id'] as String,
-        itemTitle: (json['item_title'] as String?) ?? 'Item',
-        startDate: parseDate(json['start_date']),
-        endDate: parseDate(json['end_date']),
-        bookingStatus: BookingStatus.fromWire(json['booking_status'] as String),
-        ledgerId: json['ledger_id'] as String?,
+  factory SettlementLine.fromJson(Map<String, dynamic> json) => SettlementLine(
+        id: json['id'] as String,
+        kind: ledgerTypeFromDb(json['kind'] as String),
         amount: nprOrNull(json['amount']) ?? 0,
         status: LedgerStatus.fromWire(json['status'] as String),
         reference: json['reference'] as String?,
         paidAt: parseTimestampOrNull(json['paid_at']),
       );
 
-  final String bookingId;
-  final String itemTitle;
-  final DateTime startDate;
-  final DateTime endDate;
-  final BookingStatus bookingStatus;
-
-  /// Null while the earning is on hold (the booking is not settled yet).
-  final String? ledgerId;
+  final String id;
+  final LedgerEntryType kind;
   final int amount;
   final LedgerStatus status;
+
+  /// Reference of the transfer Sapati made outside the app.
   final String? reference;
   final DateTime? paidAt;
 
   @override
+  List<Object?> get props => [id, kind, amount, status, reference, paidAt];
+}
+
+/// What happened to the money of one booking, from the caller's side (`get_booking_settlement`).
+/// Admin notes are never included.
+class SettlementView extends Equatable {
+  const SettlementView({
+    required this.status,
+    required this.deposit,
+    required this.entries,
+    this.decision,
+    this.deductionAmount,
+    this.inDispute = false,
+    this.escalated = false,
+    this.isOverdue = false,
+    this.returnedAt,
+  });
+
+  factory SettlementView.fromJson(Map<String, dynamic> json) => SettlementView(
+        status: BookingStatus.fromWire(json['status'] as String),
+        deposit: nprOrNull(json['deposit_amount']) ?? 0,
+        entries: [
+          for (final e in (json['entries'] as List?) ?? const [])
+            SettlementLine.fromJson(Map<String, dynamic>.from(e as Map)),
+        ],
+        decision: json['decision'] as String?,
+        deductionAmount: nprOrNull(json['deduction_amount']),
+        inDispute: (json['in_dispute'] as bool?) ?? false,
+        escalated: (json['escalated'] as bool?) ?? false,
+        isOverdue: (json['is_overdue'] as bool?) ?? false,
+        returnedAt: parseTimestampOrNull(json['returned_at']),
+      );
+
+  final BookingStatus status;
+  final int deposit;
+
+  /// Only the caller's own rows: the refund for the Renter, the earning for the Owner.
+  final List<SettlementLine> entries;
+
+  /// no_deduction or deduct once Sapati closed a case.
+  final String? decision;
+  final int? deductionAmount;
+  final bool inDispute;
+  final bool escalated;
+  final bool isOverdue;
+  final DateTime? returnedAt;
+
+  /// The Renter's refund row, once the booking is settled.
+  SettlementLine? get refund {
+    for (final e in entries) {
+      if (e.kind == LedgerEntryType.depositRefund) return e;
+    }
+    return null;
+  }
+
+  @override
   List<Object?> get props => [
-        bookingId,
-        itemTitle,
-        startDate,
-        endDate,
-        bookingStatus,
-        ledgerId,
-        amount,
         status,
-        reference,
-        paidAt,
+        deposit,
+        entries,
+        decision,
+        deductionAmount,
+        inDispute,
+        escalated,
+        isOverdue,
+        returnedAt,
       ];
 }
 
-/// Totals for the earnings screen.
-class EarningTotals {
-  const EarningTotals({
-    required this.onHold,
-    required this.due,
-    required this.paid,
-  });
-
-  factory EarningTotals.of(List<EarningLine> lines) {
-    var onHold = 0;
-    var due = 0;
-    var paid = 0;
-    for (final l in lines) {
-      switch (l.status) {
-        case LedgerStatus.onHold:
-          onHold += l.amount;
-        case LedgerStatus.due:
-          due += l.amount;
-        case LedgerStatus.paid:
-          paid += l.amount;
-        case LedgerStatus.cancelled:
-          break;
-      }
-    }
-    return EarningTotals(onHold: onHold, due: due, paid: paid);
-  }
-
-  final int onHold;
-  final int due;
-  final int paid;
-}
-
-/// Renter calls from handover to settlement. Each method maps to one RPC of docs/api-contract.md; failures throw
-/// AppException with the contract code.
+/// Renter calls from handover to settlement. Each method maps to one RPC or read of docs/api-contract.md;
+/// failures throw AppException with the contract code.
 abstract class RenterHandoverRepository {
-  /// `get_handover_check`: only for the Renter, in payment_verified or handed_over.
-  Future<HandoverCheck> handoverCheck(String bookingId);
+  /// Null until the Renter confirmed.
+  Future<ReceiptRecord?> receipt(String bookingId);
 
-  /// Uploads one evidence photo to the private `handover` bucket
-  /// (`<renter id>/<booking id>/<kind>-<random>.jpg`) and returns its path. Upload each photo
-  /// once and keep the path: a wrong code does not need new uploads.
-  Future<String> uploadEvidence(
-    String bookingId,
-    ImageUpload photo,
-    EvidenceKind kind,
-  );
-
-  /// `record_handover`. Throws [HandoverCodeRejected] for a wrong code (CODE_INVALID, or
-  /// CODE_LOCKED on the fifth), EVIDENCE_MISSING for missing photos or checklist.
-  Future<void> recordHandover({
+  /// `confirm_receipt`: only in handed_over, once. A concern ([ok] false) needs a [note]
+  /// (NOTE_REQUIRED). The status stays handed_over; a concern goes to the admins.
+  Future<void> confirmReceipt({
     required String bookingId,
-    required String code,
-    required List<String> itemPhotoPaths,
-    required Map<String, bool> checklist,
-    required String borrowerFacePath,
-    required String borrowerIdPhotoPath,
-  });
-
-  /// `record_return`. An issue ([noIssues] false) needs a [note] (NOTE_REQUIRED).
-  Future<void> recordReturn({
-    required String bookingId,
-    required List<String> photoPaths,
-    required bool noIssues,
+    required bool ok,
     String? note,
   });
 
-  /// `report_damage` after the return. [claimedAmount] in whole NPR.
-  Future<void> reportDamage({
-    required String bookingId,
-    required String description,
-    required List<String> photoPaths,
-    required int claimedAmount,
-  });
-
-  /// `list_my_earnings`: settled rows plus earnings still on hold, newest first.
-  Future<List<EarningLine>> earnings();
+  /// `get_booking_settlement`.
+  Future<SettlementView> settlement(String bookingId);
 }

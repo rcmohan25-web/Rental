@@ -7,8 +7,8 @@ import 'ledger_kind.dart';
 
 /// Why a booking needs an admin. Wire values come from `admin_list_cases`.
 enum CaseFlag {
-  receiptConcern('receipt_concern', 'Borrower flagged a concern at pickup'),
-  returnIssue('return_issue', 'Renter reported an issue at return'),
+  receiptConcern('receipt_concern', 'Renter flagged a concern at pickup'),
+  returnIssue('return_issue', 'Owner reported an issue at return'),
   damageReport('damage_report', 'Damage report open'),
   lateReturn('late_return', 'Returned late'),
   overdue('overdue', 'Not returned in time'),
@@ -54,7 +54,7 @@ enum CaseDecision {
   /// Close the case: full refund, normal earning.
   noDeduction('no_deduction'),
 
-  /// Close the case: part or all of the deposit goes to the Renter.
+  /// Close the case: part or all of the deposit goes to the Owner.
   deduct('deduct'),
 
   /// Mark the case for the offline legal process (after the legal action period).
@@ -120,8 +120,8 @@ class EvidenceRecord extends Equatable {
     required this.recordedAt,
     required this.itemPhotoUrls,
     this.checklist = const {},
-    this.borrowerFaceUrl,
-    this.borrowerIdPhotoUrl,
+    this.renterFaceUrl,
+    this.renterIdPhotoUrl,
     this.noIssues,
     this.note,
   });
@@ -144,8 +144,8 @@ class EvidenceRecord extends Equatable {
           urlFor(p as String),
       ],
       checklist: checklist,
-      borrowerFaceUrl: face == null ? null : urlFor(face),
-      borrowerIdPhotoUrl: id == null ? null : urlFor(id),
+      renterFaceUrl: face == null ? null : urlFor(face),
+      renterIdPhotoUrl: id == null ? null : urlFor(id),
       noIssues: json['no_issues'] as bool?,
       note: json['note'] as String?,
     );
@@ -155,9 +155,9 @@ class EvidenceRecord extends Equatable {
   final List<String> itemPhotoUrls;
   final Map<String, bool> checklist;
 
-  /// Pickup only: the Borrower's face and original ID, photographed by the Renter.
-  final String? borrowerFaceUrl;
-  final String? borrowerIdPhotoUrl;
+  /// Pickup only: the Renter's face and original ID, photographed by the Owner.
+  final String? renterFaceUrl;
+  final String? renterIdPhotoUrl;
 
   /// Return only.
   final bool? noIssues;
@@ -180,14 +180,14 @@ class EvidenceRecord extends Equatable {
         recordedAt,
         itemPhotoUrls,
         checklist,
-        borrowerFaceUrl,
-        borrowerIdPhotoUrl,
+        renterFaceUrl,
+        renterIdPhotoUrl,
         noIssues,
         note,
       ];
 }
 
-/// A Renter's damage claim.
+/// An Owner's damage claim.
 class DamageClaim extends Equatable {
   const DamageClaim({
     required this.id,
@@ -238,7 +238,7 @@ class DamageClaim extends Equatable {
       ];
 }
 
-/// The Borrower's receipt confirmation (OK, or a concern with a note).
+/// The Renter's receipt confirmation (OK, or a concern with a note).
 class ReceiptNote extends Equatable {
   const ReceiptNote({
     required this.conditionOk,
@@ -475,7 +475,7 @@ abstract class AdminCaseRepository {
   Future<AdminCaseDetail> getCase(String bookingId);
 
   /// `settle_booking`: on-time and late returns without other issues. A late return gets the late
-  /// fee approved on 3 Dec 2026 (taken from the deposit, capped, paid to the Renter). OPEN_CASE_EXISTS
+  /// fee approved on 3 Dec 2026 (taken from the deposit, capped, paid to the Owner). OPEN_CASE_EXISTS
   /// when there is another flag; SETTING_UNAVAILABLE when a late return lacks the late-rule settings.
   Future<void> settle(String bookingId);
 

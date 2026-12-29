@@ -175,7 +175,7 @@ class _ReportCard extends StatelessWidget {
     final target = r.isItemReport
         ? 'Listing: ${r.itemTitle ?? 'Item'}'
             '${r.itemDeleted ? ' (deleted)' : r.itemStatus == 'paused' ? ' (paused)' : ''}'
-            ' by ${r.targetUserName ?? 'Renter'}'
+            ' by ${r.targetUserName ?? 'Owner'}'
         : 'Person: ${r.targetUserName ?? 'User'}'
             '${r.targetUserStatus == 'suspended' ? ' (suspended)' : ''}';
     return Card(

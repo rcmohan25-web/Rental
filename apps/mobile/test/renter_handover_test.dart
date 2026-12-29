@@ -1,100 +1,93 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rental/features/renter_earnings/presentation/renter_earnings_screen.dart';
-import 'package:rental/features/renter_handover_return/application/handover_providers.dart';
-import 'package:rental/features/renter_handover_return/presentation/handover_screen.dart';
-import 'package:rental/shared/image_selector.dart';
-import 'package:rental_core/rental_core.dart';
+import 'package:rental/features/renter_bookings/application/booking_providers.dart';
+import 'package:rental/features/renter_bookings/application/next_step.dart';
+import 'package:rental/features/renter_bookings/presentation/widgets/handover_cards.dart';
 import 'package:rental_data/rental_data.dart';
 
-/// Handover with evidence and code, and the earnings screen (fake data).
-final _png = base64Decode(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
-);
-
-class _FakeSelector implements ImageSelector {
-  @override
-  Future<ImageUpload?> pick(
-    PhotoSource source, {
-    bool frontCamera = false,
-  }) async =>
-      ImageUpload(bytes: _png);
+/// Receipt confirmation, refund status and the next steps.
+Booking _mine(BookingStatus status) {
+  final seed = FakeData.seedBookings(DateTime.now()).first;
+  return Booking.fromJson({
+    ...seed.toJson(),
+    'id': 'b-phase3',
+    'borrower_id': FakeData.renterId,
+    'status': status.wire,
+  });
 }
 
-Future<void> _pump(WidgetTester tester, Widget screen, FakeBookingStore store) {
-  tester.view.physicalSize = const Size(800, 5000);
-  tester.view.devicePixelRatio = 1.0;
-  addTearDown(tester.view.reset);
-  return tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        renterHandoverRepositoryProvider.overrideWithValue(
-          FakeRenterHandoverRepository(store: store),
-        ),
-        imageSelectorProvider.overrideWithValue(_FakeSelector()),
+SettlementView _settled({required String status, int amount = 32000}) =>
+    SettlementView.fromJson({
+      'status': 'completed',
+      'deposit_amount': 32000,
+      'decision': amount == 32000 ? null : 'deduct',
+      'deduction_amount': amount == 32000 ? null : 32000 - amount,
+      'entries': [
+        {
+          'id': 'l1',
+          'kind': 'deposit_refund',
+          'amount': amount,
+          'status': status,
+          'reference': status == 'paid' ? 'ESW-7' : null,
+        },
       ],
-      child: MaterialApp(home: screen),
-    ),
-  );
-}
+    });
 
 void main() {
-  testWidgets('handover needs photos, checklist and the right code', (
-    tester,
-  ) async {
-    final store = FakeBookingStore();
-    await _pump(
-      tester,
-      const HandoverScreen(bookingId: 'seed-booking-1'),
-      store,
+  test('handed over: confirm receipt first, then return by the end date', () {
+    final b = _mine(BookingStatus.handedOver);
+    expect(nextStepFor(b).action, NextAction.confirmReceipt);
+    final after = nextStepFor(
+      b,
+      receipt: ReceiptRecord(conditionOk: true, confirmedAt: DateTime.now()),
     );
-    await tester.pumpAndSettle();
-    expect(find.text('ID checked by Sapati'), findsOneWidget);
-
-    Future<void> tap(Finder f) async {
-      await tester.ensureVisible(f);
-      await tester.tap(f);
-      await tester.pumpAndSettle();
-    }
-
-    await tap(find.text('Take photo').at(0)); // item
-    await tap(find.text('Take photo').at(1)); // face
-    await tap(find.text('Take photo').at(1)); // ID (the face button is gone)
-    for (var i = 0; i < HandoverChecklist.items.length; i++) {
-      await tap(find.byType(CheckboxListTile).at(i));
-    }
-
-    final right = store.codeFor('seed-booking-1');
-    final wrong = right == '111111' ? '222222' : '111111';
-    await tester.enterText(find.byType(TextField), wrong);
-    await tester.pump();
-    await tap(find.text('Record handover'));
-    expect(find.text('Wrong code. 4 tries left.'), findsOneWidget);
-    expect(store.byId('seed-booking-1').status, BookingStatus.paymentVerified);
-
-    await tester.enterText(find.byType(TextField), right);
-    await tester.pump();
-    await tap(find.text('Record handover'));
-    expect(store.byId('seed-booking-1').status, BookingStatus.handedOver);
-    expect(
-      store.pickups['seed-booking-1']!.checklist!.values.every((v) => v),
-      isTrue,
-    );
-    expect(find.text('Already handed over'), findsOneWidget);
+    expect(after.action, NextAction.none);
+    expect(after.title, 'Item with you');
   });
 
-  testWidgets('earnings show on hold, due and paid totals', (tester) async {
-    final store = FakeBookingStore();
-    await _pump(tester, const RenterEarningsScreen(), store);
-    await tester.pumpAndSettle();
-    expect(find.text('Due to you'), findsOneWidget);
+  test('completed: refund due, refunded, or nothing left after a deduction',
+      () {
+    final b = _mine(BookingStatus.completed);
     expect(
-      find.text(Formatters.npr(store.byId('demo-settled').renterEarning)),
-      findsWidgets,
+      nextStepFor(b, settlement: _settled(status: 'due')).title,
+      'Refund on the way',
     );
-    expect(find.text('Sony Alpha A7 III Camera'), findsOneWidget);
+    final paid = nextStepFor(b, settlement: _settled(status: 'paid'));
+    expect(paid.title, 'Deposit refunded');
+    expect(paid.message, contains('ESW-7'));
+    final kept =
+        nextStepFor(b, settlement: _settled(status: 'paid', amount: 0));
+    expect(kept.message, contains('No refund is due'));
+    expect(kept.message, contains('deducted'));
+  });
+
+  testWidgets('the Renter reports a problem at receipt', (tester) async {
+    final store = FakeBookingStore()
+      ..ensureSeeded(DateTime.now())
+      ..add(_mine(BookingStatus.handedOver));
+    final repo = FakeRenterHandoverRepository(store: store);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [renterHandoverRepositoryProvider.overrideWithValue(repo)],
+        child: MaterialApp(
+          home: Scaffold(
+            body: ReceiptCard(booking: store.byId('b-phase3')),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Item is fine'), findsOneWidget);
+
+    await tester.tap(find.text('Report a problem'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Charger missing');
+    await tester.tap(find.text('Send report'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('You reported a problem'), findsOneWidget);
+    expect(store.receipts['b-phase3']!.ok, isFalse);
+    expect(store.receipts['b-phase3']!.note, 'Charger missing');
   });
 }

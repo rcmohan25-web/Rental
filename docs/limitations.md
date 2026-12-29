@@ -22,9 +22,9 @@ Every feature is in exactly one group: the system does it, a person does it, or 
 
 | Area | Manual part | Why |
 | --- | --- | --- |
-| Payments | With the QR, the Borrower pays outside the app and an admin compares the amount and verifies. eSewa online is verified by the server, in test mode | No merchant account yet |
+| Payments | With the QR, the Renter pays outside the app and an admin compares the amount and verifies. eSewa online is verified by the server, in test mode | No merchant account yet |
 | Payouts and refunds | An admin pays outside the app and records the reference and a screenshot | Same |
-| Identity | An admin compares the ID photo and the face photo; "verified" means checked by an admin. At handover the Renter compares the original ID | No automated KYC or face matching is claimed |
+| Identity | An admin compares the ID photo and the face photo; "verified" means checked by an admin. At handover the Owner compares the original ID | No automated KYC or face matching is claimed |
 | Prohibited items | The system checks the title of a listing; a person decides the list and handles an item hidden under another name (reports) | Photos and descriptions need judgement |
 | Complaints | The system gives the number and the deadline and warns when one is late; a person reads and answers | Each needs a judgement |
 | Disputes and legal action | An admin decides deductions; escalation to legal action and recovery above the deposit happen offline | The app records evidence and deadlines only |

@@ -6,12 +6,13 @@
 **Sapati**. People list things they own, other people rent them for a few days, and Sapati checks identities, holds the
 deposit and settles each booking.
 
-- **Android app** for Borrowers and Renters (`apps/mobile`).
+- **Android app** for Renters and Owners (`apps/mobile`).
 - **Rental Admin**, a web panel for Sapati staff (`apps/admin_web`).
 - **Supabase backend**: PostgreSQL functions, row level security, scheduled jobs and Edge Functions (`supabase`).
 
-In the product a **Renter** lends an item and a **Borrower** takes it. One account can do both. The code and database use
-`lender_id` and `borrower_id`.
+In the product an **Owner** lends an item and a **Renter** takes it. One account can do both. The code and database use
+`lender_id` and `borrower_id`, and an old stored value `renter` there means the Owner
+([contract, section 1.1](docs/api-contract.md#11-old-role-words-in-the-database)).
 
 ## Where the product stands
 | | |
@@ -23,10 +24,10 @@ In the product a **Renter** lends an item and a **Borrower** takes it. One accou
 
 ## How a rental works
 1. Everyone uploads an ID; an admin checks it before any booking reaches payment.
-2. The Borrower requests dates. The Renter accepts, or the listing accepts automatically.
-3. The Borrower pays the rental fee, the refundable deposit and the Renter's delivery fee in one payment.
-4. The Renter delivers the item, checks the Borrower's original ID and types the Borrower's six-digit handover code.
-5. The item comes back, Sapati settles the booking, pays the Renter and refunds the deposit.
+2. The Renter requests dates. The Owner accepts, or the listing accepts automatically.
+3. The Renter pays the rental fee, the refundable deposit and the Owner's delivery fee in one payment.
+4. The Owner delivers the item, checks the Renter's original ID and types the Renter's six-digit handover code.
+5. The item comes back, Sapati settles the booking, pays the Owner and refunds the deposit.
 
 Prices, commission, deposits and late fees: `docs/business-rules.md`. What the system does by itself and what a person does:
 `docs/honesty-rules.md` and `docs/limitations.md`.

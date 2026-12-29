@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rental/features/borrower_bookings/application/next_step.dart';
+import 'package:rental/features/renter_bookings/application/next_step.dart';
 import 'package:rental_data/rental_data.dart';
 
 Booking _with(BookingStatus status, {String? reason}) {

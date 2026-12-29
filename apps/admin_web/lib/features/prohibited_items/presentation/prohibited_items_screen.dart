@@ -246,7 +246,7 @@ class _EditDialogState extends State<_EditDialog> {
                 maxLength: 200,
                 decoration: const InputDecoration(
                   labelText: 'Examples',
-                  helperText: 'Shown to Renters.',
+                  helperText: 'Shown to Owners.',
                 ),
               ),
               TextField(

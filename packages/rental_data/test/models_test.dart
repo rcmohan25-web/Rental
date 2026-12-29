@@ -46,7 +46,7 @@ void main() {
     });
 
     test('booking status wire names match the contract', () {
-      expect(BookingStatus.renterAccepted.wire, 'renter_accepted');
+      expect(BookingStatus.ownerAccepted.wire, 'renter_accepted');
       expect(BookingStatus.awaitingPayment.wire, 'awaiting_payment');
       expect(BookingStatus.paymentSubmitted.wire, 'payment_submitted');
       expect(BookingStatus.paymentVerified.wire, 'payment_verified');
@@ -56,7 +56,7 @@ void main() {
     test('blocksDates matches the prevent_double_booking constraint', () {
       final blocking = BookingStatus.values.where((s) => s.blocksDates);
       expect(blocking.toSet(), {
-        BookingStatus.renterAccepted,
+        BookingStatus.ownerAccepted,
         BookingStatus.awaitingPayment,
         BookingStatus.paymentSubmitted,
         BookingStatus.paymentVerified,
@@ -66,13 +66,13 @@ void main() {
       });
     });
 
-    test('borrowerCanCancel is true before payment only', () {
+    test('renterCanCancel is true before payment only', () {
       final cancellable = BookingStatus.values.where(
-        (s) => s.borrowerCanCancel,
+        (s) => s.renterCanCancel,
       );
       expect(cancellable.toSet(), {
         BookingStatus.requested,
-        BookingStatus.renterAccepted,
+        BookingStatus.ownerAccepted,
         BookingStatus.awaitingPayment,
       });
     });
@@ -190,7 +190,7 @@ void main() {
       final item = FakeData.items.first;
       final back = Item.fromJson({
         ...item.toJson(),
-        'lender_first_name': item.lenderFirstName,
+        'lender_first_name': item.ownerFirstName,
       });
       expect(back, item);
       expect(item.coverPhoto, item.photoUrls.first);
@@ -206,10 +206,10 @@ void main() {
   });
 
   group('Booking', () {
-    test('json round trip, borrowerPays and copyWith', () {
+    test('json round trip, renterPays and copyWith', () {
       final b = FakeData.seedBookings(DateTime(2026, 11, 1)).first;
       expect(Booking.fromJson(b.toJson()), b);
-      expect(b.borrowerPays, 42500);
+      expect(b.renterPays, 42500);
       final cancelled = b.copyWith(status: BookingStatus.cancelled);
       expect(cancelled.status, BookingStatus.cancelled);
       expect(cancelled.id, b.id);
@@ -257,7 +257,7 @@ void main() {
         id: 'l1',
         bookingId: 'b1',
         userId: 'u1',
-        entryType: LedgerEntryType.renterEarning,
+        entryType: LedgerEntryType.ownerEarning,
         amount: 9450,
         status: LedgerStatus.due,
         createdAt: created,
@@ -272,7 +272,7 @@ void main() {
     test('committed schema row (title, text version, content, status)', () {
       final t = TermsDocument.fromJson({
         'id': 't1',
-        'title': 'Borrower terms',
+        'title': 'Renter terms',
         'version': 'v1',
         'content': 'Prototype terms, not legal advice.',
         'status': 'published',
@@ -288,11 +288,11 @@ void main() {
     test('TermsDocument json round trip', () {
       final t = TermsDocument(
         id: 't1',
-        title: 'Borrower terms',
+        title: 'Renter terms',
         version: 'v2',
         body: 'Prototype terms, not legal advice.',
         status: TermsStatus.draft,
-        audience: TermsAudience.borrower,
+        audience: TermsAudience.renter,
         createdAt: created,
       );
       expect(TermsDocument.fromJson(t.toJson()), t);

@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rental/features/renter_listings/application/listing_providers.dart';
-import 'package:rental/features/renter_listings/routes.dart';
+import 'package:rental/features/owner_listings/application/listing_providers.dart';
+import 'package:rental/features/owner_listings/routes.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
@@ -44,7 +44,7 @@ Future<FakeListingRepository> _openDraft(
   );
   final router = GoRouter(
     initialLocation: '/listings/${draft!.id}/edit',
-    routes: renterListingsRoutes,
+    routes: ownerListingsRoutes,
   );
   addTearDown(router.dispose);
   await tester.pumpWidget(

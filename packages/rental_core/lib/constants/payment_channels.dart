@@ -1,4 +1,4 @@
-/// Manual payment channels accepted by Sapati. The Borrower pays the company
+/// Manual payment channels accepted by Sapati. The Renter pays the company
 /// account by scanning a static QR code that ships with the app
 /// (see apps/mobile/assets/payment_qr/README.md).
 enum PaymentChannel {

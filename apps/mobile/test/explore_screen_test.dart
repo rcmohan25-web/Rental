@@ -11,7 +11,7 @@ List<Item> _testItems() => [
       for (final item in FakeData.items.take(4))
         Item(
           id: item.id,
-          lenderId: item.lenderId,
+          ownerId: item.ownerId,
           category: item.category,
           title: item.title,
           description: item.description,

@@ -34,6 +34,12 @@ const Map<String, String> auditActionLabels = {
 
 String auditActionLabel(String action) => auditActionLabels[action] ?? action;
 
+/// What an entry is about. Published terms are logged under their stored audience, where `renter` is
+/// the old word for the Owner; everything else is an id or a setting key.
+String auditTargetText(AuditEntry e) => e.action == 'publish_terms'
+    ? '${roleWordsFromDb(e.targetId)} terms'
+    : e.targetId;
+
 /// Read-only audit log: every admin decision and setting change with its before and after values.
 /// Nothing here can be edited or deleted (the table is append-only through the RPCs).
 class AuditLogScreen extends ConsumerStatefulWidget {
@@ -150,7 +156,7 @@ class _EntryTile extends StatelessWidget {
         subtitle: Text(
           '${Formatters.dateTime(e.createdAt.toLocal())} · '
           '${e.actorRole == 'admin' ? '$who (admin)' : who} · '
-          'target ${e.targetId}',
+          'target ${auditTargetText(e)}',
         ),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,

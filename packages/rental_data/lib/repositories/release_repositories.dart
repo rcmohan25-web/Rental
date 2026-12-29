@@ -222,7 +222,7 @@ class AcceptedTerms extends Equatable {
   /// True when a newer version has replaced it since (the accepted text still applies to this booking).
   final bool archived;
 
-  bool get asRenter => role == 'renter';
+  bool get asOwner => role == 'renter';
 
   @override
   List<Object?> get props => [
@@ -267,7 +267,7 @@ class ReleaseCheck extends Equatable {
         key: json['key'] as String,
         label: (json['label'] as String?) ?? json['key'] as String,
         level: ReleaseLevel.fromWire(json['level'] as String?),
-        detail: (json['detail'] as String?) ?? '',
+        detail: roleWordsFromDb((json['detail'] as String?) ?? ''),
       );
 
   final String key;

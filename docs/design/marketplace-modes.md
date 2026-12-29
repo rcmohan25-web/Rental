@@ -1,6 +1,6 @@
 # Design: marketplace modes and Peer-to-Peer
 
-**NOT BUILT. Waiting for approval.** The database and API changes for Phase 2. Requirements:
+**Approved on 29 Dec 2026, not built yet.** The database and API changes for Phase 2. Requirements:
 [../requirements.md](../requirements.md). Reasons: [../adr/](../adr/README.md). When a build is merged, its part moves into
 `docs/api-contract.md`, which stays the only contract. Owner lends, Renter takes; the existing columns `lender_id` and
 `borrower_id` mean Owner and Renter.

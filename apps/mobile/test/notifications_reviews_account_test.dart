@@ -19,7 +19,7 @@ Booking _booking(String id, BookingStatus status) {
   return Booking.fromJson({
     ...seed.toJson(),
     'id': id,
-    'borrower_id': FakeData.borrowerId,
+    'borrower_id': FakeData.renterId,
     'status': status.wire,
   });
 }
@@ -44,7 +44,7 @@ void main() {
       bookingId: 'b1',
       itemTitle: 'Tent',
       createdAt: DateTime.utc(2026, 12, 10),
-      role: NotificationRole.renter,
+      role: NotificationRole.owner,
     );
     expect(notificationCopy(verified).route, '/handover/b1');
     expect(notificationCopy(verified).body, contains('6-digit code'));
@@ -53,7 +53,7 @@ void main() {
       event: 'reminder_pay_now',
       bookingId: 'b2',
       createdAt: DateTime.utc(2026, 12, 10),
-      role: NotificationRole.borrower,
+      role: NotificationRole.renter,
     );
     expect(notificationCopy(pay).route, '/bookings/b2/pay');
     final unknown = AppNotification(

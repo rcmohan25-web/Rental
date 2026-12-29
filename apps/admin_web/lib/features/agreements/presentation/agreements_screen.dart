@@ -169,11 +169,11 @@ class _AgreementsScreenState extends ConsumerState<AgreementsScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(Formatters.dateRange(a.startDate, a.endDate)),
+                  Text('Owner: ${a.owner.printedName}'),
                   Text('Renter: ${a.renter.printedName}'),
-                  Text('Borrower: ${a.borrower.printedName}'),
                   Text(
-                    'Borrower paid ${Formatters.npr(a.borrowerTotal)}, '
-                    'Renter receives ${Formatters.npr(a.renterEarning)}',
+                    'Renter paid ${Formatters.npr(a.renterTotal)}, '
+                    'Owner receives ${Formatters.npr(a.ownerEarning)}',
                   ),
                   Text(
                     'Issued ${Formatters.dateTime(a.issuedAt.toLocal())}',

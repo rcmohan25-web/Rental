@@ -30,11 +30,11 @@ class FakeAdminPaymentRepository implements AdminPaymentRepository {
         PendingPayment(
           bookingId: b.id,
           itemTitle: _title(b.itemId),
-          borrowerName: 'Bikash Thapa',
+          renterName: 'Bikash Thapa',
           channel: store.payments[b.id]?.channel,
           reference: store.payments[b.id]?.reference ?? '',
           proofUrl: 'https://picsum.photos/seed/proof-${b.id}/600/800',
-          expectedAmount: b.borrowerPays,
+          expectedAmount: b.renterPays,
           submittedAt:
               store.payments[b.id]?.submittedAt ?? DateTime.now().toUtc(),
         ),
@@ -61,7 +61,7 @@ class FakeAdminPaymentRepository implements AdminPaymentRepository {
   }) async {
     await Future<void>.delayed(latency);
     final b = _waiting(bookingId);
-    if (amountReceived != b.borrowerPays) {
+    if (amountReceived != b.renterPays) {
       throw const AppException('Wrong amount.', code: 'AMOUNT_MISMATCH');
     }
     final row = store.payments[bookingId];

@@ -1,6 +1,6 @@
 # ADR-004: Neither existing project becomes production
 
-**Status:** Proposed, 29 Dec 2026 · **Approver:** Mohan Rokaya
+**Status:** Accepted, 29 Dec 2026 · **Approver:** Mohan Rokaya
 
 ## Context
 There are two Supabase projects, rental-dev and rental-demo. Both were audited on 29 Dec 2026, read only.

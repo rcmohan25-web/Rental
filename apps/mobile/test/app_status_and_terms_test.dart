@@ -42,7 +42,7 @@ AcceptedTerms _accepted({
         version: '1',
         body: body,
         status: TermsStatus.published,
-        audience: TermsAudience.borrower,
+        audience: TermsAudience.renter,
         createdAt: DateTime.utc(2026, 11, 1),
         publishedAt: DateTime.utc(2026, 11, 1),
       ),
@@ -114,7 +114,7 @@ void main() {
         ]),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Borrower terms, version 1'), findsNWidgets(2));
+      expect(find.text('Renter terms, version 1'), findsNWidgets(2));
       expect(find.textContaining('Sony Alpha A7 III Camera'), findsNWidgets(2));
       expect(find.textContaining('A newer version exists'), findsOneWidget);
     });
@@ -145,7 +145,7 @@ void main() {
       expect(bytes.length, greaterThan(1000));
       expect(
         termsPdfFileName(a),
-        matches(r'^rental-terms-borrower-\d{4}-\d{2}-\d{2}\.pdf$'),
+        matches(r'^rental-terms-renter-\d{4}-\d{2}-\d{2}\.pdf$'),
       );
     });
   });

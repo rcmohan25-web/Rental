@@ -14,18 +14,18 @@ final ImageUpload _photo = ImageUpload(bytes: Uint8List.fromList([1, 2, 3]));
 void main() {
   late FakeBookingStore store;
   late FakeAdminPaymentRepository payments;
+  late FakeOwnerHandoverRepository owner;
   late FakeRenterHandoverRepository renter;
-  late FakeBorrowerHandoverRepository borrower;
   late FakeAdminCaseRepository cases;
   late FakeAdminLedgerRepository ledger;
 
   setUp(() {
     store = FakeBookingStore();
     payments = FakeAdminPaymentRepository(store: store);
-    renter = FakeRenterHandoverRepository(store: store);
-    borrower = FakeBorrowerHandoverRepository(
+    owner = FakeOwnerHandoverRepository(store: store);
+    renter = FakeRenterHandoverRepository(
       store: store,
-      currentUserId: FakeData.otherBorrowerId,
+      currentUserId: FakeData.otherRenterId,
     );
     cases = FakeAdminCaseRepository(store: store);
     ledger = FakeAdminLedgerRepository(store: store);
@@ -33,10 +33,10 @@ void main() {
 
   Future<Map<String, String>> evidence(String bookingId) async => {
         'item':
-            await renter.uploadEvidence(bookingId, _photo, EvidenceKind.item),
+            await owner.uploadEvidence(bookingId, _photo, EvidenceKind.item),
         'face':
-            await renter.uploadEvidence(bookingId, _photo, EvidenceKind.face),
-        'id': await renter.uploadEvidence(
+            await owner.uploadEvidence(bookingId, _photo, EvidenceKind.face),
+        'id': await owner.uploadEvidence(
           bookingId,
           _photo,
           EvidenceKind.idPhoto,
@@ -45,27 +45,27 @@ void main() {
 
   Future<void> handOver(String bookingId, String code) async {
     final paths = await evidence(bookingId);
-    await renter.recordHandover(
+    await owner.recordHandover(
       bookingId: bookingId,
       code: code,
       itemPhotoPaths: [paths['item']!],
       checklist: {for (final k in HandoverChecklist.items.keys) k: true},
-      borrowerFacePath: paths['face']!,
-      borrowerIdPhotoPath: paths['id']!,
+      renterFacePath: paths['face']!,
+      renterIdPhotoPath: paths['id']!,
     );
   }
 
   test('smooth lifecycle: code, receipt, return, settle, payout', () async {
     await payments.verify(
       bookingId: 'demo-paid',
-      amountReceived: store.byId('demo-paid').borrowerPays,
+      amountReceived: store.byId('demo-paid').renterPays,
     );
     final code = store.handoverCodes['demo-paid']!;
     final wrong = code == '000000' ? '111111' : '000000';
 
-    final check = await renter.handoverCheck('demo-paid');
+    final check = await owner.handoverCheck('demo-paid');
     expect(check.attemptsLeft, 5);
-    expect(check.borrowerVerified, isTrue);
+    expect(check.renterVerified, isTrue);
 
     await expectLater(
       handOver('demo-paid', wrong),
@@ -80,18 +80,18 @@ void main() {
     await expectLater(handOver('demo-paid', code), _code('INVALID_STATE'));
 
     await expectLater(
-      borrower.confirmReceipt(bookingId: 'demo-paid', ok: false),
+      renter.confirmReceipt(bookingId: 'demo-paid', ok: false),
       _code('NOTE_REQUIRED'),
     );
-    await borrower.confirmReceipt(bookingId: 'demo-paid', ok: true);
-    expect((await borrower.receipt('demo-paid'))!.conditionOk, isTrue);
+    await renter.confirmReceipt(bookingId: 'demo-paid', ok: true);
+    expect((await renter.receipt('demo-paid'))!.conditionOk, isTrue);
 
-    final back = await renter.uploadEvidence(
+    final back = await owner.uploadEvidence(
       'demo-paid',
       _photo,
       EvidenceKind.returned,
     );
-    await renter.recordReturn(
+    await owner.recordReturn(
       bookingId: 'demo-paid',
       photoPaths: [back],
       noIssues: true,
@@ -104,7 +104,7 @@ void main() {
     await cases.settle('demo-paid');
     expect(store.byId('demo-paid').status, BookingStatus.completed);
 
-    final view = await borrower.settlement('demo-paid');
+    final view = await renter.settlement('demo-paid');
     expect(view.entries, hasLength(1));
     expect(view.refund!.amount, store.byId('demo-paid').deposit);
     expect(view.refund!.status, LedgerStatus.due);
@@ -120,11 +120,11 @@ void main() {
     );
     await ledger.markPaid(entryId: refund.id, reference: 'ESW-1');
     expect(
-      (await borrower.settlement('demo-paid')).refund!.status,
+      (await renter.settlement('demo-paid')).refund!.status,
       LedgerStatus.paid,
     );
 
-    final earnings = await renter.earnings();
+    final earnings = await owner.earnings();
     expect(
       earnings.where((e) => e.bookingId == 'demo-paid').single.status,
       LedgerStatus.due,
@@ -134,7 +134,7 @@ void main() {
   test('five wrong codes lock; an admin reset gives a new code', () async {
     await payments.verify(
       bookingId: 'demo-paid',
-      amountReceived: store.byId('demo-paid').borrowerPays,
+      amountReceived: store.byId('demo-paid').renterPays,
     );
     final wrong =
         store.handoverCodes['demo-paid'] == '000000' ? '111111' : '000000';
@@ -156,13 +156,13 @@ void main() {
       cases.resetHandoverCode('demo-paid', reason: ' '),
       _code('REASON_REQUIRED'),
     );
-    await cases.resetHandoverCode('demo-paid', reason: 'Borrower mistyped');
-    expect((await renter.handoverCheck('demo-paid')).attemptsLeft, 5);
+    await cases.resetHandoverCode('demo-paid', reason: 'Renter mistyped');
+    expect((await owner.handoverCheck('demo-paid')).attemptsLeft, 5);
     await handOver('demo-paid', store.handoverCodes['demo-paid']!);
     expect(store.byId('demo-paid').status, BookingStatus.handedOver);
   });
 
-  test('damage case: dispute, then the whole deposit to the Renter', () async {
+  test('damage case: dispute, then the whole deposit to the Owner', () async {
     final disputes = await cases.listCases(CaseQueue.disputes);
     final damaged = disputes.firstWhere((c) => c.booking.id == 'demo-damage');
     expect(
@@ -176,7 +176,7 @@ void main() {
     await expectLater(cases.settle('demo-damage'), _code('OPEN_CASE_EXISTS'));
 
     final detail = await cases.getCase('demo-damage');
-    expect(detail.pickup!.borrowerIdPhotoUrl, isNotNull);
+    expect(detail.pickup!.renterIdPhotoUrl, isNotNull);
     expect(detail.openClaim, isNotNull);
 
     await expectLater(
@@ -208,7 +208,7 @@ void main() {
       bookingId: 'demo-damage',
       decision: CaseDecision.deduct,
       deductionAmount: deposit,
-      note: 'Whole deposit to the Renter',
+      note: 'Whole deposit to the Owner',
     );
     final closed = await cases.getCase('demo-damage');
     expect(closed.booking.status, BookingStatus.completed);
@@ -233,8 +233,8 @@ void main() {
     final earning = rows.singleWhere((e) => e.kind == 'lender_earning').amount;
     final refund = rows.singleWhere((e) => e.kind == 'deposit_refund').amount;
     // The fee moves from the refund to the earning; nothing is lost.
-    expect(earning + refund, b.renterEarning + b.deposit);
-    expect(earning, greaterThan(b.renterEarning));
+    expect(earning + refund, b.ownerEarning + b.deposit);
+    expect(earning, greaterThan(b.ownerEarning));
     expect(store.cases['demo-late']!.decision, 'deduct');
 
     await cases.resolve(
@@ -285,7 +285,7 @@ void main() {
   });
 
   test('wire parsing: database ledger kinds and numeric strings', () {
-    expect(ledgerTypeFromDb('lender_earning'), LedgerEntryType.renterEarning);
+    expect(ledgerTypeFromDb('lender_earning'), LedgerEntryType.ownerEarning);
     expect(ledgerTypeFromDb('deposit_refund'), LedgerEntryType.depositRefund);
     expect(nprOrNull('9450.00'), 9450);
     expect(nprOrNull(9450.0), 9450);

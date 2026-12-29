@@ -23,8 +23,8 @@ Booking _booking(
   return Booking(
     id: id,
     itemId: 'item-1',
-    lenderId: FakeData.lenderAayushId,
-    borrowerId: FakeData.borrowerId,
+    ownerId: FakeData.ownerAayushId,
+    renterId: FakeData.renterId,
     startDate: DateTime(2026, 12, 10),
     endDate: DateTime(2026, 12, 11),
     status: status,
@@ -36,7 +36,7 @@ Booking _booking(
     commissionRateBps: 1000,
     depositRateBps: 2000,
     commissionAmount: 200,
-    renterEarning: 1800 + deliveryFee,
+    ownerEarning: 1800 + deliveryFee,
     termsVersionIds: const ['g', 'b', 'r'],
     createdAt: now,
     updatedAt: now,
@@ -172,8 +172,8 @@ void main() {
   group('Delivery and auto-accept', () {
     test('booking money includes the delivery fee', () {
       final b = _booking('b1', BookingStatus.requested, deliveryFee: 300);
-      expect(b.borrowerPays, 6300);
-      expect(b.renterEarning, 2100);
+      expect(b.renterPays, 6300);
+      expect(b.ownerEarning, 2100);
       final back = Booking.fromJson(b.toJson());
       expect(back.deliveryFee, 300);
       expect(back, b);
@@ -295,7 +295,7 @@ void main() {
       expect(await _code(() => repo.send('b3', 'hi')), 'INVALID_STATE');
       expect(await _code(() => repo.send('b1', '   ')), 'INVALID_VALUE');
       expect(await _code(() => repo.report(m.id, 'spam')), 'NOT_ALLOWED');
-      repo.receive('b1', FakeData.lenderAayushId, 'Hello');
+      repo.receive('b1', FakeData.ownerAayushId, 'Hello');
       expect((await repo.unread()).total, 1);
       expect(await repo.markRead('b1'), 1);
       expect((await repo.unread()).total, 0);

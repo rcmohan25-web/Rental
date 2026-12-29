@@ -28,7 +28,7 @@ SELECT throws_ok($$SELECT rental_private.calculate_money(1,100,2000,.1,.2,NULL)$
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
  ('a3400000-0000-0000-0000-000000000001','p1-admin@test.invalid','{"display_name":"Admin"}'),
  ('a3400000-0000-0000-0000-000000000002','p1-lender@test.invalid','{"display_name":"Lena Lender"}'),
- ('a3400000-0000-0000-0000-000000000003','p1-borrower@test.invalid','{"display_name":"Bikash Borrower"}'),
+ ('a3400000-0000-0000-0000-000000000003','p1-borrower@test.invalid','{"display_name":"Bikash Renter"}'),
  ('a3400000-0000-0000-0000-000000000004','p1-other@test.invalid','{"display_name":"Other Person"}');
 UPDATE public.profiles SET role='admin' WHERE id='a3400000-0000-0000-0000-000000000001';
 UPDATE public.profiles SET kyc_status='verified' WHERE id IN
@@ -67,7 +67,7 @@ INSERT INTO public.item_pickup_details(item_id,exact_address) VALUES
  ('b3400000-0000-0000-0000-000000000001','Secret house number 7');
 SET LOCAL ROLE anon;
 SELECT is((SELECT count(*)::INTEGER FROM public.public_items),2,'anon sees the two active cards only');
-SELECT is((SELECT lender_first_name FROM public.public_items WHERE title='Card one'),'Lena','card shows the Renter first name only');
+SELECT is((SELECT lender_first_name FROM public.public_items WHERE title='Card one'),'Lena','card shows the Owner first name only');
 SELECT throws_ok($$SELECT * FROM public.profiles$$,'42501',NULL,'anon still cannot read profiles');
 SELECT throws_ok($$SELECT * FROM public.item_pickup_details$$,'42501',NULL,'anon cannot read exact addresses');
 RESET ROLE;

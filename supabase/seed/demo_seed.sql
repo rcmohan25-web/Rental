@@ -6,7 +6,7 @@
 --     renter1@sapati.test    (name: Prasanta Shrestha)
 --     renter2@sapati.test    (name: Aayush Karki)
 --     renter3@sapati.test    (name: Sita Maharjan)
---     borrower@sapati.test   (name: Bikash Thapa)   -- optional, a plain Borrower
+--     borrower@sapati.test   (name: Bikash Thapa)   -- optional, a plain Renter
 -- Then paste this script into the SQL editor (it runs as the owner, so it may set
 -- the protected columns role and kyc_status). Safe to run again: items are only added once.
 --

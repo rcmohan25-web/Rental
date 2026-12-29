@@ -12,4 +12,6 @@ keys=$(supabase status -o env 2>/dev/null | grep -E '^(ANON_KEY|SERVICE_ROLE_KEY
 export $(echo "$keys" | xargs)
 
 cd packages/rental_data
-flutter test --reporter expanded "${@:-live_test}"
+# One file at a time: all files share one database, and the two-step test switches a setting on that locks out
+# the admins of every other test while it runs.
+flutter test --concurrency=1 --reporter expanded "${@:-live_test}"

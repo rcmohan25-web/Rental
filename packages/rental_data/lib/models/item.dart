@@ -23,7 +23,7 @@ const List<String> kItemCategories = [
 class Item extends Equatable {
   const Item({
     required this.id,
-    required this.lenderId,
+    required this.ownerId,
     required this.category,
     required this.title,
     required this.description,
@@ -35,11 +35,11 @@ class Item extends Equatable {
     required this.status,
     required this.createdAt,
     this.rules,
-    this.lenderFirstName,
+    this.ownerFirstName,
     this.deliveryFee = 0,
     this.autoAccept = false,
-    this.lenderAvatarUrl,
-    this.lenderIdVerified = false,
+    this.ownerAvatarUrl,
+    this.ownerIdVerified = false,
   });
 
   /// Tolerant of columns that are not migrated yet (`category`, `condition`,
@@ -47,7 +47,7 @@ class Item extends Equatable {
   /// strict: they must be whole NPR.
   factory Item.fromJson(Map<String, dynamic> json) => Item(
         id: json['id'] as String,
-        lenderId: json['lender_id'] as String,
+        ownerId: json['lender_id'] as String,
         category: (json['category'] as String?) ?? 'Other',
         title: json['title'] as String,
         description: (json['description'] as String?) ?? '',
@@ -63,18 +63,18 @@ class Item extends Equatable {
         rules: json['rules'] as String?,
         status: ItemStatus.fromWire(json['status'] as String),
         createdAt: parseTimestamp(json['created_at']),
-        lenderFirstName: json['lender_first_name'] as String?,
+        ownerFirstName: json['lender_first_name'] as String?,
         deliveryFee:
             json['delivery_fee'] == null ? 0 : wholeNpr(json['delivery_fee']),
         autoAccept: (json['auto_accept'] as bool?) ?? false,
-        lenderAvatarUrl: json['lender_avatar_url'] as String?,
-        lenderIdVerified: (json['lender_id_verified'] as bool?) ?? false,
+        ownerAvatarUrl: json['lender_avatar_url'] as String?,
+        ownerIdVerified: (json['lender_id_verified'] as bool?) ?? false,
       );
 
   final String id;
 
-  /// The Renter who owns the item.
-  final String lenderId;
+  /// The Owner who owns the item.
+  final String ownerId;
   final String category;
   final String title;
   final String description;
@@ -97,17 +97,17 @@ class Item extends Equatable {
   final DateTime createdAt;
 
   /// Read-only joined field (profiles name), not a column of `items`.
-  final String? lenderFirstName;
+  final String? ownerFirstName;
 
-  /// Set by the Renter, added to what the Borrower pays, kept in full by the Renter.
+  /// Set by the Owner, added to what the Renter pays, kept in full by the Owner.
   final int deliveryFee;
 
   /// Requests are accepted automatically (instant booking, online payment only).
   final bool autoAccept;
 
-  /// The Renter's profile photo (public URL) and ID badge, from `public_items`.
-  final String? lenderAvatarUrl;
-  final bool lenderIdVerified;
+  /// The Owner's profile photo (public URL) and ID badge, from `public_items`.
+  final String? ownerAvatarUrl;
+  final bool ownerIdVerified;
 
   /// Only `active` items are listed publicly.
   bool get isActive => status == ItemStatus.active;
@@ -125,7 +125,7 @@ class Item extends Equatable {
   }) =>
       Item(
         id: id,
-        lenderId: lenderId,
+        ownerId: ownerId,
         category: category,
         title: title ?? this.title,
         description: description ?? this.description,
@@ -137,17 +137,17 @@ class Item extends Equatable {
         rules: rules,
         status: status ?? this.status,
         createdAt: createdAt,
-        lenderFirstName: lenderFirstName,
+        ownerFirstName: ownerFirstName,
         deliveryFee: deliveryFee,
         autoAccept: autoAccept,
-        lenderAvatarUrl: lenderAvatarUrl,
-        lenderIdVerified: lenderIdVerified,
+        ownerAvatarUrl: ownerAvatarUrl,
+        ownerIdVerified: ownerIdVerified,
       );
 
   /// Item columns only (no joined fields).
   Map<String, dynamic> toJson() => {
         'id': id,
-        'lender_id': lenderId,
+        'lender_id': ownerId,
         'category': category,
         'title': title,
         'description': description,
@@ -165,7 +165,7 @@ class Item extends Equatable {
   @override
   List<Object?> get props => [
         id,
-        lenderId,
+        ownerId,
         category,
         title,
         description,
@@ -177,10 +177,10 @@ class Item extends Equatable {
         rules,
         status,
         createdAt,
-        lenderFirstName,
+        ownerFirstName,
         deliveryFee,
         autoAccept,
-        lenderAvatarUrl,
-        lenderIdVerified,
+        ownerAvatarUrl,
+        ownerIdVerified,
       ];
 }

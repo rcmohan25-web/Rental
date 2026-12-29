@@ -16,8 +16,8 @@ class Booking extends Equatable {
   const Booking({
     required this.id,
     required this.itemId,
-    required this.lenderId,
-    required this.borrowerId,
+    required this.ownerId,
+    required this.renterId,
     required this.startDate,
     required this.endDate,
     required this.status,
@@ -29,7 +29,7 @@ class Booking extends Equatable {
     required this.commissionRateBps,
     required this.depositRateBps,
     required this.commissionAmount,
-    required this.renterEarning,
+    required this.ownerEarning,
     required this.termsVersionIds,
     required this.createdAt,
     required this.updatedAt,
@@ -52,8 +52,8 @@ class Booking extends Equatable {
   factory Booking.fromJson(Map<String, dynamic> json) => Booking(
         id: json['id'] as String,
         itemId: json['item_id'] as String,
-        lenderId: json['lender_id'] as String,
-        borrowerId: json['borrower_id'] as String,
+        ownerId: json['lender_id'] as String,
+        renterId: json['borrower_id'] as String,
         startDate: parseDate(json['start_date']),
         endDate: parseDate(json['end_date']),
         status: BookingStatus.fromWire(json['status'] as String),
@@ -68,7 +68,7 @@ class Booking extends Equatable {
             ? 0
             : wholeNpr(json['min_deposit_amount']),
         commissionAmount: wholeNpr(json['commission_amount']),
-        renterEarning: wholeNpr(json['lender_earning']),
+        ownerEarning: wholeNpr(json['lender_earning']),
         lateFeeMultiplierX100: json['late_fee_multiplier'] == null
             ? null
             : (((json['late_fee_multiplier'] as num) * 100).round()),
@@ -93,9 +93,9 @@ class Booking extends Equatable {
   final String id;
   final String itemId;
 
-  /// The Renter.
-  final String lenderId;
-  final String borrowerId;
+  /// The Owner.
+  final String ownerId;
+  final String renterId;
 
   /// Inclusive date range.
   final DateTime startDate;
@@ -115,7 +115,7 @@ class Booking extends Equatable {
   /// 0 for bookings created before the minimum existed.
   final int minDepositAmount;
   final int commissionAmount;
-  final int renterEarning;
+  final int ownerEarning;
 
   /// Optional late-fee rule snapshot (x100). Null when not stored.
   final int? lateFeeMultiplierX100;
@@ -137,16 +137,16 @@ class Booking extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  /// The Renter's delivery fee snapshotted with the request (whole NPR). The Renter keeps all
-  /// of it, so [renterEarning] (`lender_earning`) already includes it. 0 for older bookings.
+  /// The Owner's delivery fee snapshotted with the request (whole NPR). The Owner keeps all
+  /// of it, so [ownerEarning] (`lender_earning`) already includes it. 0 for older bookings.
   final int deliveryFee;
 
   /// Auto-accepted (instant) booking: paid online only, within [paymentHoldUntil].
   final bool instant;
   final DateTime? paymentHoldUntil;
 
-  /// What the Borrower pays in total (fee + refundable deposit + delivery fee).
-  int get borrowerPays => rentalFee + deposit + deliveryFee;
+  /// What the Renter pays in total (fee + refundable deposit + delivery fee).
+  int get renterPays => rentalFee + deposit + deliveryFee;
 
   /// Only the fields the fake repositories need to change.
   Booking copyWith({
@@ -157,8 +157,8 @@ class Booking extends Equatable {
       Booking(
         id: id,
         itemId: itemId,
-        lenderId: lenderId,
-        borrowerId: borrowerId,
+        ownerId: ownerId,
+        renterId: renterId,
         startDate: startDate,
         endDate: endDate,
         status: status ?? this.status,
@@ -171,7 +171,7 @@ class Booking extends Equatable {
         depositRateBps: depositRateBps,
         minDepositAmount: minDepositAmount,
         commissionAmount: commissionAmount,
-        renterEarning: renterEarning,
+        ownerEarning: ownerEarning,
         lateFeeMultiplierX100: lateFeeMultiplierX100,
         returnGraceHours: returnGraceHours,
         termsVersionIds: termsVersionIds,
@@ -191,8 +191,8 @@ class Booking extends Equatable {
   Map<String, dynamic> toJson() => {
         'id': id,
         'item_id': itemId,
-        'lender_id': lenderId,
-        'borrower_id': borrowerId,
+        'lender_id': ownerId,
+        'borrower_id': renterId,
         'start_date': formatDate(startDate),
         'end_date': formatDate(endDate),
         'status': status.wire,
@@ -205,7 +205,7 @@ class Booking extends Equatable {
         'deposit_rate': bpsToRate(depositRateBps),
         'min_deposit_amount': minDepositAmount,
         'commission_amount': commissionAmount,
-        'lender_earning': renterEarning,
+        'lender_earning': ownerEarning,
         'late_fee_multiplier':
             lateFeeMultiplierX100 == null ? null : lateFeeMultiplierX100! / 100,
         'return_grace_hours': returnGraceHours,
@@ -231,8 +231,8 @@ class Booking extends Equatable {
   List<Object?> get props => [
         id,
         itemId,
-        lenderId,
-        borrowerId,
+        ownerId,
+        renterId,
         startDate,
         endDate,
         status,
@@ -245,7 +245,7 @@ class Booking extends Equatable {
         depositRateBps,
         minDepositAmount,
         commissionAmount,
-        renterEarning,
+        ownerEarning,
         lateFeeMultiplierX100,
         returnGraceHours,
         termsVersionIds,

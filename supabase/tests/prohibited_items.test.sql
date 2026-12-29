@@ -7,7 +7,7 @@ SELECT no_plan();
 
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
  ('a2800000-0000-0000-0000-000000000001','proh-admin@test.invalid','{"display_name":"Asha Admin"}'),
- ('a2800000-0000-0000-0000-000000000002','proh-ram@test.invalid','{"display_name":"Ram Renter"}');
+ ('a2800000-0000-0000-0000-000000000002','proh-ram@test.invalid','{"display_name":"Ram Owner"}');
 UPDATE public.profiles SET role='admin' WHERE id='a2800000-0000-0000-0000-000000000001';
 UPDATE public.profiles SET kyc_status='pending' WHERE id='a2800000-0000-0000-0000-000000000002';
 DELETE FROM public.app_settings WHERE key IN ('admin_two_step_required','phone_required','prohibited_items_approved');
@@ -49,7 +49,7 @@ SELECT is(rental_private.prohibited_match(''),NULL,'empty title');
 SELECT is(rental_private.prohibited_match(NULL),NULL,'no title');
 SELECT ok(NOT EXISTS(SELECT 1 FROM public.prohibited_items p,unnest(p.words||p.allowed) w WHERE w<>rental_private.plain_words(w)),'every seeded word is in its plain form');
 
--- ---------------------------------------------------------------- the Renter
+-- ---------------------------------------------------------------- the Owner
 SELECT pg_temp.as_user(2);
 SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT pg_temp.list('Hunting rifle','active')$$,'P0001','PROHIBITED_ITEM','cannot publish a rifle');

@@ -16,7 +16,7 @@ UPDATE public.app_settings SET value='false' WHERE key='delivery_address_require
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
  ('a7400000-0000-0000-0000-000000000001','p4-admin@test.invalid','{"display_name":"Admin"}'),
  ('a7400000-0000-0000-0000-000000000002','p4-lender@test.invalid','{"display_name":"Lena Lender"}'),
- ('a7400000-0000-0000-0000-000000000003','p4-borrower@test.invalid','{"display_name":"Bikash Borrower"}'),
+ ('a7400000-0000-0000-0000-000000000003','p4-borrower@test.invalid','{"display_name":"Bikash Renter"}'),
  ('a7400000-0000-0000-0000-000000000004','p4-other@test.invalid','{"display_name":"Other Person"}'),
  ('a7400000-0000-0000-0000-000000000005','p4-leaver@test.invalid','{"display_name":"Leah Leaver"}');
 UPDATE public.profiles SET role='admin' WHERE id='a7400000-0000-0000-0000-000000000001';
@@ -178,8 +178,8 @@ INSERT INTO ids VALUES ('ret', pg_temp.handed_over('b7400000-0000-0000-0000-0000
   rental_private.kathmandu_today()+1, rental_private.kathmandu_today()+1));
 SELECT is((SELECT status FROM public.bookings WHERE id = pg_temp.id('ret')),'handed_over','fixture: handed over, due back tomorrow');
 SELECT ok(rental_private.run_job('send_reminders') >= 2,'reminders are sent');
-SELECT is(pg_temp.notes('a7400000-0000-0000-0000-000000000003', pg_temp.id('ret'), 'reminder_return_tomorrow'),1,'the Borrower is reminded to return tomorrow');
-SELECT is(pg_temp.notes('a7400000-0000-0000-0000-000000000002', pg_temp.id('ret'), 'reminder_return_tomorrow'),1,'the Renter is reminded too');
+SELECT is(pg_temp.notes('a7400000-0000-0000-0000-000000000003', pg_temp.id('ret'), 'reminder_return_tomorrow'),1,'the Renter is reminded to return tomorrow');
+SELECT is(pg_temp.notes('a7400000-0000-0000-0000-000000000002', pg_temp.id('ret'), 'reminder_return_tomorrow'),1,'the Owner is reminded too');
 SELECT is(rental_private.run_job('send_reminders'),0,'running again sends nothing new');
 SELECT is(pg_temp.notes('a7400000-0000-0000-0000-000000000003', pg_temp.id('ret'), 'reminder_return_tomorrow'),1,'no duplicate reminder');
 
@@ -190,8 +190,8 @@ SET LOCAL session_replication_role = replica;
 UPDATE public.bookings SET updated_at = NOW() - INTERVAL '13 hours' WHERE id = pg_temp.id('pay');
 SET LOCAL session_replication_role = origin;
 SELECT ok(rental_private.run_job('send_reminders') >= 1,'the payment reminder is sent');
-SELECT is(pg_temp.notes('a7400000-0000-0000-0000-000000000003', pg_temp.id('pay'), 'reminder_pay_now'),1,'the Borrower is told to pay');
-SELECT is(pg_temp.notes('a7400000-0000-0000-0000-000000000002', pg_temp.id('pay'), 'reminder_pay_now'),0,'the Renter is not');
+SELECT is(pg_temp.notes('a7400000-0000-0000-0000-000000000003', pg_temp.id('pay'), 'reminder_pay_now'),1,'the Renter is told to pay');
+SELECT is(pg_temp.notes('a7400000-0000-0000-0000-000000000002', pg_temp.id('pay'), 'reminder_pay_now'),0,'the Owner is not');
 
 -- overdue and escalation due
 SELECT pg_temp.shift(pg_temp.id('ret'), -4);
@@ -211,7 +211,7 @@ SELECT is(rental_private.run_job('escalation_due'),0,'no new notice after escala
 -- ---------------------------------------------------------------- D. notification centre
 SELECT pg_temp.as_user('a7400000-0000-0000-0000-000000000003');
 SET LOCAL ROLE authenticated;
-SELECT ok(jsonb_array_length(public.list_my_notifications()) > 0,'the Borrower has notifications');
+SELECT ok(jsonb_array_length(public.list_my_notifications()) > 0,'the Renter has notifications');
 SELECT ok(public.list_my_notifications() @> jsonb_build_array(jsonb_build_object('booking_id', pg_temp.id('pay'),
   'event','reminder_pay_now','role','borrower','item_title','Guitar')),'each notification names its item and the role');
 SELECT ok(public.count_unread_notifications() > 0,'unread notifications are counted');
@@ -237,12 +237,12 @@ INSERT INTO ids VALUES ('done', pg_temp.completed('b7400000-0000-0000-0000-00000
 SELECT is((SELECT status FROM public.bookings WHERE id = pg_temp.id('done')),'completed','fixture: a completed booking');
 SELECT pg_temp.as_user('a7400000-0000-0000-0000-000000000003');
 SET LOCAL ROLE authenticated;
-SELECT is(public.get_booking_reviews(pg_temp.id('done'))->>'can_review','true','the Borrower may review');
+SELECT is(public.get_booking_reviews(pg_temp.id('done'))->>'can_review','true','the Renter may review');
 SELECT throws_ok($$SELECT public.submit_review(pg_temp.id('done'),6,NULL)$$,'P0001','INVALID_VALUE','six stars refused');
 SELECT throws_ok($$SELECT public.submit_review(pg_temp.id('done'),0,NULL)$$,'P0001','INVALID_VALUE','zero stars refused');
 SELECT throws_ok($$SELECT public.submit_review(pg_temp.id('done'),5,repeat('x',501))$$,'P0001','INVALID_VALUE','a comment over 500 characters refused');
 SELECT throws_ok($$SELECT public.submit_review(pg_temp.id('pay'),5,NULL)$$,'P0001','INVALID_STATE','only a completed booking can be reviewed');
-SELECT is(public.submit_review(pg_temp.id('done'),5,'  Great tent, easy pickup  ')->>'reviewer_role','borrower','the Borrower reviews the Renter');
+SELECT is(public.submit_review(pg_temp.id('done'),5,'  Great tent, easy pickup  ')->>'reviewer_role','borrower','the Renter reviews the Owner');
 SELECT throws_ok($$SELECT public.submit_review(pg_temp.id('done'),4,NULL)$$,'P0001','ALREADY_REVIEWED','one review per person and booking');
 SELECT throws_ok($$INSERT INTO public.reviews(booking_id,reviewer_id,target_user_id,comment) VALUES (pg_temp.id('done'),auth.uid(),auth.uid(),'x')$$,'42501',NULL,'no direct review writes');
 RESET ROLE;
@@ -253,18 +253,18 @@ SELECT throws_ok($$SELECT public.get_booking_reviews(pg_temp.id('done'))$$,'P000
 RESET ROLE;
 SELECT pg_temp.as_user('a7400000-0000-0000-0000-000000000002');
 SET LOCAL ROLE authenticated;
-SELECT is(public.submit_review(pg_temp.id('done'),4,NULL)->>'reviewer_role','renter','the Renter reviews the Borrower');
-SELECT is(public.get_booking_reviews(pg_temp.id('done'))->'theirs'->>'comment','Great tent, easy pickup','the Renter reads the trimmed Borrower comment');
+SELECT is(public.submit_review(pg_temp.id('done'),4,NULL)->>'reviewer_role','renter','the Owner reviews the Renter');
+SELECT is(public.get_booking_reviews(pg_temp.id('done'))->'theirs'->>'comment','Great tent, easy pickup','the Owner reads the trimmed Renter comment');
 SELECT is(public.get_booking_reviews(pg_temp.id('done'))->>'can_review','false','no second review offered');
 RESET ROLE;
 SELECT pg_temp.as_user('a7400000-0000-0000-0000-000000000004');
 SET LOCAL ROLE authenticated;
 SELECT is(public.get_item_reviews('b7400000-0000-0000-0000-000000000004')->>'count','1','item reviews are counted');
 SELECT is(public.get_item_reviews('b7400000-0000-0000-0000-000000000004')->'reviews'->0->>'reviewer_first_name','Bikash','item reviews show the first name only');
-SELECT is(public.get_user_rating('a7400000-0000-0000-0000-000000000002')->>'average','5.0','the Renter rating is the average');
-SELECT is(public.get_user_rating('a7400000-0000-0000-0000-000000000003')->>'average','4.0','the Borrower rating too');
+SELECT is(public.get_user_rating('a7400000-0000-0000-0000-000000000002')->>'average','5.0','the Owner rating is the average');
+SELECT is(public.get_user_rating('a7400000-0000-0000-0000-000000000003')->>'average','4.0','the Renter rating too');
 RESET ROLE;
-SELECT is(pg_temp.notes('a7400000-0000-0000-0000-000000000002', pg_temp.id('done'), 'review_received'),1,'the Renter is told about the review');
+SELECT is(pg_temp.notes('a7400000-0000-0000-0000-000000000002', pg_temp.id('done'), 'review_received'),1,'the Owner is told about the review');
 
 -- ---------------------------------------------------------------- F. reports
 SELECT pg_temp.as_user('a7400000-0000-0000-0000-000000000004');
@@ -364,7 +364,7 @@ SELECT throws_ok($$SELECT public.request_account_deletion()$$,'P0001','ACTIVE_BO
 RESET ROLE;
 SELECT pg_temp.as_user('a7400000-0000-0000-0000-000000000002');
 SET LOCAL ROLE authenticated;
-SELECT throws_ok($$SELECT public.request_account_deletion()$$,'P0001','ACTIVE_BOOKINGS_EXIST','the Renter of a booking in progress cannot leave either');
+SELECT throws_ok($$SELECT public.request_account_deletion()$$,'P0001','ACTIVE_BOOKINGS_EXIST','the Owner of a booking in progress cannot leave either');
 RESET ROLE;
 SET LOCAL session_replication_role = replica;
 UPDATE public.bookings SET status = 'cancelled' WHERE id = pg_temp.id('pay');

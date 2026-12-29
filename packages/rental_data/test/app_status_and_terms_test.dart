@@ -63,8 +63,8 @@ void main() {
           'archived': true,
         },
       });
-      expect(a.asRenter, isTrue);
-      expect(a.terms.audience, TermsAudience.renter);
+      expect(a.asOwner, isTrue);
+      expect(a.terms.audience, TermsAudience.owner);
       expect(a.terms.body, 'Prototype terms.');
       expect(a.archived, isTrue);
       expect(a.endDate, DateTime(2026, 12, 12));
@@ -150,24 +150,24 @@ void main() {
       expect((await status.status()).minAppVersion, '1.2.0');
     });
 
-    test('terms history: the Borrower ticks at payment, the Renter at accept',
+    test('terms history: the Renter ticks at payment, the Owner at accept',
         () async {
       final store = FakeBookingStore();
-      final borrower = FakeTermsHistoryRepository(
-        store: store,
-        currentUserId: FakeData.otherBorrowerId,
-      );
       final renter = FakeTermsHistoryRepository(
         store: store,
-        currentUserId: FakeData.lenderPrasantaId,
+        currentUserId: FakeData.otherRenterId,
+      );
+      final owner = FakeTermsHistoryRepository(
+        store: store,
+        currentUserId: FakeData.ownerPrasantaId,
       );
       final stranger = FakeTermsHistoryRepository(store: store);
 
-      final mine = await borrower.myAcceptedTerms();
+      final mine = await renter.myAcceptedTerms();
       expect(mine, isNotEmpty);
       for (final a in mine) {
         final b = store.byId(a.bookingId);
-        expect(b.borrowerId, FakeData.otherBorrowerId);
+        expect(b.renterId, FakeData.otherRenterId);
         expect(
           b.status.index,
           greaterThanOrEqualTo(BookingStatus.paymentSubmitted.index),
@@ -176,15 +176,15 @@ void main() {
       }
       expect(
         mine.map((a) => a.terms.audience).toSet(),
-        {TermsAudience.borrower},
+        {TermsAudience.renter},
       );
       for (var i = 1; i < mine.length; i++) {
         expect(mine[i - 1].acceptedAt.isBefore(mine[i].acceptedAt), isFalse);
       }
 
-      final theirs = await renter.myAcceptedTerms();
+      final theirs = await owner.myAcceptedTerms();
       expect(theirs, isNotEmpty);
-      expect(theirs.every((a) => a.asRenter), isTrue);
+      expect(theirs.every((a) => a.asOwner), isTrue);
 
       expect(await stranger.myAcceptedTerms(), isEmpty);
       await expectLater(
@@ -192,7 +192,7 @@ void main() {
         _code('NOT_ALLOWED'),
       );
       expect(
-        await borrower.myAcceptedTerms(bookingId: mine.first.bookingId),
+        await renter.myAcceptedTerms(bookingId: mine.first.bookingId),
         everyElement(
           isA<AcceptedTerms>()
               .having((a) => a.bookingId, 'booking', mine.first.bookingId),

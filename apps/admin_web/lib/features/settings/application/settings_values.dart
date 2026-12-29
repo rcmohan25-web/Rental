@@ -93,7 +93,7 @@ const List<SettingSpec> settingSpecs = [
   SettingSpec(
     SettingKeys.commissionRate,
     'Commission rate (%)',
-    'Sapati share of the rental fee. The Renter pays no extra fee.',
+    'Sapati share of the rental fee. The Owner pays no extra fee.',
     SettingKind.percent,
   ),
   SettingSpec(
@@ -118,7 +118,7 @@ const List<SettingSpec> settingSpecs = [
     SettingKeys.lateFeeMultiplier,
     'Late fee multiplier',
     'Late fee per late day = daily price x this, taken from the deposit (never more) '
-        'and paid to the Renter. Applies to new requests.',
+        'and paid to the Owner. Applies to new requests.',
     SettingKind.multiplier,
   ),
   SettingSpec(
@@ -144,7 +144,7 @@ const List<SettingSpec> settingSpecs = [
   SettingSpec(
     SettingKeys.idPhotoRetentionDays,
     'Keep handover ID photos (days)',
-    'Borrower face and ID photos of an undisputed booking are deleted this many '
+    'Renter face and ID photos of an undisputed booking are deleted this many '
         'days after it is completed (30 approved). Disputed bookings keep their evidence.',
     SettingKind.days,
     minimum: 1,
@@ -181,7 +181,7 @@ const List<SettingSpec> settingSpecs = [
   SettingSpec(
     SettingKeys.gatewayPayments,
     'eSewa online payment (test mode)',
-    'Borrowers can pay with eSewa in TEST MODE (no real money); the booking is '
+    'Renters can pay with eSewa in TEST MODE (no real money); the booking is '
         'verified without an admin. Off: only the QR channels with a proof. '
         'Instant booking needs this on.',
     SettingKind.flag,
@@ -197,7 +197,7 @@ const List<SettingSpec> settingSpecs = [
   SettingSpec(
     SettingKeys.deliveryAddressRequired,
     'Delivery address required',
-    'The Borrower must pin a delivery address before paying (the Renter '
+    'The Renter must pin a delivery address before paying (the Owner '
         'delivers). Applies at once.',
     SettingKind.flag,
   ),

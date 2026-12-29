@@ -18,7 +18,7 @@ import 'widgets/photo_carousel.dart';
 
 /// One item: photos, price, deposit (always separate), date picker that
 /// refuses taken dates, cost breakdown and "Send rental request".
-/// A request is NOT a booking: the Renter must accept first.
+/// A request is NOT a booking: the Owner must accept first.
 class ItemDetailsScreen extends ConsumerStatefulWidget {
   const ItemDetailsScreen({this.itemId, super.key});
 
@@ -120,7 +120,7 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Item details'),
-        // Save the listing, report it or its Renter.
+        // Save the listing, report it or its Owner.
         actions: loaded == null
             ? null
             : [
@@ -131,8 +131,8 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
                     context,
                     ref,
                     itemId: choice == 'item' ? loaded.id : null,
-                    userId: choice == 'renter' ? loaded.lenderId : null,
-                    targetName: loaded.lenderFirstName ?? 'the Renter',
+                    userId: choice == 'owner' ? loaded.ownerId : null,
+                    targetName: loaded.ownerFirstName ?? 'the Owner',
                   ),
                   itemBuilder: (_) => const [
                     PopupMenuItem(
@@ -140,8 +140,8 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
                       child: Text('Report this listing'),
                     ),
                     PopupMenuItem(
-                      value: 'renter',
-                      child: Text('Report the Renter'),
+                      value: 'owner',
+                      child: Text('Report the Owner'),
                     ),
                   ],
                 ),
@@ -213,7 +213,7 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
                 runSpacing: 8,
                 children: [
                   Chip(label: Text(item.pickupArea)),
-                  // Delivery by the Renter and instant booking.
+                  // Delivery by the Owner and instant booking.
                   Chip(
                     avatar: const Icon(Icons.local_shipping_outlined, size: 18),
                     label: Text(
@@ -242,18 +242,18 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
                 Text(item.rules!),
               ],
               const SizedBox(height: 16),
-              // Photo, ID badge, rating and completed rentals of the Renter.
+              // Photo, ID badge, rating and completed rentals of the Owner.
               TrustSummaryCard(
-                userId: item.lenderId,
-                fallbackName: item.lenderFirstName ?? 'Renter',
-                role: 'Renter',
+                userId: item.ownerId,
+                fallbackName: item.ownerFirstName ?? 'Owner',
+                role: 'Owner',
               ),
               const SizedBox(height: 8),
               Text(
                 item.autoAccept
                     ? '${HonestyTexts.instantBooking} '
-                        '${HonestyTexts.deliveryByRenter}'
-                    : HonestyTexts.deliveryByRenter,
+                        '${HonestyTexts.deliveryByOwner}'
+                    : HonestyTexts.deliveryByOwner,
                 style: const TextStyle(
                   color: BrandColors.textMuted,
                   fontSize: 13,
@@ -365,7 +365,7 @@ class _SentCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               '${Formatters.dateRange(booking.startDate, booking.endDate)} '
-              '(${booking.days} days). The Renter must accept before anything '
+              '(${booking.days} days). The Owner must accept before anything '
               'is confirmed. Nothing has been charged.',
             ),
             const SizedBox(height: 12),

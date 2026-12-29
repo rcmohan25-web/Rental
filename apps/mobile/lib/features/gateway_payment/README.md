@@ -2,7 +2,7 @@
 
 eSewa ePay v2 in **TEST MODE** (no real money).
 
-- `EsewaCheckoutScreen` (`/pay/esewa/:id`): amount from the booking snapshot, borrower terms tick, "Continue to
+- `EsewaCheckoutScreen` (`/pay/esewa/:id`): amount from the booking snapshot, renter terms tick, "Continue to
   eSewa" opens eSewa's page in a web view (a local HTML form posts the signed fields). The web view stops at the success
   or failure URL and asks the server to verify (Edge Function `esewa`, which asks eSewa's status API). Only the
   server's answer verifies the booking. "Check payment status" verifies the newest open attempt again.

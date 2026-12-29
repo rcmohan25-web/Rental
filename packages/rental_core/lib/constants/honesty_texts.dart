@@ -109,23 +109,23 @@ abstract final class HonestyTexts {
 
   /// Instant bookings.
   static const String instantBooking =
-      'Instant booking: the Renter accepts automatically. Pay online with '
+      'Instant booking: the Owner accepts automatically. Pay online with '
       'eSewa within the time shown, or the dates are released.';
 
-  /// The Renter delivers and collects.
-  static const String deliveryByRenter =
-      'The Renter brings the item to your address and collects it there at '
-      'the end. Your exact address is shared with the Renter only after the '
+  /// The Owner delivers and collects.
+  static const String deliveryByOwner =
+      'The Owner brings the item to your address and collects it there at '
+      'the end. Your exact address is shared with the Owner only after the '
       'payment is verified.';
 
   /// The delivery fee.
-  static const String deliveryFeeToRenter =
-      'The delivery fee goes to the Renter in full. Sapati takes no '
+  static const String deliveryFeeToOwner =
+      'The delivery fee goes to the Owner in full. Sapati takes no '
       'commission on it.';
 
   /// The map.
   static const String mapPinApproximate =
-      'Drag the map so the pin sits on your door. The pin helps the Renter '
+      'Drag the map so the pin sits on your door. The pin helps the Owner '
       'find you; it is not a verified address.';
 
   /// Chat.

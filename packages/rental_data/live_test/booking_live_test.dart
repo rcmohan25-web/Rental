@@ -28,27 +28,26 @@ void main() {
   );
 
   test('a booking from sign-up to payout', () async {
-    final [renter, borrower, admin, stranger] = await Future.wait([
-      Person.signUp('Prasanta Renter'),
-      Person.signUp('Mina Borrower'),
+    final [owner, renter, admin, stranger] = await Future.wait([
+      Person.signUp('Prasanta Owner'),
+      Person.signUp('Mina Renter'),
       Person.newAdmin('Asha Admin'),
       Person.signUp('Sunil Stranger'),
     ]);
     await admin.setUpTwoStep();
 
-    final listings = SupabaseListingRepository(renter.client);
-    final inbox = SupabaseRenterBookingRepository(renter.client);
+    final listings = SupabaseListingRepository(owner.client);
+    final inbox = SupabaseOwnerBookingRepository(owner.client);
+    final ownerHandover = SupabaseOwnerHandoverRepository(owner.client);
+    final bookings = SupabaseBookingRepository(renter.client);
+    final payments = SupabaseRenterPaymentRepository(renter.client);
     final renterHandover = SupabaseRenterHandoverRepository(renter.client);
-    final bookings = SupabaseBookingRepository(borrower.client);
-    final payments = SupabaseBorrowerPaymentRepository(borrower.client);
-    final borrowerHandover =
-        SupabaseBorrowerHandoverRepository(borrower.client);
     final adminKyc = SupabaseAdminKycRepository(admin.client);
     final adminPayments = SupabaseAdminPaymentRepository(admin.client);
     final adminLedger = SupabaseAdminLedgerRepository(admin.client);
 
     // Both send their ID; the admin opens the photos and approves.
-    for (final person in [renter, borrower]) {
+    for (final person in [owner, renter]) {
       await SupabaseKycRepository(person.client)
           .submitKyc(idPhoto: photo, facePhoto: photo);
       final waiting = (await adminKyc.listPending())
@@ -57,7 +56,7 @@ void main() {
       await adminKyc.review(userId: person.id, approve: true);
     }
 
-    // The Renter lists an item.
+    // The Owner lists an item.
     final item = await listings.createListing(
       ListingInput(
         title: 'Camera for the live test',
@@ -73,7 +72,7 @@ void main() {
       ),
     );
 
-    // The Borrower asks for three days. The server computes every amount.
+    // The Renter asks for three days. The server computes every amount.
     final today = DateTime.now();
     DateTime inDays(int n) => DateTime(today.year, today.month, today.day + n);
     final request = await bookings.createBookingRequest(
@@ -86,12 +85,12 @@ void main() {
     expect(request.status, BookingStatus.requested);
     expect(request.rentalFee, 4500);
     expect(request.deposit, 4000);
-    expect(request.borrowerPays, 8700);
-    expect(request.renterEarning, 4250);
+    expect(request.renterPays, 8700);
+    expect(request.ownerEarning, 4250);
     Future<BookingStatus> status() async =>
         (await bookings.getBooking(id)).status;
 
-    // The Renter accepts with the terms. Both IDs are checked, so the order
+    // The Owner accepts with the terms. Both IDs are checked, so the order
     // needs no approval, and the dates are taken for everyone else.
     expect(
       (await inbox.listIncoming()).map((r) => r.booking.id),
@@ -99,15 +98,15 @@ void main() {
     );
     await inbox.accept(
       bookingId: id,
-      termsId: (await inbox.renterTerms(id)).id,
+      termsId: (await inbox.ownerTerms(id)).id,
       termsAccepted: true,
       appVersion: appVersion,
     );
     expect(await status(), BookingStatus.awaitingPayment);
     expect(await bookings.blockedDates(item.id), hasLength(1));
 
-    // The Borrower says where to deliver and pays by QR.
-    await SupabaseDeliveryRepository(borrower.client).setBookingDelivery(
+    // The Renter says where to deliver and pays by QR.
+    await SupabaseDeliveryRepository(renter.client).setBookingDelivery(
       id,
       const DeliveryAddress(
         address: 'Baneshwor 10, Kathmandu',
@@ -118,7 +117,7 @@ void main() {
     expect((await payments.contact(id)).unlocked, isFalse);
     await payments.submitPaymentProof(
       bookingId: id,
-      termsId: (await payments.bookingTerms(id, TermsAudience.borrower)).id,
+      termsId: (await payments.bookingTerms(id, TermsAudience.renter)).id,
       termsAccepted: true,
       channel: PaymentChannel.esewa,
       reference: 'LIVE-TEST-1',
@@ -144,11 +143,11 @@ void main() {
     // Only now do the two see each other's contact, and nobody else does.
     expect((await payments.contact(id)).phone, isNotNull);
     final contact =
-        await SupabaseBorrowerPaymentRepository(renter.client).contact(id);
+        await SupabaseRenterPaymentRepository(owner.client).contact(id);
     expect(contact.exactAddress, contains('Baneshwor'));
     expect(
       await errorCode(
-        () => SupabaseBorrowerPaymentRepository(stranger.client).contact(id),
+        () => SupabaseRenterPaymentRepository(stranger.client).contact(id),
       ),
       isNotNull,
     );
@@ -157,38 +156,38 @@ void main() {
       isEmpty,
     );
 
-    // Handover: evidence, then the code the Borrower shows.
+    // Handover: evidence, then the code the Renter shows.
     final code = await payments.handoverCode(id);
     expect(
       await errorCode(
-        () => SupabaseBorrowerPaymentRepository(renter.client).handoverCode(id),
+        () => SupabaseRenterPaymentRepository(owner.client).handoverCode(id),
       ),
       'NOT_ALLOWED',
     );
     Future<String> upload(EvidenceKind kind) =>
-        renterHandover.uploadEvidence(id, photo, kind);
+        ownerHandover.uploadEvidence(id, photo, kind);
     final evidence = [
       await upload(EvidenceKind.item),
       await upload(EvidenceKind.face),
       await upload(EvidenceKind.idPhoto),
     ];
-    Future<void> handOver(String code) => renterHandover.recordHandover(
+    Future<void> handOver(String code) => ownerHandover.recordHandover(
           bookingId: id,
           code: code,
           itemPhotoPaths: [evidence[0]],
           checklist: {for (final k in HandoverChecklist.items.keys) k: true},
-          borrowerFacePath: evidence[1],
-          borrowerIdPhotoPath: evidence[2],
+          renterFacePath: evidence[1],
+          renterIdPhotoPath: evidence[2],
         );
     final wrong = code == '000000' ? '111111' : '000000';
     expect(await errorCode(() => handOver(wrong)), 'CODE_INVALID');
     expect(await status(), BookingStatus.paymentVerified);
     await handOver(code);
     expect(await status(), BookingStatus.handedOver);
-    await borrowerHandover.confirmReceipt(bookingId: id, ok: true);
+    await renterHandover.confirmReceipt(bookingId: id, ok: true);
 
     // Return, settlement and the two payouts.
-    await renterHandover.recordReturn(
+    await ownerHandover.recordReturn(
       bookingId: id,
       photoPaths: [await upload(EvidenceKind.returned)],
       noIssues: true,
@@ -203,17 +202,17 @@ void main() {
     expect({
       for (final row in due) row.kind: (row.userId, row.amount),
     }, {
-      LedgerEntryType.depositRefund: (borrower.id, 4000),
-      LedgerEntryType.renterEarning: (renter.id, 4250),
+      LedgerEntryType.depositRefund: (renter.id, 4000),
+      LedgerEntryType.ownerEarning: (owner.id, 4250),
     });
     for (final row in due) {
       await adminLedger.markPaid(entryId: row.id, reference: 'PAID-1');
     }
     expect(
-      (await borrowerHandover.settlement(id)).refund!.status,
+      (await renterHandover.settlement(id)).refund!.status,
       LedgerStatus.paid,
     );
-    final earning = (await renterHandover.earnings())
+    final earning = (await ownerHandover.earnings())
         .singleWhere((line) => line.bookingId == id);
     expect((earning.status, earning.amount), (LedgerStatus.paid, 4250));
   });

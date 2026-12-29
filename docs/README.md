@@ -10,14 +10,14 @@
 | [honesty-rules.md](honesty-rules.md) | What the product may and may not claim |
 | [limitations.md](limitations.md) | What is automatic, what a person does, what is missing |
 | [legal/privacy-policy-draft.md](legal/privacy-policy-draft.md) | Draft privacy policy with questions for the lawyer. Not approved |
-| [user-guide.md](user-guide.md) | How Borrowers, Renters and admins use it |
+| [user-guide.md](user-guide.md) | How Renters, Owners and admins use it |
 | [brand/README.md](brand/README.md) | Colours, icons, images |
 
 ## Engineering
 | Document | Answers |
 | --- | --- |
 | [architecture.md](architecture.md) | How the parts fit together |
-| [design/marketplace-modes.md](design/marketplace-modes.md) | Proposed database and API changes for Phase 2. Not built |
+| [design/marketplace-modes.md](design/marketplace-modes.md) | Approved database and API changes for Phase 2. Not built yet |
 | [adr/](adr/README.md) | Why the important choices were made |
 | [api-contract.md](api-contract.md) | Every function, table and error code. The only contract |
 | [data-model.md](data-model.md), [state-machine.md](state-machine.md) | Tables; booking statuses and who may change them |

@@ -124,7 +124,9 @@ class _ReviewsTabState extends ConsumerState<_ReviewsTab> {
                   [
                     Text(Formatters.date(r.createdAt.toLocal())),
                     Text(r.itemTitle ?? '-'),
-                    Text('${r.reviewerName} (${r.reviewerRole})'),
+                    Text(
+                      '${r.reviewerName} (${ReviewerRole.fromWire(r.reviewerRole).label})',
+                    ),
                     Text(r.targetName),
                     Text('${r.rating} / 5'),
                     SizedBox(

@@ -7,7 +7,7 @@ import 'fake_booking_store.dart';
 
 const Set<BookingStatus> _editable = {
   BookingStatus.requested,
-  BookingStatus.renterAccepted,
+  BookingStatus.ownerAccepted,
   BookingStatus.awaitingPayment,
 };
 
@@ -26,7 +26,7 @@ class FakeDeliveryRepository implements DeliveryRepository {
   final FakeBookingStore store;
   final Duration latency;
 
-  /// The signed-in Borrower of the fake session (the fakes have one).
+  /// The signed-in Renter of the fake session (the fakes have one).
   DeliveryAddress? saved;
   final Map<String, DeliveryAddress> byBooking = {};
 
@@ -87,7 +87,7 @@ class FakeDeliveryRepository implements DeliveryRepository {
   }
 }
 
-/// Auto-accept offline. The fake Renter's ID counts as verified and eSewa as on. Fake data only.
+/// Auto-accept offline. The fake Owner's ID counts as verified and eSewa as on. Fake data only.
 class FakeAutoAcceptRepository implements AutoAcceptRepository {
   FakeAutoAcceptRepository({
     required this.listingIds,
@@ -96,7 +96,7 @@ class FakeAutoAcceptRepository implements AutoAcceptRepository {
     this.gatewayOn = true,
   });
 
-  /// Reads the fake Renter's listings (id and title) when asked.
+  /// Reads the fake Owner's listings (id and title) when asked.
   final List<({String id, String title, String status})> Function() listingIds;
   final Duration latency;
   bool kycVerified;
@@ -104,14 +104,14 @@ class FakeAutoAcceptRepository implements AutoAcceptRepository {
   bool termsAccepted = false;
   final Set<String> enabled = {};
 
-  static const String termsId = 'fake-terms-renter';
+  static const String termsId = 'fake-terms-owner';
 
   Never _fail(String code) => throw AppException(code, code: code);
 
   AutoAcceptStatus _status() => AutoAcceptStatus(
         termsId: termsId,
         termsVersion: '1',
-        termsBody: 'Prototype renter terms, not legal advice. Fake data.',
+        termsBody: 'Prototype owner terms, not legal advice. Fake data.',
         termsAccepted: termsAccepted,
         kycVerified: kycVerified,
         gatewayOn: gatewayOn,

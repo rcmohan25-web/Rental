@@ -101,7 +101,7 @@ SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.renter_decide_booking((SELECT id FROM ids WHERE name='b1'),TRUE,TRUE,(SELECT terms_document_id
  FROM public.booking_terms WHERE booking_id=(SELECT id FROM ids WHERE name='b1') AND audience='renter'),NULL,'test')$$,
  'P0001','PHONE_REQUIRED','accepting without a phone refused');
-SELECT lives_ok($$SELECT public.set_my_phone('9841111111')$$,'the Renter adds the number again');
+SELECT lives_ok($$SELECT public.set_my_phone('9841111111')$$,'the Owner adds the number again');
 SELECT lives_ok($$SELECT public.renter_decide_booking((SELECT id FROM ids WHERE name='b1'),TRUE,TRUE,(SELECT terms_document_id
  FROM public.booking_terms WHERE booking_id=(SELECT id FROM ids WHERE name='b1') AND audience='renter'),NULL,'test')$$,
  'accepting with a phone works');
@@ -141,7 +141,7 @@ RESET ROLE;
 
 -- ---------------------------------------------------------------- general-terms acceptance
 SELECT is((SELECT count(*)::INTEGER FROM public.general_terms_acceptances WHERE booking_id=(SELECT id FROM ids WHERE name='b1')),2,
- 'Renter and Borrower ticks each wrote a general-terms row');
+ 'Owner and Renter ticks each wrote a general-terms row');
 SELECT is((SELECT array_agg(DISTINCT g.terms_document_id) FROM public.general_terms_acceptances g
  WHERE g.booking_id=(SELECT id FROM ids WHERE name='b1')),
  (SELECT array_agg(terms_document_id) FROM public.booking_terms WHERE booking_id=(SELECT id FROM ids WHERE name='b1') AND audience='general'),
@@ -187,7 +187,7 @@ INSERT INTO public.handover_records(booking_id,stage,recorded_by,item_photo_path
 SELECT set_config('request.jwt.claims','{"sub":"c1100000-0000-0000-0000-000000000002","role":"authenticated"}',TRUE);
 SET LOCAL ROLE authenticated;
 SELECT is((SELECT count(*)::INTEGER FROM storage.objects WHERE bucket_id='handover'),1,
- 'the Borrower can read the pickup item photo only (not the face or ID photo)');
+ 'the Renter can read the pickup item photo only (not the face or ID photo)');
 SELECT is(jsonb_array_length(public.get_handover_photos((SELECT id FROM ids WHERE name='b1'))->0->'paths'),1,
  'get_handover_photos lists the item photo paths');
 RESET ROLE;

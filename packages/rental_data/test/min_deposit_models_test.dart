@@ -117,7 +117,7 @@ void main() {
         idempotencyKey: 'k2',
       );
       expect(pack.deposit, 5000);
-      expect(pack.borrowerPays, 400 + 5000);
+      expect(pack.renterPays, 400 + 5000);
     });
 
     test('settings without a minimum behave as before', () async {

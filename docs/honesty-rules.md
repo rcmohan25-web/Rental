@@ -23,4 +23,4 @@ signature." on its first page. Recording a legal review in the admin panel does 
 
 The map pin is "not a verified address" (`HonestyTexts.mapPinApproximate`); chat says contact details
 are hidden until payment (`chatMasking`); badges say what "ID verified" means (`badgesMeaning`); the delivery fee goes to
-the Renter in full (`deliveryFeeToRenter`).
+the Owner in full (`deliveryFeeToOwner`).

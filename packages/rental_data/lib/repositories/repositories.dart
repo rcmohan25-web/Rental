@@ -16,16 +16,16 @@ export 'prohibited_items_repository.dart';
 // Bookings and payments
 export 'agreement_repository.dart';
 export 'booking_repository.dart';
-export 'borrower_payment_repository.dart';
+export 'renter_payment_repository.dart';
 export 'delivery_repository.dart';
 export 'gateway_payment_repository.dart';
-export 'renter_booking_repository.dart';
+export 'owner_booking_repository.dart';
 
 // Handover, return and settlement
-export 'borrower_handover_repository.dart';
+export 'renter_handover_repository.dart';
 export 'handover_photos_repository.dart';
 export 'ledger_kind.dart';
-export 'renter_handover_repository.dart';
+export 'owner_handover_repository.dart';
 
 // Messaging, reviews and safety
 export 'chat_repository.dart';

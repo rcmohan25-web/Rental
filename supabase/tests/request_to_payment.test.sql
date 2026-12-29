@@ -13,7 +13,7 @@ UPDATE public.app_settings SET value='false' WHERE key='delivery_address_require
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
  ('a5400000-0000-0000-0000-000000000001','p2-admin@test.invalid','{"display_name":"Admin"}'),
  ('a5400000-0000-0000-0000-000000000002','p2-lender@test.invalid','{"display_name":"Lena Lender"}'),
- ('a5400000-0000-0000-0000-000000000003','p2-borrower@test.invalid','{"display_name":"Bikash Borrower"}'),
+ ('a5400000-0000-0000-0000-000000000003','p2-borrower@test.invalid','{"display_name":"Bikash Renter"}'),
  ('a5400000-0000-0000-0000-000000000004','p2-other@test.invalid','{"display_name":"Other Person"}');
 UPDATE public.profiles SET role='admin' WHERE id='a5400000-0000-0000-0000-000000000001';
 UPDATE public.profiles SET kyc_status='verified' WHERE id IN ('a5400000-0000-0000-0000-000000000002','a5400000-0000-0000-0000-000000000003','a5400000-0000-0000-0000-000000000004');
@@ -51,7 +51,7 @@ INSERT INTO ids SELECT 'ob',id FROM public.bookings WHERE borrower_id='a5400000-
 INSERT INTO ids SELECT 'b2',id FROM public.bookings WHERE borrower_id='a5400000-0000-0000-0000-000000000003' AND start_date=CURRENT_DATE+20;
 SELECT set_config('request.jwt.claims','{"sub":"a5400000-0000-0000-0000-000000000004","role":"authenticated"}',TRUE);
 SET LOCAL ROLE authenticated;
-SELECT throws_ok($$SELECT public.cancel_booking((SELECT id FROM ids WHERE name='b1'))$$,'P0001','NOT_ALLOWED','only the Borrower can cancel');
+SELECT throws_ok($$SELECT public.cancel_booking((SELECT id FROM ids WHERE name='b1'))$$,'P0001','NOT_ALLOWED','only the Renter can cancel');
 RESET ROLE;
 SELECT set_config('request.jwt.claims','{"sub":"a5400000-0000-0000-0000-000000000003","role":"authenticated"}',TRUE);
 SET LOCAL ROLE authenticated;
@@ -78,7 +78,7 @@ SET LOCAL ROLE authenticated;
 SELECT is(jsonb_array_length(public.get_blocked_dates('b5400000-0000-0000-0000-000000000001')->'ranges'),1,'accepted booking blocks its dates');
 SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='b1'))->>'unlocked','false','contact locked before payment');
 SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='b1'))->>'phone',NULL,'no phone before payment');
-SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='b1'))->>'first_name','Lena','Borrower sees the Renter first name only');
+SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='b1'))->>'first_name','Lena','Renter sees the Owner first name only');
 RESET ROLE;
 SELECT set_config('request.jwt.claims','{"sub":"a5400000-0000-0000-0000-000000000004","role":"authenticated"}',TRUE);
 SET LOCAL ROLE authenticated;
@@ -127,7 +127,7 @@ SELECT throws_ok($$SELECT public.admin_verify_payment((SELECT id FROM ids WHERE 
 SELECT throws_ok($$SELECT public.admin_verify_payment((SELECT id FROM ids WHERE name='b1'),FALSE,NULL)$$,'P0001','REASON_REQUIRED','rejecting needs a reason');
 SELECT lives_ok($$SELECT public.admin_verify_payment((SELECT id FROM ids WHERE name='b1'),FALSE,NULL,'Amount not received')$$,'admin rejects the payment');
 RESET ROLE;
-SELECT is((SELECT status FROM public.bookings WHERE id=(SELECT id FROM ids WHERE name='b1')),'awaiting_payment','Borrower may resubmit');
+SELECT is((SELECT status FROM public.bookings WHERE id=(SELECT id FROM ids WHERE name='b1')),'awaiting_payment','Renter may resubmit');
 SELECT is((SELECT reason FROM public.booking_payments WHERE booking_id=(SELECT id FROM ids WHERE name='b1') AND status='rejected'),'Amount not received','rejection reason kept');
 SELECT set_config('request.jwt.claims','{"sub":"a5400000-0000-0000-0000-000000000003","role":"authenticated"}',TRUE);
 SET LOCAL ROLE authenticated;
@@ -143,18 +143,18 @@ SELECT is((SELECT attempts FROM public.booking_handover_codes WHERE booking_id=(
 SELECT ok((SELECT code_hash !~ '^[0-9]{6}$' FROM public.booking_handover_codes WHERE booking_id=(SELECT id FROM ids WHERE name='b1')),'only a hash is stored');
 SELECT set_config('request.jwt.claims','{"sub":"a5400000-0000-0000-0000-000000000003","role":"authenticated"}',TRUE);
 SET LOCAL ROLE authenticated;
-SELECT matches((SELECT public.get_handover_code((SELECT id FROM ids WHERE name='b1'))->>'code'),'^[0-9]{6}$','Borrower reads a six-digit code');
+SELECT matches((SELECT public.get_handover_code((SELECT id FROM ids WHERE name='b1'))->>'code'),'^[0-9]{6}$','Renter reads a six-digit code');
 SELECT throws_ok($$SELECT count(*) FROM public.booking_handover_codes$$,'42501',NULL,'clients cannot read the code table');
 RESET ROLE;
 SELECT set_config('request.jwt.claims','{"sub":"a5400000-0000-0000-0000-000000000002","role":"authenticated"}',TRUE);
 SET LOCAL ROLE authenticated;
-SELECT throws_ok($$SELECT public.get_handover_code((SELECT id FROM ids WHERE name='b1'))$$,'P0001','NOT_ALLOWED','Renter cannot read the code');
+SELECT throws_ok($$SELECT public.get_handover_code((SELECT id FROM ids WHERE name='b1'))$$,'P0001','NOT_ALLOWED','Owner cannot read the code');
 RESET ROLE;
 SELECT set_config('request.jwt.claims','{"sub":"a5400000-0000-0000-0000-000000000001","role":"authenticated"}',TRUE);
 SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.get_handover_code((SELECT id FROM ids WHERE name='b1'))$$,'P0001','NOT_ALLOWED','admin cannot read the code');
 SELECT throws_ok($$SELECT public.admin_reset_handover_code((SELECT id FROM ids WHERE name='b1'),'')$$,'P0001','REASON_REQUIRED','reset needs a reason');
-SELECT lives_ok($$SELECT public.admin_reset_handover_code((SELECT id FROM ids WHERE name='b1'),'Borrower lost the phone')$$,'admin resets the code');
+SELECT lives_ok($$SELECT public.admin_reset_handover_code((SELECT id FROM ids WHERE name='b1'),'Renter lost the phone')$$,'admin resets the code');
 RESET ROLE;
 SELECT is((SELECT reset_count FROM public.booking_handover_codes WHERE booking_id=(SELECT id FROM ids WHERE name='b1')),1,'reset counted');
 SELECT set_config('request.jwt.claims','{"sub":"a5400000-0000-0000-0000-000000000002","role":"authenticated"}',TRUE);
@@ -163,16 +163,16 @@ SELECT throws_ok($$SELECT public.admin_reset_handover_code((SELECT id FROM ids W
 RESET ROLE;
 SELECT set_config('request.jwt.claims','{"sub":"a5400000-0000-0000-0000-000000000003","role":"authenticated"}',TRUE);
 SET LOCAL ROLE authenticated;
-SELECT matches((SELECT public.get_handover_code((SELECT id FROM ids WHERE name='b1'))->>'code'),'^[0-9]{6}$','Borrower reads the new code');
+SELECT matches((SELECT public.get_handover_code((SELECT id FROM ids WHERE name='b1'))->>'code'),'^[0-9]{6}$','Renter reads the new code');
 SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='b1'))->>'unlocked','true','contact unlocked after payment is verified');
-SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='b1'))->>'phone','9800000002','Borrower gets the Renter phone');
-SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='b1'))->>'exact_address','Private test address','Borrower gets the exact address');
+SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='b1'))->>'phone','9800000002','Renter gets the Owner phone');
+SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='b1'))->>'exact_address','Private test address','Renter gets the exact address');
 RESET ROLE;
 SELECT set_config('request.jwt.claims','{"sub":"a5400000-0000-0000-0000-000000000002","role":"authenticated"}',TRUE);
 SET LOCAL ROLE authenticated;
-SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='b1'))->>'phone','9800000003','Renter gets the Borrower phone');
-SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='b1'))->>'exact_address',NULL,'Renter gets no address for the Borrower');
-SELECT ok(EXISTS (SELECT 1 FROM jsonb_array_elements(public.list_renter_inbox()) e WHERE e->>'borrower_first_name' = 'Bikash'),'inbox shows the Borrower first name');
+SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='b1'))->>'phone','9800000003','Owner gets the Renter phone');
+SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='b1'))->>'exact_address',NULL,'Owner gets no address for the Renter');
+SELECT ok(EXISTS (SELECT 1 FROM jsonb_array_elements(public.list_renter_inbox()) e WHERE e->>'borrower_first_name' = 'Bikash'),'inbox shows the Renter first name');
 SELECT ok(NOT EXISTS (SELECT 1 FROM jsonb_array_elements(public.list_renter_inbox()) e WHERE e::TEXT LIKE '%9800000003%'),'inbox never carries a phone number');
 RESET ROLE;
 SELECT set_config('request.jwt.claims','{"sub":"a5400000-0000-0000-0000-000000000004","role":"authenticated"}',TRUE);

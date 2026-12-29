@@ -15,35 +15,35 @@ How each role uses Rental. Words in **bold** are the buttons and screens in the 
 5. Your phone number and delivery address are shared only with the other person of a booking, and only after
    Sapati has verified the payment.
 
-## Borrower
+## Renter
 
 1. **Explore**: search, category chips, filter by price and area, sort. Open a listing to see photos, condition, the
    daily price and the refundable deposit, ratings, and the dates already taken.
 2. Pick dates: the cost breakdown shows rental fee, deposit and the total you pay Sapati. **Send request**.
 3. Add a **delivery address** with a pin on the map, in Profile or on the booking.
-   **My bookings** shows the next step on every booking. When the Renter accepts and Sapati approves: **Pay now**.
-4. **Pay with eSewa** (test mode, no real money) is checked automatically. Or pay by QR ("Manual payment (prototype)"): read the borrower terms and tick the box, scan Sapati's eSewa, Khalti or
+   **My bookings** shows the next step on every booking. When the Owner accepts and Sapati approves: **Pay now**.
+4. **Pay with eSewa** (test mode, no real money) is checked automatically. Or pay by QR ("Manual payment (prototype)"): read the renter terms and tick the box, scan Sapati's eSewa, Khalti or
    bank QR, pay the exact total, enter the reference, upload the screenshot. Sapati checks it; if it is rejected you
    see why and can send it again.
-5. After verification: **Show handover code** and the Renter's phone. The Renter brings the item to you, checks
+5. After verification: **Show handover code** and the Owner's phone. The Owner brings the item to you, checks
    your original ID, photographs it and you, and types the code you read out.
 6. **Confirm receipt** (or report a problem with a note). Return the item on time; a late return costs a late fee
    taken from the deposit.
-7. After Sapati settles, the deposit refund appears as due, then as paid with Sapati's reference. Rate the Renter once.
+7. After Sapati settles, the deposit refund appears as due, then as paid with Sapati's reference. Rate the Owner once.
 
-## Renter
+## Owner
 
 1. **Listings** > add a listing: 1 to 5 photos, title, category, condition, declared value (sets the deposit), daily
    price, delivery fee, area, rules. Pause or delete it later. **What you cannot list** shows the prohibited items.
-2. **Auto-accept** (lightning icon) books valid requests at once. Otherwise, in the **Requests inbox**, **Accept** opens the renter terms; tick to accept (overlapping requests are declined
+2. **Auto-accept** (lightning icon) books valid requests at once. Otherwise, in the **Requests inbox**, **Accept** opens the owner terms; tick to accept (overlapping requests are declined
    automatically) or **Decline** with an optional reason.
-3. After Sapati verifies the payment you see the delivery address. Bring the item, then **Hand over the item**: compare the Borrower's original ID with the verified name,
-   photograph the item (1 to 5), the Borrower's face and the original ID, complete the checklist, type the Borrower's
+3. After Sapati verifies the payment you see the delivery address. Bring the item, then **Hand over the item**: compare the Renter's original ID with the verified name,
+   photograph the item (1 to 5), the Renter's face and the original ID, complete the checklist, type the Renter's
    six-digit code. Five wrong codes lock it until Sapati resets it.
 4. When the item comes back: **Record the return** with photos, "No issues" or a note; **Report damage** with photos
    and the amount if needed.
 5. **Earnings**: on hold, due and paid (with Sapati's reference). Your earning is the rental fee minus Sapati's
-   commission, plus your whole delivery fee. Rate the Borrower once.
+   commission, plus your whole delivery fee. Rate the Renter once.
 
 ## Chat and agreement
 

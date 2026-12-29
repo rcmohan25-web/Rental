@@ -127,7 +127,7 @@ void main() {
           id: 'n',
           event: event,
           createdAt: DateTime.utc(2027),
-          role: NotificationRole.borrower,
+          role: NotificationRole.renter,
         ),
       );
       expect(copy.route, '/complaints', reason: event);

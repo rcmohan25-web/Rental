@@ -102,7 +102,7 @@ class _EsewaPaymentsScreenState extends ConsumerState<EsewaPaymentsScreen> {
                 columns: const [
                   'Started',
                   'Item',
-                  'Borrower',
+                  'Renter',
                   'Amount',
                   'Status',
                   'eSewa reference',
@@ -113,7 +113,7 @@ class _EsewaPaymentsScreenState extends ConsumerState<EsewaPaymentsScreen> {
                     [
                       Text(Formatters.date(p.createdAt.toLocal())),
                       Text(p.itemTitle ?? '-'),
-                      Text(p.borrowerName ?? '-'),
+                      Text(p.renterName ?? '-'),
                       Text(Formatters.npr(p.amount)),
                       StatusChip(
                         label: _statusChip(p.status).$1,

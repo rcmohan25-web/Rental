@@ -15,7 +15,7 @@ UPDATE public.app_settings SET value='false' WHERE key='delivery_address_require
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
  ('a6300000-0000-0000-0000-000000000001','p3-admin@test.invalid','{"display_name":"Admin"}'),
  ('a6300000-0000-0000-0000-000000000002','p3-lender@test.invalid','{"display_name":"Lena Lender"}'),
- ('a6300000-0000-0000-0000-000000000003','p3-borrower@test.invalid','{"display_name":"Bikash Borrower"}'),
+ ('a6300000-0000-0000-0000-000000000003','p3-borrower@test.invalid','{"display_name":"Bikash Renter"}'),
  ('a6300000-0000-0000-0000-000000000004','p3-other@test.invalid','{"display_name":"Other Person"}');
 UPDATE public.profiles SET role='admin' WHERE id='a6300000-0000-0000-0000-000000000001';
 UPDATE public.profiles SET kyc_status='verified' WHERE id IN ('a6300000-0000-0000-0000-000000000002','a6300000-0000-0000-0000-000000000003','a6300000-0000-0000-0000-000000000004');
@@ -98,15 +98,15 @@ SELECT is((SELECT status FROM public.bookings WHERE id=(SELECT id FROM ids WHERE
 -- ---------------------------------------------------------------- A. smooth handover, return, settlement
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000002');
 SET LOCAL ROLE authenticated;
-SELECT is(public.get_handover_check((SELECT id FROM ids WHERE name='b1'))->>'borrower_name','Bikash Borrower','Renter sees the verified full name at handover');
+SELECT is(public.get_handover_check((SELECT id FROM ids WHERE name='b1'))->>'borrower_name','Bikash Renter','Owner sees the verified full name at handover');
 SELECT is((public.get_handover_check((SELECT id FROM ids WHERE name='b1'))->>'attempts_left')::INTEGER,5,'five attempts at the start');
-SELECT is(public.get_handover_check((SELECT id FROM ids WHERE name='b1'))->>'borrower_verified','true','Borrower ID shown as verified');
+SELECT is(public.get_handover_check((SELECT id FROM ids WHERE name='b1'))->>'borrower_verified','true','Renter ID shown as verified');
 SELECT ok(NOT (public.get_handover_check((SELECT id FROM ids WHERE name='b1')) ? 'code'),'the handover check never contains the code');
 RESET ROLE;
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000003');
 SET LOCAL ROLE authenticated;
-SELECT throws_ok($$SELECT public.get_handover_check((SELECT id FROM ids WHERE name='b1'))$$,'P0001','NOT_ALLOWED','the Borrower cannot open the Renter handover check');
-SELECT throws_ok($$SELECT public.record_handover((SELECT id FROM ids WHERE name='b1'),'000000',ARRAY['x'],'{"a":true}'::JSONB,'f','i')$$,'P0001','NOT_ALLOWED','only the Renter records the handover');
+SELECT throws_ok($$SELECT public.get_handover_check((SELECT id FROM ids WHERE name='b1'))$$,'P0001','NOT_ALLOWED','the Renter cannot open the Owner handover check');
+SELECT throws_ok($$SELECT public.record_handover((SELECT id FROM ids WHERE name='b1'),'000000',ARRAY['x'],'{"a":true}'::JSONB,'f','i')$$,'P0001','NOT_ALLOWED','only the Owner records the handover');
 RESET ROLE;
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000002');
 SELECT pg_temp.ev((SELECT id FROM ids WHERE name='b1'), ARRAY['item1.jpg','item2.jpg','face.jpg','id.jpg']);
@@ -118,7 +118,7 @@ SELECT throws_ok($$SELECT public.record_handover((SELECT id FROM ids WHERE name=
 SELECT throws_ok($$SELECT public.record_handover((SELECT id FROM ids WHERE name='b1'),'000000',
   ARRAY['a6300000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b1') || '/item1.jpg'],'{"ok":true}'::JSONB,
   'a6300000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b1') || '/missing-face.jpg',
-  'a6300000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b1') || '/id.jpg')$$,'P0001','EVIDENCE_MISSING','a missing Borrower face photo is refused');
+  'a6300000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b1') || '/id.jpg')$$,'P0001','EVIDENCE_MISSING','a missing Renter face photo is refused');
 SELECT throws_ok($$SELECT public.record_handover((SELECT id FROM ids WHERE name='b1'),'000000',
   ARRAY['a6300000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b1') || '/item1.jpg'],'{"ok":true}'::JSONB,
   'a6300000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b1') || '/id.jpg',
@@ -135,8 +135,8 @@ SELECT ok((SELECT used_at IS NOT NULL FROM public.booking_handover_codes WHERE b
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000003');
 SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.get_handover_code((SELECT id FROM ids WHERE name='b1'))$$,'P0001','INVALID_STATE','the code is gone after the handover');
-SELECT lives_ok($$SELECT public.confirm_receipt((SELECT id FROM ids WHERE name='b1'),TRUE)$$,'the Borrower confirms receipt');
-SELECT throws_ok($$SELECT public.record_return((SELECT id FROM ids WHERE name='b1'),ARRAY['x'],TRUE)$$,'P0001','NOT_ALLOWED','only the Renter records the return');
+SELECT lives_ok($$SELECT public.confirm_receipt((SELECT id FROM ids WHERE name='b1'),TRUE)$$,'the Renter confirms receipt');
+SELECT throws_ok($$SELECT public.record_return((SELECT id FROM ids WHERE name='b1'),ARRAY['x'],TRUE)$$,'P0001','NOT_ALLOWED','only the Owner records the return');
 RESET ROLE;
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000002');
 SELECT throws_ok($$SELECT pg_temp.handover((SELECT id FROM ids WHERE name='b1'),pg_temp.code((SELECT id FROM ids WHERE name='b1')))$$,'P0001','INVALID_STATE','a second handover is refused');
@@ -144,7 +144,7 @@ SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000002');
 SELECT pg_temp.ev((SELECT id FROM ids WHERE name='b1'), ARRAY['return1.jpg']);
 SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.record_return((SELECT id FROM ids WHERE name='b1'),ARRAY['a6300000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b1') || '/return1.jpg'],FALSE)$$,'P0001','NOTE_REQUIRED','an issue needs a note');
-SELECT is(public.record_return((SELECT id FROM ids WHERE name='b1'),ARRAY['a6300000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b1') || '/return1.jpg'],TRUE)->>'status','returned','the Renter records a smooth return');
+SELECT is(public.record_return((SELECT id FROM ids WHERE name='b1'),ARRAY['a6300000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b1') || '/return1.jpg'],TRUE)->>'status','returned','the Owner records a smooth return');
 SELECT throws_ok($$SELECT public.settle_booking((SELECT id FROM ids WHERE name='b1'))$$,'P0001','NOT_ADMIN','only an admin settles');
 SELECT throws_ok($$SELECT public.admin_list_cases('settle')$$,'P0001','NOT_ADMIN','case queues are admin-only');
 RESET ROLE;
@@ -159,8 +159,8 @@ RESET ROLE;
 SELECT is((SELECT string_agg(kind || ':' || amount::INTEGER || ':' || status, ',' ORDER BY kind) FROM public.ledger_entries WHERE booking_id=(SELECT id FROM ids WHERE name='b1')),'deposit_refund:400:due,lender_earning:180:due','earning and full refund are due');
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000003');
 SET LOCAL ROLE authenticated;
-SELECT is(public.get_booking_settlement((SELECT id FROM ids WHERE name='b1'))->'entries'->0->>'kind','deposit_refund','the Borrower sees only the refund');
-SELECT is(jsonb_array_length(public.get_booking_settlement((SELECT id FROM ids WHERE name='b1'))->'entries'),1,'one row for the Borrower');
+SELECT is(public.get_booking_settlement((SELECT id FROM ids WHERE name='b1'))->'entries'->0->>'kind','deposit_refund','the Renter sees only the refund');
+SELECT is(jsonb_array_length(public.get_booking_settlement((SELECT id FROM ids WHERE name='b1'))->'entries'),1,'one row for the Renter');
 RESET ROLE;
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000004');
 SET LOCAL ROLE authenticated;
@@ -168,10 +168,10 @@ SELECT throws_ok($$SELECT public.get_booking_settlement((SELECT id FROM ids WHER
 RESET ROLE;
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000002');
 SET LOCAL ROLE authenticated;
-SELECT is(public.get_booking_settlement((SELECT id FROM ids WHERE name='b1'))->'entries'->0->>'kind','lender_earning','the Renter sees only the earning');
+SELECT is(public.get_booking_settlement((SELECT id FROM ids WHERE name='b1'))->'entries'->0->>'kind','lender_earning','the Owner sees only the earning');
 SELECT ok(public.list_my_earnings() @> jsonb_build_array(jsonb_build_object('booking_id',(SELECT id FROM ids WHERE name='b1'),'status','due')),'the earning is listed as due');
 SELECT throws_ok($$SELECT public.admin_mark_ledger_paid((SELECT id FROM public.ledger_entries WHERE booking_id=(SELECT id FROM ids WHERE name='b1') AND kind='deposit_refund'),'X')$$,'P0001','NOT_ADMIN','only an admin marks a payout');
-SELECT is((SELECT count(*)::INTEGER FROM public.booking_cases),0,'a Renter cannot read case records');
+SELECT is((SELECT count(*)::INTEGER FROM public.booking_cases),0,'an Owner cannot read case records');
 RESET ROLE;
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000001');
 SET LOCAL ROLE authenticated;
@@ -182,7 +182,7 @@ SELECT throws_ok($$SELECT public.admin_mark_ledger_paid((SELECT id FROM public.l
 SELECT is(public.admin_mark_ledger_paid((SELECT id FROM public.ledger_entries WHERE booking_id=(SELECT id FROM ids WHERE name='b1') AND kind='deposit_refund'),'ESW-REFUND-1')->>'status','paid','admin records the refund');
 SELECT throws_ok($$SELECT public.admin_mark_ledger_paid((SELECT id FROM public.ledger_entries WHERE booking_id=(SELECT id FROM ids WHERE name='b1') AND kind='deposit_refund'),'ESW-REFUND-2')$$,'P0001','INVALID_STATE','a paid row cannot be paid twice');
 RESET ROLE;
-SELECT is((SELECT count(*)::INTEGER FROM public.notifications WHERE user_id='a6300000-0000-0000-0000-000000000003' AND event='refund_paid'),1,'the Borrower is told the refund was paid');
+SELECT is((SELECT count(*)::INTEGER FROM public.notifications WHERE user_id='a6300000-0000-0000-0000-000000000003' AND event='refund_paid'),1,'the Renter is told the refund was paid');
 SELECT is((SELECT count(*)::INTEGER FROM public.audit_log WHERE action='mark_ledger_paid'),1,'payout marking is audited');
 
 -- ---------------------------------------------------------------- B. lockout and reset, then damage
@@ -193,14 +193,14 @@ SELECT is((SELECT pg_temp.handover((SELECT id FROM ids WHERE name='b2'),pg_temp.
 SELECT ok((SELECT locked_at IS NOT NULL FROM public.booking_handover_codes WHERE booking_id=(SELECT id FROM ids WHERE name='b2')),'the lock is stored');
 SELECT ok((SELECT count(*)>0 FROM public.notifications WHERE booking_id=(SELECT id FROM ids WHERE name='b2') AND event='handover_code_locked'),'admins are told about the lock');
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000003');
-SELECT throws_ok($$SELECT public.get_handover_code((SELECT id FROM ids WHERE name='b2'))$$,'P0001','CODE_LOCKED','the Borrower cannot read a locked code');
+SELECT throws_ok($$SELECT public.get_handover_code((SELECT id FROM ids WHERE name='b2'))$$,'P0001','CODE_LOCKED','the Renter cannot read a locked code');
 SELECT throws_ok($$SELECT pg_temp.handover((SELECT id FROM ids WHERE name='b2'),'000000')$$,'P0001','CODE_LOCKED','even a right code is refused while locked');
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000001');
 SET LOCAL ROLE authenticated;
 SELECT ok(EXISTS(SELECT 1 FROM jsonb_array_elements(public.admin_list_cases('handover')) r WHERE r->'flags' ? 'code_locked'),'the handover queue flags the lock');
 SELECT is((public.admin_get_case((SELECT id FROM ids WHERE name='b2'))->'code'->>'attempts')::INTEGER,5,'the case shows five attempts');
 SELECT ok(NOT (public.admin_get_case((SELECT id FROM ids WHERE name='b2'))->'code' ? 'code_hash'),'the case never shows the code hash');
-SELECT is((public.admin_reset_handover_code((SELECT id FROM ids WHERE name='b2'),'Borrower mistyped')->>'reset_count')::INTEGER,1,'admin resets the code');
+SELECT is((public.admin_reset_handover_code((SELECT id FROM ids WHERE name='b2'),'Renter mistyped')->>'reset_count')::INTEGER,1,'admin resets the code');
 RESET ROLE;
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000002');
 SET LOCAL ROLE authenticated;
@@ -210,14 +210,14 @@ SELECT is((SELECT pg_temp.handover((SELECT id FROM ids WHERE name='b2'),pg_temp.
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000003');
 SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.confirm_receipt((SELECT id FROM ids WHERE name='b2'),FALSE)$$,'P0001','NOTE_REQUIRED','a concern needs a note');
-SELECT lives_ok($$SELECT public.confirm_receipt((SELECT id FROM ids WHERE name='b2'),FALSE,'Strap was torn at pickup')$$,'the Borrower flags a concern');
+SELECT lives_ok($$SELECT public.confirm_receipt((SELECT id FROM ids WHERE name='b2'),FALSE,'Strap was torn at pickup')$$,'the Renter flags a concern');
 RESET ROLE;
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000002');
 SELECT pg_temp.ev((SELECT id FROM ids WHERE name='b2'), ARRAY['return1.jpg','damage-1.jpg']);
 SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.report_damage((SELECT id FROM ids WHERE name='b2'),'Cracked',ARRAY['a6300000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b2') || '/damage-1.jpg'],500)$$,'P0001','INVALID_STATE','damage only after the return');
 SELECT is(public.record_return((SELECT id FROM ids WHERE name='b2'),ARRAY['a6300000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b2') || '/return1.jpg'],FALSE,'Chuck is cracked')->>'status','returned','return with an issue');
-SELECT lives_ok($$SELECT public.report_damage((SELECT id FROM ids WHERE name='b2'),'Chuck is cracked',ARRAY['a6300000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b2') || '/damage-1.jpg'],999999)$$,'the Renter reports damage with a claim above the deposit');
+SELECT lives_ok($$SELECT public.report_damage((SELECT id FROM ids WHERE name='b2'),'Chuck is cracked',ARRAY['a6300000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b2') || '/damage-1.jpg'],999999)$$,'the Owner reports damage with a claim above the deposit');
 SELECT throws_ok($$SELECT public.report_damage((SELECT id FROM ids WHERE name='b2'),'Again',ARRAY['a6300000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b2') || '/damage-1.jpg'],1)$$,'P0001','INVALID_STATE','one open damage report at a time');
 SELECT is(jsonb_array_length(public.get_booking_settlement((SELECT id FROM ids WHERE name='b2'))->'entries'),0,'no ledger before the decision');
 RESET ROLE;
@@ -226,7 +226,7 @@ SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.settle_booking((SELECT id FROM ids WHERE name='b2'))$$,'P0001','OPEN_CASE_EXISTS','a damaged return cannot be settled smoothly');
 SELECT ok((SELECT r->'flags' FROM jsonb_array_elements(public.admin_list_cases('disputes')) r WHERE r->'booking'->>'id'=(SELECT id FROM ids WHERE name='b2')::TEXT) @> '["damage_report","return_issue","receipt_concern"]'::JSONB,'the dispute queue shows damage, return issue and receipt concern');
 SELECT is(jsonb_array_length(public.admin_get_case((SELECT id FROM ids WHERE name='b2'))->'pickup'->'item_photo_paths'),2,'the case shows the pickup photos');
-SELECT is(public.admin_get_case((SELECT id FROM ids WHERE name='b2'))->'receipt'->>'note','Strap was torn at pickup','the case shows the Borrower concern');
+SELECT is(public.admin_get_case((SELECT id FROM ids WHERE name='b2'))->'receipt'->>'note','Strap was torn at pickup','the case shows the Renter concern');
 SELECT is(jsonb_array_length(public.admin_get_case((SELECT id FROM ids WHERE name='b2'))->'damage'),1,'the case shows the damage report');
 SELECT throws_ok($$SELECT public.admin_resolve_case((SELECT id FROM ids WHERE name='b2'),'open_dispute',NULL,'  ')$$,'P0001','NOTE_REQUIRED','every decision needs a note');
 SELECT throws_ok($$SELECT public.admin_resolve_case((SELECT id FROM ids WHERE name='b2'),'refund_all',NULL,'x')$$,'P0001','INVALID_VALUE','unknown decision refused');
@@ -234,16 +234,16 @@ SELECT is(public.admin_resolve_case((SELECT id FROM ids WHERE name='b2'),'open_d
 SELECT throws_ok($$SELECT public.admin_resolve_case((SELECT id FROM ids WHERE name='b2'),'escalate',NULL,'Too early')$$,'P0001','INVALID_STATE','escalation waits for the legal action period');
 SELECT throws_ok($$SELECT public.admin_resolve_case((SELECT id FROM ids WHERE name='b2'),'deduct',401,'Too much')$$,'P0001','INVALID_VALUE','a deduction cannot exceed the deposit');
 SELECT throws_ok($$SELECT public.admin_resolve_case((SELECT id FROM ids WHERE name='b2'),'deduct',NULL,'No amount')$$,'P0001','INVALID_VALUE','a deduction needs an amount');
-SELECT is(public.admin_resolve_case((SELECT id FROM ids WHERE name='b2'),'deduct',400,'Whole deposit to the Renter; rest recorded as a claim')->>'status','completed','admin deducts the whole deposit');
+SELECT is(public.admin_resolve_case((SELECT id FROM ids WHERE name='b2'),'deduct',400,'Whole deposit to the Owner; rest recorded as a claim')->>'status','completed','admin deducts the whole deposit');
 SELECT is(public.settle_booking((SELECT id FROM ids WHERE name='b2'))->>'already_settled','true','settle_booking accepts the resolved case');
 SELECT throws_ok($$SELECT public.admin_resolve_case((SELECT id FROM ids WHERE name='b2'),'no_deduction',NULL,'Again')$$,'P0001','INVALID_STATE','a closed case cannot be decided again');
 RESET ROLE;
-SELECT is((SELECT string_agg(kind || ':' || amount::INTEGER || ':' || status || ':' || coalesce(reference,'-'), ',' ORDER BY kind) FROM public.ledger_entries WHERE booking_id=(SELECT id FROM ids WHERE name='b2')),'deposit_refund:0:paid:NOTHING_DUE,lender_earning:580:due:-','the deposit goes to the Renter; nothing to refund');
+SELECT is((SELECT string_agg(kind || ':' || amount::INTEGER || ':' || status || ':' || coalesce(reference,'-'), ',' ORDER BY kind) FROM public.ledger_entries WHERE booking_id=(SELECT id FROM ids WHERE name='b2')),'deposit_refund:0:paid:NOTHING_DUE,lender_earning:580:due:-','the deposit goes to the Owner; nothing to refund');
 SELECT is((SELECT recoverable_amount::INTEGER FROM public.booking_cases WHERE booking_id=(SELECT id FROM ids WHERE name='b2')),999599,'the excess claim is recorded for offline recovery');
 SELECT is((SELECT status FROM public.damage_reports WHERE booking_id=(SELECT id FROM ids WHERE name='b2')),'resolved','the damage report is resolved');
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000003');
 SET LOCAL ROLE authenticated;
-SELECT is(public.get_booking_settlement((SELECT id FROM ids WHERE name='b2'))->>'decision','deduct','the Borrower sees the decision');
+SELECT is(public.get_booking_settlement((SELECT id FROM ids WHERE name='b2'))->>'decision','deduct','the Renter sees the decision');
 SELECT is((public.get_booking_settlement((SELECT id FROM ids WHERE name='b2'))->>'deduction_amount')::NUMERIC,400::NUMERIC,'and the deducted amount');
 SELECT ok(NOT (public.get_booking_settlement((SELECT id FROM ids WHERE name='b2')) ? 'resolution_note'),'but not the internal admin note');
 RESET ROLE;
@@ -265,7 +265,7 @@ SELECT throws_ok($$SELECT public.admin_resolve_case((SELECT id FROM ids WHERE na
 SELECT is(public.settle_booking((SELECT id FROM ids WHERE name='b3'))->>'late_fee','400','settlement takes the late fee, capped at the deposit');
 SELECT is(public.settle_booking((SELECT id FROM ids WHERE name='b3'))->>'already_settled','true','settling the late return again is harmless');
 RESET ROLE;
-SELECT is((SELECT string_agg(kind || ':' || amount::INTEGER, ',' ORDER BY kind) FROM public.ledger_entries WHERE booking_id=(SELECT id FROM ids WHERE name='b3')),'deposit_refund:0,lender_earning:580','the late fee moves from the refund to the Renter earning');
+SELECT is((SELECT string_agg(kind || ':' || amount::INTEGER, ',' ORDER BY kind) FROM public.ledger_entries WHERE booking_id=(SELECT id FROM ids WHERE name='b3')),'deposit_refund:0,lender_earning:580','the late fee moves from the refund to the Owner earning');
 
 -- ---------------------------------------------------------------- D. overdue and non-return
 INSERT INTO ids VALUES ('b4', pg_temp.verified_booking('b6300000-0000-0000-0000-000000000001', CURRENT_DATE+10, CURRENT_DATE+11));
@@ -285,7 +285,7 @@ SELECT throws_ok($$SELECT public.admin_resolve_case((SELECT id FROM ids WHERE na
 SELECT is(public.admin_resolve_case((SELECT id FROM ids WHERE name='b4'),'escalate',NULL,'Legal period over, handed to the legal team')->>'escalated','true','admin escalates after the legal action period');
 SELECT throws_ok($$SELECT public.admin_resolve_case((SELECT id FROM ids WHERE name='b4'),'escalate',NULL,'Again')$$,'P0001','INVALID_STATE','escalation happens once');
 SELECT ok((SELECT r->'flags' FROM jsonb_array_elements(public.admin_list_cases('disputes')) r WHERE r->'booking'->>'id'=(SELECT id FROM ids WHERE name='b4')::TEXT) ? 'escalated','the queue shows the escalation');
-SELECT is(public.admin_resolve_case((SELECT id FROM ids WHERE name='b4'),'deduct',400,'Deposit kept for the Renter; value claim recorded')->>'status','completed','admin closes the non-return case');
+SELECT is(public.admin_resolve_case((SELECT id FROM ids WHERE name='b4'),'deduct',400,'Deposit kept for the Owner; value claim recorded')->>'status','completed','admin closes the non-return case');
 RESET ROLE;
 SELECT is((SELECT recoverable_amount::INTEGER FROM public.booking_cases WHERE booking_id=(SELECT id FROM ids WHERE name='b4')),1600,'the rest of the declared value is recorded as a claim');
 
@@ -296,7 +296,7 @@ SELECT pg_temp.shift((SELECT id FROM ids WHERE name='b5'), -25);
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000001');
 SET LOCAL ROLE authenticated;
 SELECT ok(public.admin_list_cases('disputes') @> jsonb_build_array(jsonb_build_object('booking',jsonb_build_object('id',(SELECT id FROM ids WHERE name='b5')))),'a handed-over booking past grace shows in disputes before the job runs');
-SELECT is(public.admin_resolve_case((SELECT id FROM ids WHERE name='b5'),'open_dispute',NULL,'Renter says it is late')->>'status','disputed','admin opens a case for an overdue item');
+SELECT is(public.admin_resolve_case((SELECT id FROM ids WHERE name='b5'),'open_dispute',NULL,'Owner says it is late')->>'status','disputed','admin opens a case for an overdue item');
 RESET ROLE;
 SELECT ok((SELECT is_overdue FROM public.bookings WHERE id=(SELECT id FROM ids WHERE name='b5')),'opening it sets the overdue flag');
 SELECT pg_temp.as_user('a6300000-0000-0000-0000-000000000002');

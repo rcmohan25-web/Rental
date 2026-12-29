@@ -87,8 +87,8 @@ class ItemPage extends Equatable {
   List<Object?> get props => [items, nextCursor];
 }
 
-/// Read access to listings. Renter-side writes (add, edit, pause) belong to
-/// the `renter_listings` feature and will extend a separate interface.
+/// Read access to listings. Owner-side writes (add, edit, pause) belong to
+/// the `owner_listings` feature and will extend a separate interface.
 abstract class ItemRepository {
   /// Active, not removed items matching [query]. 12 per page by default.
   Future<ItemPage> listItems({
@@ -97,7 +97,7 @@ abstract class ItemRepository {
     int pageSize = 12,
   });
 
-  /// One item with the Renter's first name. Throws AppException with code
+  /// One item with the Owner's first name. Throws AppException with code
   /// ITEM_UNAVAILABLE when it is missing, paused or removed.
   Future<Item> getItem(String id);
 }

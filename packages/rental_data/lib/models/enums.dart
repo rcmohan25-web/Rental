@@ -104,13 +104,18 @@ enum TermsStatus {
 /// [privacy] is the privacy policy: published and reviewed the same way, but
 /// only read, never ticked.
 enum TermsAudience {
-  general('general'),
-  borrower('borrower'),
-  renter('renter'),
-  privacy('privacy');
+  general('general', 'General'),
+  renter('borrower', 'Renter'),
+  owner('renter', 'Owner'),
+  privacy('privacy', 'Privacy policy');
 
-  const TermsAudience(this.wire);
+  const TermsAudience(this.wire, this.label);
+
+  /// The stored value. `renter` is the old word for the Owner, so never show it: use [label].
   final String wire;
+
+  /// Text shown in the UI.
+  final String label;
 
   static TermsAudience fromWire(String value) => values.firstWhere(
         (e) => e.wire == value,
@@ -124,7 +129,7 @@ enum BookingStatus {
   declined('declined'),
   expired('expired'),
   cancelled('cancelled'),
-  renterAccepted('renter_accepted'),
+  ownerAccepted('renter_accepted'),
   awaitingPayment('awaiting_payment'),
   paymentSubmitted('payment_submitted'),
   paymentVerified('payment_verified'),
@@ -141,7 +146,7 @@ enum BookingStatus {
   /// renter_accepted through disputed block; requested, declined, expired,
   /// cancelled and completed do not.
   bool get blocksDates => switch (this) {
-        BookingStatus.renterAccepted ||
+        BookingStatus.ownerAccepted ||
         BookingStatus.awaitingPayment ||
         BookingStatus.paymentSubmitted ||
         BookingStatus.paymentVerified ||
@@ -152,10 +157,10 @@ enum BookingStatus {
         _ => false,
       };
 
-  /// The Borrower may cancel before payment (transition 2c).
-  bool get borrowerCanCancel => switch (this) {
+  /// The Renter may cancel before payment (transition 2c).
+  bool get renterCanCancel => switch (this) {
         BookingStatus.requested ||
-        BookingStatus.renterAccepted ||
+        BookingStatus.ownerAccepted ||
         BookingStatus.awaitingPayment =>
           true,
         _ => false,
@@ -194,7 +199,7 @@ enum PaymentStatus {
 enum LedgerEntryType {
   rentalFee('rental_fee'),
   commission('commission'),
-  renterEarning('renter_earning'),
+  ownerEarning('renter_earning'),
   lateFee('late_fee'),
   damageDeduction('damage_deduction'),
   depositRefund('deposit_refund'),

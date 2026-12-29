@@ -56,10 +56,10 @@ class AdminOrder extends Equatable {
   const AdminOrder({
     required this.booking,
     required this.itemTitle,
-    required this.lenderName,
-    required this.borrowerName,
-    required this.lenderKyc,
-    required this.borrowerKyc,
+    required this.ownerName,
+    required this.renterName,
+    required this.ownerKyc,
+    required this.renterKyc,
     this.payment,
   });
 
@@ -69,10 +69,10 @@ class AdminOrder extends Equatable {
           Map<String, dynamic>.from(json['booking'] as Map),
         ),
         itemTitle: (json['item_title'] as String?) ?? 'Item',
-        lenderName: (json['lender_name'] as String?) ?? 'Unnamed Renter',
-        borrowerName: (json['borrower_name'] as String?) ?? 'Unnamed Borrower',
-        lenderKyc: KycStatus.fromWire(json['lender_kyc'] as String),
-        borrowerKyc: KycStatus.fromWire(json['borrower_kyc'] as String),
+        ownerName: (json['lender_name'] as String?) ?? 'Unnamed Owner',
+        renterName: (json['borrower_name'] as String?) ?? 'Unnamed Renter',
+        ownerKyc: KycStatus.fromWire(json['lender_kyc'] as String),
+        renterKyc: KycStatus.fromWire(json['borrower_kyc'] as String),
         payment: json['payment'] == null
             ? null
             : AdminPaymentInfo.fromJson(
@@ -82,24 +82,24 @@ class AdminOrder extends Equatable {
 
   final Booking booking;
   final String itemTitle;
-  final String lenderName;
-  final String borrowerName;
-  final KycStatus lenderKyc;
-  final KycStatus borrowerKyc;
+  final String ownerName;
+  final String renterName;
+  final KycStatus ownerKyc;
+  final KycStatus renterKyc;
   final AdminPaymentInfo? payment;
 
   /// Approval and payment need both IDs checked by an admin.
   bool get bothVerified =>
-      lenderKyc == KycStatus.verified && borrowerKyc == KycStatus.verified;
+      ownerKyc == KycStatus.verified && renterKyc == KycStatus.verified;
 
   @override
   List<Object?> get props => [
         booking,
         itemTitle,
-        lenderName,
-        borrowerName,
-        lenderKyc,
-        borrowerKyc,
+        ownerName,
+        renterName,
+        ownerKyc,
+        renterKyc,
         payment,
       ];
 }

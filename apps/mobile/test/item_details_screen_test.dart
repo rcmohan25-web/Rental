@@ -9,8 +9,8 @@ Item _cameraWithoutPhotos() {
   final item = FakeData.items.first;
   return Item(
     id: item.id,
-    lenderId: item.lenderId,
-    lenderFirstName: item.lenderFirstName,
+    ownerId: item.ownerId,
+    ownerFirstName: item.ownerFirstName,
     category: item.category,
     title: item.title,
     description: item.description,

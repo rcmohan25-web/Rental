@@ -25,7 +25,7 @@ class ListingPhoto extends Equatable {
   List<Object?> get props => [path, url, upload];
 }
 
-/// What the Renter fills in. Money is whole NPR.
+/// What the Owner fills in. Money is whole NPR.
 class ListingInput extends Equatable {
   const ListingInput({
     required this.title,
@@ -63,8 +63,8 @@ class ListingInput extends Equatable {
   /// True saves the listing as active, false as a draft.
   final bool publish;
 
-  /// Whole NPR the Borrower pays for delivery and collection (0 to 100,000); the Renter keeps
-  /// all of it. The exact pick-up address is retired from the app (the Renter delivers): pass ''.
+  /// Whole NPR the Renter pays for delivery and collection (0 to 100,000); the Owner keeps
+  /// all of it. The exact pick-up address is retired from the app (the Owner delivers): pass ''.
   final int deliveryFee;
 
   @override
@@ -103,7 +103,7 @@ class MyListing extends Equatable {
   List<Object?> get props => [item, photos, exactAddress, pickupInstructions];
 }
 
-/// Renter-side listing writes (add, edit, pause, delete). Failures throw
+/// Owner-side listing writes (add, edit, pause, delete). Failures throw
 /// AppException with contract codes (KYC_REQUIRED, INVALID_VALUE,
 /// SETTING_UNAVAILABLE, EVIDENCE_MISSING, ACTIVE_BOOKINGS_EXIST ...).
 abstract class ListingRepository {

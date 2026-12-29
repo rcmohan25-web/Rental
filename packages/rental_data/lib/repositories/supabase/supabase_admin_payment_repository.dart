@@ -33,11 +33,11 @@ class SupabaseAdminPaymentRepository implements AdminPaymentRepository {
             PendingPayment(
               bookingId: order.booking.id,
               itemTitle: order.itemTitle,
-              borrowerName: order.borrowerName,
+              renterName: order.renterName,
               channel: payment.channel,
               reference: payment.reference,
               proofUrl: await bucket.createSignedUrl(path, _signedUrlSeconds),
-              expectedAmount: order.booking.borrowerPays,
+              expectedAmount: order.booking.renterPays,
               submittedAt: payment.submittedAt,
             ),
           );

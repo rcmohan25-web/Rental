@@ -1,31 +1,31 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rental_data/rental_data.dart';
 
-/// Delivery by the Renter. The one place this feature picks its repositories.
+/// Delivery by the Owner. The one place this feature picks its repositories.
 final deliveryRepositoryProvider = Provider<DeliveryRepository>(
   (ref) => RentalBackend.delivery(),
 );
 
-/// The Borrower's saved address (null when none).
+/// The Renter's saved address (null when none).
 final myAddressProvider = FutureProvider.autoDispose<DeliveryAddress?>(
   (ref) => ref.watch(deliveryRepositoryProvider).myAddress(),
 );
 
 /// Delivery details of one booking. Keyed by id and status so it is read again when the booking
-/// moves on (the Renter sees the address from payment_verified).
+/// moves on (the Owner sees the address from payment_verified).
 final bookingDeliveryProvider = FutureProvider.autoDispose
     .family<BookingDelivery, ({String id, BookingStatus status})>(
   (ref, key) => ref.watch(deliveryRepositoryProvider).bookingDelivery(key.id),
 );
 
-/// Statuses in which the Borrower may still change the delivery address.
+/// Statuses in which the Renter may still change the delivery address.
 bool deliveryAddressEditable(BookingStatus status) =>
     status == BookingStatus.requested ||
-    status == BookingStatus.renterAccepted ||
+    status == BookingStatus.ownerAccepted ||
     status == BookingStatus.awaitingPayment;
 
-/// Statuses in which the Renter delivers or collects the item.
-bool renterSeesDelivery(BookingStatus status) =>
+/// Statuses in which the Owner delivers or collects the item.
+bool ownerSeesDelivery(BookingStatus status) =>
     status == BookingStatus.paymentVerified ||
     status == BookingStatus.handedOver ||
     status == BookingStatus.returned ||

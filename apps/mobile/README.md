@@ -1,6 +1,6 @@
 # apps/mobile (Rental, Android)
 
-Borrower and Renter app, version **1.0.0+1**. Package id `com.sapati.rental`, launcher label **Rental**.
+Renter and Owner app, version **1.0.0+1**. Package id `com.sapati.rental`, launcher label **Rental**.
 
 ## Run
 ```bash
@@ -8,8 +8,8 @@ cp ../../env/dev.example.json ../../env/dev.json   # Supabase URL and anon key
 flutter run --dart-define-from-file=../../env/dev.json
 ```
 Without the env file a **development** build runs on in-memory fakes, so every screen works offline. Fake mode: sign-up works in
-memory; the Borrower, Renter and payment fakes share one fake booking store (send a request in Explore, open Listings >
-Requests inbox as the fake Renter, accept, follow it in Bookings); the fake Renter also has a booking ready to hand over
+memory; the Renter, Owner and payment fakes share one fake booking store (send a request in Explore, open Listings >
+Requests inbox as the fake Owner, accept, follow it in Bookings); the fake Owner also has a booking ready to hand over
 and demo earnings. Admin steps need the admin panel. A **release** build without usable keys shows only "Rental cannot
 start" and a code (`docs/environments.md`).
 
@@ -29,10 +29,10 @@ integration_test/                on-device smoke test
 | `auth` | animated splash, welcome, How Rental works, log in, sign up with the optional ID step |
 | `profile_kyc` | profile, Verify identity, saved listings, delete account, terms you accepted (PDF), About |
 | `explore`, `item_details` | listings with filters; details, ratings, dates, cost, request |
-| `borrower_bookings` | My bookings, booking detail, payment, receipt, refund, rating prompt |
+| `renter_bookings` | My bookings, booking detail, payment, receipt, refund, rating prompt |
 | `notifications`, `reviews` | notification centre; rate a completed booking |
-| `renter_listings`, `renter_inbox` | listings and the form; requests with the renter terms tick |
-| `renter_handover_return`, `renter_earnings` | handover with code and evidence, return, damage; earnings |
+| `owner_listings`, `owner_inbox` | listings and the form; requests with the owner terms tick |
+| `owner_handover_return`, `owner_earnings` | handover with code and evidence, return, damage; earnings |
 | `gateway_payment` | eSewa checkout in a web view (`/pay/esewa/:id`, test mode) |
 | `delivery` | delivery address and map pin (`/delivery/address`) |
 | `chat` | booking chat (`/chat/:id`) |
@@ -54,7 +54,7 @@ Bookings (`/bookings`), Listings (`/listings`), Profile (`/profile`). Full-scree
 - Brand images: `shared/brand_assets.dart`; the R mark is `RentalMark` from `rental_core`.
 
 ## Tests
-`flutter test` (auth redirect, profile and KYC, Explore, item details, payment, next step, Borrower handover, Renter
+`flutter test` (auth redirect, profile and KYC, Explore, item details, payment, next step, Renter handover, Owner
 listings, inbox and handover, notifications, reviews, terms, push settings, eSewa, chat, agreement, branding); device: `flutter test integration_test/app_smoke_test.dart -d <device id>`.
 
 ## Release

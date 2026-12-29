@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rental_data/rental_data.dart';
 
-// The ONE place where the app chooses which repositories the Borrower screens
+// The ONE place where the app chooses which repositories the Renter screens
 // use. Items, settings and bookings come from RentalBackend: the Supabase
 // repositories when the app has SUPABASE_URL and the anon key, the in-memory
 // fakes otherwise. Bookings are live too (create_booking_request,

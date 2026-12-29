@@ -1,6 +1,6 @@
 # ADR-005: Measure, then indexes and locks, before bigger machines
 
-**Status:** Proposed, 29 Dec 2026 · **Approver:** Mohan Rokaya
+**Status:** Accepted, 29 Dec 2026 · **Approver:** Mohan Rokaya
 
 ## Context
 The first goal is 100,000 accounts. On 29 Dec 2026 the current schema was filled on a test machine with 100,000 accounts,

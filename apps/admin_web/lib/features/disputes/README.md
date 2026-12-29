@@ -5,8 +5,8 @@ Every booking after payment that needs an admin, and the case page where the adm
 Layout
 - `routes.dart`: `/disputes` (queues), `/disputes/:id` (one case).
 - `application/case_providers.dart`: `adminCasesProvider(queue)`, `adminCaseDetailProvider(id)`, `refreshCases`, `decisionLabel`.
-- `presentation/disputes_screen.dart`: "Needs a decision" (damage, return issue, Borrower concern, late, overdue, in dispute) and "Handover and codes" (verified payments and items out, locked codes).
-- `presentation/case_detail_screen.dart`: money snapshot, handover code state (never the code), pickup photos with the Borrower face and original ID and the checklist, Borrower receipt, return photos, damage claims, case record, ledger, and the **Decision** panel: Settle (no issues), Open dispute, Close without a deduction, Close with a deduction (1 to the deposit), Escalate (after the legal action period), Reset handover code.
+- `presentation/disputes_screen.dart`: "Needs a decision" (damage, return issue, Renter concern, late, overdue, in dispute) and "Handover and codes" (verified payments and items out, locked codes).
+- `presentation/case_detail_screen.dart`: money snapshot, handover code state (never the code), pickup photos with the Renter face and original ID and the checklist, Renter receipt, return photos, damage claims, case record, ledger, and the **Decision** panel: Settle (no issues), Open dispute, Close without a deduction, Close with a deduction (1 to the deposit), Escalate (after the legal action period), Reset handover code.
 - `presentation/widgets/case_card.dart`: `CaseCard` (also used by Settlement) and `flagTone`.
 
 Rules shown to the admin

@@ -12,12 +12,12 @@ import 'fake_data.dart';
 /// In-memory bookings that apply the same checks as `create_booking_request`
 /// (docs/api-contract.md section 6.1), so screens can be built and tested
 /// before the database exists. The bookings live in a
-/// [FakeBookingStore] that the Renter and admin fakes share.
+/// [FakeBookingStore] that the Owner and admin fakes share.
 class FakeBookingRepository implements BookingRepository {
   FakeBookingRepository({
     required this.items,
     required this.settings,
-    this.currentUserId = FakeData.borrowerId,
+    this.currentUserId = FakeData.renterId,
     this.kycStatus = KycStatus.verified,
     List<Booking>? seedBookings,
     DateTime Function()? clock,
@@ -31,7 +31,7 @@ class FakeBookingRepository implements BookingRepository {
   final ItemRepository items;
   final SettingsRepository settings;
 
-  /// The signed-in Borrower.
+  /// The signed-in Renter.
   final String currentUserId;
 
   /// Set to [KycStatus.none] to see KYC_REQUIRED.
@@ -53,9 +53,9 @@ class FakeBookingRepository implements BookingRepository {
 
     if (kycStatus == KycStatus.none) _fail('KYC_REQUIRED');
 
-    // Same key from the same Borrower returns the original booking.
+    // Same key from the same Renter returns the original booking.
     for (final b in _bookings) {
-      if (b.borrowerId == currentUserId && b.idempotencyKey == idempotencyKey) {
+      if (b.renterId == currentUserId && b.idempotencyKey == idempotencyKey) {
         return b;
       }
     }
@@ -66,7 +66,7 @@ class FakeBookingRepository implements BookingRepository {
     } on AppException {
       _fail('ITEM_UNAVAILABLE');
     }
-    if (item.lenderId == currentUserId) _fail('OWN_ITEM');
+    if (item.ownerId == currentUserId) _fail('OWN_ITEM');
 
     final today = _dateOnly(_clock());
     final start = _dateOnly(startDate);
@@ -79,7 +79,7 @@ class FakeBookingRepository implements BookingRepository {
     final duplicate = _bookings.any(
       (b) =>
           b.itemId == itemId &&
-          b.borrowerId == currentUserId &&
+          b.renterId == currentUserId &&
           b.status == BookingStatus.requested &&
           DateRange(b.startDate, b.endDate).overlaps(start, end),
     );
@@ -101,8 +101,8 @@ class FakeBookingRepository implements BookingRepository {
     final booking = Booking(
       id: _store.nextId(),
       itemId: item.id,
-      lenderId: item.lenderId,
-      borrowerId: currentUserId,
+      ownerId: item.ownerId,
+      renterId: currentUserId,
       startDate: start,
       endDate: end,
       status: BookingStatus.requested,
@@ -115,7 +115,7 @@ class FakeBookingRepository implements BookingRepository {
       depositRateBps: s.depositRateBps,
       minDepositAmount: minDeposit,
       commissionAmount: amounts.commission,
-      renterEarning: amounts.renterEarning,
+      ownerEarning: amounts.ownerEarning,
       lateFeeMultiplierX100: s.lateFeeMultiplierX100,
       returnGraceHours: s.returnGraceHours,
       termsVersionIds: FakeData.termsVersionIds,
@@ -132,11 +132,11 @@ class FakeBookingRepository implements BookingRepository {
   Future<Booking> cancelBooking(String bookingId, {String? reason}) async {
     await Future<void>.delayed(latency);
     final index = _bookings.indexWhere((b) => b.id == bookingId);
-    if (index == -1 || _bookings[index].borrowerId != currentUserId) {
+    if (index == -1 || _bookings[index].renterId != currentUserId) {
       _fail('NOT_ALLOWED');
     }
     final current = _bookings[index];
-    if (!current.status.borrowerCanCancel) _fail('INVALID_STATE');
+    if (!current.status.renterCanCancel) _fail('INVALID_STATE');
     final updated = current.copyWith(
       status: BookingStatus.cancelled,
       updatedAt: _clock().toUtc(),
@@ -155,8 +155,7 @@ class FakeBookingRepository implements BookingRepository {
   Future<Booking> getBooking(String bookingId) async {
     await Future<void>.delayed(latency);
     for (final b in _bookings) {
-      final isParty =
-          b.borrowerId == currentUserId || b.lenderId == currentUserId;
+      final isParty = b.renterId == currentUserId || b.ownerId == currentUserId;
       if (b.id == bookingId && isParty) return b;
     }
     _fail('NOT_ALLOWED');
@@ -182,7 +181,7 @@ class FakeBookingRepository implements BookingRepository {
   Future<void> dispose() => _store.close();
 
   List<Booking> _mine() {
-    final mine = _bookings.where((b) => b.borrowerId == currentUserId).toList()
+    final mine = _bookings.where((b) => b.renterId == currentUserId).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return mine;
   }

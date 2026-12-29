@@ -127,7 +127,7 @@ class _AddressPickerScreenState extends ConsumerState<AddressPickerScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  const Text(HonestyTexts.deliveryByRenter),
+                  const Text(HonestyTexts.deliveryByOwner),
                   const SizedBox(height: 12),
                   DeliveryMap(
                     latitude: _lat,
@@ -163,7 +163,7 @@ class _AddressPickerScreenState extends ConsumerState<AddressPickerScreen> {
                   ),
                   const SizedBox(height: 12),
                   AppTextField(
-                    label: 'Note for the Renter (optional)',
+                    label: 'Note for the Owner (optional)',
                     controller: _note,
                     helperText: 'For example "Blue gate, call on arrival".',
                   ),

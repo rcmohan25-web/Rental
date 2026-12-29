@@ -7,14 +7,7 @@ import '../../shell/application/admin_error_messages.dart';
 import '../../shell/application/admin_providers.dart';
 import '../application/terms_providers.dart';
 
-String _audienceLabel(TermsAudience a) => switch (a) {
-      TermsAudience.general => 'General',
-      TermsAudience.borrower => 'Borrower',
-      TermsAudience.renter => 'Renter',
-      TermsAudience.privacy => 'Privacy policy',
-    };
-
-/// Three term sets (general, borrower, renter) and the privacy policy. Publishing creates a new version and
+/// Three term sets (general, renter, owner) and the privacy policy. Publishing creates a new version and
 /// archives the old one. Old versions stay readable so every acceptance can be traced.
 class TermsManagerScreen extends ConsumerStatefulWidget {
   const TermsManagerScreen({super.key});
@@ -24,7 +17,7 @@ class TermsManagerScreen extends ConsumerStatefulWidget {
 }
 
 class _TermsManagerScreenState extends ConsumerState<TermsManagerScreen> {
-  TermsAudience _audience = TermsAudience.borrower;
+  TermsAudience _audience = TermsAudience.renter;
   bool _busy = false;
 
   /// The privacy policy is read, not ticked, so it applies to everyone at once.
@@ -39,7 +32,7 @@ class _TermsManagerScreenState extends ConsumerState<TermsManagerScreen> {
       builder: (_) => _PublishTermsDialog(
         title: _audience == TermsAudience.privacy
             ? 'New privacy policy'
-            : 'New ${_audienceLabel(_audience)} terms',
+            : 'New ${_audience.label} terms',
         note: _note,
         initialText: active?.body ?? '',
       ),
@@ -86,7 +79,7 @@ class _TermsManagerScreenState extends ConsumerState<TermsManagerScreen> {
             children: [
               for (final a in TermsAudience.values)
                 ChoiceChip(
-                  label: Text(_audienceLabel(a)),
+                  label: Text(a.label),
                   selected: a == _audience,
                   onSelected: (_) => setState(() => _audience = a),
                 ),

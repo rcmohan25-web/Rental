@@ -8,7 +8,7 @@ import 'package:rental_data/rental_data.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../config/app_env.dart';
-import '../../borrower_bookings/application/booking_providers.dart';
+import '../../renter_bookings/application/booking_providers.dart';
 import '../../delivery/application/delivery_providers.dart';
 import '../../item_details/application/booking_error_messages.dart';
 import '../../item_details/application/idempotency.dart';
@@ -16,7 +16,7 @@ import '../application/gateway_providers.dart';
 
 enum _Stage { form, paying, checking, done }
 
-/// Pay a booking with eSewa in TEST MODE. The Borrower ticks the borrower terms, the eSewa page
+/// Pay a booking with eSewa in TEST MODE. The Renter ticks the renter terms, the eSewa page
 /// opens in a web view, and the app asks the server (which asks eSewa) whether the money arrived. Only the
 /// server's answer verifies the booking.
 class EsewaCheckoutScreen extends ConsumerStatefulWidget {
@@ -143,7 +143,7 @@ class _EsewaCheckoutScreenState extends ConsumerState<EsewaCheckoutScreen> {
     showDialog<void>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: Text('Borrower terms (version ${terms.version})'),
+        title: Text('Renter terms (version ${terms.version})'),
         content: SingleChildScrollView(child: Text(terms.body)),
         actions: [
           TextButton(
@@ -195,7 +195,7 @@ class _EsewaCheckoutScreenState extends ConsumerState<EsewaCheckoutScreen> {
   }
 
   Widget _body(BuildContext context, Booking b) {
-    final terms = ref.watch(borrowerTermsProvider(b.id));
+    final terms = ref.watch(renterTermsProvider(b.id));
     final delivery =
         ref.watch(bookingDeliveryProvider((id: b.id, status: b.status))).value;
     final options = ref.watch(paymentOptionsProvider).value;
@@ -225,7 +225,7 @@ class _EsewaCheckoutScreenState extends ConsumerState<EsewaCheckoutScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Total ${Formatters.npr(b.borrowerPays)}',
+                    'Total ${Formatters.npr(b.renterPays)}',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   Text(
@@ -265,7 +265,7 @@ class _EsewaCheckoutScreenState extends ConsumerState<EsewaCheckoutScreen> {
                 child: ListTile(
                   leading: const Icon(Icons.location_on_outlined),
                   title: const Text('Add the delivery address first'),
-                  subtitle: const Text(HonestyTexts.deliveryByRenter),
+                  subtitle: const Text(HonestyTexts.deliveryByOwner),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () =>
                       context.push('/delivery/address?booking=${b.id}'),
@@ -277,13 +277,13 @@ class _EsewaCheckoutScreenState extends ConsumerState<EsewaCheckoutScreen> {
               loading: () => const SizedBox(height: 56, child: LoadingView()),
               error: (e, _) => ErrorState(
                 message: friendlyBookingError(e),
-                onRetry: () => ref.invalidate(borrowerTermsProvider(b.id)),
+                onRetry: () => ref.invalidate(renterTermsProvider(b.id)),
               ),
               data: (t) => TermsCheckbox(
                 value: _accepted,
                 enabled: !busy,
                 onChanged: (v) => setState(() => _accepted = v),
-                label: 'I have read and accept the borrower terms',
+                label: 'I have read and accept the renter terms',
                 onReadTerms: () => _readTerms(t),
               ),
             ),

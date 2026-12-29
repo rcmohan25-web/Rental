@@ -9,7 +9,7 @@ extension BookingStatusDisplay on BookingStatus {
         BookingStatus.declined => 'Declined',
         BookingStatus.expired => 'Expired',
         BookingStatus.cancelled => 'Cancelled',
-        BookingStatus.renterAccepted => 'Accepted, waiting for Sapati',
+        BookingStatus.ownerAccepted => 'Accepted, waiting for Sapati',
         BookingStatus.awaitingPayment => 'Awaiting payment',
         BookingStatus.paymentSubmitted => 'Payment submitted',
         BookingStatus.paymentVerified => 'Payment verified',
@@ -21,7 +21,7 @@ extension BookingStatusDisplay on BookingStatus {
 
   StatusTone get tone => switch (this) {
         BookingStatus.requested ||
-        BookingStatus.renterAccepted ||
+        BookingStatus.ownerAccepted ||
         BookingStatus.paymentSubmitted =>
           StatusTone.warning,
         BookingStatus.awaitingPayment ||

@@ -5,7 +5,7 @@ class PendingPayment extends Equatable {
   const PendingPayment({
     required this.bookingId,
     required this.itemTitle,
-    required this.borrowerName,
+    required this.renterName,
     required this.reference,
     required this.proofUrl,
     required this.expectedAmount,
@@ -15,7 +15,7 @@ class PendingPayment extends Equatable {
 
   final String bookingId;
   final String itemTitle;
-  final String borrowerName;
+  final String renterName;
 
   /// esewa, khalti or bank.
   final String? channel;
@@ -30,7 +30,7 @@ class PendingPayment extends Equatable {
   List<Object?> get props => [
         bookingId,
         itemTitle,
-        borrowerName,
+        renterName,
         channel,
         reference,
         proofUrl,
@@ -47,6 +47,6 @@ abstract class AdminPaymentRepository {
   /// AMOUNT_MISMATCH when [amountReceived] differs from the expected amount.
   Future<void> verify({required String bookingId, required int amountReceived});
 
-  /// The Borrower may submit again. [reason] is required.
+  /// The Renter may submit again. [reason] is required.
   Future<void> reject({required String bookingId, required String reason});
 }

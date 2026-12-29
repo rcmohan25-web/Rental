@@ -16,8 +16,8 @@ INSERT INTO public.terms_documents(title,version,content,status,audience,is_acti
  FROM unnest(ARRAY['general','borrower','renter']) a
  WHERE NOT EXISTS (SELECT 1 FROM public.terms_documents t WHERE t.audience = a AND t.is_active);
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
- ('c1700000-0000-0000-0000-000000000001','b17-renter@test.invalid','{"display_name":"Rita Renter","phone":"9841700001"}'),
- ('c1700000-0000-0000-0000-000000000002','b17-borrower@test.invalid','{"display_name":"Bina Borrower","phone":"9841700002"}'),
+ ('c1700000-0000-0000-0000-000000000001','b17-renter@test.invalid','{"display_name":"Rita Owner","phone":"9841700001"}'),
+ ('c1700000-0000-0000-0000-000000000002','b17-borrower@test.invalid','{"display_name":"Bina Renter","phone":"9841700002"}'),
  ('c1700000-0000-0000-0000-000000000003','b17-stranger@test.invalid','{"display_name":"Sam Stranger","phone":"9841700003"}'),
  ('c1700000-0000-0000-0000-000000000004','b17-admin@test.invalid','{"display_name":"Admin"}');
 UPDATE public.profiles SET role='admin' WHERE id='c1700000-0000-0000-0000-000000000004';
@@ -51,7 +51,7 @@ SELECT pg_temp.as_user('c1700000-0000-0000-0000-000000000001');
 SET LOCAL ROLE authenticated;
 SELECT lives_ok($$SELECT public.renter_decide_booking((SELECT id FROM ids WHERE name='b'),TRUE,TRUE,(SELECT terms_document_id
  FROM public.booking_terms WHERE booking_id=(SELECT id FROM ids WHERE name='b') AND audience='renter'),NULL,'1.7.0')$$,
- 'the Renter accepts');
+ 'the Owner accepts');
 SELECT throws_ok($$SELECT public.get_rental_agreement((SELECT id FROM ids WHERE name='b'))$$,'P0001',
  'AGREEMENT_NOT_READY','still not ready before the payment is verified');
 RESET ROLE;
@@ -62,7 +62,7 @@ SET LOCAL ROLE authenticated;
 SELECT lives_ok($$SELECT public.submit_payment_proof((SELECT id FROM ids WHERE name='b'),TRUE,(SELECT terms_document_id
  FROM public.booking_terms WHERE booking_id=(SELECT id FROM ids WHERE name='b') AND audience='borrower'),
  'c1700000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b')::TEXT || '/p.jpg','QR17','esewa','1.7.0')$$,
- 'the Borrower pays');
+ 'the Renter pays');
 RESET ROLE;
 SELECT pg_temp.as_user('c1700000-0000-0000-0000-000000000004');
 SET LOCAL ROLE authenticated;
@@ -75,19 +75,19 @@ SET LOCAL ROLE authenticated;
 CREATE TEMP TABLE a1 AS SELECT public.get_rental_agreement((SELECT id FROM ids WHERE name='b')) AS j;
 RESET ROLE;
 GRANT SELECT ON a1 TO PUBLIC;
-SELECT is((SELECT j->>'viewer' FROM a1),'borrower','the Borrower opens the agreement');
+SELECT is((SELECT j->>'viewer' FROM a1),'borrower','the Renter opens the agreement');
 SELECT ok((SELECT j->>'agreement_number' ~ '^RA-[0-9A-F]{10}$' FROM a1),'it has an agreement number');
-SELECT is((SELECT j->'renter'->>'legal_name' FROM a1),'Rita Kumari Shrestha','with the Renter''s verified legal name');
-SELECT is((SELECT j->'borrower'->>'name' FROM a1),'Bina Borrower','and the Borrower''s name');
+SELECT is((SELECT j->'renter'->>'legal_name' FROM a1),'Rita Kumari Shrestha','with the Owner''s verified legal name');
+SELECT is((SELECT j->'borrower'->>'name' FROM a1),'Bina Renter','and the Renter''s name');
 SELECT is((SELECT j->'renter'->>'phone' FROM a1),'9841700001','phone numbers are on it (payment verified)');
-SELECT is((SELECT (j->'money'->>'borrower_total')::NUMERIC FROM a1),3000::NUMERIC,'the Borrower total from the snapshot');
+SELECT is((SELECT (j->'money'->>'borrower_total')::NUMERIC FROM a1),3000::NUMERIC,'the Renter total from the snapshot');
 SELECT is((SELECT (j->'money'->>'rental_fee')::NUMERIC FROM a1),1000::NUMERIC,'the rent for two days');
 SELECT is((SELECT jsonb_array_length(j->'terms') FROM a1),2,'both accepted terms versions are listed');
 SELECT ok((SELECT j->>'fingerprint' ~ '^[0-9a-f]{64}$' FROM a1),'with a SHA-256 fingerprint');
 SELECT pg_temp.as_user('c1700000-0000-0000-0000-000000000001');
 SET LOCAL ROLE authenticated;
 SELECT is(public.get_rental_agreement((SELECT id FROM ids WHERE name='b'))->>'fingerprint',(SELECT j->>'fingerprint' FROM a1),
- 'the Renter sees the same frozen agreement');
+ 'the Owner sees the same frozen agreement');
 SELECT is(public.verify_rental_agreement((SELECT id FROM ids WHERE name='b'),upper((SELECT j->>'fingerprint' FROM a1)))->>'matches',
  'true','a printed fingerprint can be checked');
 SELECT is(public.verify_rental_agreement((SELECT id FROM ids WHERE name='b'),'abc')->>'matches','false',

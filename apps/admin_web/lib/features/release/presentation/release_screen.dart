@@ -333,4 +333,4 @@ class _AppStatusCardState extends ConsumerState<_AppStatusCard> {
 
 String _documentName(ReleaseTerms t) => t.audience == TermsAudience.privacy
     ? 'privacy policy'
-    : '${t.audience.wire} terms';
+    : '${t.audience.label.toLowerCase()} terms';

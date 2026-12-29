@@ -35,10 +35,10 @@ class FakeAdminOrderRepository implements AdminOrderRepository {
     return AdminOrder(
       booking: b,
       itemTitle: item?.title ?? 'Item',
-      lenderName: item?.lenderFirstName ?? 'Renter',
-      borrowerName: 'Bikash Thapa',
-      lenderKyc: KycStatus.verified,
-      borrowerKyc: KycStatus.verified,
+      ownerName: item?.ownerFirstName ?? 'Owner',
+      renterName: 'Bikash Thapa',
+      ownerKyc: KycStatus.verified,
+      renterKyc: KycStatus.verified,
       payment: row == null
           ? null
           : AdminPaymentInfo(
@@ -57,7 +57,7 @@ class FakeAdminOrderRepository implements AdminOrderRepository {
   Future<void> approve(String bookingId) async {
     await Future<void>.delayed(latency);
     final b = store.byId(bookingId);
-    if (b.status != BookingStatus.renterAccepted) {
+    if (b.status != BookingStatus.ownerAccepted) {
       throw const AppException('Already changed.', code: 'INVALID_STATE');
     }
     store.replace(b.copyWith(status: BookingStatus.awaitingPayment));
@@ -70,7 +70,7 @@ class FakeAdminOrderRepository implements AdminOrderRepository {
       throw const AppException('Reason needed.', code: 'REASON_REQUIRED');
     }
     final b = store.byId(bookingId);
-    if (b.status != BookingStatus.renterAccepted) {
+    if (b.status != BookingStatus.ownerAccepted) {
       throw const AppException('Already changed.', code: 'INVALID_STATE');
     }
     store.replace(

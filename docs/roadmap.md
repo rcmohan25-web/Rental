@@ -6,8 +6,8 @@ the dates: each milestone removes a reason why the next one would be unsafe. Not
 
 > **Phase 2 comes first.** The owner's specification of 29 Dec 2026 adds a second way of working, Peer-to-Peer, and asks for
 > production readiness at 100,000 accounts. It is the newer instruction, so it sets the order. What was left of the earlier
-> milestones is placed below. In this section **Owner lends and Renter takes**
-> ([ADR-007](adr/ADR-007-owner-and-renter-names.md)); the older sections still use Renter and Borrower.
+> milestones is placed below. **Owner lends and Renter takes** everywhere
+> ([ADR-007](adr/ADR-007-owner-and-renter-names.md)).
 
 ## Phase 2: two marketplace modes and production readiness
 
@@ -16,8 +16,8 @@ Each build is one or more pull requests, and the next starts when the previous o
 
 | Build | Contents | Done when | Specification |
 | --- | --- | --- | --- |
-| 1. Audit and design | Audit of the code and both databases, requirements, decision records, database and API design | The owner approved the design | P2-01, P2-02 |
-| 2. Owner and Renter names | The new words in the app, panel, push, e-mail, PDF, terms and documents; Dart code renamed | Nobody reads "Borrower" any more; a test proves that each old database value still means the same person | P2-02 |
+| 1. Audit and design (**done**, approved 29 Dec 2026) | Audit of the code and both databases, requirements, decision records, database and API design | The owner approved the design | P2-01, P2-02 |
+| 2. Owner and Renter names (**done**) | The new words in the app, panel, push, e-mail, PDF, terms and documents; Dart code renamed | Nobody reads "Borrower" any more; a test proves that each old database value still means the same person | P2-02 |
 | 3. Marketplace configuration | Mode, version, permission, audit, mode on every booking, server check | Switching works in the database, and a booking survives a switch at every step | P2-03 |
 | 4. Peer-to-Peer server | Conversations, terms, blocking, limits, reports, push | Two people can talk about a listing on a real Supabase stack; strangers see nothing | P2-04 |
 | 5. Marketplace Settings | The admin page with confirmation, history and a safe answer to a stale version | An admin can switch and see who did it before | P2-05 |
@@ -103,7 +103,7 @@ This table is a reading of news reports, not legal advice. A lawyer has to confi
 | 1 | **Built for the app, to fill in.** Company name, registration number, address and contact person shown in the app and on the web. Admins fill them in under Settings. Left: the website (2.3) | Register the business and the platform |
 | 2 | **Built.** Complaint form with a number, a status and a deadline. The deadline of 15 days is a draft for the lawyer | Name a person who handles complaints |
 | 3 | **Built, wording to approve.** Privacy policy and support contact linked from sign-up, log-in and Profile. The [draft](legal/privacy-policy-draft.md) lists the questions for the lawyer. Left: the store page (2.3) | Have the policy written; decide how long each kind of data is kept |
-| 4 | Final terms for Borrowers, Renters and general use; remove "prototype" labels only after the review is recorded | Legal review, in Nepali and English |
+| 4 | Final terms for Renters, Owners and general use; remove "prototype" labels only after the review is recorded | Legal review, in Nepali and English |
 | 5 | **Built, list to decide.** Prohibited items list, enforced when a listing is published. Admins keep it; the first list is a draft with drones still allowed | Decide the list (weapons, drones, vehicles, medicine) |
 | 6 | Cancellation and refund rules shown before paying | Decide them; see 2.2 |
 | 7 | Record keeping that matches the law, separate from the 30-day removal of ID photos | Confirm the number of years |
@@ -154,12 +154,12 @@ The pilot decides the order. Current candidates:
 
 - **Nepali language** for every screen, message and term.
 - **Extend a rental** from inside a booking, with the extra payment.
-- **Availability calendar**: the Renter blocks days, weekly price, minimum number of days.
+- **Availability calendar**: the Owner blocks days, weekly price, minimum number of days.
 - **Categories and areas set by an admin.** The three areas are fixed in the code today.
 - **Search by distance** and on a map.
-- **Pick-up by the Borrower** as a choice next to delivery.
-- **Web version for Borrowers**, then **iPhone**.
-- **Better trust:** reply to a review, response time, repeat Borrowers.
+- **Pick-up by the Renter** as a choice next to delivery.
+- **Web version for Renters**, then **iPhone**.
+- **Better trust:** reply to a review, response time, repeat Renters.
 - **Referral and promotion codes.**
 
 ## 3.0 Automation

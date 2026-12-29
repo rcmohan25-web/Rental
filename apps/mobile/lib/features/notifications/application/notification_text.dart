@@ -15,11 +15,11 @@ class NotificationCopy {
 /// new server event never shows a raw code.
 NotificationCopy notificationCopy(AppNotification n) {
   final item = n.itemTitle ?? 'your booking';
-  final renter = n.role == NotificationRole.renter;
+  final owner = n.role == NotificationRole.owner;
   final booking = n.bookingId;
-  final borrowerRoute = booking == null ? null : '/bookings/$booking';
-  final renterHandover = booking == null ? null : '/handover/$booking';
-  final ownRoute = renter ? '/handover' : borrowerRoute;
+  final renterRoute = booking == null ? null : '/bookings/$booking';
+  final ownerHandover = booking == null ? null : '/handover/$booking';
+  final ownRoute = owner ? '/handover' : renterRoute;
 
   switch (n.event) {
     case 'welcome':
@@ -29,7 +29,7 @@ NotificationCopy notificationCopy(AppNotification n) {
         route: '/profile',
       );
     case 'booking_requested':
-      return renter
+      return owner
           ? NotificationCopy(
               'New request',
               'Someone wants to rent $item. Accept or decline it.',
@@ -37,8 +37,8 @@ NotificationCopy notificationCopy(AppNotification n) {
             )
           : NotificationCopy(
               'Request sent',
-              'The Renter of $item must accept before anything is confirmed.',
-              route: borrowerRoute,
+              'The Owner of $item must accept before anything is confirmed.',
+              route: renterRoute,
             );
     case 'booking_declined':
       return NotificationCopy(
@@ -56,25 +56,25 @@ NotificationCopy notificationCopy(AppNotification n) {
       return NotificationCopy(
         'Booking cancelled',
         'The booking for $item was cancelled.',
-        route: renter ? '/inbox' : borrowerRoute,
+        route: owner ? '/inbox' : renterRoute,
       );
     case 'booking_renter_accepted':
-      return renter
+      return owner
           ? NotificationCopy(
               'You accepted',
-              'Sapati checks both IDs, then the Borrower can pay for $item.',
+              'Sapati checks both IDs, then the Renter can pay for $item.',
               route: '/inbox',
             )
           : NotificationCopy(
               'Request accepted',
-              'The Renter accepted $item. Sapati checks the order next.',
-              route: borrowerRoute,
+              'The Owner accepted $item. Sapati checks the order next.',
+              route: renterRoute,
             );
     case 'booking_awaiting_payment':
-      return renter
+      return owner
           ? NotificationCopy(
               'Waiting for payment',
-              'The Borrower can now pay for $item.',
+              'The Renter can now pay for $item.',
               route: '/inbox',
             )
           : NotificationCopy(
@@ -86,25 +86,25 @@ NotificationCopy notificationCopy(AppNotification n) {
       return NotificationCopy(
         'Payment sent for checking',
         'Sapati is checking the payment for $item.',
-        route: renter ? '/inbox' : borrowerRoute,
+        route: owner ? '/inbox' : renterRoute,
       );
     case 'booking_payment_verified':
-      return renter
+      return owner
           ? NotificationCopy(
               'Payment verified',
-              'Hand over $item. Ask the Borrower for the 6-digit code.',
-              route: renterHandover,
+              'Hand over $item. Ask the Renter for the 6-digit code.',
+              route: ownerHandover,
             )
           : NotificationCopy(
               'Payment verified',
               'Show your handover code when you pick up $item.',
-              route: borrowerRoute,
+              route: renterRoute,
             );
     case 'booking_handed_over':
       return NotificationCopy(
         'Item handed over',
-        renter
-            ? '$item is with the Borrower now.'
+        owner
+            ? '$item is with the Renter now.'
             : 'Confirm you received $item in good condition.',
         route: ownRoute,
       );
@@ -117,9 +117,9 @@ NotificationCopy notificationCopy(AppNotification n) {
     case 'booking_completed':
       return NotificationCopy(
         'Booking completed',
-        renter
-            ? 'Your earning for $item is due. You can rate the Borrower.'
-            : 'Your deposit refund for $item is due. You can rate the Renter.',
+        owner
+            ? 'Your earning for $item is due. You can rate the Renter.'
+            : 'Your deposit refund for $item is due. You can rate the Owner.',
         route: booking == null ? null : '/reviews/$booking',
       );
     case 'booking_disputed':
@@ -138,12 +138,12 @@ NotificationCopy notificationCopy(AppNotification n) {
       return NotificationCopy(
         'Deposit refunded',
         'Sapati recorded your deposit refund for $item.',
-        route: borrowerRoute,
+        route: renterRoute,
       );
     case 'reminder_return_tomorrow':
       return NotificationCopy(
         'Return due tomorrow',
-        renter
+        owner
             ? '$item should come back tomorrow.'
             : 'Please return $item tomorrow.',
         route: ownRoute,
@@ -151,7 +151,7 @@ NotificationCopy notificationCopy(AppNotification n) {
     case 'reminder_return_today':
       return NotificationCopy(
         'Return due today',
-        renter
+        owner
             ? '$item should come back today. Record the return with photos.'
             : 'Please return $item today.',
         route: ownRoute,
@@ -159,15 +159,15 @@ NotificationCopy notificationCopy(AppNotification n) {
     case 'reminder_pickup_today':
       return NotificationCopy(
         'Pickup day',
-        renter
-            ? 'Hand over $item with the Borrower\'s code and ID check.'
+        owner
+            ? 'Hand over $item with the Renter\'s code and ID check.'
             : 'Pick up $item and show your handover code.',
         route: ownRoute,
       );
     case 'reminder_pay_now':
       return NotificationCopy(
         'Payment still open',
-        'Pay for $item soon, or the Renter may give the dates to someone else.',
+        'Pay for $item soon, or the Owner may give the dates to someone else.',
         route: booking == null ? null : '/bookings/$booking/pay',
       );
     case 'reminder_request_expiring':

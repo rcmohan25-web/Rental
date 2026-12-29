@@ -18,8 +18,8 @@ INSERT INTO public.terms_documents(title,version,content,status,audience,is_acti
  FROM unnest(ARRAY['general','borrower','renter']) a
  WHERE NOT EXISTS (SELECT 1 FROM public.terms_documents t WHERE t.audience = a AND t.is_active);
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
- ('c1500000-0000-0000-0000-000000000001','b15-renter@test.invalid','{"display_name":"Rita Renter","phone":"9841500001"}'),
- ('c1500000-0000-0000-0000-000000000002','b15-borrower@test.invalid','{"display_name":"Bina Borrower","phone":"9841500002"}'),
+ ('c1500000-0000-0000-0000-000000000001','b15-renter@test.invalid','{"display_name":"Rita Owner","phone":"9841500001"}'),
+ ('c1500000-0000-0000-0000-000000000002','b15-borrower@test.invalid','{"display_name":"Bina Renter","phone":"9841500002"}'),
  ('c1500000-0000-0000-0000-000000000003','b15-stranger@test.invalid','{"display_name":"Sam Stranger","phone":"9841500003"}'),
  ('c1500000-0000-0000-0000-000000000004','b15-admin@test.invalid','{"display_name":"Admin"}');
 UPDATE public.profiles SET role='admin' WHERE id='c1500000-0000-0000-0000-000000000004';
@@ -63,7 +63,7 @@ SELECT throws_ok($$SELECT public.admin_set_legal_name('c1500000-0000-0000-0000-0
 SELECT is(public.admin_set_legal_name('c1500000-0000-0000-0000-000000000001','  Rita   Kumari Shrestha ')->>'legal_name',
  'Rita Kumari Shrestha','the admin records the name on the ID (spaces tidied)');
 SELECT is(public.admin_set_legal_name('c1500000-0000-0000-0000-000000000002','Bina Thapa')->>'legal_name','Bina Thapa',
- 'and the Borrower''s');
+ 'and the Renter''s');
 RESET ROLE;
 SELECT ok(EXISTS (SELECT 1 FROM public.audit_log WHERE action='set_legal_name'),'setting a legal name is audited');
 
@@ -75,7 +75,7 @@ SELECT is((SELECT j->>'first_name' FROM t1),'Rita','trust shows the first name o
 SELECT is((SELECT j->'badges' FROM t1),'["id_verified", "phone_added"]'::JSONB,'ID and phone badges');
 SELECT is((SELECT j->>'legal_name' FROM t1),NULL,'a stranger never sees the legal name');
 SELECT is((SELECT lender_avatar_path FROM public.public_items WHERE id='d1500000-0000-0000-0000-000000000001'),
- 'c1500000-0000-0000-0000-000000000001/me.jpg','Explore shows the Renter''s photo');
+ 'c1500000-0000-0000-0000-000000000001/me.jpg','Explore shows the Owner''s photo');
 SELECT ok((SELECT lender_id_verified FROM public.public_items WHERE id='d1500000-0000-0000-0000-000000000001'),
  'and the ID badge');
 RESET ROLE;
@@ -116,7 +116,7 @@ SELECT is((SELECT count(*)::INTEGER FROM public.booking_messages WHERE booking_i
 SELECT is((SELECT body FROM public.booking_message_originals),'Hi! Is it free? My number is 9812345678',
  'the original is kept for admins only');
 SELECT is((SELECT count(*)::INTEGER FROM public.notifications WHERE user_id='c1500000-0000-0000-0000-000000000001'
- AND event='chat_message'),1,'the Renter gets a chat notification (push)');
+ AND event='chat_message'),1,'the Owner gets a chat notification (push)');
 SELECT pg_temp.as_user('c1500000-0000-0000-0000-000000000002');
 SET LOCAL ROLE authenticated;
 SELECT lives_ok($$SELECT public.send_booking_message((SELECT id FROM ids WHERE name='b'),'Also, can you deliver at 6?')$$,
@@ -141,7 +141,7 @@ SELECT throws_ok($$SELECT count(*) FROM public.booking_messages$$,'42501',NULL,'
 RESET ROLE;
 SELECT pg_temp.as_user('c1500000-0000-0000-0000-000000000001');
 SET LOCAL ROLE authenticated;
-SELECT is((SELECT count(*)::INTEGER FROM public.booking_messages),2,'the Renter reads the conversation');
+SELECT is((SELECT count(*)::INTEGER FROM public.booking_messages),2,'the Owner reads the conversation');
 SELECT is((public.list_booking_messages((SELECT id FROM ids WHERE name='b'))->>'masking')::BOOLEAN,TRUE,
  'the chat says contact details are masked until payment');
 SELECT is(public.mark_booking_messages_read((SELECT id FROM ids WHERE name='b')),2,'reading marks both messages read');
@@ -149,7 +149,7 @@ SELECT is((public.count_unread_messages()->>'total')::INTEGER,0,'nothing unread 
 SELECT is((SELECT count(*)::INTEGER FROM public.notifications WHERE event='chat_message' AND read_at IS NULL),0,
  'and the chat notification is cleared');
 SELECT is(public.report_booking_message((SELECT j->>'id' FROM m1)::UUID,'Asking to pay outside the app')->>'status','open',
- 'the Renter reports a message');
+ 'the Owner reports a message');
 SELECT throws_ok($$SELECT public.report_booking_message((SELECT j->>'id' FROM m1)::UUID,'again please')$$,'P0001',
  'ALREADY_REPORTED','one open report per message');
 RESET ROLE;
@@ -175,7 +175,7 @@ SELECT is((public.list_booking_messages((SELECT id FROM ids WHERE name='b'))->'m
  'a hidden message shows as removed');
 SELECT lives_ok($$SELECT public.renter_decide_booking((SELECT id FROM ids WHERE name='b'),TRUE,TRUE,(SELECT terms_document_id
  FROM public.booking_terms WHERE booking_id=(SELECT id FROM ids WHERE name='b') AND audience='renter'),NULL,'1.5.0')$$,
- 'the Renter accepts');
+ 'the Owner accepts');
 RESET ROLE;
 
 -- ---------------------------------------------------------------- after payment: plain text and the legal name
@@ -186,7 +186,7 @@ SET LOCAL ROLE authenticated;
 SELECT lives_ok($$SELECT public.submit_payment_proof((SELECT id FROM ids WHERE name='b'),TRUE,(SELECT terms_document_id
  FROM public.booking_terms WHERE booking_id=(SELECT id FROM ids WHERE name='b') AND audience='borrower'),
  'c1500000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='b')::TEXT || '/p.jpg','QR15','esewa','1.5.0')$$,
- 'the Borrower pays');
+ 'the Renter pays');
 RESET ROLE;
 SELECT pg_temp.as_user('c1500000-0000-0000-0000-000000000004');
 SET LOCAL ROLE authenticated;

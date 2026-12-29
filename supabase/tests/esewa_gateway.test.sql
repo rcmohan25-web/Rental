@@ -19,8 +19,8 @@ INSERT INTO public.terms_documents(title,version,content,status,audience,is_acti
  FROM unnest(ARRAY['general','borrower','renter']) a
  WHERE NOT EXISTS (SELECT 1 FROM public.terms_documents t WHERE t.audience = a AND t.is_active);
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
- ('c1300000-0000-0000-0000-000000000001','b13-renter@test.invalid','{"display_name":"Rita Renter","phone":"9841300001"}'),
- ('c1300000-0000-0000-0000-000000000002','b13-borrower@test.invalid','{"display_name":"Bina Borrower","phone":"9841300002"}'),
+ ('c1300000-0000-0000-0000-000000000001','b13-renter@test.invalid','{"display_name":"Rita Owner","phone":"9841300001"}'),
+ ('c1300000-0000-0000-0000-000000000002','b13-borrower@test.invalid','{"display_name":"Bina Renter","phone":"9841300002"}'),
  ('c1300000-0000-0000-0000-000000000003','b13-stranger@test.invalid','{"display_name":"Sam","phone":"9841300003"}'),
  ('c1300000-0000-0000-0000-000000000004','b13-admin@test.invalid','{"display_name":"Admin"}');
 UPDATE public.profiles SET role='admin' WHERE id='c1300000-0000-0000-0000-000000000004';
@@ -71,7 +71,7 @@ RESET ROLE;
 SELECT pg_temp.as_user('c1300000-0000-0000-0000-000000000003');
 SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.start_gateway_payment((SELECT id FROM ids WHERE name='b1'),TRUE,
- (SELECT id FROM ids WHERE name='terms_b1'),'1.3.0')$$,'P0001','NOT_ALLOWED','only the Borrower can pay');
+ (SELECT id FROM ids WHERE name='terms_b1'),'1.3.0')$$,'P0001','NOT_ALLOWED','only the Renter can pay');
 RESET ROLE;
 UPDATE public.app_settings SET value='false' WHERE key='gateway_payments';
 SELECT pg_temp.as_user('c1300000-0000-0000-0000-000000000002');
@@ -106,7 +106,7 @@ GRANT SELECT ON start1 TO PUBLIC;
 SELECT is((SELECT count(*)::INTEGER FROM public.payment_intents WHERE booking_id=(SELECT id FROM ids WHERE name='b1')),1,
  'one intent for the double tap');
 SELECT is((SELECT count(*)::INTEGER FROM public.terms_acceptances WHERE booking_id=(SELECT id FROM ids WHERE name='b1')
- AND role='borrower'),1,'the Borrower tick is recorded before paying');
+ AND role='borrower'),1,'the Renter tick is recorded before paying');
 SELECT ok(has_function_privilege('service_role','public.service_complete_gateway_payment(uuid,text,text,numeric,text)','EXECUTE'),
  'the service role may complete payments');
 
@@ -173,12 +173,12 @@ SET LOCAL ROLE authenticated;
 SELECT is((public.get_booking_contact((SELECT id FROM ids WHERE name='b1'))->>'unlocked')::BOOLEAN,TRUE,
  'contact details are unlocked as after an admin check');
 SELECT is(public.get_gateway_payment((SELECT id FROM ids WHERE name='b1'))->>'status','completed',
- 'the Borrower sees the eSewa result');
+ 'the Renter sees the eSewa result');
 RESET ROLE;
 SELECT pg_temp.as_user('c1300000-0000-0000-0000-000000000001');
 SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.get_gateway_payment((SELECT id FROM ids WHERE name='b1'))$$,'P0001','NOT_ALLOWED',
- 'the Renter does not see the payment details');
+ 'the Owner does not see the payment details');
 SELECT throws_ok($$SELECT public.admin_list_gateway_payments()$$,'P0001','NOT_ADMIN','only admins list eSewa payments');
 RESET ROLE;
 SELECT pg_temp.as_user('c1300000-0000-0000-0000-000000000004');

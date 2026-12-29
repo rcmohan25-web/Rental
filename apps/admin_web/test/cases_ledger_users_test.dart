@@ -38,7 +38,7 @@ void main() {
       ),
     ]);
     expect(find.text('Damage claims'), findsOneWidget);
-    expect(find.text('Borrower original ID'), findsOneWidget);
+    expect(find.text('Renter original ID'), findsOneWidget);
     expect(find.text('Concern at pickup'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Open dispute'));

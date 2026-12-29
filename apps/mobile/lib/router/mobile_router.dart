@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../features/agreement/routes.dart';
 import '../features/auth/application/auth_providers.dart';
 import '../features/auth/routes.dart';
-import '../features/borrower_bookings/routes.dart';
+import '../features/renter_bookings/routes.dart';
 import '../features/chat/routes.dart';
 import '../features/complaints/routes.dart';
 import '../features/delivery/routes.dart';
@@ -14,10 +14,10 @@ import '../features/item_details/routes.dart';
 import '../features/legal/routes.dart';
 import '../features/notifications/routes.dart';
 import '../features/profile_kyc/routes.dart';
-import '../features/renter_earnings/routes.dart';
-import '../features/renter_handover_return/routes.dart';
-import '../features/renter_inbox/routes.dart';
-import '../features/renter_listings/routes.dart';
+import '../features/owner_earnings/routes.dart';
+import '../features/owner_handover_return/routes.dart';
+import '../features/owner_inbox/routes.dart';
+import '../features/owner_listings/routes.dart';
 import '../features/reviews/routes.dart';
 import '../shared/main_shell.dart';
 
@@ -38,17 +38,17 @@ final mobileRouterProvider = Provider<GoRouter>((ref) {
             MainShell(location: state.uri.path, child: child),
         routes: [
           ...exploreRoutes,
-          ...borrowerBookingsRoutes,
-          ...renterListingsRoutes,
+          ...renterBookingsRoutes,
+          ...ownerListingsRoutes,
           ...profileKycRoutes,
         ],
       ),
       ...itemDetailsRoutes,
       ...notificationsRoutes,
       ...reviewsRoutes,
-      ...renterInboxRoutes,
-      ...renterHandoverReturnRoutes,
-      ...renterEarningsRoutes,
+      ...ownerInboxRoutes,
+      ...ownerHandoverReturnRoutes,
+      ...ownerEarningsRoutes,
       ...gatewayPaymentRoutes,
       ...deliveryRoutes,
       ...chatRoutes,

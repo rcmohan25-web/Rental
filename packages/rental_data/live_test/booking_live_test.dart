@@ -1,8 +1,6 @@
 @Timeout(Duration(minutes: 1))
 library;
 
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rental_core/rental_core.dart' show PaymentChannel;
 import 'package:rental_data/rental_data.dart';
@@ -17,15 +15,6 @@ import 'support/people.dart';
 /// in-memory data is test/booking_lifecycle_test.dart.
 void main() {
   const appVersion = '1.0.0+1';
-
-  // The smallest JPEG: storage checks the type, not the picture.
-  final photo = ImageUpload(
-    bytes: base64Decode(
-      '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////'
-      '////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABA'
-      'AAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',
-    ),
-  );
 
   test('a booking from sign-up to payout', () async {
     final [owner, renter, admin, stranger] = await Future.wait([
@@ -49,10 +38,10 @@ void main() {
     // Both send their ID; the admin opens the photos and approves.
     for (final person in [owner, renter]) {
       await SupabaseKycRepository(person.client)
-          .submitKyc(idPhoto: photo, facePhoto: photo);
+          .submitKyc(idPhoto: testPhoto, facePhoto: testPhoto);
       final waiting = (await adminKyc.listPending())
           .singleWhere((k) => k.userId == person.id);
-      expect(await LocalStack.download(waiting.idPhotoUrl), photo.bytes);
+      expect(await LocalStack.download(waiting.idPhotoUrl), testPhoto.bytes);
       await adminKyc.review(userId: person.id, approve: true);
     }
 
@@ -68,7 +57,7 @@ void main() {
         deliveryFee: 200,
         pickupArea: 'Lalitpur',
         exactAddress: 'Jhamsikhel 3, Lalitpur',
-        photos: [ListingPhoto.upload(photo)],
+        photos: [ListingPhoto.upload(testPhoto)],
       ),
     );
 
@@ -121,7 +110,7 @@ void main() {
       termsAccepted: true,
       channel: PaymentChannel.esewa,
       reference: 'LIVE-TEST-1',
-      proof: photo,
+      proof: testPhoto,
       appVersion: appVersion,
     );
     expect(await status(), BookingStatus.paymentSubmitted);
@@ -130,7 +119,7 @@ void main() {
     final proof = (await adminPayments.listPending())
         .singleWhere((p) => p.bookingId == id);
     expect(proof.expectedAmount, 8700);
-    expect(await LocalStack.download(proof.proofUrl), photo.bytes);
+    expect(await LocalStack.download(proof.proofUrl), testPhoto.bytes);
     expect(
       await errorCode(
         () => adminPayments.verify(bookingId: id, amountReceived: 8699),
@@ -165,7 +154,7 @@ void main() {
       'NOT_ALLOWED',
     );
     Future<String> upload(EvidenceKind kind) =>
-        ownerHandover.uploadEvidence(id, photo, kind);
+        ownerHandover.uploadEvidence(id, testPhoto, kind);
     final evidence = [
       await upload(EvidenceKind.item),
       await upload(EvidenceKind.face),

@@ -1,8 +1,7 @@
 # Design: marketplace modes and Peer-to-Peer
 
-**Approved on 29 Dec 2026.** Built so far: the configuration, the permission, the switch and the mode on bookings (contract
-v2.13, section 5.6a). Not built: everything about conversations. The database and API changes for Phase 2. Requirements:
-[../requirements.md](../requirements.md). Reasons: [../adr/](../adr/README.md). When a build is merged, its part moves into
+**Approved on 29 Dec 2026.** The database and API are built: contract sections 5.6a and 5.6b (v2.14). Not built: the screens
+(section 3). Requirements: [../requirements.md](../requirements.md). Reasons: [../adr/](../adr/README.md). When a build is merged, its part moves into
 `docs/api-contract.md`, which stays the only contract. Owner lends, Renter takes; the existing columns `lender_id` and
 `borrower_id` mean Owner and Renter.
 
@@ -50,48 +49,7 @@ sequenceDiagram
     Note over R,S: Wrong mode for the call: MODE_NOT_ACTIVE.<br/>The app reads the mode again and shows the other button.
 ```
 
-## 2. Tables
-
-### New
-| Table | Columns | Rules |
-| --- | --- | --- |
-| `conversations` | `id`, `item_id`, `owner_id`, `renter_id`, `marketplace_mode`, `marketplace_config_version`, `created_at`, `last_message_at`, `closed_at`, `closed_reason` | One per `item_id` and `renter_id`. Owner and Renter differ. Mode and version never change. The two parties and admins read; only functions write |
-| `user_blocks` | `blocker_id`, `blocked_id`, `created_at` | Key: both people. A person reads only their own blocks |
-| `peer_terms_acceptances` | `user_id`, `terms_document_id`, `accepted_at`, `app_version` | One per person and version. Never changes |
-
-### Changed, always by adding
-| Table | Change |
-| --- | --- |
-| `booking_messages` | `conversation_id`; `booking_id` may be empty; exactly one of the two is set. The read policy also covers conversations |
-| `notifications` | `conversation_id`; new event `conversation_message` |
-
-Indexes: `conversations(owner_id, last_message_at desc)`, `conversations(renter_id, last_message_at desc)`,
-`booking_messages(conversation_id, created_at)`, `user_blocks(blocked_id)`.
-
-## 3. Functions
-
-### Peer-to-Peer
-| Function | Who | Returns | Errors |
-| --- | --- | --- | --- |
-| `start_conversation(p_item_id, p_body, p_terms_id, p_app_version, p_client_id)` | Renter | conversation and message. If one exists for this listing, the message goes there | `MODE_NOT_ACTIVE`, `ACCOUNT_RESTRICTED`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `OWN_ITEM`, `ITEM_UNAVAILABLE`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `USER_BLOCKED`, `INVALID_VALUE`, `RATE_LIMITED` |
-| `list_my_conversations(p_before, p_limit)` | party | newest first: listing title and photo, other person's first name, last message, unread count, `i_am_owner` | |
-| `list_conversation_messages(p_conversation_id, p_before, p_limit)` | party, admin | same shape as `list_booking_messages`, `masking` always false | `NOT_ALLOWED` |
-| `send_conversation_message(p_conversation_id, p_body, p_client_id, p_terms_id, p_app_version)` | party | the message. The Owner accepts the terms with the first answer | `NOT_ALLOWED`, `INVALID_STATE`, `USER_BLOCKED`, `TERMS_NOT_ACCEPTED`, `RATE_LIMITED` |
-| `mark_conversation_read(p_conversation_id)` | party | number of messages | `NOT_ALLOWED` |
-| `set_user_block(p_user_id, p_blocked)` | signed in | `{blocked}` | `INVALID_VALUE`, `NOT_ALLOWED` (admins and strangers without any contact) |
-| `list_my_blocks()` | signed in | first name and date | |
-
-### Changed, same signature
-| Function | Change |
-| --- | --- |
-| `create_booking_request` | A block between the two gives `ITEM_UNAVAILABLE`, so that it does not tell who blocked whom |
-| `report_booking_message`, `admin_list_message_reports` | Work for conversation messages too |
-| `count_unread_messages` | Adds `by_conversation`; `total` includes both |
-| `request_account_deletion` | Closes the person's conversations and removes their blocks |
-
-Every other booking function stays unchanged and never reads the current mode.
-
-## 4. Rules that are easy to get wrong
+## 2. Rules that are easy to get wrong
 
 | Case | Behaviour |
 | --- | --- |
@@ -104,7 +62,7 @@ Every other booking function stays unchanged and never reads the current mode.
 | Blocked | Neither can write in Peer-to-Peer. A running managed booking keeps its chat |
 | Installed app older than Phase 2 | Browses normally. In Peer-to-Peer its request fails with a general message. So the new app must be released before the first switch; the settings page warns when the minimum version is older |
 
-## 5. Screens
+## 3. Screens
 
 **Admin panel, Marketplace Settings:** current mode with date and admin, what each mode means, number of managed bookings
 still running, history, and one button to switch. The dialog names the effect, asks for a reason and the typed mode name.
@@ -114,7 +72,7 @@ still running, history, and one button to switch. The dialog names the effect, a
 "Asking price per day", a short notice that Sapati does not handle money here, and "Contact Owner". Conversations get a
 Messages list. While the mode is loading or unknown, neither button works.
 
-## 6. Tests each part needs
+## 4. Tests each part needs
 
 - **SQL:** every function for signed-out, stranger, other party, suspended, admin without permission and admin with it.
 - **Isolation:** one booking is taken through the whole managed workflow while the mode is switched after every step.

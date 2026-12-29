@@ -191,13 +191,12 @@ class FakeChatRepository implements ChatRepository {
   Future<void> report(String messageId, String reason) async {
     await Future<void>.delayed(latency);
     if (reason.trim().length < 3) _fail('REASON_REQUIRED');
-    ChatMessage? found;
-    for (final list in _messages.values) {
-      for (final m in list) {
-        if (m.id == messageId) found = m;
-      }
-    }
-    if (found == null || found.senderId == meFor(store.byId(found.bookingId))) {
+    final theirs = _messages.entries.any(
+      (e) => e.value.any(
+        (m) => m.id == messageId && m.senderId != meFor(store.byId(e.key)),
+      ),
+    );
+    if (!theirs) {
       _fail('NOT_ALLOWED');
     }
     if (!reported.add(messageId)) _fail('ALREADY_REPORTED');
@@ -348,6 +347,7 @@ class FakeAdminModerationRepository implements AdminModerationRepository {
       id: r.id,
       messageId: r.messageId,
       bookingId: r.bookingId,
+      conversationId: r.conversationId,
       reason: r.reason,
       status: outcome,
       body: r.body,

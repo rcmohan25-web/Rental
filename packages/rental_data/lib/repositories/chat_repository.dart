@@ -2,16 +2,18 @@ import 'package:equatable/equatable.dart';
 
 import '../models/json_helpers.dart';
 
-/// One chat message of a booking. [body] is what everyone sees: before payment_verified phone numbers,
+/// One chat message of a booking or of a Peer-to-Peer conversation; exactly one of [bookingId] and
+/// [conversationId] is set. In a conversation nothing is masked. [body] is what everyone sees: before payment_verified phone numbers,
 /// e-mail addresses and links are already replaced on the server ([masked] says so).
 class ChatMessage extends Equatable {
   const ChatMessage({
     required this.id,
-    required this.bookingId,
     required this.senderId,
     required this.mine,
     required this.body,
     required this.createdAt,
+    this.bookingId,
+    this.conversationId,
     this.masked = false,
     this.hidden = false,
     this.readAt,
@@ -19,7 +21,8 @@ class ChatMessage extends Equatable {
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) => ChatMessage(
         id: json['id'] as String,
-        bookingId: json['booking_id'] as String,
+        bookingId: json['booking_id'] as String?,
+        conversationId: json['conversation_id'] as String?,
         senderId: json['sender_id'] as String,
         mine: (json['mine'] as bool?) ?? false,
         body: (json['body'] as String?) ?? '',
@@ -30,7 +33,8 @@ class ChatMessage extends Equatable {
       );
 
   final String id;
-  final String bookingId;
+  final String? bookingId;
+  final String? conversationId;
   final String senderId;
 
   /// Sent by the signed-in user.
@@ -44,8 +48,18 @@ class ChatMessage extends Equatable {
   final DateTime? readAt;
 
   @override
-  List<Object?> get props =>
-      [id, bookingId, senderId, mine, body, masked, hidden, createdAt, readAt];
+  List<Object?> get props => [
+        id,
+        bookingId,
+        conversationId,
+        senderId,
+        mine,
+        body,
+        masked,
+        hidden,
+        createdAt,
+        readAt,
+      ];
 }
 
 /// The conversation of one booking (`list_booking_messages`), oldest first.

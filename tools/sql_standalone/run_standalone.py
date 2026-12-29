@@ -50,6 +50,7 @@ SUITES = [
     ("complaints.test.sql", None),
     ("prohibited_items.test.sql", None),
     ("marketplace_modes.test.sql", None),
+    ("conversations.test.sql", None),
 ]
 
 

@@ -19,7 +19,7 @@ Each build is one or more pull requests, and the next starts when the previous o
 | 1. Audit and design (**done**, approved 29 Dec 2026) | Audit of the code and both databases, requirements, decision records, database and API design | The owner approved the design | P2-01, P2-02 |
 | 2. Owner and Renter names (**done**) | The new words in the app, panel, push, e-mail, PDF, terms and documents; Dart code renamed | Nobody reads "Borrower" any more; a test proves that each old database value still means the same person | P2-02 |
 | 3. Marketplace configuration (**done**) | Mode, version, permission, audit, mode on every booking, server check | Switching works in the database, and a booking survives a switch at every step | P2-03 |
-| 4. Peer-to-Peer server | Conversations, terms, blocking, limits, reports, push | Two people can talk about a listing on a real Supabase stack; strangers see nothing | P2-04 |
+| 4. Peer-to-Peer server (**done**) | Conversations, terms, blocking, limits, reports, push | Two people can talk about a listing on a real Supabase stack; strangers see nothing | P2-04 |
 | 5. Marketplace Settings | The admin page with confirmation, history and a safe answer to a stale version | An admin can switch and see who did it before | P2-05 |
 | 6. App in both modes | Mode-dependent listing page, Messages, contact, block and report; Notifications can always be left | Both modes pass their widget tests, and every way into Notifications leads out again | P2-04, P2-06 |
 | 7. Speed of the database | Indexes, shared locks, policies, paged admin lists ([ADR-005](adr/ADR-005-scalability-strategy.md)) | Measured again at 100,000 accounts, all security tests green | P2-07 |

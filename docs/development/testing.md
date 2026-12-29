@@ -5,7 +5,7 @@
 | Unit | Money, models, repository rules on in-memory data | `flutter test`, CI |
 | Widget | Screens and what they allow | `flutter test`, CI |
 | SQL | Every database rule, amount and permission, as real client roles | standalone runner and Supabase stack, CI |
-| Live | The apps' data layer against a real Supabase: accounts and their e-mails, two-step sign-in, one booking from sign-up to payout, a switch of the marketplace mode | local stack (`tools/run_live_tests.sh`), CI |
+| Live | The apps' data layer against a real Supabase: accounts and their e-mails, two-step sign-in, one booking from sign-up to payout, a switch of the marketplace mode, one Peer-to-Peer conversation | local stack (`tools/run_live_tests.sh`), CI |
 | Edge Functions | Signature and callback helpers of eSewa | `deno test`, by hand |
 | Device | The app starts and every tab opens, on in-memory data | by hand |
 | Manual | The whole flow on two phones and Chrome | [release test matrix](../operations/release-test-matrix.md) |
@@ -16,7 +16,7 @@ dart format --output=none --set-exit-if-changed apps packages
 flutter analyze
 for d in packages/rental_core packages/rental_data apps/mobile apps/admin_web; do (cd "$d" && flutter test); done
 
-# Database: plain PostgreSQL, no Docker (46 migrations, 1,272 assertions)
+# Database: plain PostgreSQL, no Docker (47 migrations, 1,390 assertions)
 python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed
 # Database: the full Supabase stack with real pgTAP
 python -B supabase/tests/run_local_regression.py fresh
@@ -42,7 +42,7 @@ Files are named after what they cover.
 | | `renter_payment_flow_test`, `handover_settlement_test`, `booking_lifecycle_test` | The booking from request to payout on one shared store |
 | | `payments_delivery_chat_test`, `rental_agreement_test`, `handover_photos_test` | eSewa, delivery, auto-accept, chat, moderation, agreement, photos |
 | | `engagement_and_admin_test`, `app_status_and_terms_test`, `push_settings_test` | Notifications, reviews, reports, admin reads, app version, accepted terms, push settings |
-| | `prohibited_items_test`, `complaints_test`, `role_words_test`, `marketplace_test` | Prohibited items, complaints, old role words, marketplace mode |
+| | `prohibited_items_test`, `complaints_test`, `role_words_test`, `marketplace_test`, `conversations_test` | Prohibited items, complaints, old role words, marketplace mode, Peer-to-Peer |
 | `mobile` | `account_access_test` | Forgot password, e-mail confirmation, change password and e-mail |
 | | `auth_redirect_test`, `profile_kyc_test`, `app_start_test`, `branding_test` | Sign-in guard, profile and ID, start-up |
 | | `explore_screen_test`, `item_details_*`, `next_step_test`, `payment_screen_test`, `renter_handover_test` | The Renter's screens |
@@ -66,11 +66,12 @@ In `supabase/tests/`; each runs in a transaction that is rolled back. The number
 | `phone_and_retry_safety`, `push_and_email` | Required phone, retry keys, delivery queue |
 | `esewa_gateway`, `auto_accept_and_delivery` | Forged, repeated and wrong payments; delivery fee, address and payment window |
 | `trust_and_chat`, `operations`, `rental_agreement` | Photos, names, chat masking, operations status, frozen agreements |
+| `marketplace_modes`, `conversations` | Mode switches and what they refuse; Peer-to-Peer messages, terms, blocks, limits, privacy |
 | `legacy_upgrade` | Upgrading a database with old data (legacy mode of the Supabase runner only) |
 
 ## What the tests do not cover
-- Only accounts are tested through the app's data layer on a real Supabase. The booking flow is tested in two halves: the
-  Dart tests use in-memory data and the SQL tests use no app.
+- The live tests cover the main paths only. Every other rule is tested in two halves: the Dart tests use in-memory data and
+  the SQL tests use no app.
 - pg_cron, Vault, Storage and Realtime are simulated in the standalone runner.
 - eSewa's own pages, Firebase and Gmail are checked by hand.
 

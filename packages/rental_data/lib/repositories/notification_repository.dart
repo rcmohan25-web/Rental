@@ -26,6 +26,7 @@ class AppNotification extends Equatable {
     required this.event,
     required this.createdAt,
     this.bookingId,
+    this.conversationId,
     this.itemTitle,
     this.readAt,
     this.role = NotificationRole.none,
@@ -36,6 +37,7 @@ class AppNotification extends Equatable {
         id: json['id'] as String,
         event: json['event'] as String,
         bookingId: json['booking_id'] as String?,
+        conversationId: json['conversation_id'] as String?,
         itemTitle: json['item_title'] as String?,
         createdAt: parseTimestamp(json['created_at']),
         readAt: parseTimestampOrNull(json['read_at']),
@@ -45,6 +47,9 @@ class AppNotification extends Equatable {
   final String id;
   final String event;
   final String? bookingId;
+
+  /// Set for Peer-to-Peer messages; then there is no booking.
+  final String? conversationId;
   final String? itemTitle;
   final DateTime createdAt;
   final DateTime? readAt;
@@ -56,6 +61,7 @@ class AppNotification extends Equatable {
         id: id,
         event: event,
         bookingId: bookingId,
+        conversationId: conversationId,
         itemTitle: itemTitle,
         createdAt: createdAt,
         readAt: readAt ?? at,
@@ -63,8 +69,16 @@ class AppNotification extends Equatable {
       );
 
   @override
-  List<Object?> get props =>
-      [id, event, bookingId, itemTitle, createdAt, readAt, role];
+  List<Object?> get props => [
+        id,
+        event,
+        bookingId,
+        conversationId,
+        itemTitle,
+        createdAt,
+        readAt,
+        role,
+      ];
 }
 
 /// The signed-in user's notification centre (RPCs `list_my_notifications`,

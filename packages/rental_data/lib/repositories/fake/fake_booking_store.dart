@@ -177,6 +177,12 @@ class FakeCodeState {
 /// It also holds handover, return, damage, case and ledger records and applies
 /// the same rules as the SQL (docs/api-contract.md). Fake data only.
 class FakeBookingStore {
+  /// Who blocked whom, shared by conversations and booking requests.
+  final Set<(String blocker, String blocked)> blocks = {};
+
+  bool isBlocked(String a, String b) =>
+      blocks.contains((a, b)) || blocks.contains((b, a));
+
   /// The mode for new requests, switched by FakeMarketplaceRepository.
   MarketplaceConfig marketplace =
       const MarketplaceConfig(mode: MarketplaceMode.managedRental, version: 1);

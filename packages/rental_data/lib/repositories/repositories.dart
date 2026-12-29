@@ -30,6 +30,7 @@ export 'owner_handover_repository.dart';
 
 // Messaging, reviews and safety
 export 'chat_repository.dart';
+export 'conversation_repository.dart';
 export 'complaint_repository.dart';
 export 'notification_repository.dart';
 export 'push_repository.dart';

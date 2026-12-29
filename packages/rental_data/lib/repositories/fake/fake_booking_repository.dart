@@ -70,6 +70,9 @@ class FakeBookingRepository implements BookingRepository {
       _fail('ITEM_UNAVAILABLE');
     }
     if (item.ownerId == currentUserId) _fail('OWN_ITEM');
+    if (_store.isBlocked(currentUserId, item.ownerId)) {
+      _fail('ITEM_UNAVAILABLE');
+    }
 
     final today = _dateOnly(_clock());
     final start = _dateOnly(startDate);

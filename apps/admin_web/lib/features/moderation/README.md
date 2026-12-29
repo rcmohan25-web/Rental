@@ -1,6 +1,6 @@
-# Moderation (admin web, Build 1.5)
+# Moderation (admin web)
 
-Owner: Mohan. Route `/moderation`.
+Route `/moderation`.
 
 - **Reviews:** every review with its rating and comment; hide one with a reason (`admin_hide_review`), show it
   again later. A hidden review leaves the listing and user averages and the reviewer gets the `review_hidden`

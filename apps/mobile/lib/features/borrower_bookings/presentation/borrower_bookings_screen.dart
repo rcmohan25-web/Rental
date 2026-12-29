@@ -9,7 +9,6 @@ import '../application/booking_providers.dart';
 import '../application/next_step.dart';
 
 /// My bookings: every request with its status and the next step. Updates live.
-/// Owner: Smaran.
 class BorrowerBookingsScreen extends ConsumerWidget {
   const BorrowerBookingsScreen({super.key});
 

@@ -1,7 +1,5 @@
 # kyc_queue
 
-**Owner: Mohan**
-
 Review ID and face photos via short-lived signed URLs, approve or reject with a reason.
 
 Layout
@@ -12,4 +10,4 @@ Layout
 "Verified" means checked by an admin. No automatic face matching.
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,
-handle loading, empty and error states, edit only this folder (open an issue for anything else).
+handle loading, empty and error states.

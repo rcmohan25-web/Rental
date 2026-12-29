@@ -6,7 +6,7 @@ import 'package:rental/features/borrower_bookings/application/next_step.dart';
 import 'package:rental/features/borrower_bookings/presentation/widgets/handover_cards.dart';
 import 'package:rental_data/rental_data.dart';
 
-/// Build 0.6 (Smaran): receipt confirmation, refund status and the Phase 3 next steps.
+/// Receipt confirmation, refund status and the next steps.
 Booking _mine(BookingStatus status) {
   final seed = FakeData.seedBookings(DateTime.now()).first;
   return Booking.fromJson({

@@ -5,14 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental/app.dart';
 import 'package:rental_core/rental_core.dart';
 
-/// Build 0.8 (Phase 5): smoke test of the real app on a phone or emulator, in fake mode (no
+/// Smoke test of the real app on a phone or emulator, in fake mode (no
 /// --dart-define keys, so nothing touches Supabase). Run from apps/mobile:
 ///
-///   flutter test integration_test/app_smoke_test.dart -d &lt;device &gt;
+///     flutter test integration_test/app_smoke_test.dart -d <device>
 ///
 /// It signs in with the seeded fake account, opens Explore and an item, walks the four tabs and opens
-/// About and "Terms you accepted". The full lifecycle on live data is the manual script in
-/// docs/release/demo-script.md; the lifecycle on fakes is packages/rental_data/test/release_lifecycle_test.dart.
+/// About and "Terms you accepted". The full lifecycle on live data is the manual pass in
+/// docs/operations/release-test-matrix.md; the same flow on fakes is packages/rental_data/test/booking_lifecycle_test.dart.
 Future<void> _settle(WidgetTester tester) async {
   // Fake repositories answer after about 300 ms of real time.
   for (var i = 0; i < 6; i++) {

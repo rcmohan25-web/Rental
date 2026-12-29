@@ -5,7 +5,7 @@ import 'presentation/handover_screen.dart';
 import 'presentation/renter_handover_return_screen.dart';
 import 'presentation/return_screen.dart';
 
-/// Routes of the renter_handover_return feature (owner: Srijan).
+/// Routes of the renter_handover_return feature.
 /// Aggregated by the app router, do not add paths anywhere else.
 final List<RouteBase> renterHandoverReturnRoutes = [
   GoRoute(

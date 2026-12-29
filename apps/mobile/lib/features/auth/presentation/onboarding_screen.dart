@@ -11,7 +11,7 @@ class _Page {
   final String body;
 }
 
-/// "How Rental works" (Build 0.8): three pages with the brand onboarding illustrations, opened from the welcome
+/// "How Rental works": three pages with the brand onboarding illustrations, opened from the welcome
 /// screen. Swipe or Next; Skip goes back; the last page leads to Create account. The texts follow
 /// docs/honesty-rules.md (manual payment and manual ID checks are named as such).
 class OnboardingScreen extends StatefulWidget {

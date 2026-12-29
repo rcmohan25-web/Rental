@@ -91,7 +91,7 @@ void main() {
     });
   });
 
-  group('JSON shapes returned by the Phase 2 RPCs', () {
+  group('JSON shapes returned by the booking RPCs', () {
     test('list_renter_inbox element', () {
       final r = IncomingRequest.fromJson({
         'booking': seed.toJson(),

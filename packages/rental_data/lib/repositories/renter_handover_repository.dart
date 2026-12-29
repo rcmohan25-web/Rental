@@ -180,9 +180,8 @@ class EarningTotals {
   final int paid;
 }
 
-/// Renter calls of Phase 3. Each method maps to one RPC of docs/api-contract.md; failures throw
-/// AppException with the contract code. Owner: Srijan (interface drafted with the Phase 3 data
-/// seam in Mohan's Build 0.6 zip).
+/// Renter calls from handover to settlement. Each method maps to one RPC of docs/api-contract.md; failures throw
+/// AppException with the contract code.
 abstract class RenterHandoverRepository {
   /// `get_handover_check`: only for the Renter, in payment_verified or handed_over.
   Future<HandoverCheck> handoverCheck(String bookingId);

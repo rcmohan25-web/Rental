@@ -18,7 +18,6 @@ class _Slot {
 
 /// Takes evidence photos and uploads each one at once to the private bucket, so a wrong
 /// handover code never needs new uploads. Reports the uploaded paths through [onChanged].
-/// Owner: Srijan.
 class EvidencePicker extends ConsumerStatefulWidget {
   const EvidencePicker({
     required this.bookingId,

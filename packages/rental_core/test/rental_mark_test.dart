@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 
-/// Build 0.8: the brand mark drawn in code (splash motion).
+/// The brand mark drawn in code (splash motion).
 void main() {
   testWidgets('draws at any progress and is labelled for screen readers', (
     tester,

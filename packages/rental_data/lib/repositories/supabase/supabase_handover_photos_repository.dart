@@ -4,7 +4,7 @@ import '../handover_photos_repository.dart';
 import 'supabase_helpers.dart';
 
 /// `get_handover_photos`, then signed URLs from the private `handover` bucket
-/// (readable for these paths only, through the Build 1.1 storage policy).
+/// (readable for these paths only, through the storage policy).
 class SupabaseHandoverPhotosRepository implements HandoverPhotosRepository {
   SupabaseHandoverPhotosRepository(this._client);
 

@@ -91,7 +91,6 @@ const Map<String, String> _jobLabels = {
 };
 
 /// Admin home: what needs work now, platform size, and the scheduled jobs (with "Run checks now").
-/// Owner: Mohan (Build 0.7).
 class OverviewScreen extends ConsumerStatefulWidget {
   const OverviewScreen({super.key});
 
@@ -347,8 +346,8 @@ class _JobsCard extends StatelessWidget {
   }
 }
 
-/// Build 1.2: push and e-mail sending. Read only; set-up steps are in
-/// docs/setup/push-and-email.md.
+/// Push and e-mail sending. Read only; set-up steps are in
+/// docs/operations/push-and-email.md.
 class _DeliveryCard extends ConsumerWidget {
   const _DeliveryCard();
 

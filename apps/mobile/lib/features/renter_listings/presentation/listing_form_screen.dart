@@ -12,7 +12,7 @@ import '../application/listing_providers.dart';
 const List<String> _conditions = ['Like new', 'Good', 'Fair'];
 
 /// Add or edit a listing (1 to 5 photos, declared value, rules, pickup area).
-/// Pass [itemId] to edit. Owner: Srijan.
+/// Pass [itemId] to edit.
 class ListingFormScreen extends ConsumerStatefulWidget {
   const ListingFormScreen({this.itemId, super.key});
 
@@ -32,7 +32,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
   final _address = TextEditingController();
   final _instructions = TextEditingController();
   final _rules = TextEditingController();
-  // Build 1.4: the Renter delivers; this fee goes to the Renter in full.
+  // The Renter delivers; this fee goes to the Renter in full.
   final _deliveryFee = TextEditingController(text: '0');
 
   String? _category;
@@ -179,7 +179,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
       declaredValue: declared,
       dailyPrice: price,
       pickupArea: '${_landmark.text.trim()}, ${_area!.label}',
-      // Build 1.4: the pick-up address is retired (the Renter delivers); an old one is kept as it is.
+      // The pick-up address is retired (the Renter delivers); an old one is kept as it is.
       exactAddress: _address.text,
       pickupInstructions: _instructions.text,
       rules: _rules.text,

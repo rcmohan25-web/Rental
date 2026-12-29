@@ -7,7 +7,7 @@ import '../../../config/app_env.dart';
 import '../../item_details/application/booking_error_messages.dart';
 import '../application/listing_providers.dart';
 
-/// Build 1.4: Renter auto-accept (instant booking). Owner: Srijan (built by Mohan).
+/// Renter auto-accept (instant booking).
 final autoAcceptRepositoryProvider = Provider<AutoAcceptRepository>(
   (ref) => RentalBackend.autoAccept(),
 );

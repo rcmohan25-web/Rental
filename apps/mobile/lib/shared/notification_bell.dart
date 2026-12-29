@@ -5,7 +5,7 @@ import 'package:rental_core/rental_core.dart';
 
 import '../features/notifications/application/notification_providers.dart';
 
-/// Bell with the live unread count, for the app bars of the tab screens. Owner: Mohan (Build 0.7).
+/// Bell with the live unread count, for the app bars of the tab screens.
 class NotificationBell extends ConsumerWidget {
   const NotificationBell({super.key});
 

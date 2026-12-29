@@ -174,14 +174,14 @@ class FakeCodeState {
 
 /// The in-memory "database" shared by the booking fakes of the Borrower, the Renter and the
 /// admin, so a request can be followed from the first tap to the payout without a server.
-/// Since Build 0.6 it also holds handover, return, damage, case and ledger records and applies
-/// the same rules as the Phase 3 SQL (docs/api-contract.md). Fake data only. Owner: Mohan.
+/// It also holds handover, return, damage, case and ledger records and applies
+/// the same rules as the SQL (docs/api-contract.md). Fake data only.
 class FakeBookingStore {
   final List<Booking> bookings = [];
   final Map<String, FakePaymentRow> payments = {};
   final Map<String, String> handoverCodes = {};
 
-  // Phase 3 (Build 0.6).
+  // Handover, return and settlement.
   final Map<String, FakeCodeState> codeStates = {};
   final Map<String, FakeEvidence> pickups = {};
   final Map<String, FakeEvidence> returns = {};
@@ -192,7 +192,7 @@ class FakeBookingStore {
   final Map<String, DateTime> returnedAt = {};
   final Set<String> overdue = {};
 
-  /// Fake values of the admin settings used by the Phase 3 rules.
+  /// Fake values of the admin settings used by the handover and settlement rules.
   int returnGraceHours = 24;
   int legalActionPeriodDays = 14;
 
@@ -240,7 +240,7 @@ class FakeBookingStore {
     );
   }
 
-  /// Phase 3 demo cases for the admin screens and the Renter earnings: one per queue.
+  /// Demo cases for the admin screens and the Renter earnings: one per queue.
   void ensureCaseDemo(DateTime today) {
     if (_caseDemo) return;
     _caseDemo = true;
@@ -436,7 +436,7 @@ class FakeBookingStore {
 
   Future<void> close() => _changes.close();
 
-  // ======================================================================= Phase 3 rules
+  // ======================================================================= Handover and settlement rules
   // Each method mirrors one RPC of migrations 20261203010000/010100. Keep them in step.
 
   Never _fail(String code) => throw AppException(code, code: code);
@@ -463,7 +463,7 @@ class FakeBookingStore {
   bool pastGrace(Booking b) =>
       DateTime.now().isAfter(dueAt(b).add(Duration(hours: returnGraceHours)));
 
-  /// The booking as the server returns it, with the Phase 3 flags filled in.
+  /// The booking as the server returns it, with the handover flags filled in.
   Map<String, dynamic> bookingJson(Booking b) => {
         ...b.toJson(),
         'is_overdue': overdue.contains(b.id),
@@ -670,7 +670,7 @@ class FakeBookingStore {
       final include = switch (queue) {
         'handover' => b.status == BookingStatus.paymentVerified ||
             b.status == BookingStatus.handedOver,
-        // Build 0.7: a late return alone is settled with the approved late fee.
+        // A late return alone is settled with the approved late fee.
         'settle' => b.status == BookingStatus.returned &&
             flags.every((f) => f == 'late_return'),
         'disputes' => b.status == BookingStatus.disputed ||

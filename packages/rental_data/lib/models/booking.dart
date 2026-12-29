@@ -137,11 +137,11 @@ class Booking extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  /// Build 1.4: the Renter's delivery fee snapshotted with the request (whole NPR). The Renter keeps all
+  /// The Renter's delivery fee snapshotted with the request (whole NPR). The Renter keeps all
   /// of it, so [renterEarning] (`lender_earning`) already includes it. 0 for older bookings.
   final int deliveryFee;
 
-  /// Build 1.4: auto-accepted (instant) booking: paid online only, within [paymentHoldUntil].
+  /// Auto-accepted (instant) booking: paid online only, within [paymentHoldUntil].
   final bool instant;
   final DateTime? paymentHoldUntil;
 

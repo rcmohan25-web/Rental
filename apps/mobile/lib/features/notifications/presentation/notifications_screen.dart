@@ -9,7 +9,7 @@ import '../application/notification_providers.dart';
 import '../application/notification_text.dart';
 
 /// Notification centre: booking updates, reminders and ratings, newest first. Tapping one marks it
-/// read and opens its screen. Owner: Smaran (built by Mohan in Build 0.7).
+/// read and opens its screen.
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
 
@@ -65,7 +65,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               onPressed: _marking ? null : _markAll,
               child: const Text('Mark all read'),
             ),
-          // Build 1.2.
           IconButton(
             tooltip: 'Push and e-mail settings',
             icon: const Icon(Icons.tune),

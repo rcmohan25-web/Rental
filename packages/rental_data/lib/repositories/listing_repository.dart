@@ -63,7 +63,7 @@ class ListingInput extends Equatable {
   /// True saves the listing as active, false as a draft.
   final bool publish;
 
-  /// Build 1.4: whole NPR the Borrower pays for delivery and collection (0 to 100,000); the Renter keeps
+  /// Whole NPR the Borrower pays for delivery and collection (0 to 100,000); the Renter keeps
   /// all of it. The exact pick-up address is retired from the app (the Renter delivers): pass ''.
   final int deliveryFee;
 

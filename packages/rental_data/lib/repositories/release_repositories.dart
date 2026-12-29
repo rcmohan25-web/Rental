@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../models/json_helpers.dart';
 import '../models/models.dart';
 
-// Build 0.8 (Phase 5, owner: Mohan): app status, "My accepted terms" and the admin go-live checks.
+// App status, "My accepted terms" and the admin go-live checks.
 // RPCs: get_app_status, get_my_terms_acceptances, admin_release_status, admin_record_terms_review,
 // admin_update_setting (min_app_version, service_notice). Contract: docs/api-contract.md v2.0, section 15.
 

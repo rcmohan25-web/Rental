@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Build 1.2: set the push and e-mail secrets and deploy deliver-notifications on rental-dev, rental-demo or both.
+# Set the push and e-mail secrets and deploy deliver-notifications on rental-dev, rental-demo or both.
 # Usage:  bash tools/setup_push_email.sh dev | demo | both
 # Secrets are typed in when asked (the password is hidden). Nothing is written to disk or to git.
-# Steps 4.2 (Vault) and 5 (Auth SMTP) of docs/setup/push-and-email.md are printed at the end to finish by hand.
+# Steps 4.2 (Vault) and 5 (Auth SMTP) of docs/operations/push-and-email.md are printed at the end to finish by hand.
 set -euo pipefail
 
 DEV_REF="hrvquqybchldsdhxyoxl"    # rental-dev

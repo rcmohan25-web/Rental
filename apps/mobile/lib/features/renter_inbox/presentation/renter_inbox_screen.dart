@@ -15,7 +15,7 @@ import '../application/inbox_providers.dart';
 import 'accept_terms_sheet.dart';
 
 /// Requests for the Renter's items. Accept shows the renter terms with a tick first; Decline
-/// takes an optional reason. Owner: Srijan.
+/// takes an optional reason.
 class RenterInboxScreen extends ConsumerWidget {
   const RenterInboxScreen({super.key});
 
@@ -71,7 +71,7 @@ String _statusNote(BookingStatus s) => switch (s) {
       _ => '',
     };
 
-/// The Phase 3 step screen for a status, with its button label (Build 0.6).
+/// The handover or return screen for a status, with its button label.
 (String, String)? _nextScreen(Booking b) => switch (b.status) {
       BookingStatus.paymentVerified => ('Hand over', '/handover/${b.id}'),
       BookingStatus.handedOver => ('Record return', '/handover/${b.id}/return'),
@@ -184,7 +184,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
                   style: TextStyle(color: BrandColors.info),
                 ),
               ),
-            // Build 1.5: who the Borrower is, and the chat. Build 1.4: where to deliver.
+            // Who the Borrower is, and the chat; where to deliver.
             const SizedBox(height: 8),
             TrustSummaryCard(
               userId: b.borrowerId,

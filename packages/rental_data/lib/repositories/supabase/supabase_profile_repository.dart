@@ -6,7 +6,7 @@ import '../profile_repository.dart';
 import 'supabase_helpers.dart';
 
 /// Reads `profiles` and the owner-only `profile_private`. The Profile model
-/// still uses its Phase 0 key names, so `status` is mapped to `account_status`
+/// still uses its original key names, so `status` is mapped to `account_status`
 /// here and the model stays frozen.
 class SupabaseProfileRepository implements ProfileRepository {
   SupabaseProfileRepository(this._client);

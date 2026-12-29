@@ -14,7 +14,6 @@ import '../application/booking_providers.dart';
 
 /// Manual payment: scan the Sapati QR, pay the exact total, upload the screenshot and the
 /// reference, tick the borrower terms. Honest labels throughout: nothing here moves money.
-/// Owner: Smaran.
 class PaymentScreen extends ConsumerStatefulWidget {
   const PaymentScreen({required this.bookingId, super.key});
 
@@ -107,7 +106,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             reference: _reference.text.trim(),
             proof: proof,
             appVersion: AppEnv.appVersion,
-            // Build 1.1: one key per screen visit, so a double tap or a retry
+            // One key per screen visit, so a double tap or a retry
             // after a lost response creates one payment.
             idempotencyKey: _retryKey,
           );
@@ -169,7 +168,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         _proof != null &&
         _reference.text.trim().isNotEmpty &&
         terms.value != null;
-    // Build 1.3: eSewa in test mode (no admin check). Build 1.4: instant bookings are paid online only,
+    // eSewa in test mode (no admin check). Instant bookings are paid online only,
     // and the Renter needs a delivery address before anyone pays.
     final options = ref.watch(paymentOptionsProvider).value;
     final gatewayOn = options?.gatewayOn ?? false;

@@ -4,7 +4,7 @@ import 'package:rental_core/rental_core.dart';
 
 import '../../../shared/app_status.dart';
 
-/// About Rental (Build 0.8): version, who runs it, what is manual in this prototype, privacy in short,
+/// About Rental: version, who runs it, what is manual in this prototype, privacy in short,
 /// support and the open source licences. Every statement here follows docs/honesty-rules.md.
 class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});

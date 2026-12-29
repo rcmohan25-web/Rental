@@ -50,7 +50,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Build 1.7: the form sits at the bottom of a navy screen (approved mockups).
+    // The form sits at the bottom of a navy screen (approved mockups).
     return Scaffold(
       body: BottomFormPanel(
         top: AuthBrandTop(

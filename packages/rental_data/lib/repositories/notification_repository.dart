@@ -69,7 +69,6 @@ class AppNotification extends Equatable {
 
 /// The signed-in user's notification centre (RPCs `list_my_notifications`,
 /// `mark_notifications_read`, `count_unread_notifications`; Realtime on `notifications`).
-/// Owner: Mohan (Build 0.7, drafted for Smaran's notifications feature).
 abstract class NotificationRepository {
   /// Newest first, at most [limit] (1 to 100).
   Future<List<AppNotification>> list({int limit = 50});

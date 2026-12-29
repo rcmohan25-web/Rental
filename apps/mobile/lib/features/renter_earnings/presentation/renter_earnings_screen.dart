@@ -8,7 +8,7 @@ import '../../renter_handover_return/application/handover_providers.dart';
 import '../application/earnings_providers.dart';
 
 /// Earnings: what is on hold (booking not settled yet), due (Sapati owes it) and paid (with the
-/// transfer reference). Sapati pays outside the app. Owner: Srijan.
+/// transfer reference). Sapati pays outside the app.
 class RenterEarningsScreen extends ConsumerWidget {
   const RenterEarningsScreen({super.key});
 
@@ -160,7 +160,7 @@ class _EarningTile extends StatelessWidget {
                 '${line.paidAt == null ? '' : ', ${Formatters.date(line.paidAt!.toLocal())}'}',
                 style: const TextStyle(color: BrandColors.textMuted),
               ),
-            // Build 0.7: rate the Borrower once the booking is completed.
+            // Rate the Borrower once the booking is completed.
             if (line.bookingStatus == BookingStatus.completed)
               Align(
                 alignment: Alignment.centerLeft,

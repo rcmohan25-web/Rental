@@ -117,7 +117,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
         ),
       ),
     );
-    // Build 1.7: new login without the photo. Wide screens: a navy gradient panel with the drawn R on the left.
+    // New login without the photo. Wide screens: a navy gradient panel with the drawn R on the left.
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, box) {

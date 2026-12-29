@@ -1,4 +1,4 @@
-"""Regenerates every icon and app-sized brand image from the brand pack in docs/brand/source/ (Build 0.8).
+"""Regenerates every icon and app-sized brand image from the brand pack in docs/brand/source/.
 
   pip install pillow cairosvg
   python3 tools/brand/make_icons.py

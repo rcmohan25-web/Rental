@@ -1,7 +1,5 @@
 # settings
 
-**Owner: Mohan**
-
 Commission rate, deposit rate, minimum security deposit and the other app_settings keys.
 Shows: Applies to new requests from now on.
 
@@ -14,4 +12,4 @@ Layout
   The server rejects a minimum deposit above the minimum declared value (shown as a clear message).
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,
-handle loading, empty and error states, edit only this folder (open an issue for anything else).
+handle loading, empty and error states.

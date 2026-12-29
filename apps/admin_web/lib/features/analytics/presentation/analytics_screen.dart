@@ -26,7 +26,6 @@ String _areaLabel(String wire) => switch (wire) {
 /// Analytics: requests, paid bookings, rental value and Sapati commission over a period, daily
 /// activity, bookings by status, category and area. Every number comes from `admin_analytics` in the
 /// database; nothing is estimated. Charts are plain Flutter widgets (no chart package needed).
-/// Owner: Smaran (built by Mohan in Build 0.7).
 class AnalyticsScreen extends ConsumerStatefulWidget {
   const AnalyticsScreen({super.key});
 

@@ -1,0 +1,69 @@
+# Testing
+
+| Level | Checks | Runs in |
+| --- | --- | --- |
+| Unit | Money, models, repository rules on in-memory data | `flutter test`, CI |
+| Widget | Screens and what they allow | `flutter test`, CI |
+| SQL | Every database rule, amount and permission, as real client roles | standalone runner and Supabase stack, CI |
+| Edge Functions | Signature and callback helpers of eSewa | `deno test`, by hand |
+| Device | The app starts and every tab opens, on in-memory data | by hand |
+| Manual | The whole flow on two phones and Chrome | [release test matrix](../operations/release-test-matrix.md) |
+
+## Commands
+```bash
+dart format --output=none --set-exit-if-changed apps packages
+flutter analyze
+for d in packages/rental_core packages/rental_data apps/mobile apps/admin_web; do (cd "$d" && flutter test); done
+
+# Database: plain PostgreSQL, no Docker (41 migrations, 1,050 assertions)
+python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed
+# Database: the full Supabase stack with real pgTAP
+python -B supabase/tests/run_local_regression.py fresh
+
+deno test supabase/functions/_shared/esewa_test.ts
+cd apps/mobile && flutter test integration_test/app_smoke_test.dart -d <device id>
+```
+
+## Dart tests
+Files are named after what they cover.
+
+| Package | Files | Covers |
+| --- | --- | --- |
+| `rental_core` | `money_test` | Every case in `shared/fixtures/money_cases.json`: fee, deposit with the minimum, commission, delivery fee, late fee |
+| | `phone_test`, `terms_checkbox_test`, `theme_test`, `layout_widgets_test`, `rental_mark_test`, `constants_and_widgets_test` | Phone rule, shared widgets, brand colours and contrast |
+| `rental_data` | `models_test`, `min_deposit_models_test`, `renter_and_json_test` | Reading and writing database rows |
+| | `fake_repositories_test`, `identity_fakes_test`, `listing_fakes_test` | Request, ID and listing rules |
+| | `borrower_payment_flow_test`, `handover_settlement_test`, `booking_lifecycle_test` | The booking from request to payout on one shared store |
+| | `payments_delivery_chat_test`, `rental_agreement_test`, `handover_photos_test` | eSewa, delivery, auto-accept, chat, moderation, agreement, photos |
+| | `engagement_and_admin_test`, `app_status_and_terms_test`, `push_settings_test` | Notifications, reviews, reports, admin reads, app version, accepted terms, push settings |
+| `mobile` | `auth_redirect_test`, `profile_kyc_test`, `app_start_test`, `branding_test` | Sign-in guard, profile and ID, start-up |
+| | `explore_screen_test`, `item_details_*`, `next_step_test`, `payment_screen_test`, `borrower_handover_test` | The Borrower's screens |
+| | `renter_listings_test`, `renter_inbox_test`, `renter_handover_test` | The Renter's screens |
+| | `esewa_and_chat_test`, `rental_agreement_test`, `notifications_reviews_account_test`, `app_status_and_terms_test`, `push_settings_test` | The other features |
+| `admin_web` | `overview_test`, `overview_reports_audit_test`, `kyc_queue_test`, `orders_payments_test`, `cases_ledger_users_test`, `settings_values_test`, `release_checks_test`, `esewa_and_moderation_test`, `agreements_and_login_test` | Each admin page |
+
+## SQL suites
+In `supabase/tests/`; each runs in a transaction that is rolled back. The number of assertions is in `supabase/README.md`.
+
+| Suite | Covers |
+| --- | --- |
+| `core_schema`, `integrity_rules` | Tables, constraints, privileges, snapshots, shared money cases |
+| `catalogue_and_settings` | Listings, deletion, public settings, minimum deposit |
+| `request_to_payment` | Requests, acceptance, payment proof, handover code, contact rules |
+| `handover_to_settlement` | Evidence, wrong codes and lock, returns, damage, disputes, late fee, payouts |
+| `jobs_and_engagement` | Scheduled jobs, notifications, reviews, reports, account deletion, photo removal |
+| `release_readiness` | App version, notice, accepted terms, legal review, Release checks |
+| `security` | 74 attacks run as signed-out and signed-in clients (`docs/security.md`) |
+| `phone_and_retry_safety`, `push_and_email` | Required phone, retry keys, delivery queue |
+| `esewa_gateway`, `auto_accept_and_delivery` | Forged, repeated and wrong payments; delivery fee, address and payment window |
+| `trust_and_chat`, `operations`, `rental_agreement` | Photos, names, chat masking, operations status, frozen agreements |
+| `legacy_upgrade` | Upgrading a database with old data (legacy mode of the Supabase runner only) |
+
+## What the tests do not cover
+- No test connects the apps to a real Supabase project: the Dart tests use in-memory data and the SQL tests use no app.
+- pg_cron, Vault, Storage and Realtime are simulated in the standalone runner.
+- eSewa's own pages, Firebase and Gmail are checked by hand.
+
+## Adding tests
+A new rule gets an SQL test that shows who may **and who may not** use it. A money rule gets a case in the shared fixture
+file first. Update the expected count in the runners when a suite grows.

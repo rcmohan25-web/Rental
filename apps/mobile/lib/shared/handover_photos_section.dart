@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
-/// Build 1.1. Owner: Mohan (shared). The item photos recorded at pickup and
+/// The item photos recorded at pickup and
 /// at return, shown to both parties of a booking. The Borrower's face and ID
 /// photos are never part of it (admins only).
 final handoverPhotosRepositoryProvider = Provider<HandoverPhotosRepository>(

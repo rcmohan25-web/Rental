@@ -22,10 +22,9 @@ class HandoverPhotoSet extends Equatable {
   List<Object?> get props => [stage, recordedAt, urls];
 }
 
-/// Build 1.1: both parties see the item photos taken at pickup and at return
+/// Both parties see the item photos taken at pickup and at return
 /// (`get_handover_photos` plus the `handover_party_read_item_photos` storage
 /// policy). The Borrower's face and ID photos are never included.
-/// Owner: Srijan (built by Mohan).
 abstract class HandoverPhotosRepository {
   /// Empty before the handover. NOT_ALLOWED for anyone but the two parties
   /// and admins.

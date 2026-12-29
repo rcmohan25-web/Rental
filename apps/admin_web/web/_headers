@@ -1,6 +1,6 @@
-# Cloudflare Pages response headers for the Rental Admin panel (Build 0.8).
+# Cloudflare Pages response headers for the Rental Admin panel.
 # Flutter copies this file into build/web; Cloudflare Pages applies it on deploy.
-# Build 1.6: Content-Security-Policy, step 1 of 2 = REPORT-ONLY. Browsers report what the policy would block in the
+# Content-Security-Policy, step 1 of 2 = REPORT-ONLY. Browsers report what the policy would block in the
 # developer console (and to Sentry when a report URI is added) but block nothing. After a week of normal admin use
 # with no reports, rename the header to "Content-Security-Policy" (step 2, enforced): docs/security.md section 9.
 # Allowed: this site, Supabase (API, storage, realtime), Google's Flutter CanvasKit and fonts, Sentry. No inline

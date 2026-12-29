@@ -1,9 +1,7 @@
 # Architecture
 
-**Owner: Mohan.** State at version 1.0.0 (Builds 0.8 and 0.9). For the report: this file plus `docs/data-model.md` (tables and
-ER diagram), `docs/state-machine.md` (lifecycle), `docs/security.md` and `docs/api-contract.md` (every RPC; Appendix A is the generated list of
-every database function) describe the whole system. Diagrams are Mermaid: GitHub renders them, and
-https://mermaid.live exports them as PNG or SVG for the report.
+How the parts fit together. Read with `docs/data-model.md` (tables), `docs/state-machine.md` (booking statuses),
+`docs/security.md` (access) and `docs/api-contract.md` (every function).
 
 ## 1. System context
 
@@ -16,9 +14,9 @@ flowchart LR
         AUTH["Auth<br/>e-mail + password"]
         REST["PostgREST<br/>RPCs and RLS reads"]
         RT["Realtime<br/>bookings, notifications"]
-        ST["Storage<br/>4 buckets"]
+        ST["Storage<br/>5 buckets"]
         PG[("PostgreSQL<br/>tables, RLS, RPCs,<br/>pg_cron, Vault")]
-        EF["Edge Functions<br/>delete-user,<br/>purge-identity-photos"]
+        EF["Edge Functions<br/>delete-user,<br/>purge-identity-photos,<br/>deliver-notifications, esewa,<br/>ops-check, backup-manifest"]
         AUTH --- PG
         REST --- PG
         RT --- PG
@@ -30,8 +28,8 @@ flowchart LR
     PAY["eSewa / Khalti / bank<br/>(outside the app)"] -.manual payment.-> B
 ```
 
-Money never moves through the app: the Borrower pays Sapati outside the app and uploads proof, an admin verifies it,
-and payouts and refunds are made outside the app and only recorded (`docs/honesty-rules.md`).
+With the static QR the Borrower pays Sapati outside the app and uploads proof, and an admin verifies it. eSewa online
+payment runs in test mode and is verified by the server. Payouts and refunds are made outside the app and only recorded (`docs/honesty-rules.md`).
 
 ## 2. Code structure
 
@@ -64,7 +62,7 @@ flowchart TB
 - **Money in one formula, twice.** `money.dart` (Dart) and `rental_private.calculate_money` (SQL) are tested against
   the same fixture file, so a price shown in the app is the price the server charges.
 - **Feature folders.** `apps/*/lib/features/<feature>/{application,presentation}/` plus a `routes.dart` the router only
-  aggregates. One owner per folder (`.github/CODEOWNERS`).
+  aggregates.
 
 ## 3. One request, end to end
 
@@ -105,32 +103,33 @@ sequenceDiagram
 flowchart LR
     dev["Developer machine<br/>flutter run (fakes or dev project)"] -->|PR| gh["GitHub main<br/>(protected)"]
     gh -->|flutter-ci.yml| ci1["format, analyze,<br/>all Dart tests, debug APK, web build"]
-    gh -->|db-ci.yml| ci2["migrations + 827 SQL assertions<br/>(plain PostgreSQL and Supabase stack)"]
+    gh -->|db-ci.yml| ci2["migrations + 1,050 SQL assertions<br/>(plain PostgreSQL and Supabase stack)"]
     gh -->|tag v1.0.0: release.yml| rel["signed APKs + admin zip<br/>+ checksums -> draft release"]
     gh -->|tag or manual: deploy-admin.yml| cf["Cloudflare Pages<br/>rental-admin"]
     sched["Scheduled workflows"] --> keep["keepalive.yml<br/>every 3 days"]
-    sched --> bak["backup-db.yml<br/>weekly dump"]
+    sched --> bak["backup-db.yml<br/>weekly, encrypted"]
+    sched --> buck["backup-buckets.yml<br/>weekly, encrypted"]
+    sched --> ops["ops-check.yml<br/>daily check"]
     sched --> ret["retention.yml<br/>daily photo purge"]
-    cron["pg_cron in the database"] --> jobs["expiry 15 min, overdue hourly,<br/>reminders hourly, escalation daily"]
+    cron["pg_cron in the database"] --> jobs["expiry, overdue, reminders, escalation,<br/>payment holds, notification delivery"]
 ```
 
-Two Supabase projects: **rental-dev** (development, may be reset) and **rental-demo** (the release APK and the
-deployed admin panel point here). Setup and the release procedure: `docs/release/release-runbook.md`.
+The environments and their secrets are in `docs/environments.md`. There is no production environment yet.
 
-## 5. Phase 5 additions (Build 0.8)
+## 5. Release and trust features
 
 | Piece | Where | Why |
 | --- | --- | --- |
-| Handover code secret in Supabase Vault | migration `20261217010000` | The contract (section 8) asked for Vault; the same secret is copied, so issued codes stay valid |
+| Handover code secret in Supabase Vault | migration `20261217010000` | A secret should not sit in a normal table; the same secret is copied, so issued codes stay valid |
 | `get_app_status`, minimum app version, service notice | migration, `apps/mobile/lib/shared/app_status.dart`, admin Release checks | Ask old APKs to update after a breaking change; tell users when payment checks are paused |
-| "Terms you accepted" with PDF | `profile_kyc`, `get_my_terms_acceptances` | Plan 4.2 and 6.2: re-read the accepted version at any time; in-app PDF of the accepted terms |
-| Legal review record | `terms_documents.reviewed_*`, `admin_record_terms_review` | Supervisor decision: Sapati's legal team reviews the wording; the review is now recorded |
+| "Terms you accepted" with PDF | `profile_kyc`, `get_my_terms_acceptances` | Users can re-read and save the exact version they accepted |
+| Legal review record | `terms_documents.reviewed_*`, `admin_record_terms_review` | Sapati's legal team reviews the wording; the review is now recorded |
 | Go-live checklist | `admin_release_status`, admin **Release checks** | One screen that checks settings, terms, admins, buckets, RLS, function hardening, signed-out surface, jobs, Vault, version |
-| Security suite | `supabase/tests/security_regression.test.sql` (74) | The plan's section 14 attack list, run as real client roles |
+| Security suite | `supabase/tests/security.test.sql` (74) | A list of attacks, run as real client roles |
 | Standalone SQL runner | `tools/sql_standalone/` | Check every migration and suite on plain PostgreSQL (fast CI job, no Docker) |
 | Release pipeline | `.github/workflows/release.yml`, Android signing, brand icons | Signed, obfuscated APKs and the admin zip on a draft GitHub release from a tag |
 
-## 6. Builds 1.3 to 1.6
+## 6. Payments, delivery, chat and operations
 
 - **eSewa (test mode):** app -> Edge Function `esewa` (start: RPC as the user + signing) -> eSewa page in a web view ->
   app stops at the success URL -> `esewa` verify -> eSewa status API -> `service_complete_gateway_payment`.

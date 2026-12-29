@@ -4,7 +4,7 @@ import '../auto_accept_repository.dart';
 import '../delivery_repository.dart';
 import 'supabase_helpers.dart';
 
-/// Delivery addresses through the Build 1.4 RPCs.
+/// Delivery addresses through the RPCs.
 class SupabaseDeliveryRepository implements DeliveryRepository {
   SupabaseDeliveryRepository(this._client);
 
@@ -72,7 +72,7 @@ class SupabaseDeliveryRepository implements DeliveryRepository {
       });
 }
 
-/// Renter auto-accept through the Build 1.4 RPCs.
+/// Renter auto-accept through the RPCs.
 class SupabaseAutoAcceptRepository implements AutoAcceptRepository {
   SupabaseAutoAcceptRepository(this._client);
 

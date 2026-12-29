@@ -1,7 +1,5 @@
 # users
 
-**Owner: Mohan** (Build 0.6, Phase 3)
-
 All accounts: name, phone, area, ID status, account status, open bookings, joined date.
 
 Layout
@@ -12,4 +10,4 @@ Layout
 A suspended user cannot request, accept, pay or publish; bookings already in progress continue. Deleted accounts (self-service deletion) show as "Deleted user" with status deleted and have no actions.
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,
-handle loading, empty and error states, edit only this folder (open an issue for anything else).
+handle loading, empty and error states.

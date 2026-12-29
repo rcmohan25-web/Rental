@@ -16,7 +16,7 @@ Future<void> main() async {
       anonKey: AppEnv.supabaseAnonKey,
     );
   }
-  // Build 1.6: crash reports when SENTRY_DSN is set (no personal data).
+  // Crash reports when SENTRY_DSN is set (no personal data).
   await Monitoring.run(
     () => runApp(const ProviderScope(child: RentalAdminApp())),
   );

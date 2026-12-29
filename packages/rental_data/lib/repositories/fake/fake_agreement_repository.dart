@@ -4,7 +4,7 @@ import '../../models/models.dart';
 import '../agreement_repository.dart';
 import 'fake_booking_store.dart';
 
-/// In-memory agreement from the shared [FakeBookingStore] (Build 1.7). Frozen on first read like the
+/// In-memory agreement from the shared [FakeBookingStore]. Frozen on first read like the
 /// database; the fingerprint is a stable fake (no hashing package in rental_data).
 class FakeAgreementRepository implements AgreementRepository {
   FakeAgreementRepository({

@@ -34,7 +34,6 @@ String auditActionLabel(String action) => auditActionLabels[action] ?? action;
 
 /// Read-only audit log: every admin decision and setting change with its before and after values.
 /// Nothing here can be edited or deleted (the table is append-only through the RPCs).
-/// Owner: Smaran (built by Mohan in Build 0.7).
 class AuditLogScreen extends ConsumerStatefulWidget {
   const AuditLogScreen({super.key});
 

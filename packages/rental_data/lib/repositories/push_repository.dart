@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// What the user receives outside the app (Build 1.2). The bell in the app
+/// What the user receives outside the app. The bell in the app
 /// always lists everything; these settings only control push and e-mail.
 class NotificationPreferences extends Equatable {
   const NotificationPreferences({
@@ -110,10 +110,9 @@ class AdminDeliveryStatus extends Equatable {
       [pgNet, vaultConfigured, devices, last24h, lastErrors];
 }
 
-/// Device tokens and notification preferences (Build 1.2): RPCs
+/// Device tokens and notification preferences: RPCs
 /// `register_device_token`, `remove_device_token`,
 /// `get_my_notification_preferences`, `set_my_notification_preferences`.
-/// Owner: Srijan (built by Mohan); the app side is Smaran's notifications feature.
 abstract class PushRepository {
   /// Saves this phone's Firebase token for the signed-in user. A token that
   /// belonged to another account on the same phone moves to this user.

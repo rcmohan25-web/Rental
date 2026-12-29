@@ -28,7 +28,7 @@ enum CaseFlag {
   }
 }
 
-/// The four admin queues of Phase 3 (`admin_list_cases(p_queue)`).
+/// The four admin case queues (`admin_list_cases(p_queue)`).
 enum CaseQueue {
   /// Payment verified or handed over: watch the handover code and the return date.
   handover('handover'),
@@ -465,8 +465,8 @@ class AdminCaseDetail extends Equatable {
       ];
 }
 
-/// Admin case work of Phase 3. Each method maps to one RPC of docs/api-contract.md; failures
-/// throw AppException with the contract code. Owner: Mohan.
+/// Admin case work. Each method maps to one RPC of docs/api-contract.md; failures
+/// throw AppException with the contract code.
 abstract class AdminCaseRepository {
   /// One queue, oldest due date first (closed: newest first).
   Future<List<AdminCase>> listCases(CaseQueue queue);

@@ -6,7 +6,7 @@ import 'fake_data.dart';
 import 'fake_identity_store.dart';
 
 /// In-memory Users screen: the accounts of the shared [FakeIdentityStore] (sign-ups in this
-/// session) plus four demo people. Owner: Mohan.
+/// session) plus four demo people.
 class FakeAdminUserRepository implements AdminUserRepository {
   FakeAdminUserRepository({
     FakeIdentityStore? identity,

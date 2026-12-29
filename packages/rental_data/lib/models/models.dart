@@ -1,9 +1,9 @@
-// OWNERS: Smaran + Srijan (Phase 0 contract, then FROZEN).
-// One hand-written file per entity. Changing a model after the freeze needs a
-// PR approved by all three (see CONTRIBUTING.md).
+// Barrel for the shared models, one hand-written file per entity. The models and
+// docs/api-contract.md describe the same interface: change them together.
 
 export 'app_settings.dart';
 export 'booking.dart';
+export 'booking_status_display.dart';
 export 'date_range.dart';
 export 'enums.dart';
 export 'item.dart';

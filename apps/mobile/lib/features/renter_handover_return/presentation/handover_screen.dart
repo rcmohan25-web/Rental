@@ -9,7 +9,7 @@ import 'widgets/evidence_picker.dart';
 /// Handover of one booking (payment verified). The Renter checks the Borrower's original ID
 /// against the verified name, photographs the item, the Borrower's face and the ID, ticks the
 /// checklist and types the Borrower's six-digit code. Delivery cannot be recorded without all
-/// of it. Owner: Srijan.
+/// of it.
 class HandoverScreen extends ConsumerStatefulWidget {
   const HandoverScreen({required this.bookingId, super.key});
 

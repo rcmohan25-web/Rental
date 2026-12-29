@@ -9,7 +9,7 @@ import '../../../shared/notification_bell.dart';
 import '../application/listing_error_messages.dart';
 import '../application/listing_providers.dart';
 
-/// Listings tab: the Renter's items with pause, edit and delete. Owner: Srijan.
+/// Listings tab: the Renter's items with pause, edit and delete.
 class RenterListingsScreen extends ConsumerWidget {
   const RenterListingsScreen({super.key});
 
@@ -21,7 +21,7 @@ class RenterListingsScreen extends ConsumerWidget {
         title: const Text('My listings'),
         actions: [
           const NotificationBell(),
-          // Build 1.4: instant booking.
+          // Instant booking.
           IconButton(
             tooltip: 'Auto-accept',
             icon: const Icon(Icons.bolt),

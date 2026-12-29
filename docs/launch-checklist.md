@@ -1,0 +1,47 @@
+# Launch checklist
+
+The gate before real customers. Every line needs a name, a date and proof (a link or a file). The reasons and the order of
+work are in [roadmap.md](roadmap.md). The admin panel's **Release checks** covers the technical settings of one Supabase
+project; this list covers everything else.
+
+**State on 29 Dec 2026: not ready.** No line has been proven yet.
+
+## Before a closed pilot
+### Data and access
+- [ ] Production project exists, separate from demo, with no demo accounts or demo data
+- [ ] A release build without backend keys refuses to start
+- [ ] Password reset, e-mail confirmation and two-step sign-in for admins work
+- [ ] Automatic daily backup is on, and a restore was done and checked, photos included
+- [ ] Secrets are in a password manager that two people can open
+- [ ] The repository is private, or its licence and content were reviewed for being public
+- [ ] Release checks has no red line, and an outsider reviewed the security
+
+### Law and trust
+- [ ] Company and platform are registered
+- [ ] A lawyer approved the terms, privacy policy and refund rules, and answered the deposit question
+- [ ] The people who wrote the code signed an agreement about it
+- [ ] Contact, complaint route and company details are visible in the app
+- [ ] The prohibited items list is published and enforced
+
+### Money
+- [ ] eSewa works in live mode, tested with small real payments and refunds
+- [ ] The QR images show Sapati's own accounts, and each was scanned and tested
+- [ ] Every "prototype" and "test mode" text was checked and is still true, or was removed
+- [ ] Daily reconciliation has an owner and was practised
+- [ ] Refund and payout deadlines are written down
+
+### Operation
+- [ ] Two admins are trained: ID check, payments, disputes, incident
+- [ ] Alerts reach a person, also at night
+- [ ] The full [test matrix](operations/release-test-matrix.md) passed on two phones and Chrome
+- [ ] Rollback was practised once
+
+## Before opening to everyone
+- [ ] The pilot ran for the agreed time without an open serious problem
+- [ ] Google Play closed testing is finished and the listing is approved
+- [ ] The data safety form matches what the app does ([google-play.md](operations/google-play.md))
+- [ ] Account deletion works from a web page
+- [ ] Map tiles, SMS and e-mail have providers with enough volume
+- [ ] The app is usable in Nepali, or the owner decided to launch in English
+- [ ] Support hours and answer times are published
+- [ ] There is a budget for monthly costs, and an alert before a limit is reached

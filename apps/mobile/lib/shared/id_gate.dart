@@ -7,7 +7,7 @@ import 'package:rental_data/rental_data.dart';
 import '../features/auth/application/auth_error_messages.dart';
 import '../features/profile_kyc/application/profile_providers.dart';
 
-/// The ID gate (plan section 4.1), plus the phone gate from Build 1.1. Call it
+/// The ID gate, plus the phone gate. Call it
 /// before sending a request, publishing a listing or accepting a request.
 /// Returns true when an ID has been submitted (pending or verified) and a
 /// mobile number is saved. Otherwise it explains why, offers to fix it, and
@@ -61,7 +61,7 @@ Future<bool> ensureIdSubmitted(BuildContext context, WidgetRef ref) async {
 }
 
 /// Asks for the mobile number in a dialog and saves it (`set_my_phone`).
-/// Returns true when a number is saved. Accounts made before Build 1.1, or
+/// Returns true when a number is saved. Accounts made before the number was required, or
 /// whose number was already taken at sign-up, see this once.
 Future<bool> ensurePhoneSaved(BuildContext context, WidgetRef ref) async {
   final saved = await showDialog<bool>(

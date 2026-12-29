@@ -18,7 +18,7 @@ class NextStep {
   final NextAction action;
 }
 
-/// [receipt] and [settlement] are the Phase 3 facts of the booking when they are loaded (null
+/// [receipt] and [settlement] are the handover facts of the booking when they are loaded (null
 /// otherwise; the step then falls back to the plain status text).
 NextStep nextStepFor(
   Booking b, {

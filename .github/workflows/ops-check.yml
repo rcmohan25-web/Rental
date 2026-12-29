@@ -1,4 +1,4 @@
-# Daily operations check (Build 1.6): the Release checks plus job-failure and other alerts, without an admin
+# Daily operations check: the Release checks plus job-failure and other alerts, without an admin
 # session, through the ops-check Edge Function. A "fail" fails this workflow (GitHub e-mails the repository owner)
 # and opens or comments on the issue "Daily operations check failed". "warn" only shows in the run summary.
 # Secrets: SUPABASE_DEV_URL, SUPABASE_DEV_ANON_KEY, SUPABASE_DEMO_URL, SUPABASE_DEMO_ANON_KEY (as keepalive.yml)

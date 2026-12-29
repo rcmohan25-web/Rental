@@ -49,7 +49,7 @@ class AdminSideNav extends StatelessWidget {
   bool _selected(String path) {
     if (path == '/') return location == '/';
     if (!location.startsWith(path)) return false;
-    // Build 1.3: /payments/esewa has its own entry, so /payments is not also highlighted.
+    // /payments/esewa has its own entry, so /payments is not also highlighted.
     return !_destinations.any(
       (d) =>
           d.path != path &&
@@ -65,7 +65,7 @@ class AdminSideNav extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          // Build 0.8: the brand logo; "Admin" says which app this is.
+          // The brand logo; "Admin" says which app this is.
           const Padding(
             padding: EdgeInsets.fromLTRB(12, 8, 16, 12),
             child: Row(
@@ -87,7 +87,7 @@ class AdminSideNav extends StatelessWidget {
               ],
             ),
           ),
-          // Build 1.7: rounded pill on the selected entry (pink tint, navy bold text).
+          // Rounded pill on the selected entry (pink tint, navy bold text).
           for (final d in _destinations)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),

@@ -1,4 +1,4 @@
-# agreements (admin, Build 1.7)
+# agreements (admin)
 
 Rental agreements page (`/agreements`, `?booking=<id>` opens one directly). An admin pastes a booking id, sees the
 frozen agreement (`get_rental_agreement`), prints the PDF with signature lines for both parties
@@ -6,4 +6,4 @@ frozen agreement (`get_rental_agreement`), prints the PDF with signature lines f
 (`verify_rental_agreement`). Opening an agreement as an admin is audited (`print_agreement`).
 
 States: idle, loading (button spinner), error (`AGREEMENT_NOT_READY` and others as text), data.
-Owner: Mohan.
+

@@ -2,7 +2,7 @@
 #   powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1
 $ErrorActionPreference = "Stop"
 if (-not (Get-Command flutter -ErrorAction SilentlyContinue)) {
-  Write-Host "Flutter not found. See docs/setup/machine-setup.md"; exit 1
+  Write-Host "Flutter not found. See docs/development/setup.md"; exit 1
 }
 $Root = Resolve-Path (Join-Path $PSScriptRoot "..")
 Set-Location $Root

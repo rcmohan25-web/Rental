@@ -1,7 +1,5 @@
 # item_details
 
-**Owner: Smaran**
-
 Photo carousel, condition, daily price, deposit shown separately, date picker with blocked dates, cost breakdown, ratings (`ItemRatingSection`), save (heart) and report (menu).
 
 Layout
@@ -14,4 +12,4 @@ ID gate: "Send rental request" calls `ensureIdSubmitted` (`shared/id_gate.dart`)
 Requests are live: the button calls `create_booking_request` with a retry key (a double tap or a retry returns the same booking). Blocked dates come from `get_blocked_dates`; an overdue or disputed item is blocked from today on. `bookingRequestsEnabledProvider` is now `true` and only exists so tests can switch it off.
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,
-handle loading, empty and error states, edit only this folder (open an issue for anything else).
+handle loading, empty and error states.

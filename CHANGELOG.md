@@ -1,0 +1,83 @@
+# Changelog
+
+What changed in the product, newest first. Versions follow [Semantic Versioning](https://semver.org). Contract versions
+refer to `docs/api-contract.md`.
+
+## Unreleased
+
+Everything here is on `main` but not in the published `v1.0.0`. The next release needs a new version number (for example
+`1.1.0+2`), because the tag `v1.0.0` is already used.
+
+### Added
+- **Push notifications and e-mail** for booking events, with settings per event (contract v2.3).
+- **eSewa online payment in test mode**, checked by the server without an admin (v2.4). No real money moves.
+- **Delivery:** the Renter delivers to the Borrower's pinned address and sets a delivery fee; map and "See on Google Maps"
+  (v2.5).
+- **Auto-accept** per listing, with a 30-minute payment window (v2.5).
+- **Trust and chat:** profile photos, verified legal name, badges, review moderation, booking chat that hides contact
+  details until payment is verified (v2.6).
+- **Operations:** daily operations check, weekly backup of the private photo buckets, optional crash reports, a
+  report-only Content-Security-Policy and a Play App Bundle (v2.7).
+- **Rental agreement** as a PDF for both parties with a fingerprint to check a printed copy (v2.8).
+- **Roadmap, launch checklist and environment guide** in `docs/`.
+
+### Changed
+- New look for the app and the admin panel (Plus Jakarta Sans, navy headers, soft cards, floating bottom bar).
+- The project is organised as one product. Folders, tests, SQL suites and documents are named after what they cover instead
+  of the build or person that made them. Database migrations keep their names, because Supabase records them by name.
+- One changelog replaces the build logs. One maintainer in `CODEOWNERS`.
+- The in-app text about notifications now says that push and e-mail exist.
+
+### Fixed
+- The weekly backup of the private photo buckets never ran, because its workflow file was not valid YAML.
+
+### Security
+- The weekly database backup is now encrypted before it is stored on GitHub. It needs the secret `BACKUP_PASSPHRASE` and
+  stops with an error without it. Earlier backups were unencrypted and have been deleted.
+
+<details><summary>Renamed SQL test suites</summary>
+
+| Before | Now |
+| --- | --- |
+| `phase0_regression` | `core_schema` |
+| `corrections_regression` | `integrity_rules` |
+| `legacy_after_corrections` | `legacy_upgrade` |
+| `phase1_regression` | `catalogue_and_settings` |
+| `phase2_regression` | `request_to_payment` |
+| `phase3_regression` | `handover_to_settlement` |
+| `phase4_regression` | `jobs_and_engagement` |
+| `phase5_release` | `release_readiness` |
+| `security_regression` | `security` |
+| `build11_reliability` | `phone_and_retry_safety` |
+| `build12_push_email` | `push_and_email` |
+| `build13_esewa_gateway` | `esewa_gateway` |
+| `build14_auto_accept_delivery` | `auto_accept_and_delivery` |
+| `build15_trust_chat` | `trust_and_chat` |
+| `build16_operations` | `operations` |
+| `build17_rental_agreement` | `rental_agreement` |
+
+</details>
+
+## 1.0.0 (5 Dec 2026)
+
+The first complete release: the Android app for Borrowers and Renters and the Rental Admin web panel.
+
+### Added
+- Accounts with ID upload, admin ID check and the ID gate; a required Nepali mobile number.
+- Listings with photos, declared value and private address; Explore with search and filters.
+- Requests, accept with recorded terms, payment by static QR with proof, admin verification.
+- Six-digit handover code, photo evidence, returns, damage reports, disputes and settlement with the late fee.
+- Payout ledger, scheduled jobs and reminders, notifications, ratings, reports, saved listings.
+- Account deletion and automatic removal of handover ID photos after 30 days.
+- Accepted terms as PDF, minimum app version, service notice.
+- Admin overview, analytics, audit log and Release checks.
+- Signed release pipeline, brand icons and animated splash.
+
+### Security
+- Row level security on every table, the handover secret in Supabase Vault, and a suite of 74 attacks run as real client
+  roles.
+
+## Before 1.0.0 (21 Nov to 4 Dec 2026)
+
+Prototype work: the repository, the first database schema, the API contract, and the request, payment, handover and
+settlement flows. The details are in the Git history (`docs/BUILD_LOG.md` and `docs/team/` before this restructure).

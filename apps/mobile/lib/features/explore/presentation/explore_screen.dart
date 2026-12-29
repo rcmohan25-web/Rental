@@ -9,7 +9,6 @@ import '../application/explore_controller.dart';
 import 'filter_sheet.dart';
 
 /// Borrower home: search, category chips, filters and the paginated list.
-/// Owner: Smaran.
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
 
@@ -54,7 +53,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final state = ref.watch(exploreControllerProvider);
     final controller = ref.read(exploreControllerProvider.notifier);
 
-    // Build 1.7: navy gradient header with the search inside (approved mockups).
+    // Navy gradient header with the search inside (approved mockups).
     return Scaffold(
       body: SafeArea(
         bottom: false,

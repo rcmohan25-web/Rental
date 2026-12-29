@@ -7,7 +7,7 @@ import 'supabase_helpers.dart';
 final RegExp _code = RegExp(r'^[A-Z][A-Z0-9_]+$');
 
 /// eSewa through the Edge Function `esewa` (start, verify) and the reads `get_gateway_payment`,
-/// `admin_list_gateway_payments` (Build 1.3). The merchant secret lives only in the function.
+/// `admin_list_gateway_payments`. The merchant secret lives only in the function.
 class SupabaseGatewayPaymentRepository implements GatewayPaymentRepository {
   SupabaseGatewayPaymentRepository(this._client);
 

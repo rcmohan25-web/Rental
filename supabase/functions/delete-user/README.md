@@ -1,6 +1,6 @@
 # delete-user (Edge Function, Deno / TypeScript)
 
-The signed-in user deletes their own account (Profile > Delete account in the app). Build 0.7.
+The signed-in user deletes their own account (Profile > Delete account in the app).
 
 1. Calls `request_account_deletion()` with the **user's own JWT**. The database refuses with
    `ACTIVE_BOOKINGS_EXIST`, `OPEN_CASE_EXISTS`, `PAYOUT_PENDING`, `CANNOT_TARGET_ADMIN` or `INVALID_STATE`.
@@ -14,7 +14,7 @@ Response: `200 {"ok": true, "warnings": []}`, or `409 {"error": "<CODE>"}` with 
 A warning (`KYC_FILES_NOT_REMOVED`, `AUTH_USER_NOT_DELETED`) means the account is already anonymised but one
 clean-up step failed; the function logs the user id so an admin can finish it in the dashboard.
 
-## Deploy (Mohan, once per project)
+## Deploy (once per project)
 ```bash
 supabase functions deploy delete-user --project-ref <ref>
 ```

@@ -14,7 +14,6 @@ StatusTone flagTone(CaseFlag flag) => switch (flag) {
     };
 
 /// One case in a queue: item, parties, dates, status and flags. [trailing] holds the actions.
-/// Owner: Mohan.
 class CaseCard extends StatelessWidget {
   const CaseCard({
     required this.item,

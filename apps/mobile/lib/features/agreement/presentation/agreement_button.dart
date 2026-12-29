@@ -5,7 +5,7 @@ import 'package:rental_data/rental_data.dart';
 
 import '../application/agreement_providers.dart';
 
-/// "Rental agreement" on a booking, from payment_verified on. Build 1.7.
+/// "Rental agreement" on a booking, from payment_verified on.
 class AgreementButton extends StatelessWidget {
   const AgreementButton({required this.booking, super.key});
 

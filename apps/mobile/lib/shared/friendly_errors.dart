@@ -2,8 +2,8 @@ import 'package:rental_core/rental_core.dart';
 
 const String _generic = 'Something went wrong. Please try again.';
 
-/// Text for the error codes of the Phase 4 features (and a no-connection message everywhere).
-/// [overrides] replaces the text of some codes for one screen. Owner: Mohan (Build 0.7).
+/// Text for the error codes of the notification, review, report and account features (and a no-connection message everywhere).
+/// [overrides] replaces the text of some codes for one screen.
 const Map<String, String> _messages = {
   'NETWORK': 'No internet connection. Check your data or Wi-Fi and try again.',
   'NOT_AUTHENTICATED': 'Please sign in again.',

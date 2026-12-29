@@ -37,7 +37,7 @@ class CostBreakdownCard extends StatelessWidget {
               value: Formatters.npr(breakdown.deposit),
               bold: false,
             ),
-            // Build 1.4: the Renter delivers and collects; the fee goes to the Renter in full.
+            // The Renter delivers and collects; the fee goes to the Renter in full.
             if (breakdown.deliveryFee > 0) ...[
               const SizedBox(height: 8),
               _Row(

@@ -10,7 +10,7 @@ import 'package:rental/shared/image_selector.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
-/// Build 0.6 (Srijan): handover with evidence and code, and the earnings screen (fake data).
+/// Handover with evidence and code, and the earnings screen (fake data).
 final _png = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
 );

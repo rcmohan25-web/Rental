@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental/features/auth/presentation/onboarding_screen.dart';
 import 'package:rental/features/auth/presentation/welcome_screen.dart';
 
-/// Build 0.8 branding: the landing design and "How Rental works".
+/// Branding: the landing design and "How Rental works".
 Widget _router(String start) => MaterialApp.router(
       routerConfig: GoRouter(
         initialLocation: start,

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rental_core/rental_core.dart';
 
-// The same cases as build11_reliability.test.sql (rental_private.normalize_phone).
+// The same cases as phone_and_retry_safety.test.sql (rental_private.normalize_phone).
 void main() {
   test('Nepali mobile numbers are normalised to ten digits', () {
     expect(NepaliPhone.normalize('+977 984-1234567'), '9841234567');

@@ -16,13 +16,13 @@ final unreadNotificationCountProvider = StreamProvider.autoDispose<int>(
   (ref) => ref.watch(notificationRepositoryProvider).watchUnreadCount(),
 );
 
-/// Build 1.2: the one place the mobile app picks its push repository (device
+/// The one place the mobile app picks its push repository (device
 /// tokens and push and e-mail settings).
 final pushRepositoryProvider = Provider<PushRepository>(
   (ref) => RentalBackend.push(),
 );
 
-/// Build 1.2: push and e-mail settings of the signed-in user.
+/// Push and e-mail settings of the signed-in user.
 final notificationPreferencesProvider =
     FutureProvider.autoDispose<NotificationPreferences>(
   (ref) => ref.watch(pushRepositoryProvider).getPreferences(),

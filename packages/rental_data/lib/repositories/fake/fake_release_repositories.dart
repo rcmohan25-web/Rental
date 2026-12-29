@@ -5,7 +5,7 @@ import '../release_repositories.dart';
 import 'fake_booking_store.dart';
 import 'fake_data.dart';
 
-// Build 0.8 (Phase 5) fakes. Same rules as the SQL in 20261217010000_phase5_release.sql.
+// Fakes. Same rules as the SQL in 20261217010000_phase5_release.sql.
 
 Never _fail(String code) => throw AppException(code, code: code);
 

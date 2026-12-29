@@ -2,7 +2,7 @@ import '../models/models.dart';
 
 /// `ledger_entries.kind` in the database is `lender_earning` or `deposit_refund`. The frozen model
 /// enum calls the first one `renter_earning`, so every repository reads the kind through this
-/// function instead of [LedgerEntryType.fromWire]. Owner: Mohan (Build 0.6).
+/// function instead of [LedgerEntryType.fromWire].
 LedgerEntryType ledgerTypeFromDb(String value) => value == 'lender_earning'
     ? LedgerEntryType.renterEarning
     : LedgerEntryType.fromWire(value);

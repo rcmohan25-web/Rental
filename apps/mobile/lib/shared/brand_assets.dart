@@ -1,4 +1,4 @@
-/// Brand images bundled with the mobile app (`assets/brand/`, from `docs/brand/source/`). Owner: Mohan (Build 0.8).
+/// Brand images bundled with the mobile app (`assets/brand/`, from `docs/brand/source/`).
 /// The "R" itself is drawn in code (`RentalMark` in rental_core), so it stays sharp and can be animated.
 abstract final class BrandAssets {
   static const String landingBackground = 'assets/brand/landing_background.png';

@@ -5,7 +5,7 @@ import 'package:rental_data/rental_data.dart';
 
 import '../application/terms_pdf.dart';
 
-/// The full text of one accepted terms version, with "Share as PDF" and "Print" (Build 0.8).
+/// The full text of one accepted terms version, with "Share as PDF" and "Print".
 class AcceptedTermsDetailScreen extends StatefulWidget {
   const AcceptedTermsDetailScreen({required this.accepted, super.key});
 

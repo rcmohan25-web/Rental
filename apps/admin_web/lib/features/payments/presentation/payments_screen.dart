@@ -16,7 +16,7 @@ String _channelLabel(String? wire) {
 }
 
 /// Manual payment check: compare the proof and the Sapati account statement, then verify
-/// or reject with a reason. Verifying creates the handover code for the Borrower. Owner: Mohan.
+/// or reject with a reason. Verifying creates the handover code for the Borrower.
 class PaymentsScreen extends ConsumerWidget {
   const PaymentsScreen({super.key});
 

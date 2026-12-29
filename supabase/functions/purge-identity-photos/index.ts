@@ -1,4 +1,4 @@
-// purge-identity-photos: the retention job for handover ID and face photos (Build 0.7, Phase 4).
+// purge-identity-photos: the retention job for handover ID and face photos.
 //
 // Called once a day by .github/workflows/retention.yml with the header x-cron-secret (Edge Function secret
 // CRON_SECRET) and the project's anon key as the bearer token (so the default JWT check passes).

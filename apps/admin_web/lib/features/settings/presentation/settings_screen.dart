@@ -8,7 +8,7 @@ import '../application/settings_providers.dart';
 import '../application/settings_values.dart';
 
 /// Commission, deposit and the other admin-set values. Every change applies only to
-/// requests created after it. Owner: Mohan.
+/// requests created after it.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 

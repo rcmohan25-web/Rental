@@ -1,7 +1,5 @@
 # renter_inbox
 
-**Owner: Srijan**
-
 Incoming requests, accept or decline, renter terms tick right after Accept.
 
 Layout
@@ -15,4 +13,4 @@ Cards from payment verified on show the next step (Hand over, Record return, Rep
 The inbox never shows a phone number or address: the list comes from `list_renter_inbox`, which returns only the Borrower's first name.
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,
-handle loading, empty and error states, edit only this folder (open an issue for anything else).
+handle loading, empty and error states.

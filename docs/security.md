@@ -1,6 +1,6 @@
 # Security notes
 
-**Owner: Srijan.** State after Build 0.8 (Phase 4 and 5 sections at the end). Details of each rule are in the migrations and `docs/api-contract.md` sections 5 and 10.
+Who may see and do what, and how it is tested. Details of each rule are in the migrations and `docs/api-contract.md` sections 5 and 10.
 
 ## Who can read and write what
 
@@ -16,7 +16,7 @@
 | `booking_handover_codes` | none | **no access**; the Borrower of a payment_verified booking reads the code through `get_handover_code` | **no access**; can only reset (`admin_reset_handover_code`) |
 | `app_settings` | none | `get_public_settings()` (whitelist) | read all, write through `admin_update_setting` |
 | `kyc`, `handover` buckets | none | upload into own folder; **cannot read back**; handover uploads only for own bookings from payment_verified to disputed | read |
-| `booking_cases` (Build 0.6) | none | **no access**; the decision and amount only through `get_booking_settlement` | read |
+| `booking_cases` | none | **no access**; the decision and amount only through `get_booking_settlement` | read |
 | `ledger_entries` | none | own rows; payee sees `reference` and `paid_at` | read all; marks paid through `admin_mark_ledger_paid` |
 | Borrower full verified name | none | the Renter of a payment_verified booking, through `get_handover_check` (never the ID photo) | read |
 | `payment-proof` bucket | none | uploader reads own; upload only while the booking is awaiting_payment or payment_submitted | read |
@@ -31,22 +31,25 @@ Role, account status, KYC status and every money column are never client-writabl
 - A view or read RPC that crosses an RLS boundary must expose no private column. `list_renter_inbox` returns only the Borrower's first name; `admin_list_bookings` is admin-only.
 - Lock order for booking changes: item row, then booking row, then profiles. `renter_decide_booking` follows it (the auto-decline of overlapping requests would deadlock otherwise).
 - Error transport: RPC errors are `RAISE EXCEPTION '<CODE>'`; the app maps the PostgREST message to the code.
-- A failed attempt must not be rolled back with its counter: `record_handover` (Build 0.6) **returns** `{error: CODE_INVALID or CODE_LOCKED, attempts_left}` for a wrong code instead of raising, so the attempt counter and the 5-try lock persist. Evidence is checked **before** the code, so a missing photo never costs an attempt. The fifth wrong code locks and notifies the admins; only `admin_reset_handover_code` unlocks.
+- A failed attempt must not be rolled back with its counter: `record_handover` **returns** `{error: CODE_INVALID or CODE_LOCKED, attempts_left}` for a wrong code instead of raising, so the attempt counter and the 5-try lock persist. Evidence is checked **before** the code, so a missing photo never costs an attempt. The fifth wrong code locks and notifies the admins; only `admin_reset_handover_code` unlocks.
 - Case decisions (`admin_resolve_case`) need a note, are audited with before and after values, and can never deduct more than the deposit. Anything above the deposit is written as `recoverable_amount` for an offline process; the app charges nothing.
 
 ## Not implemented (do not assume)
 
-- No idempotency key on `submit_payment_proof` (a second submit fails with `INVALID_STATE`).
-- No separate general-terms acceptance row; no `avatars` bucket; no review moderation.
-- No content security policy on the admin web (other security headers are set in `web/_headers`).
+- Two-step sign-in for admins, e-mail confirmation and a password reset screen (roadmap, milestone 2.0).
+- An enforced content security policy on the admin web: it only reports today (last section).
+- An outside security review.
 - On a database without pg_cron the jobs run only through "Run checks now" (`admin_run_jobs`); without Vault the code
   secret stays in `rental_private` (both reported by Release checks).
 
-## Security test evidence
+## Running the security tests
 
-Run `python -B supabase/tests/run_local_regression.py fresh` (needs the local Supabase Docker stack) and record the result in `docs/team/srijan/EVIDENCE.md`. Manual checks to add to the log before Phase 2 ends: open another user's payment proof URL, read the handover code as the Renter and as an admin, read a Renter's exact address before verification, call `admin_verify_payment` as a Borrower, send a request twice with the same retry key. **Build 0.6 (covered by `phase3_regression.test.sql`):** guess the handover code five times, hand over without the ID photo, record a return as the Borrower, read `booking_cases` as a party, settle or resolve as a non-admin, mark a payout twice.
+`python3 -B tools/sql_standalone/run_standalone.py` runs every suite on plain PostgreSQL, and CI repeats them on the full
+Supabase stack with real pgTAP. Try these by hand before a release as well: open another user's payment proof URL, read the
+handover code as the Renter and as an admin, read an address before payment is verified, call `admin_verify_payment` as a
+Borrower.
 
-## Phase 4 (Build 0.7)
+## Accounts, jobs and engagement
 
 - **Service-role-only functions.** `service_identity_photos_due` and `service_mark_identity_purged` are granted to `service_role` only **and** check the JWT role inside (`rental_private.require_service_role`). An admin token is refused (`NOT_ALLOWED`). The service-role key lives only in Edge Function secrets.
 - **Edge Functions.** `delete-user` calls `request_account_deletion` with the **caller's own token** (so the database decides, with RLS and the caller's id), and only then uses the service role to remove that caller's KYC files and auth user. `purge-identity-photos` needs the `x-cron-secret` header (Edge Function secret `CRON_SECRET`, compared in constant time) and deletes only what `service_identity_photos_due` returns.
@@ -56,9 +59,9 @@ Run `python -B supabase/tests/run_local_regression.py fresh` (needs the local Su
 - **Reviews** cannot be written directly (no INSERT grant); `submit_review` checks the booking is completed and that the caller is a party. Item reviews expose only the reviewer's first name.
 - **Notifications** are read and marked only for the caller (`auth.uid()`), also through the RPCs.
 - **Job log** (`rental_private.job_runs`) is in the private schema; admins see it only through `admin_overview`.
-- Covered by `supabase/tests/phase4_regression.test.sql` (139 assertions): anon and client privileges of every new function and table, a stranger reading notifications or booking reviews, direct review writes, report visibility, every deletion refusal, the profile surviving the auth user, retention with an admin token and with the service role.
+- Covered by `supabase/tests/jobs_and_engagement.test.sql` (153 assertions): anon and client privileges of every new function and table, a stranger reading notifications or booking reviews, direct review writes, report visibility, every deletion refusal, the profile surviving the auth user, retention with an admin token and with the service role.
 
-## Phase 5 (Build 0.8)
+## Release, terms and secrets
 
 - **Handover code secret in Supabase Vault.** `rental_private.handover_secret()` reads `vault.decrypted_secrets`
   (`rental_handover_code_secret`) first and falls back to `rental_private.handover_code_secret` only where Vault does
@@ -72,7 +75,7 @@ Run `python -B supabase/tests/run_local_regression.py fresh` (needs the local Su
   every security-definer function in `public` and `rental_private`, private buckets private, the anon surface equal to
   the allow-list, plus settings, terms, admins, jobs, Vault and minimum version. Each check is proven to detect a fault
   (a table without RLS, a public ID bucket, a definer function without `search_path`, a function opened to anon, a
-  missing setting) in `phase5_release.test.sql`.
+  missing setting) in `release_readiness.test.sql`.
 - **Accepted terms.** `get_my_terms_acceptances` returns only the caller's own acceptances; asking about a booking the
   caller is not a party of is `NOT_ALLOWED`.
 - **Terms review** (`admin_record_terms_review`) is admin-only, needs a note, accepts only the active published version,
@@ -81,23 +84,22 @@ Run `python -B supabase/tests/run_local_regression.py fresh` (needs the local Su
   characters, trimmed) and audited like every setting.
 - **Admin web headers** (`apps/admin_web/web/_headers`, Cloudflare Pages): `X-Frame-Options: DENY`,
   `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, a restrictive `Permissions-Policy`, HSTS,
-  `noindex`. A content security policy is future work (needs testing with Flutter web).
+  `noindex`. The content security policy is described in the last section.
 - **Release builds** are signed with the Sapati upload key (never the debug key: the workflow checks the certificate),
   obfuscated (`--obfuscate`, symbols kept privately) and carry only the publishable key.
 
-### Security test suite (Build 0.8)
+### Security test suite
 
-`supabase/tests/security_regression.test.sql` (74 assertions) runs the plan's section 14 security list as the real
+`supabase/tests/security.test.sql` (74 assertions) runs a list of attacks as the real
 client roles (`SET LOCAL ROLE anon` / `authenticated` with the test user's JWT claims): anon reads and writes; setting
 your own role, status or ID status; writing booking status, settings, ledger, audit log or terms directly; reading
 another person's booking, private profile, ID submission, ID photo, handover photo, payment proof, ledger, audit log,
 notifications or address; uploading into another user's ID folder; requesting without an ID, while suspended or for
 your own item; skipping either terms tick or ticking the wrong version; a proof from another folder; contact before
 verification; the admin or the Renter reading the code; guessing the code; handover without the ID photo; every admin
-function as a user; the wrong amount; out-of-range rates; the snapshot rule; booking taken dates. Results:
-`docs/team/mohan/EVIDENCE.md`.
+function as a user; the wrong amount; out-of-range rates; the snapshot rule; booking taken dates.
 
-## Builds 1.3 to 1.6
+## Payments, delivery, chat and operations
 
 - **eSewa (test mode):** the merchant secret lives only in Edge Function secrets (the public test secret by default).
   The amount comes from the snapshot on the server. The success callback is only a hint: its HMAC signature and
@@ -108,21 +110,21 @@ function as a user; the wrong amount; out-of-range rates; the snapshot rule; boo
 - **Chat:** RLS lets only the two parties and admins read `booking_messages` (also over Realtime); no direct writes;
   20 messages a minute; contact details masked before payment; unmasked originals readable only by admins for reports.
 - **Avatars:** public bucket, own folder only, 2 MiB, images only; removed on account deletion.
-- **Operations:** `service_ops_status` returns no personal data; the bucket backup is encrypted with GPG before it is
-  stored as a 7-day GitHub artifact; the service-role key never leaves Supabase (functions use `x-cron-secret`).
+- **Operations:** `service_ops_status` returns no personal data; both backups are encrypted with GPG before they
+  are stored as GitHub artifacts; the service-role key never leaves Supabase (functions use `x-cron-secret`).
 - **Sentry:** off without a DSN; `sendDefaultPii = false`, no screenshots, no breadcrumbs.
 
-## Build 1.7
+## Rental agreement
 - `rental_agreements` has no client grants (RLS on, no policy); only `get_rental_agreement` (parties and admins, from
   `payment_verified`, the same moment the contact details unlock) and `verify_rental_agreement` read it. Rows are
   frozen by a trigger, so a printed copy can be checked by its fingerprint.
 - The agreement contains both phone numbers and the delivery address: it is shown only to the two parties and admins,
-  and an admin who opens it is audited (`print_agreement`). Suite `build17_rental_agreement` covers strangers, signed-out
+  and an admin who opens it is audited (`print_agreement`). Suite `rental_agreement` covers strangers, signed-out
   callers and direct table access.
 
-## 9. Content-Security-Policy (admin web)
+## Content-Security-Policy (admin web)
 
-Step 1 (Build 1.6): `Content-Security-Policy-Report-Only` in `apps/admin_web/web/_headers` allows only this site,
+Step 1: `Content-Security-Policy-Report-Only` in `apps/admin_web/web/_headers` allows only this site,
 Supabase (HTTPS and WSS), Google's Flutter CanvasKit and fonts, and Sentry; no inline scripts (`web/loading.js`).
 Step 2: after a week of admin use without CSP messages in the browser console, rename the header to
 `Content-Security-Policy` and redeploy. If Flutter needs another source, add it to the policy, not `'unsafe-inline'` for

@@ -52,7 +52,7 @@ supabase/tests/results/
 AGENTS.md
 CLAUDE.md
 
-# Build 1.2: Firebase config files stay out of git (values go into env/*.json).
+# Firebase config files stay out of git (values go into env/*.json).
 google-services.json
 GoogleService-Info.plist
 *firebase-adminsdk*.json

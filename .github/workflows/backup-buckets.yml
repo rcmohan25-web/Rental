@@ -1,9 +1,9 @@
-# Weekly ENCRYPTED backup of the private buckets of the demo project (Build 1.6). The free tier has no storage
+# Weekly ENCRYPTED backup of the private buckets of the demo project. The free tier has no storage
 # backup. The backup-manifest Edge Function hands out 15-minute links for kyc, handover and payment-proof; this job
 # downloads them, packs them and encrypts the archive with GPG (AES-256, passphrase BACKUP_PASSPHRASE) before it is
 # kept as a private 7-day artifact. ID photos are personal data: without BACKUP_PASSPHRASE nothing is kept.
 # Secrets: SUPABASE_DEMO_URL, SUPABASE_DEMO_ANON_KEY, RETENTION_CRON_SECRET (= CRON_SECRET), BACKUP_PASSPHRASE.
-# Restore: docs/release/backup-and-restore.md, section "Private buckets".
+# Restore: docs/operations/backup-and-restore.md, section "Private buckets".
 name: Backup private buckets
 
 on:
@@ -25,7 +25,9 @@ jobs:
     steps:
       - name: Not configured
         if: env.URL == '' || env.KEY == '' || env.CRON_SECRET == '' || env.PASSPHRASE == ''
-        run: echo "Secrets not set (SUPABASE_DEMO_URL, SUPABASE_DEMO_ANON_KEY, RETENTION_CRON_SECRET, BACKUP_PASSPHRASE): skipped."
+        run: |
+          echo "::error::No bucket backup was taken. Set SUPABASE_DEMO_URL, SUPABASE_DEMO_ANON_KEY, RETENTION_CRON_SECRET and BACKUP_PASSPHRASE."
+          exit 1
       - name: Download the files
         if: env.URL != '' && env.KEY != '' && env.CRON_SECRET != '' && env.PASSPHRASE != ''
         run: |

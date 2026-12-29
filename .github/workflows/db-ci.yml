@@ -8,7 +8,7 @@ on:
     paths: ["supabase/**", "shared/**", "tools/sql_standalone/**"]
 
 jobs:
-  # Build 0.8: fast check on the runner's own PostgreSQL (no Docker): every migration from scratch and every
+  # Fast check on the runner's own PostgreSQL (no Docker): every migration from scratch and every
   # suite, with the counts of tools/sql_standalone/run_standalone.py. The Supabase stack job below stays the
   # reference (real pgTAP, lint).
   standalone:
@@ -57,4 +57,4 @@ jobs:
           if ls supabase/tests/*.sql >/dev/null 2>&1; then supabase test db; else echo "No pgTAP tests yet"; fi
       - name: Skipped
         if: steps.check.outputs.present != 'true'
-        run: echo "supabase/config.toml not found yet (Srijan runs supabase init in Phase 0). Nothing to check."
+        run: echo "supabase/config.toml not found. Nothing to check."

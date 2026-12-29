@@ -1,25 +1,51 @@
 # Contributing
 
-Team-wide rules. Each member's own folders, branch names and checks are in `docs/team/<member>/CONTRIBUTING.md`.
+Rental is developed as one product. Any change may touch any folder; what matters is that it is small, tested and
+documented.
 
-1. **One owner per folder.** `.github/CODEOWNERS` maps paths to owners. Do not edit another person's folder; open an
-   issue or comment on their PR. If a build must touch it, list those files in the PR description.
-2. **Branches:** `feature/<phase>-<area>` for code, `docs/<topic>` for documentation. `main` is protected and always runnable.
-3. **PRs:** squash merge, one Code Owner review, CI green ("Analyze and test"; for `supabase/` changes also "Migrations and suites on plain PostgreSQL" and "Migrations, lint and pgTAP"), under about 400 lines
-   where possible. Rebase on `main` daily. Review others' PRs within 24 hours.
-4. **Contract first:** `docs/api-contract.md` (the only contract) and `packages/rental_data/lib/models/` change only in a
-   PR labelled `contract-change` with all three approvals, a version bump and a change-log row.
-5. **Fakes and Supabase together:** every repository interface has a fake and a Supabase implementation; screens use
-   the interface.
-6. **Migrations:** one writer per build, one file per change `YYYYMMDDHHMMSS_area_description.sql`, never edited after
-   merge, always with a pgTAP test. Ask for backend work with an issue labelled `backend-request`.
-7. **Thin central files:** routers only aggregate each feature's `routes.dart`; per-owner barrels in `rental_data`.
-8. **No generated code in git:** hand-written models; no `freezed` or `build_runner` output; no `__pycache__`.
-9. **Secrets:** only the anon key in apps (`--dart-define-from-file`). Never commit `env/*.json`, keystores,
-   `key.properties` or the service-role key.
-10. **Honesty rules** (`docs/honesty-rules.md`) apply to every screen, the demo and the report.
-11. **Documentation is part of done:** update the feature or package `README.md`, add an entry to `docs/BUILD_LOG.md`
-    and your `docs/team/<member>/BUILD_LOG.md`, and record test runs in your `EVIDENCE.md`.
-    Do not add new status, manifest or proposal files; extend the existing ones.
-12. **Definition of done:** works on a physical device, loading, empty and error states handled, no analyzer warnings,
-    tests pass, reviewed, merged, listed in the test log or demo script.
+## Workflow
+1. **Pick the work** from `docs/roadmap.md` or an issue. Give a milestone's work one branch per change, not one per person.
+2. **Branch** from `main`: `feature/<topic>`, `fix/<topic>` or `docs/<topic>`. `main` is protected and always releasable.
+3. **Open a pull request** with the template. Keep it under about 400 lines when you can. CI must be green: "Analyze and
+   test", and for `supabase/` changes also the two database jobs.
+4. **Squash merge.** Update `CHANGELOG.md` under "Unreleased" in the same pull request.
+
+`.github/CODEOWNERS` names the maintainer for review. While there is only one maintainer, GitHub cannot approve that
+person's own pull request, so they merge with the administrator bypass after CI is green.
+
+## Code rules
+- **The database decides.** Every status change, amount and permission is a PostgreSQL function or constraint. The apps
+  only show and ask.
+- **One contract.** `docs/api-contract.md` describes every function, table and error code. A pull request that changes it
+  gets the label `contract-change`, a version bump and a change-log row.
+- **Two implementations.** Every repository interface has an in-memory and a Supabase implementation with the same rules.
+  Screens use the interface through `RentalBackend`, never Supabase directly.
+- **Feature folders.** A feature lives in `lib/features/<feature>/` with its own `routes.dart` and `README.md`. The router
+  only collects the routes.
+- **Name things after what they do**, never after a build, a phase or a person.
+- **Money** is calculated in `packages/rental_core/lib/money/money.dart` and in SQL, both tested on
+  `shared/fixtures/money_cases.json`. Add a case there first.
+- Every screen handles loading, empty and error states. No generated code in git.
+
+## Migrations
+- One file per change: `YYYYMMDDHHMMSS_area_description.sql`, always with a test in `supabase/tests/`.
+- Never edit, rename or delete a migration after it is merged. Supabase records them by name, so an edit breaks every
+  existing project. Older files still carry build and phase numbers in their names for that reason. Undo a mistake with a
+  new migration.
+- Write them so the published app keeps working: add first, remove in a later release.
+- Apply to development first, then demo, then production.
+- After adding or changing a function, regenerate Appendix A of the contract (`tools/sql_standalone/README.md`).
+
+## Security and privacy
+- The apps contain only the publishable (anon) key. The service-role key exists only in Edge Function secrets and the
+  company password manager.
+- Never commit `env/*.json`, keystores, `key.properties` or backups. Never use real people's IDs, faces or phone numbers in
+  tests, screenshots or issues.
+- Texts must follow `docs/honesty-rules.md`: the app never claims something the system does not do.
+- Report a security problem privately to the maintainer, not in a public issue.
+
+## Definition of done
+- Works on a physical Android phone, or in Chrome for the admin panel.
+- `dart format .` and `flutter analyze` are clean and the tests pass.
+- New behaviour has a test. New database rules have an SQL test, including who is **not** allowed.
+- The feature README, the changelog and, when it applies, the contract are up to date.

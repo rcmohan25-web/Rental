@@ -91,8 +91,8 @@ class AutoAcceptStatus extends Equatable {
       ];
 }
 
-/// Renter auto-accept (Build 1.4): RPCs `get_auto_accept_status`, `accept_standing_renter_terms`,
-/// `set_auto_accept`. Owner: Srijan (built by Mohan).
+/// Renter auto-accept: RPCs `get_auto_accept_status`, `accept_standing_renter_terms`,
+/// `set_auto_accept`.
 abstract class AutoAcceptRepository {
   Future<AutoAcceptStatus> status();
 

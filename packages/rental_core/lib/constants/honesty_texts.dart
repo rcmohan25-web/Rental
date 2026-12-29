@@ -1,4 +1,4 @@
-/// Wording required by the honesty rules (plan Section 2).
+/// Wording required by the honesty rules (docs/honesty-rules.md).
 /// Show these in the app exactly as written.
 abstract final class HonestyTexts {
   static const String manualPayment = 'Manual payment (prototype)';
@@ -38,7 +38,7 @@ abstract final class HonestyTexts {
       'check your identity. It is kept only as long as needed for that check '
       'and for any open case.';
 
-  /// Shown on the dispute screens (plan Section 2: legal action is offline).
+  /// Shown on the dispute screens (legal action is offline).
   static const String legalOffline =
       'Legal action is an offline process. The app records evidence, '
       'deadlines and the case status. It files nothing and enforces nothing.';
@@ -48,8 +48,6 @@ abstract final class HonestyTexts {
       'Deductions come only from the deposit Sapati holds. Anything above the '
       'deposit is recorded as a claim to recover offline, never charged by the '
       'app.';
-
-  // Build 0.7 (Phase 4).
 
   /// Shown above ratings and on the review form.
   static const String reviewsHonest =
@@ -65,8 +63,8 @@ abstract final class HonestyTexts {
 
   /// Shown in the notification centre.
   static const String notificationsInApp =
-      'Notifications appear here while you use the app. Phone push '
-      'notifications are future work.';
+      'Every notification appears here. Push and e-mail can be switched on '
+      'or off in the notification settings.';
 
   /// Shown on the admin overview next to the job status.
   static const String jobsAutomatic =
@@ -74,49 +72,47 @@ abstract final class HonestyTexts {
       'on a schedule in the database. Escalating a case and every money '
       'decision stay with an admin.';
 
-  // Builds 1.3 to 1.6.
-
-  /// Build 1.3: shown wherever eSewa appears (chip, checkout, admin list).
+  /// Shown wherever eSewa appears (chip, checkout, admin list).
   static const String gatewayTestMode = 'Test mode: no real money';
 
-  /// Build 1.3: shown on the eSewa checkout.
+  /// Shown on the eSewa checkout.
   static const String gatewayTestModeDetail =
       'eSewa runs in TEST MODE. Use an eSewa test account: no real money '
       'moves. Sapati checks the payment with eSewa before your booking is '
       'confirmed. Refunds and payouts are still made by hand.';
 
-  /// Build 1.3: the QR channels keep the admin check.
+  /// The QR channels keep the admin check.
   static const String qrStillManual =
       'Paying by QR (eSewa, Khalti or bank)? Upload the proof: an admin checks '
       'it by hand.';
 
-  /// Build 1.4: instant bookings.
+  /// Instant bookings.
   static const String instantBooking =
       'Instant booking: the Renter accepts automatically. Pay online with '
       'eSewa within the time shown, or the dates are released.';
 
-  /// Build 1.4: the Renter delivers and collects.
+  /// The Renter delivers and collects.
   static const String deliveryByRenter =
       'The Renter brings the item to your address and collects it there at '
       'the end. Your exact address is shared with the Renter only after the '
       'payment is verified.';
 
-  /// Build 1.4: the delivery fee.
+  /// The delivery fee.
   static const String deliveryFeeToRenter =
       'The delivery fee goes to the Renter in full. Sapati takes no '
       'commission on it.';
 
-  /// Build 1.4: the map.
+  /// The map.
   static const String mapPinApproximate =
       'Drag the map so the pin sits on your door. The pin helps the Renter '
       'find you; it is not a verified address.';
 
-  /// Build 1.5: chat.
+  /// Chat.
   static const String chatMasking =
       'Phone numbers, e-mail addresses and links are hidden until the payment '
       'is verified. Keep all payments in the app.';
 
-  /// Build 1.5: trust badges.
+  /// Trust badges.
   static const String badgesMeaning =
       '"ID verified" means an admin checked the ID. Ratings come only from '
       'completed bookings.';

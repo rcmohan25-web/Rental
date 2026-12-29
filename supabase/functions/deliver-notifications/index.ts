@@ -1,4 +1,4 @@
-// deliver-notifications: sends the queued push notifications and e-mails (Build 1.2, Phase 7).
+// deliver-notifications: sends the queued push notifications and e-mails.
 //
 // Called every minute by pg_cron through pg_net (rental_private.run_notification_delivery) when work is waiting,
 // with the header x-cron-secret (Edge Function secret CRON_SECRET, same value as the Vault secret
@@ -268,7 +268,6 @@ export function pushText(row: Pick<Delivery, "event" | "role" | "item_title">): 
       return { title: "New rating", body: `You were rated for ${item}.` };
     case "report_reviewed":
       return { title: "Report reviewed", body: "Sapati reviewed the report you sent. Thank you." };
-    // Builds 1.3 to 1.5.
     case "chat_message":
       return { title: "New message", body: `You have a new message about ${item}.` };
     case "review_hidden":

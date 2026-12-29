@@ -25,7 +25,7 @@ class FakeJobLog {
 }
 
 /// Overview counts computed from the shared fake stores. "Run checks now" logs four runs that change
-/// nothing (the fakes have no clock-driven jobs). Owner: Mohan (Build 0.7).
+/// nothing (the fakes have no clock-driven jobs).
 class FakeAdminOverviewRepository implements AdminOverviewRepository {
   FakeAdminOverviewRepository({
     FakeBookingStore? store,
@@ -109,7 +109,7 @@ class FakeAdminOverviewRepository implements AdminOverviewRepository {
   }
 }
 
-/// Analytics computed from the bookings of the shared [FakeBookingStore]. Owner: Mohan (Build 0.7).
+/// Analytics computed from the bookings of the shared [FakeBookingStore].
 class FakeAdminAnalyticsRepository implements AdminAnalyticsRepository {
   FakeAdminAnalyticsRepository({
     FakeBookingStore? store,
@@ -219,7 +219,7 @@ class FakeAdminAnalyticsRepository implements AdminAnalyticsRepository {
   }
 }
 
-/// Demo audit log (fake data only). Owner: Mohan (Build 0.7).
+/// Demo audit log (fake data only).
 class FakeAdminAuditRepository implements AdminAuditRepository {
   FakeAdminAuditRepository({this.latency = Duration.zero});
 
@@ -317,7 +317,6 @@ class FakeAdminAuditRepository implements AdminAuditRepository {
 }
 
 /// Two demo reports (one listing, one person) with the same rules as `admin_resolve_report`.
-/// Owner: Mohan (Build 0.7).
 class FakeAdminReportRepository implements AdminReportRepository {
   FakeAdminReportRepository({this.latency = Duration.zero}) {
     final now = DateTime.now().toUtc();

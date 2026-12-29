@@ -4,7 +4,7 @@ import 'package:rental_core/rental_core.dart';
 
 import '../../../shared/brand_assets.dart';
 
-/// Landing screen for signed-out users (Build 0.8, the brand landing design): the navy brand background with
+/// Landing screen for signed-out users (the brand landing design): the navy brand background with
 /// the floating items, and a light sheet with the promise, Create account, Log in and "How Rental works".
 /// The sheet slides up once when the screen opens.
 class WelcomeScreen extends StatelessWidget {

@@ -7,7 +7,7 @@ import 'package:rental_core/rental_core.dart';
 
 import '../config/app_env.dart';
 
-/// Tells whether the backend host can be reached. Owner: Mohan (Build 0.7).
+/// Tells whether the backend host can be reached.
 abstract class ConnectivityProbe {
   Future<bool> isOnline();
 }

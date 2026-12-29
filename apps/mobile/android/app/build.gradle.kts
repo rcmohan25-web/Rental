@@ -7,8 +7,8 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release signing (Build 0.8). android/key.properties is git-ignored; copy key.properties.example and see
-// docs/release/release-runbook.md. Without it the release build is signed with the debug key, so
+// Release signing. android/key.properties is git-ignored; copy key.properties.example and see
+// docs/operations/release-runbook.md. Without it the release build is signed with the debug key, so
 // `flutter run --release` still works on a teammate's machine (such an APK must never be shared).
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()

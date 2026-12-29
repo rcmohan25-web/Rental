@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
 /// A photo ready to upload: already compressed, EXIF and location removed by
-/// the app before it gets here. Shared by the ID upload (Mohan) and the
-/// listing photos (Srijan).
+/// the app before it gets here. Shared by the ID upload and the
+/// listing photos.
 class ImageUpload {
   const ImageUpload({
     required this.bytes,

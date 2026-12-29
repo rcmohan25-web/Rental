@@ -1,4 +1,4 @@
-// Small helpers shared by the Rental Edge Functions (Deno). Owner: Mohan (Phase 4).
+// Small helpers shared by the Rental Edge Functions (Deno).
 
 export const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",

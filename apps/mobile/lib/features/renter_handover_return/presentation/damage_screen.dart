@@ -7,7 +7,7 @@ import '../application/handover_providers.dart';
 import 'widgets/evidence_picker.dart';
 
 /// Damage claim after the return: what happened, photos and the amount. Sapati compares the
-/// pickup and return photos and decides; only the deposit can be used. Owner: Srijan.
+/// pickup and return photos and decides; only the deposit can be used.
 class DamageScreen extends ConsumerStatefulWidget {
   const DamageScreen({required this.bookingId, super.key});
 

@@ -1,9 +1,9 @@
-# Weekly backup of the DEMO database (the free tier has no backups). Build 0.8: the three-file Supabase CLI
-# dump (roles, schema, data, as in Supabase's "Backup and restore using the CLI" guide), so a restore
-# also brings back auth.users, the rental_private schema and storage metadata, followed by a sanity check
-# of the files. Stored as a private workflow artifact for 30 days. Restore procedure and the restore test
-# record: docs/release/backup-and-restore.md.
-# Secret: SUPABASE_DB_URL = the Session pooler connection string of the demo project (IPv4 friendly).
+# Weekly backup of the demo database (the free tier has none): roles, schema and data from the Supabase CLI, then a check
+# of the files. The archive holds accounts and personal data, so it is encrypted (GPG, AES-256) before it is stored for
+# 30 days: any signed-in GitHub user can download the artifacts of a public repository.
+# Secrets: BACKUP_PASSPHRASE (long and random, also in the password manager) and SUPABASE_DB_URL (the session pooler
+# connection string). Without either one nothing is dumped or stored.
+# Restore: docs/operations/backup-and-restore.md
 name: Backup database
 
 on:
@@ -11,21 +11,26 @@ on:
     - cron: "0 20 * * 6"   # Saturday 20:00 UTC (Sunday morning in Nepal)
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   backup:
     runs-on: ubuntu-latest
     env:
       DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
     steps:
-      - name: Not configured
-        if: env.DB_URL == ''
-        run: echo "SUPABASE_DB_URL secret not set, skipping backup."
+      - name: Require the secrets
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$PASSPHRASE" ]; then
+            echo "::error::No database backup was taken. Set the SUPABASE_DB_URL and BACKUP_PASSPHRASE secrets."
+            exit 1
+          fi
       - uses: supabase/setup-cli@v3
-        if: env.DB_URL != ''
         with:
           version: latest
       - name: Dump roles, schema and data
-        if: env.DB_URL != ''
         run: |
           set -euo pipefail
           mkdir backup
@@ -34,7 +39,6 @@ jobs:
           supabase db dump --db-url "$DB_URL" -f backup/data.sql --use-copy --data-only
           date -u +"%Y-%m-%dT%H:%M:%SZ" > backup/taken_at.txt
       - name: Check the dump
-        if: env.DB_URL != ''
         run: |
           set -euo pipefail
           for f in roles schema data; do
@@ -46,12 +50,16 @@ jobs:
           grep -q '"public"."bookings"\|public.bookings' backup/data.sql || { echo "::error::no booking data section"; exit 1; }
           grep -q '"auth"."users"\|auth.users' backup/data.sql || echo "::warning::auth.users not in data.sql; see backup-and-restore.md"
           wc -c backup/*.sql
-      - name: Compress
-        if: env.DB_URL != ''
-        run: tar czf rental-backup.tar.gz backup
+      - name: Pack and encrypt
+        run: |
+          set -euo pipefail
+          tar czf rental-backup.tar.gz backup
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" \
+            --symmetric --cipher-algo AES256 -o rental-backup.tar.gz.gpg rental-backup.tar.gz
+          rm -rf backup rental-backup.tar.gz
+          ls -l rental-backup.tar.gz.gpg
       - uses: actions/upload-artifact@v7
-        if: env.DB_URL != ''
         with:
           name: rental-db-backup-${{ github.run_id }}
-          path: rental-backup.tar.gz
+          path: rental-backup.tar.gz.gpg
           retention-days: 30

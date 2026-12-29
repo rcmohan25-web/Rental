@@ -1,7 +1,5 @@
 # settlement
 
-**Owner: Mohan** (Build 0.6, Phase 3)
-
 Settle smooth returns, then record every payout (Renter earning) and refund (Borrower deposit) that an admin made **outside the app**.
 
 Layout
@@ -15,7 +13,7 @@ Rules shown to the admin
 - A 0 NPR row (whole deposit deducted) is already marked paid with reference NOTHING_DUE.
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,
-handle loading, empty and error states, edit only this folder (open an issue for anything else).
+handle loading, empty and error states.
 
 ## Payout screenshot
 **Record payout** opens a dialog with the transfer reference (required) and an optional screenshot of the transfer

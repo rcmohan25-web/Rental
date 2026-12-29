@@ -94,7 +94,7 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // Build 1.5: profile photo and own trust badges.
+        // Profile photo and own trust badges.
         ProfilePhotoCard(profile: widget.profile),
         const SizedBox(height: 12),
         kyc.when(
@@ -154,11 +154,10 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
           ),
         ),
         const SizedBox(height: 24),
-        // Build 0.7.
         Card(
           child: Column(
             children: [
-              // Build 1.4: where Renters deliver.
+              // Where Renters deliver.
               ListTile(
                 leading: const Icon(Icons.location_on_outlined),
                 title: const Text('Delivery address'),
@@ -178,7 +177,6 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/notifications'),
               ),
-              // Build 1.2.
               const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.tune),
@@ -186,7 +184,6 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/notifications/settings'),
               ),
-              // Build 0.8.
               const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.description_outlined),
@@ -209,7 +206,7 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
           label: 'Sign out',
           icon: Icons.logout,
           onPressed: () async {
-            // Build 1.2: this phone stops receiving pushes for this account.
+            // This phone stops receiving pushes for this account.
             await ref.read(pushControllerProvider).beforeSignOut();
             await ref.read(authRepositoryProvider).signOut();
           },

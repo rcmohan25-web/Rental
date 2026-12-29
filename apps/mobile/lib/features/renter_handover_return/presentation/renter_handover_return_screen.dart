@@ -11,7 +11,7 @@ import '../../delivery/presentation/widgets/delivery_cards.dart';
 import '../application/handover_providers.dart';
 
 /// Handovers and returns: every booking of the Renter from a verified payment to the return,
-/// with the one next step for each (hand over, record return, report damage). Owner: Srijan.
+/// with the one next step for each (hand over, record return, report damage).
 class RenterHandoverReturnScreen extends ConsumerWidget {
   const RenterHandoverReturnScreen({super.key});
 
@@ -147,14 +147,14 @@ class HandoverBookingCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(note),
             ],
-            // Build 1.4: deliver to and collect from the Borrower's pinned address.
+            // Deliver to and collect from the Borrower's pinned address.
             const SizedBox(height: 8),
             RenterDeliveryCard(booking: b),
             const SizedBox(height: 8),
             ChatButton(bookingId: b.id, otherParty: 'the Borrower'),
-            // Build 1.7: the rental agreement with signature lines.
+            // The rental agreement with signature lines.
             AgreementButton(booking: b),
-            // Build 1.1: the same item photos the Borrower sees.
+            // The same item photos the Borrower sees.
             if (hasHandoverPhotos(b.status)) ...[
               const SizedBox(height: 8),
               HandoverPhotosSection(bookingId: b.id),

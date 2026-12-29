@@ -92,7 +92,6 @@ class AdminOverview extends Equatable {
 }
 
 /// Admin overview and the "Run checks now" button (RPCs `admin_overview`, `admin_run_jobs`).
-/// Owner: Mohan (Build 0.7).
 abstract class AdminOverviewRepository {
   Future<AdminOverview> overview();
 
@@ -237,7 +236,7 @@ class AnalyticsReport extends Equatable {
       ];
 }
 
-/// Analytics (RPC `admin_analytics`). Owner: Mohan (Build 0.7, drafted for Smaran's analytics feature).
+/// Analytics (RPC `admin_analytics`).
 abstract class AdminAnalyticsRepository {
   /// [days] 7 to 365.
   Future<AnalyticsReport> analytics({int days = 30});
@@ -308,8 +307,7 @@ class AuditPage extends Equatable {
   List<Object?> get props => [entries, actions];
 }
 
-/// Audit log viewer (RPC `admin_list_audit_log`). Owner: Mohan (Build 0.7, drafted for Smaran's
-/// audit_log feature).
+/// Audit log viewer (RPC `admin_list_audit_log`).
 abstract class AdminAuditRepository {
   /// Newest first. [beforeId] loads the next page (entries with a smaller id).
   Future<AuditPage> list({String? action, int limit = 100, int? beforeId});
@@ -419,7 +417,7 @@ class AdminReportRow extends Equatable {
       ];
 }
 
-/// Reports screen (RPCs `admin_list_reports`, `admin_resolve_report`). Owner: Mohan (Build 0.7).
+/// Reports screen (RPCs `admin_list_reports`, `admin_resolve_report`).
 abstract class AdminReportRepository {
   /// Null [status] lists every report.
   Future<List<AdminReportRow>> list({ReportStatus? status = ReportStatus.open});

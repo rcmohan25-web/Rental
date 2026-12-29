@@ -127,9 +127,8 @@ class SettlementView extends Equatable {
       ];
 }
 
-/// Borrower calls of Phase 3. Each method maps to one RPC or read of docs/api-contract.md;
-/// failures throw AppException with the contract code. Owner: Smaran (interface drafted with the
-/// Phase 3 data seam in Mohan's Build 0.6 zip).
+/// Borrower calls from handover to settlement. Each method maps to one RPC or read of docs/api-contract.md;
+/// failures throw AppException with the contract code.
 abstract class BorrowerHandoverRepository {
   /// Null until the Borrower confirmed.
   Future<ReceiptRecord?> receipt(String bookingId);

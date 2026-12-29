@@ -13,7 +13,7 @@ import 'fake_identity_store.dart';
 Never _fail(String code) => throw AppException(code, code: code);
 
 /// In-memory notification centre: one notification per status of each booking of the fake Borrower
-/// (built from the shared [FakeBookingStore]) plus a welcome note. Owner: Mohan (Build 0.7).
+/// (built from the shared [FakeBookingStore]) plus a welcome note.
 class FakeNotificationRepository implements NotificationRepository {
   FakeNotificationRepository({
     FakeBookingStore? store,
@@ -121,7 +121,7 @@ class _FakeReview {
   final DateTime createdAt = DateTime.now().toUtc();
 }
 
-/// In-memory reviews with one demo review per demo item. Owner: Mohan (Build 0.7).
+/// In-memory reviews with one demo review per demo item.
 class FakeReviewRepository implements ReviewRepository {
   FakeReviewRepository({
     FakeBookingStore? store,
@@ -273,7 +273,7 @@ class FakeReviewRepository implements ReviewRepository {
   }
 }
 
-/// In-memory reports with the same rules as `submit_report`. Owner: Mohan (Build 0.7).
+/// In-memory reports with the same rules as `submit_report`.
 class FakeReportRepository implements ReportRepository {
   FakeReportRepository({
     this.currentUserId = FakeData.borrowerId,
@@ -314,7 +314,7 @@ class FakeReportRepository implements ReportRepository {
       _submit(userId, reason);
 }
 
-/// In-memory saved listings over [FakeData.items]. Owner: Mohan (Build 0.7).
+/// In-memory saved listings over [FakeData.items].
 class FakeFavouriteRepository implements FavouriteRepository {
   FakeFavouriteRepository({this.latency = Duration.zero});
 
@@ -354,7 +354,7 @@ class FakeFavouriteRepository implements FavouriteRepository {
 }
 
 /// In-memory account deletion: refuses while the fake Borrower has a booking in progress or a dispute,
-/// otherwise removes the signed-in fake account and signs out. Owner: Mohan (Build 0.7).
+/// otherwise removes the signed-in fake account and signs out.
 class FakeAccountRepository implements AccountRepository {
   FakeAccountRepository({
     FakeIdentityStore? identity,

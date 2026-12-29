@@ -1,5 +1,5 @@
-// eSewa ePay v2 helpers (Build 1.3, TEST MODE). Pure functions with no imports, so `deno test` runs them offline
-// (supabase/functions/_shared/esewa_test.ts). Owner: Srijan (built by Mohan).
+// eSewa ePay v2 helpers (TEST MODE). Pure functions with no imports, so `deno test` runs them offline
+// (supabase/functions/_shared/esewa_test.ts).
 //
 // ePay v2 in short:
 // 1. The app posts a form to the eSewa page with amount, tax_amount, total_amount, transaction_uuid, product_code,

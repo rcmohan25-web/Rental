@@ -2,7 +2,7 @@ import '../admin_case_repository.dart';
 import 'fake_booking_store.dart';
 
 /// In-memory admin case work on the shared [FakeBookingStore]. Evidence URLs are placeholder
-/// images. Owner: Mohan.
+/// images.
 class FakeAdminCaseRepository implements AdminCaseRepository {
   FakeAdminCaseRepository({
     FakeBookingStore? store,

@@ -1,6 +1,6 @@
 """Run every Rental migration and pgTAP suite on a plain PostgreSQL server, without Docker.
 
-Use this when the Supabase CLI stack is not available (CI without Docker, a teammate's laptop,
+Use this when the Supabase CLI stack is not available (CI without Docker, a laptop,
 the build environment). It is a check of the SQL only: pg_cron, Storage HTTP, Realtime, Auth
 and the Edge Functions are NOT exercised. The Supabase stack run (run_local_regression.py) stays
 the reference.
@@ -28,21 +28,21 @@ MIGRATIONS = ROOT / "supabase" / "migrations"
 TESTS = ROOT / "supabase" / "tests"
 # Suites in order, with the number of assertions each must report.
 SUITES = [
-    ("phase0_regression.test.sql", 101),
-    ("corrections_regression.test.sql", 85),
-    ("phase1_regression.test.sql", 40),
-    ("phase2_regression.test.sql", 74),
-    ("phase3_regression.test.sql", 129),
-    ("phase4_regression.test.sql", 153),
-    ("phase5_release.test.sql", None),
-    ("security_regression.test.sql", None),
-    ("build11_reliability.test.sql", None),
-    ("build12_push_email.test.sql", None),
-    ("build13_esewa_gateway.test.sql", None),
-    ("build14_auto_accept_delivery.test.sql", None),
-    ("build15_trust_chat.test.sql", None),
-    ("build16_operations.test.sql", None),
-    ("build17_rental_agreement.test.sql", None),
+    ("core_schema.test.sql", 101),
+    ("integrity_rules.test.sql", 85),
+    ("catalogue_and_settings.test.sql", 40),
+    ("request_to_payment.test.sql", 74),
+    ("handover_to_settlement.test.sql", 129),
+    ("jobs_and_engagement.test.sql", 153),
+    ("release_readiness.test.sql", None),
+    ("security.test.sql", None),
+    ("phone_and_retry_safety.test.sql", None),
+    ("push_and_email.test.sql", None),
+    ("esewa_gateway.test.sql", None),
+    ("auto_accept_and_delivery.test.sql", None),
+    ("trust_and_chat.test.sql", None),
+    ("operations.test.sql", None),
+    ("rental_agreement.test.sql", None),
 ]
 
 
@@ -57,7 +57,7 @@ def psql(db, sql=None, file=None):
 
 
 def money_checks(test):
-    """Same as run_local_regression.py: the shared money fixtures are appended to the corrections suite."""
+    """Same as run_local_regression.py: the shared money fixtures are appended to the integrity rules suite."""
     cases = json.loads((TESTS / "approved_money_cases.json").read_text())["cases"]
     checks = []
     for case in cases:
@@ -140,7 +140,7 @@ def main():
                 print(f"{name}: missing, skipped")
                 continue
             test = path.read_text()
-            if name == "corrections_regression.test.sql":
+            if name == "integrity_rules.test.sql":
                 test = money_checks(test)
             out = psql(db, test)
             count, problems = check_tap(name, out, expected_count(path, fixed))

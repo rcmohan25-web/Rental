@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Creates the five DEMO accounts of supabase/seed/demo_seed.sql in one go (Build 0.8), already confirmed,
+// Creates the five DEMO accounts of supabase/seed/demo_seed.sql in one go, already confirmed,
 // so the demo project can be prepared without clicking through the dashboard.
 //
 //   SUPABASE_URL=https://<demo-ref>.supabase.co \

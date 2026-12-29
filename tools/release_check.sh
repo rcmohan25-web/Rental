@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Release preflight (Build 0.8). Run from the repository root before tagging a release:
+# Release preflight. Run from the repository root before tagging a release:
 #   bash tools/release_check.sh            # everything
 #   SKIP_SQL=1 bash tools/release_check.sh # without the PostgreSQL step
 # Stops at the first failure. Each step prints what it checks.

@@ -18,7 +18,7 @@ String _me(SupabaseClient client) {
   return id;
 }
 
-/// Booking chat through the Build 1.5 RPCs; realtime through `booking_messages` (RLS limits it to the
+/// Booking chat through the RPCs; realtime through `booking_messages` (RLS limits it to the
 /// two parties and admins). The list RPC is read again on every change so hidden messages stay hidden.
 class SupabaseChatRepository implements ChatRepository {
   SupabaseChatRepository(this._client);
@@ -138,7 +138,7 @@ class SupabaseTrustRepository implements TrustRepository {
       });
 }
 
-/// Admin moderation through the Build 1.5 RPCs.
+/// Admin moderation through the RPCs.
 class SupabaseAdminModerationRepository implements AdminModerationRepository {
   SupabaseAdminModerationRepository(this._client);
 

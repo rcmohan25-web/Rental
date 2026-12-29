@@ -5,7 +5,7 @@ import 'package:rental_core/rental_core.dart';
 
 import '../application/auth_providers.dart';
 
-/// Animated brand splash (Build 0.8, the brand files in `docs/brand/source/`). A 1.7 second motion graphic,
+/// Animated brand splash (the brand files in `docs/brand/source/`). A 1.7 second motion graphic,
 /// drawn in code so it is sharp on every screen and adds nothing to the APK size:
 ///
 /// 1. a soft halo opens behind the mark,

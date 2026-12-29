@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'presentation/case_detail_screen.dart';
 import 'presentation/disputes_screen.dart';
 
-/// Routes of the disputes feature (owner: Mohan).
+/// Routes of the disputes feature.
 /// Aggregated by the app router, do not add paths anywhere else.
 final List<RouteBase> disputesRoutes = [
   GoRoute(

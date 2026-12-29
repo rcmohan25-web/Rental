@@ -1,6 +1,6 @@
-# Edge Function `esewa` (Build 1.3, test mode)
+# Edge Function `esewa` (test mode)
 
-eSewa ePay v2 for the Borrower's payment, **test mode only: no real money**. Owner: Srijan (built by Mohan).
+eSewa ePay v2 for the Borrower's payment, **test mode only: no real money**.
 
 | Action | Body | What happens |
 | --- | --- | --- |
@@ -27,4 +27,4 @@ deno test supabase/functions/_shared/esewa_test.ts      # signature, callback an
 ```
 
 eSewa test login (from eSewa's developer page): eSewa ID `9806800001` to `9806800005`, password `Nepal@123`,
-MPIN `1122`, token `123456`. Check them on https://developer.esewa.com.np before a demo.
+MPIN `1122`, token `123456`. Check them on https://developer.esewa.com.np before you test.

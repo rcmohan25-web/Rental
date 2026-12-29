@@ -14,7 +14,7 @@ const List<String> _reasons = [
 ];
 
 /// "Report this listing" or "Report this person". Exactly one of [itemId] and [userId].
-/// Shows a snack bar with the result. Owner: Mohan (Build 0.7).
+/// Shows a snack bar with the result.
 Future<void> showReportDialog(
   BuildContext context,
   WidgetRef ref, {

@@ -5,7 +5,7 @@ final profileRepositoryProvider = Provider<ProfileRepository>(
   (ref) => RentalBackend.profiles(),
 );
 
-/// Account deletion (Build 0.7).
+/// Account deletion.
 final accountRepositoryProvider = Provider<AccountRepository>(
   (ref) => RentalBackend.account(),
 );

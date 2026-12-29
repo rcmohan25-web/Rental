@@ -2,7 +2,7 @@
 # One-time setup. Run from the repo root: bash scripts/bootstrap.sh
 set -euo pipefail
 
-command -v flutter >/dev/null || { echo "Flutter not found. See docs/setup/machine-setup.md"; exit 1; }
+command -v flutter >/dev/null || { echo "Flutter not found. See docs/development/setup.md"; exit 1; }
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"

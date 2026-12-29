@@ -4,7 +4,7 @@ import 'presentation/booking_detail_screen.dart';
 import 'presentation/borrower_bookings_screen.dart';
 import 'presentation/payment_screen.dart';
 
-/// Routes of the borrower_bookings feature (owner: Smaran).
+/// Routes of the borrower_bookings feature.
 /// Aggregated by the app router, do not add paths anywhere else.
 final List<RouteBase> borrowerBookingsRoutes = [
   GoRoute(

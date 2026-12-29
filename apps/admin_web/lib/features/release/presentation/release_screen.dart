@@ -8,7 +8,7 @@ import '../../shell/application/admin_providers.dart';
 import '../../shell/presentation/ask_reason_dialog.dart';
 import '../application/release_providers.dart';
 
-/// Release checks (Build 0.8, owner Mohan): the go-live checklist computed by the database, the legal
+/// Release checks: the go-live checklist computed by the database, the legal
 /// review of the active terms, and the two release settings (minimum app version, service notice).
 class ReleaseScreen extends ConsumerWidget {
   const ReleaseScreen({super.key});
@@ -113,7 +113,7 @@ class _Summary extends StatelessWidget {
         ),
         subtitle: const Text(
           'Warnings are acceptable for the prototype and are listed in the report '
-          '(docs/release/limitations-and-future-work.md). Failures are not.',
+          '(docs/limitations.md). Failures are not.',
         ),
       ),
     );

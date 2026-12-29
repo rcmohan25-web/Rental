@@ -33,7 +33,7 @@ final adminTermsRepositoryProvider = Provider<AdminTermsRepository>(
   (ref) => RentalBackend.adminTerms(),
 );
 
-// Phase 3 (Build 0.6).
+// Handover, return and settlement.
 final adminCaseRepositoryProvider = Provider<AdminCaseRepository>(
   (ref) => RentalBackend.adminCases(),
 );
@@ -46,7 +46,7 @@ final adminUserRepositoryProvider = Provider<AdminUserRepository>(
   (ref) => RentalBackend.adminUsers(),
 );
 
-// Phase 4 (Build 0.7).
+// Engagement and insight.
 final adminOverviewRepositoryProvider = Provider<AdminOverviewRepository>(
   (ref) => RentalBackend.adminOverview(),
 );
@@ -63,17 +63,17 @@ final adminReportRepositoryProvider = Provider<AdminReportRepository>(
   (ref) => RentalBackend.adminReports(),
 );
 
-/// Go-live checks, legal review of terms and the two release settings (Build 0.8).
+/// Go-live checks, legal review of terms and the two release settings.
 final adminReleaseRepositoryProvider = Provider<AdminReleaseRepository>(
   (ref) => RentalBackend.adminRelease(),
 );
 
-/// Build 1.3: eSewa attempts (read-only list).
+/// eSewa attempts (read-only list).
 final adminGatewayRepositoryProvider = Provider<GatewayPaymentRepository>(
   (ref) => RentalBackend.gatewayPayments(),
 );
 
-/// Build 1.5: reviews, chat reports and the verified legal name.
+/// Reviews, chat reports and the verified legal name.
 final adminModerationRepositoryProvider = Provider<AdminModerationRepository>(
   (ref) => RentalBackend.adminModeration(),
 );
@@ -101,7 +101,7 @@ final adminAuthRefreshProvider = Provider<AdminAuthRefresh>((ref) {
   return refresh;
 });
 
-/// Build 1.7: rental agreements (print and fingerprint check).
+/// Rental agreements (print and fingerprint check).
 final adminAgreementRepositoryProvider = Provider<AgreementRepository>(
   (ref) => RentalBackend.agreement(),
 );

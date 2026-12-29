@@ -15,7 +15,7 @@ import 'json_helpers.dart';
 /// set"); a value that is present must still be valid.
 ///
 /// `minDepositAmount` (whole NPR) is the fixed minimum deposit for low-value
-/// items (supervisor decision 23 Nov 2026, contract v1.0 section 3.1).
+/// items (docs/api-contract.md section 3.1).
 class AppSettings extends Equatable {
   const AppSettings({
     required this.commissionRateBps,

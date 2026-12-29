@@ -8,7 +8,6 @@ import '../application/profile_providers.dart';
 /// Delete my account: explains what is erased and what Sapati keeps, asks the user to type DELETE,
 /// then calls the delete-user Edge Function. Refused while a booking is in progress, a case is open or
 /// a payout is still due. On success the user is signed out (the router goes to Welcome).
-/// Owner: Mohan (Build 0.7).
 class DeleteAccountScreen extends ConsumerStatefulWidget {
   const DeleteAccountScreen({super.key});
 

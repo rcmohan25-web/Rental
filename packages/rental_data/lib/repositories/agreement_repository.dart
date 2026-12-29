@@ -24,7 +24,7 @@ class AgreementParty extends Equatable {
 
   final String name;
 
-  /// The name on the checked ID, set by an admin (Build 1.5). Null when not recorded yet.
+  /// The name on the checked ID, set by an admin. Null when not recorded yet.
   final String? legalName;
   final String? phone;
   final bool idVerified;
@@ -63,7 +63,7 @@ class AgreementTerms extends Equatable {
   List<Object?> get props => [role, title, version, acceptedAt];
 }
 
-/// The frozen rental agreement of a booking (`get_rental_agreement`, Build 1.7). Amounts are whole NPR.
+/// The frozen rental agreement of a booking (`get_rental_agreement`). Amounts are whole NPR.
 class RentalAgreement extends Equatable {
   const RentalAgreement({
     required this.agreementNumber,
@@ -209,7 +209,7 @@ class RentalAgreement extends Equatable {
       ];
 }
 
-/// The rental agreement (Build 1.7): ready from payment_verified, for the two parties and admins.
+/// The rental agreement: ready from payment_verified, for the two parties and admins.
 abstract class AgreementRepository {
   /// Throws AGREEMENT_NOT_READY before the payment is verified.
   Future<RentalAgreement> agreement(String bookingId);

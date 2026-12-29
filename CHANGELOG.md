@@ -61,6 +61,8 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 
 - The database check in CI failed at random with "address already in use", because an outgoing connection could take a port
   of the local Supabase stack. The ports are now reserved.
+- The live tests failed at random with `NOT_ADMIN`, because the two-step sign-in test changes a setting for all admins while
+  other files ran beside it. The files now run one after the other.
 - The debug APK check could fail after a good build, because a needless `hashFiles()` condition before the upload timed out.
 - Dependabot stopped on one invalid workflow file. CI now checks that every workflow file is valid YAML.
 

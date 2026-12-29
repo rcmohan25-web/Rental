@@ -109,7 +109,7 @@ flowchart LR
     sched["Scheduled workflows"] --> keep["keepalive.yml<br/>every 3 days"]
     sched --> bak["backup-db.yml<br/>weekly, encrypted"]
     sched --> buck["backup-buckets.yml<br/>weekly, encrypted"]
-    sched --> ops["ops-check.yml<br/>daily check"]
+    sched --> ops["ops-check.yml, uptime.yml<br/>daily and uptime checks"]
     sched --> ret["retention.yml<br/>daily photo purge"]
     cron["pg_cron in the database"] --> jobs["expiry, overdue, reminders, escalation,<br/>payment holds, notification delivery"]
 ```

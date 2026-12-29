@@ -28,7 +28,7 @@ Milestones 2.1 and 2.2 depend on papers that take weeks, so **start their paperw
 | 5 | **Built, to switch on.** Two-step sign-in for admins | One admin password opened every ID photo. Each admin sets it up in the panel, then one of them requires it in Settings |
 | 6 | Real backups and a tested restore, including photos | Weekly dumps only; the restore has never been tried |
 | 7 | **Done.** Content-Security-Policy enforced on the admin panel | It only reported |
-| 8 | Supabase, Sentry and uptime alerts that reach a person | Only a daily check that opens a GitHub issue |
+| 8 | **Built, one step left.** Supabase, Sentry and uptime alerts that reach a person | Waiting payments and reports only showed in a log. The daily check and a new uptime check now open an issue assigned to the owner. Left: a free Sentry account for crash reports |
 | 9 | **Done.** Dependency updates that pass again | One workflow file was not valid YAML, which stopped Dependabot. It is fixed, and CI now checks every workflow file |
 | 10 | **Done.** End-to-end test of the booking flow against a real Supabase stack in CI | The Dart tests used in-memory data and the SQL tests used no app. The test uses the apps' data layer, not their screens |
 

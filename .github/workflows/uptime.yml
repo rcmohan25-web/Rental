@@ -1,0 +1,31 @@
+# Asks twice an hour whether the app's backend and the admin panel answer. No answer three times in a row opens the issue
+# "Rental is down", assigned to the repository owner; it closes by itself (tools/ops_alerts.mjs). GitHub may start a run
+# late, so an outage can go unnoticed for about an hour.
+# Free while the repository is public. In a private one this takes about 1,500 of the 2,000 free minutes a month.
+# Secrets: SUPABASE_URL, SUPABASE_ANON_KEY (the project the release points at).
+name: Uptime
+
+on:
+  schedule:
+    - cron: "12,42 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: uptime
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ask the backend and the admin panel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BACKEND_URL: ${{ secrets.SUPABASE_URL }}
+          BACKEND_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          ADMIN_URL: https://rental-admin.pages.dev
+        run: node tools/ops_alerts.mjs uptime

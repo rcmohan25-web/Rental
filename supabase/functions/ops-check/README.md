@@ -13,8 +13,9 @@ operational alerts, and one level `ok`, `warn` or `fail`.
 | `open_reports` | warn | open listing, user or chat-message reports |
 
 Called by `.github/workflows/ops-check.yml` every day at 03:00 UTC (08:45 in Kathmandu) with the anon key and the
-`x-cron-secret` header (the same `CRON_SECRET` as `purge-identity-photos`). On `fail` the workflow fails, which
-e-mails the repository owner, and opens or updates the GitHub issue "Daily operations check failed".
+`x-cron-secret` header (the same `CRON_SECRET` as `purge-identity-photos`). Every alert and every
+failed check opens or updates the GitHub issue "Rental needs attention", assigned to the repository owner
+(`tools/ops_alerts.mjs`). On `fail` the workflow fails as well.
 No personal data is returned.
 
 ```bash

@@ -34,14 +34,14 @@ Check the values without building: `SUPABASE_URL=... SUPABASE_ANON_KEY=... dart 
 ## GitHub Actions secrets
 | Secret | Value | Used by |
 | --- | --- | --- |
-| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | the project the release points at (rental-demo today) | release, admin deploy |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | the project the release points at (rental-demo today) | release, admin deploy, uptime |
 | `SUPABASE_DEV_URL`, `SUPABASE_DEV_ANON_KEY`, `SUPABASE_DEMO_URL`, `SUPABASE_DEMO_ANON_KEY` | both projects | keep-alive, retention, operations check, bucket backup |
 | `RETENTION_CRON_SECRET` | same value as the Edge Function secret `CRON_SECRET` | retention, operations check, bucket backup |
 | `SUPABASE_DB_URL` | session pooler connection string of rental-demo | database backup |
 | `BACKUP_PASSPHRASE` | long random passphrase, also kept in the password manager | both backups; without it they stop |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | token with "Cloudflare Pages: Edit" | admin deploy |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | the upload key | release |
-| `FIREBASE_*` (four), `SENTRY_DSN`, `SENTRY_DSN_ADMIN` | optional | release |
+| `FIREBASE_*` (four), `SENTRY_DSN`, `SENTRY_DSN_ADMIN` | optional | release; `SENTRY_DSN_ADMIN` also admin deploy |
 
 ## Edge Function secrets (each Supabase project)
 | Secret | Used by |

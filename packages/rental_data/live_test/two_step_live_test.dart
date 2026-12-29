@@ -5,44 +5,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rental_core/rental_core.dart' show SettingKeys;
 import 'package:rental_data/rental_data.dart';
 import 'package:rental_data/repositories/supabase/supabase_repositories.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'support/local_stack.dart';
+import 'support/people.dart';
 import 'support/totp.dart';
 
 /// Two-step sign-in of an admin against the real Auth server and the real
 /// database rules. See docs/development/testing.md.
 void main() {
-  const password = 'admin-password';
-
-  Future<String> newAdmin() async {
-    final client = LocalStack.appClient();
-    final auth = SupabaseAuthRepository(client);
-    final email = LocalStack.newEmail('admin');
-    await auth.signUp(
-      email: email,
-      password: password,
-      fullName: 'Asha Admin',
-      phone: LocalStack.newPhone(),
-    );
-    await auth.confirmSignUp(
-      email: email,
-      code: await LocalStack.codeFor(email, subject: 'Your Rental code'),
-    );
-    await LocalStack.makeAdmin(auth.currentUserId!);
-    return email;
-  }
-
-  Future<SupabaseClient> signIn(String email) async {
-    final client = LocalStack.appClient();
-    await SupabaseAuthRepository(client)
-        .signIn(email: email, password: password);
-    return client;
-  }
-
   test('the password alone stops working once the app is set up', () async {
-    final email = await newAdmin();
-    final first = await signIn(email);
+    final admin = await Person.newAdmin('Asha Admin');
+    final first = admin.client;
     final setup = SupabaseTwoStepRepository(first);
     expect(await setup.status(), TwoStepStatus.offered);
     expect(await SupabaseAdminSettingsRepository(first).getAll(), isNotEmpty);
@@ -60,7 +33,7 @@ void main() {
     expect(await setup.status(), TwoStepStatus.done);
 
     // Someone who only knows the password.
-    final second = await signIn(email);
+    final second = (await admin.signInAgain()).client;
     final thief = SupabaseTwoStepRepository(second);
     expect(await thief.status(), TwoStepStatus.codeNeeded);
     expect(
@@ -80,22 +53,19 @@ void main() {
   });
 
   test('an admin can require it, and the others must then set it up', () async {
-    final email = await newAdmin();
-    final other = await signIn(await newAdmin());
-    final client = await signIn(email);
-    final settings = SupabaseAdminSettingsRepository(client);
+    final admin = await Person.newAdmin('Asha Admin');
+    final other = await Person.newAdmin('Bina Admin');
+    final settings = SupabaseAdminSettingsRepository(admin.client);
     Future<void> require(bool on) =>
         settings.update(SettingKeys.adminTwoStepRequired, on);
 
     expect(await errorCode(() => require(true)), 'TWO_STEP_REQUIRED');
-    final twoStep = SupabaseTwoStepRepository(client);
-    final key = await twoStep.startSetup();
-    await twoStep.finishSetup(key, totpCode(key.secret));
+    await admin.setUpTwoStep();
     await require(true);
     addTearDown(() => require(false));
 
     expect(
-      await SupabaseTwoStepRepository(other).status(),
+      await SupabaseTwoStepRepository(other.client).status(),
       TwoStepStatus.setupNeeded,
     );
   });

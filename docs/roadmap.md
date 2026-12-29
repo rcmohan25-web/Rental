@@ -30,7 +30,7 @@ Milestones 2.1 and 2.2 depend on papers that take weeks, so **start their paperw
 | 7 | **Done.** Content-Security-Policy enforced on the admin panel | It only reported |
 | 8 | Supabase, Sentry and uptime alerts that reach a person | Only a daily check that opens a GitHub issue |
 | 9 | **Done.** Dependency updates that pass again | One workflow file was not valid YAML, which stopped Dependabot. It is fixed, and CI now checks every workflow file |
-| 10 | End-to-end test of the booking flow against a real Supabase stack in CI | Today the Dart tests use in-memory data and the SQL tests use no app |
+| 10 | **Done.** End-to-end test of the booking flow against a real Supabase stack in CI | The Dart tests used in-memory data and the SQL tests used no app. The test uses the apps' data layer, not their screens |
 
 The free Supabase plan pauses after a week without use, has no automatic backups and allows 500 MB of data. The Pro plan
 starts at $25 a month and adds daily backups kept for 7 days; restoring to any minute costs from $100 a month more

@@ -37,6 +37,10 @@ abstract final class SettingKeys {
   /// Days Sapati has to answer a complaint. Used for new complaints.
   static const String complaintResponseDays = 'complaint_response_days';
 
+  /// Sapati agreed to the prohibited items list. Any change of the list
+  /// switches it off.
+  static const String prohibitedItemsApproved = 'prohibited_items_approved';
+
   // Company details, shown to everyone in the app (get_legal_info). Text, may be empty.
   static const String companyName = 'company_name';
   static const String companyRegistrationNumber = 'company_registration_number';
@@ -78,5 +82,6 @@ abstract final class SettingKeys {
     deliveryAddressRequired,
     adminTwoStepRequired,
     complaintResponseDays,
+    prohibitedItemsApproved,
   ];
 }

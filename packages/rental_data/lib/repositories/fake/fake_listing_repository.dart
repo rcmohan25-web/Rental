@@ -3,6 +3,7 @@ import 'package:rental_core/rental_core.dart' show AppException, Money;
 import '../../models/models.dart';
 import '../listing_repository.dart';
 import 'fake_data.dart';
+import 'fake_prohibited_items_repository.dart';
 
 /// In-memory listings of one Renter. Applies the same rules the database
 /// trigger applies when a listing is published.
@@ -12,6 +13,7 @@ class FakeListingRepository implements ListingRepository {
     this.ownerFirstName = 'Aayush',
     this.kycOk = true,
     this.minDeclaredValue = 2000,
+    this.prohibited,
     this.latency = Duration.zero,
   });
 
@@ -21,6 +23,9 @@ class FakeListingRepository implements ListingRepository {
   /// False makes publishing fail with KYC_REQUIRED.
   final bool kycOk;
   final int minDeclaredValue;
+
+  /// Null: nothing is prohibited.
+  final FakeProhibitedItemsRepository? prohibited;
   final Duration latency;
 
   final List<MyListing> _listings = [];
@@ -28,6 +33,17 @@ class FakeListingRepository implements ListingRepository {
 
   /// The listings saved in this session (read by the fake auto-accept repository).
   List<Item> get items => [for (final l in _listings) l.item];
+
+  /// Like the trigger `items_check_prohibited`: [before] is the listing as it
+  /// was, and a published title that does not change is not checked again.
+  void _checkTitle(String title, {Item? before}) {
+    if (before?.status == ItemStatus.active && before?.title == title.trim()) {
+      return;
+    }
+    if (prohibited?.current.match(title) != null) {
+      throw const AppException('Not allowed.', code: 'PROHIBITED_ITEM');
+    }
+  }
 
   void _validate(ListingInput input, {required bool publishing}) {
     if (input.title.trim().isEmpty ||
@@ -105,6 +121,7 @@ class FakeListingRepository implements ListingRepository {
   Future<Item> createListing(ListingInput input) async {
     await Future<void>.delayed(latency);
     _validate(input, publishing: input.publish);
+    if (input.publish) _checkTitle(input.title);
     final id = 'fake-listing-${++_counter}';
     final photos = _stored(input.photos, id);
     final item = _item(
@@ -133,6 +150,9 @@ class FakeListingRepository implements ListingRepository {
       throw const AppException('Not found.', code: 'NOT_ALLOWED');
     }
     _validate(input, publishing: input.publish);
+    if (input.publish) {
+      _checkTitle(input.title, before: _listings[index].item);
+    }
     final photos = _stored(input.photos, itemId);
     final item = _item(
       itemId,
@@ -161,6 +181,9 @@ class FakeListingRepository implements ListingRepository {
       throw const AppException('ID needed.', code: 'KYC_REQUIRED');
     }
     final old = _listings[index];
+    if (status == ItemStatus.active) {
+      _checkTitle(old.item.title, before: old.item);
+    }
     final item = old.item.copyWith(status: status);
     _listings[index] = MyListing(
       item: item,

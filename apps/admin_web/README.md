@@ -31,6 +31,7 @@ web/                              index.html (brand loading screen, og:image, no
 | Settlement and ledger | `settlement` |
 | Users | `users` |
 | Complaints | `complaints` |
+| Prohibited items | `prohibited_items` |
 | Reports | `reports` |
 | Terms manager, Platform settings | `terms_manager`, `settings` |
 | Analytics, Audit log | `analytics`, `audit_log` |

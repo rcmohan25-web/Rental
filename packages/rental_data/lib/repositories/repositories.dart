@@ -11,6 +11,7 @@ export 'trust_repository.dart';
 export 'auto_accept_repository.dart';
 export 'item_repository.dart';
 export 'listing_repository.dart';
+export 'prohibited_items_repository.dart';
 
 // Bookings and payments
 export 'agreement_repository.dart';

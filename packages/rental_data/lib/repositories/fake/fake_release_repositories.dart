@@ -214,6 +214,13 @@ class FakeAdminReleaseRepository implements AdminReleaseRepository {
               'Required before real users.',
         ),
         const ReleaseCheck(
+          key: 'prohibited_items',
+          label: 'Prohibited items list',
+          level: ReleaseLevel.warn,
+          detail: '2 group(s) switched on. The list is a draft: approve it in '
+              'Settings after a legal check.',
+        ),
+        const ReleaseCheck(
           key: 'admins',
           label: 'Admin accounts',
           level: ReleaseLevel.ok,

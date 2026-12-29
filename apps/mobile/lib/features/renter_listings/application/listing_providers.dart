@@ -11,3 +11,13 @@ final listingRepositoryProvider = Provider<ListingRepository>(
 final myItemsProvider = FutureProvider.autoDispose<List<Item>>(
   (ref) => ref.watch(listingRepositoryProvider).listMyItems(),
 );
+
+final prohibitedItemsRepositoryProvider = Provider<ProhibitedItemsRepository>(
+  (ref) => RentalBackend.prohibitedItems(),
+);
+
+/// What cannot be listed, as long as a listing screen is open.
+final prohibitedItemsProvider = FutureProvider.autoDispose<ProhibitedItems>(
+  (ref) => ref.watch(prohibitedItemsRepositoryProvider).list(),
+  retry: (_, __) => null,
+);

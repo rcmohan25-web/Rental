@@ -53,7 +53,7 @@ This table is a reading of news reports, not legal advice. A lawyer has to confi
 | 2 | **Built.** Complaint form with a number, a status and a deadline. The deadline of 15 days is a draft for the lawyer | Name a person who handles complaints |
 | 3 | **Built, wording to approve.** Privacy policy and support contact linked from sign-up, log-in and Profile. The [draft](legal/privacy-policy-draft.md) lists the questions for the lawyer. Left: the store page (2.3) | Have the policy written; decide how long each kind of data is kept |
 | 4 | Final terms for Borrowers, Renters and general use; remove "prototype" labels only after the review is recorded | Legal review, in Nepali and English |
-| 5 | Prohibited and restricted items list, enforced when a listing is created | Decide the list (weapons, drones, vehicles, medicine) |
+| 5 | **Built, list to decide.** Prohibited items list, enforced when a listing is published. Admins keep it; the first list is a draft with drones still allowed | Decide the list (weapons, drones, vehicles, medicine) |
 | 6 | Cancellation and refund rules shown before paying | Decide them; see 2.2 |
 | 7 | Record keeping that matches the law, separate from the 30-day removal of ID photos | Confirm the number of years |
 | 8 | Incident plan: how to pause the service and tell users (the service notice exists) | Name who decides |

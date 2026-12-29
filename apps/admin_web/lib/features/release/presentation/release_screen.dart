@@ -183,7 +183,7 @@ class _TermsTileState extends ConsumerState<_TermsTile> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(adminErrorText(e))));
+            .showSnackBar(failureMessage(adminErrorText(e)));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -257,15 +257,13 @@ class _AppStatusCardState extends ConsumerState<_AppStatusCard> {
       ref.invalidate(releaseStatusProvider);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Saved. Apps show it the next time they start.'),
-          ),
+          successMessage('Saved. Apps show it the next time they start.'),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(adminErrorText(e))));
+            .showSnackBar(failureMessage(adminErrorText(e)));
       }
     } finally {
       if (mounted) setState(() => _saving = false);

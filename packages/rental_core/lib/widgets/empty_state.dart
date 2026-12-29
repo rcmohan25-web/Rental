@@ -18,30 +18,64 @@ class EmptyState extends StatelessWidget {
   final Widget? action;
 
   @override
+  Widget build(BuildContext context) => StateLayout(
+        icon: icon,
+        iconColor: BrandColors.textMuted,
+        title: title,
+        message: message,
+        action: action,
+      );
+}
+
+/// The layout that `EmptyState` and `ErrorState` share: icon, title, text and one action, in the middle of
+/// the space. Scrolls when large text needs more room.
+class StateLayout extends StatelessWidget {
+  const StateLayout({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    this.message,
+    this.action,
+    super.key,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String? message;
+  final Widget? action;
+
+  @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 56, color: BrandColors.textMuted),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            if (message != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                message!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: BrandColors.textMuted),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 56, color: iconColor),
+              const SizedBox(height: 12),
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
+              if (message != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  message!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: BrandColors.textMuted),
+                ),
+              ],
+              if (action != null) ...[const SizedBox(height: 16), action!],
             ],
-            if (action != null) ...[const SizedBox(height: 16), action!],
-          ],
+          ),
         ),
       ),
     );

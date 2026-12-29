@@ -70,14 +70,16 @@ class BookingTimeline extends StatelessWidget {
                           : BrandColors.textMuted,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      timelineLabels[i],
-                      style: TextStyle(
-                        fontWeight:
-                            i == current ? FontWeight.w700 : FontWeight.w400,
-                        color: i > current
-                            ? BrandColors.textMuted
-                            : BrandColors.textPrimary,
+                    Expanded(
+                      child: Text(
+                        timelineLabels[i],
+                        style: TextStyle(
+                          fontWeight:
+                              i == current ? FontWeight.w700 : FontWeight.w400,
+                          color: i > current
+                              ? BrandColors.textMuted
+                              : BrandColors.textPrimary,
+                        ),
                       ),
                     ),
                   ],
@@ -163,8 +165,11 @@ class ContactCard extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: contact.when(
-          loading: () => const SizedBox(height: 48, child: LoadingView()),
-          error: (e, _) => Text(friendlyBookingError(e)),
+          loading: () => const InlineLoading(),
+          error: (e, _) => InlineError(
+            message: friendlyBookingError(e),
+            onRetry: () => ref.invalidate(bookingContactProvider(key)),
+          ),
           data: (c) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -232,12 +237,20 @@ class _HandoverCodeCardState extends ConsumerState<HandoverCodeCard> {
               )
             else
               ref.watch(handoverCodeProvider(widget.bookingId)).when(
-                    loading: () => const LoadingView(),
-                    error: (e, _) => Text(friendlyBookingError(e)),
-                    data: (code) => Row(
+                    loading: () => const InlineLoading(),
+                    error: (e, _) => InlineError(
+                      message: friendlyBookingError(e),
+                      onRetry: () => ref
+                          .invalidate(handoverCodeProvider(widget.bookingId)),
+                    ),
+                    data: (code) => Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           code,
+                          // Digit by digit, not "four hundred thousand".
+                          semanticsLabel: code.split('').join(' '),
                           style: const TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.w800,
@@ -245,7 +258,6 @@ class _HandoverCodeCardState extends ConsumerState<HandoverCodeCard> {
                             color: BrandColors.navy,
                           ),
                         ),
-                        const Spacer(),
                         TextButton(
                           onPressed: () => setState(() => _shown = false),
                           child: const Text('Hide'),

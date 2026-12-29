@@ -120,7 +120,7 @@ class _ComplaintFormScreenState extends ConsumerState<ComplaintFormScreen> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
-            Text(_error!, style: const TextStyle(color: BrandColors.danger)),
+            FormError(_error!),
           ],
           const SizedBox(height: 20),
           PrimaryButton(

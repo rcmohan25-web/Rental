@@ -133,7 +133,7 @@ class _PhoneDialogState extends ConsumerState<_PhoneDialog> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 8),
-              Text(_error!, style: const TextStyle(color: BrandColors.danger)),
+              FormError(_error!),
             ],
           ],
         ),

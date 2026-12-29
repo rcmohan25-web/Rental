@@ -64,9 +64,7 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen> {
         );
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('You now log in with ${_newEmail.text.trim()}.'),
-          ),
+          successMessage('You now log in with ${_newEmail.text.trim()}.'),
         );
         context.go('/profile');
         return;
@@ -145,7 +143,7 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen> {
             ],
             if (_error != null) ...[
               const SizedBox(height: 12),
-              Text(_error!, style: const TextStyle(color: BrandColors.danger)),
+              FormError(_error!),
             ],
             const SizedBox(height: 20),
             PrimaryButton(

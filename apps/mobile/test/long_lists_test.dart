@@ -8,8 +8,8 @@ import 'package:rental/features/owner_handover_return/application/handover_provi
 import 'package:rental/features/renter_bookings/application/booking_providers.dart';
 import 'package:rental/features/renter_bookings/presentation/booking_detail_screen.dart';
 import 'package:rental/features/renter_bookings/presentation/renter_bookings_screen.dart';
-import 'package:rental/shared/retry.dart';
-import 'package:rental_core/rental_core.dart' show ListPage;
+import 'package:rental_core/rental_core.dart'
+    show ListPage, retryLostConnection;
 import 'package:rental_data/rental_data.dart';
 
 /// People with a long history: old rows stay in reach.

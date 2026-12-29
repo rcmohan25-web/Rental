@@ -50,15 +50,13 @@ class _DamageScreenState extends ConsumerState<DamageScreen> {
       refreshHandovers(ref);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Damage reported. Sapati will decide and tell you.'),
-        ),
+        successMessage('Damage reported. Sapati will decide and tell you.'),
       );
       await Navigator.of(context).maybePop();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyHandoverError(e))));
+            .showSnackBar(failureMessage(friendlyHandoverError(e)));
       }
     } finally {
       if (mounted) setState(() => _busy = false);

@@ -66,47 +66,49 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
         form: Form(
           key: _formKey,
-          child: Column(
-            children: [
-              AppTextField(
-                label: 'E-mail',
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                validator: validateEmail,
-              ),
-              const SizedBox(height: 12),
-              AppTextField(
-                label: 'Password',
-                controller: _password,
-                obscureText: true,
-                textInputAction: TextInputAction.done,
-                validator: (v) =>
-                    (v ?? '').isEmpty ? 'Enter your password.' : null,
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  _error!,
-                  style: const TextStyle(color: BrandColors.danger),
+          child: AutofillGroup(
+            child: Column(
+              children: [
+                AppTextField(
+                  label: 'E-mail',
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.email],
+                  validator: validateEmail,
                 ),
+                const SizedBox(height: 12),
+                AppTextField(
+                  label: 'Password',
+                  controller: _password,
+                  obscureText: true,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.password],
+                  onSubmitted: (_) => _submit(),
+                  validator: (v) =>
+                      (v ?? '').isEmpty ? 'Enter your password.' : null,
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 12),
+                  FormError(_error!),
+                ],
+                const SizedBox(height: 20),
+                PrimaryButton(
+                  label: 'Log in',
+                  loading: _busy,
+                  onPressed: _submit,
+                ),
+                TextButton(
+                  onPressed: () => context.go('/forgot-password'),
+                  child: const Text('Forgot password?'),
+                ),
+                TextButton(
+                  onPressed: () => context.go('/sign-up'),
+                  child: const Text('New here? Create an account'),
+                ),
+                const LegalLinks(),
               ],
-              const SizedBox(height: 20),
-              PrimaryButton(
-                label: 'Log in',
-                loading: _busy,
-                onPressed: _submit,
-              ),
-              TextButton(
-                onPressed: () => context.go('/forgot-password'),
-                child: const Text('Forgot password?'),
-              ),
-              TextButton(
-                onPressed: () => context.go('/sign-up'),
-                child: const Text('New here? Create an account'),
-              ),
-              const LegalLinks(),
-            ],
+            ),
           ),
         ),
       ),

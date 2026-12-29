@@ -137,7 +137,7 @@ class _IdUploadFormState extends ConsumerState<IdUploadForm> {
         ),
         if (_error != null) ...[
           const SizedBox(height: 4),
-          Text(_error!, style: const TextStyle(color: BrandColors.danger)),
+          FormError(_error!),
         ],
         const SizedBox(height: 12),
         PrimaryButton(

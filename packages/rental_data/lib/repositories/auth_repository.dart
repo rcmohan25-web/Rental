@@ -24,15 +24,14 @@ abstract class AuthRepository {
   Stream<String?> watchUserId();
 
   /// The profile row is created by the database trigger from [fullName].
-  /// [phone] (required) is kept when it is a valid Nepali
-  /// mobile number that no other account uses; otherwise the account is still
-  /// created and the app asks for the number again (PHONE_REQUIRED gate).
-  /// An invalid number is refused before sign-up with INVALID_PHONE.
+  /// [phone] is optional: the app asks for it when it is first needed (PHONE_REQUIRED gate). A number
+  /// given here is kept when it is a valid Nepali mobile number that no other account uses; otherwise
+  /// the account is still created. An invalid number is refused before sign-up with INVALID_PHONE.
   Future<SignUpResult> signUp({
     required String email,
     required String password,
     required String fullName,
-    required String phone,
+    String? phone,
   });
 
   /// Finishes a sign-up that needed confirmation, and signs in.

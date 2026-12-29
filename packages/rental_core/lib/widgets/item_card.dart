@@ -69,11 +69,13 @@ class ItemCard extends StatelessWidget {
                         color: BrandColors.textMuted,
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        area,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: BrandColors.textMuted,
+                      Expanded(
+                        child: Text(
+                          area,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: BrandColors.textMuted,
+                          ),
                         ),
                       ),
                     ],

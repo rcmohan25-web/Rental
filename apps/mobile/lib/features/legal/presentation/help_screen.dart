@@ -211,5 +211,5 @@ Future<void> _open(BuildContext context, Uri uri, String value) async {
   }
   if (opened) return;
   await Clipboard.setData(ClipboardData(text: value));
-  messenger.showSnackBar(SnackBar(content: Text('Copied: $value')));
+  messenger.showSnackBar(successMessage('Copied: $value'));
 }

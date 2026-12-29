@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Main call-to-action button (hot pink, white bold label).
+/// Both buttons fill the width they get, so give them a width in a row.
+const Size _fullWidth = Size.fromHeight(54);
+
+/// Main call-to-action button (strong pink, white bold label).
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     required this.label,
@@ -22,12 +25,14 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final child = loading
-        ? const SizedBox(
+        ? SizedBox(
             height: 22,
             width: 22,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
               color: Colors.white,
+              // The label is gone while it waits, so say what is happening.
+              semanticsLabel: '$label: please wait',
             ),
           )
         : Row(
@@ -41,6 +46,7 @@ class PrimaryButton extends StatelessWidget {
             ],
           );
     return ElevatedButton(
+      style: ElevatedButton.styleFrom(minimumSize: _fullWidth),
       onPressed: loading ? null : onPressed,
       child: child,
     );
@@ -63,6 +69,7 @@ class SecondaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return OutlinedButton(
+      style: OutlinedButton.styleFrom(minimumSize: _fullWidth),
       onPressed: onPressed,
       child: Row(
         mainAxisSize: MainAxisSize.min,

@@ -40,9 +40,7 @@ class _AgreementScreenState extends ConsumerState<AgreementScreen> {
     } on Object {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('The PDF could not be created. Please try again.'),
-          ),
+          failureMessage('The PDF could not be created. Please try again.'),
         );
       }
     } finally {
@@ -83,18 +81,16 @@ class _AgreementScreenState extends ConsumerState<AgreementScreen> {
           .verify(widget.bookingId, value);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            ok
-                ? 'It matches: the printed copy is this agreement.'
-                : 'It does not match. The printed copy may have been changed.',
-          ),
-        ),
+        ok
+            ? successMessage('It matches: the printed copy is this agreement.')
+            : failureMessage(
+                'It does not match. The printed copy may have been changed.',
+              ),
       );
     } on Object catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(friendlyError(e))));
+          .showSnackBar(failureMessage(friendlyError(e)));
     }
   }
 

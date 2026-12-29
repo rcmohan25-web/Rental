@@ -50,6 +50,16 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
   and switches for message notifications. If the mode changes while a listing is open, the app says that nothing was sent.
 
 ### Changed
+- **Shorter ways through the app.** Sign-up asks for name, e-mail and password; the mobile number is asked for when it is first
+  needed. A password is typed once and can be shown. A new listing has three short steps, and leaving it asks before anything is
+  lost. In Peer-to-Peer the listing form, the Listings tab and the Bookings tab speak of asking prices and Messages.
+- **Search** finds every word in any order, has a clear button, and offers the matching category when no title fits.
+- **One look for loading, empty, error and success** in the app and the admin panel. An error stays readable for longer and is
+  read aloud by a screen reader.
+- **Darker pink on buttons, badges and the selected tab** (`#D61F69` instead of `#FF3D8B`), because white text on the brand pink is
+  too pale to read. The logo keeps its pink.
+- **Accessibility:** every screen is checked for contrast, touch size, names for screen readers and text twice as large
+  ([review](docs/design/accessibility-review.md)).
 - **Faster database:** Explore, search, access rules and admin lists use indexes, and requests for different listings no longer wait
   for each other. Measured with 100,000 accounts: search and Explore under 3 ms, admin queues 0.1 s instead of up to 3.6 s
   ([ADR-005](docs/adr/ADR-005-scalability-strategy.md)).
@@ -68,6 +78,11 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 - The in-app text about notifications now says that push and e-mail exist.
 
 ### Fixed
+- **Prohibited items in the admin panel** had no "Add group" button and an unreadable title, and the payout dialog had the same fault
+  with its screenshot button: a button without a set width pushed everything else aside.
+- After a failed read the admin panel showed a loading circle for up to 38 seconds, like the app before.
+- With large text the ratings, the Requests inbox and the listing form were cut off at the edge.
+- The delivery pin could only be set by tapping the map. A button for each area now does it too.
 - **Nothing is hidden at the end of a list any more.** Admin lists stopped after 200 or 500 rows without a word, so the newest
   orders and payouts could be out of reach.
 - An Owner with more than 100 newer requests no longer loses sight of a running rental in Handovers.

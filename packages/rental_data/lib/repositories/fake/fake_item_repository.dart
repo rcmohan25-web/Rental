@@ -63,11 +63,9 @@ class FakeItemRepository implements ItemRepository {
     if (q.category != null && item.category != q.category) return false;
     if (q.minPrice != null && item.dailyPrice < q.minPrice!) return false;
     if (q.maxPrice != null && item.dailyPrice > q.maxPrice!) return false;
-    final text = q.search?.trim().toLowerCase();
-    if (text != null && text.isNotEmpty) {
-      if (!item.title.toLowerCase().contains(text)) return false;
-    }
-    return true;
+    // Every word must be in the title, in any order, as on the server.
+    final title = item.title.toLowerCase();
+    return (q.search ?? '').toLowerCase().split(' ').every(title.contains);
   }
 
   /// The id is the tie-breaker so the order is always stable.

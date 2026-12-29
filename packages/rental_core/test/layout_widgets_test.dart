@@ -7,7 +7,7 @@ void main() {
   test('the refreshed theme keeps the brand and uses Plus Jakarta Sans', () {
     final theme = AppTheme.light;
     expect(theme.colorScheme.primary, BrandColors.navy);
-    expect(theme.colorScheme.secondary, BrandColors.hotPink);
+    expect(theme.colorScheme.secondary, BrandColors.pinkStrong);
     expect(theme.textTheme.bodyMedium?.fontFamily, contains('PlusJakartaSans'));
     expect(AppTheme.headerGradient.colors.first, BrandColors.navy);
     // Pink buttons keep white bold labels of 16 sp or more.

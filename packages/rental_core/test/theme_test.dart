@@ -6,7 +6,7 @@ void main() {
   test('theme uses brand colours', () {
     final theme = AppTheme.light;
     expect(theme.colorScheme.primary, BrandColors.navy);
-    expect(theme.colorScheme.secondary, BrandColors.hotPink);
+    expect(theme.colorScheme.secondary, BrandColors.pinkStrong);
     expect(theme.scaffoldBackgroundColor, BrandColors.background);
   });
 

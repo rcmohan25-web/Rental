@@ -4,8 +4,8 @@ How each role uses Rental. Words in **bold** are the buttons and screens in the 
 
 ## Everyone
 
-1. **Create account** with e-mail and password, type the code we send to your e-mail, then upload your ID and a face photo (or **Do it later**). You cannot
-   request or list until an ID is submitted; payment instructions appear only after Sapati has checked both IDs.
+1. **Create account** with your name, e-mail and a password, type the code we send to your e-mail, then upload your ID and a face photo (or **Do it later**). You cannot
+   request or list until an ID is submitted and a mobile number is saved. The app asks when you first need them; payment instructions appear only after Sapati has checked both IDs.
 2. **Profile**: name, phone, area (Kathmandu, Lalitpur or Bhaktapur), ID status, **Saved listings**,
    **Notifications**, **Change password**, **Change e-mail**, **Terms you accepted**, **About Rental**, **Sign out**, **Delete my account**.
 3. **Forgot password?** on the log-in screen sends a code to your e-mail. Type it, choose a new password, and your other
@@ -20,10 +20,10 @@ How each role uses Rental. Words in **bold** are the buttons and screens in the 
 
 ## Renter
 
-1. **Explore**: search, category chips, filter by price and area, sort. Open a listing to see photos, condition, the
+1. **Explore**: search (all words must be in the title), category chips, filter by price and area, sort. Open a listing to see photos, condition, the
    daily price and the refundable deposit, ratings, and the dates already taken.
 2. Pick dates: the cost breakdown shows rental fee, deposit and the total you pay Sapati. **Send rental request**.
-3. Add a **delivery address** with a pin on the map, in Profile or on the booking.
+3. Add a **delivery address** with a pin on the map or in the middle of your area, in Profile or on the booking.
    **My bookings** shows the next step on every booking. When the Owner accepts and Sapati approves: **Pay now**.
 4. **Pay with eSewa** (test mode, no real money) is checked automatically. Or pay by QR ("Manual payment (prototype)"): read the renter terms and tick the box, scan Sapati's eSewa, Khalti or
    bank QR, pay the exact total, enter the reference, upload the screenshot. Sapati checks it; if it is rejected you
@@ -36,9 +36,9 @@ How each role uses Rental. Words in **bold** are the buttons and screens in the 
 
 ## Owner
 
-1. **Listings** > add a listing: 1 to 5 photos, title, category, condition, declared value (sets the deposit), daily
-   price, delivery fee, area, rules. Pause or delete it later. **What you cannot list** shows the prohibited items.
-2. **Auto-accept** (lightning icon) books valid requests at once. Otherwise, in the **Requests inbox**, **Accept** opens the owner terms; tick to accept (overlapping requests are declined
+1. **Listings** > **Add listing**, in three steps: photos (1 to 5), title, category and condition; daily price, declared value
+   (sets the deposit) and delivery fee; area and rules. Pause or delete it later. **What you cannot list** shows the prohibited items.
+2. **Auto-accept** on the Listings tab books valid requests at once. Otherwise, in the **Requests inbox**, **Accept** opens the owner terms; tick to accept (overlapping requests are declined
    automatically) or **Decline** with an optional reason.
 3. After Sapati verifies the payment you see the delivery address. Bring the item, then **Hand over the item**: compare the Renter's original ID with the verified name,
    photograph the item (1 to 5), the Renter's face and the original ID, complete the checklist, type the Renter's
@@ -61,7 +61,7 @@ Sapati only connects you. There is no payment, deposit, delivery or insurance by
 1. Open a listing and press **Contact Owner**. You need an ID and a mobile number on your profile, as for a request.
 2. Write your message and press send. The first time, read the **Peer-to-Peer terms** and tick the box. An Owner does the same
    with the first answer.
-3. **Messages** (speech bubble on Explore and Bookings, or in **Profile**) lists your conversations. One listing has one
+3. **Messages** (speech bubble on Explore, Bookings and Listings, or in **Profile**) lists your conversations. One listing has one
    conversation. Nothing you write is hidden, so be careful what you share.
 4. **Trouble?** Press long on a message to report it. The menu of the conversation has **Report this person** and **Block this
    person**. After a block neither of you can write there or send the other a rental request. Undo it in the same menu or

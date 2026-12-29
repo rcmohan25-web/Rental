@@ -63,7 +63,7 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
         await ref.read(authRepositoryProvider).resendSignUpCode(widget.email);
         if (!mounted) return;
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('New code sent.')));
+            .showSnackBar(successMessage('New code sent.'));
       });
 
   @override
@@ -88,10 +88,7 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
               ),
               if (_error != null) ...[
                 const SizedBox(height: 12),
-                Text(
-                  _error!,
-                  style: const TextStyle(color: BrandColors.danger),
-                ),
+                FormError(_error!),
               ],
               const SizedBox(height: 20),
               PrimaryButton(

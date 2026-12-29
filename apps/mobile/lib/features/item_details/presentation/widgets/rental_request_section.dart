@@ -132,7 +132,7 @@ class _RentalRequestSectionState extends ConsumerState<RentalRequestSection> {
         ),
         if (_rangeError != null) ...[
           const SizedBox(height: 8),
-          Text(_rangeError!, style: const TextStyle(color: BrandColors.danger)),
+          FormError(_rangeError!),
         ],
         if (range != null) ...[
           const SizedBox(height: 16),
@@ -158,10 +158,7 @@ class _RentalRequestSectionState extends ConsumerState<RentalRequestSection> {
             ),
           if (_sendError != null) ...[
             const SizedBox(height: 8),
-            Text(
-              _sendError!,
-              style: const TextStyle(color: BrandColors.danger),
-            ),
+            FormError(_sendError!),
           ],
         ],
         if (_sent != null) ...[

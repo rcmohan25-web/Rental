@@ -30,21 +30,19 @@ class _AdminComplaintsScreenState extends ConsumerState<AdminComplaintsScreen> {
     setState(() => _busy.add(c.id));
     try {
       await action(ref.read(adminComplaintRepositoryProvider));
-      messenger.showSnackBar(SnackBar(content: Text(done)));
+      messenger.showSnackBar(successMessage(done));
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            adminErrorText(
-              e,
-              overrides: const {
-                'INVALID_STATE':
-                    'Another admin already changed this complaint. The list is '
-                        'reloaded.',
-                'INVALID_VALUE': 'Write ${ComplaintLimits.minAnswer} to '
-                    '${ComplaintLimits.maxText} characters.',
-              },
-            ),
+        failureMessage(
+          adminErrorText(
+            e,
+            overrides: const {
+              'INVALID_STATE':
+                  'Another admin already changed this complaint. The list is '
+                      'reloaded.',
+              'INVALID_VALUE': 'Write ${ComplaintLimits.minAnswer} to '
+                  '${ComplaintLimits.maxText} characters.',
+            },
           ),
         ),
       );

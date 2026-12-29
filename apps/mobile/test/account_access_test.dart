@@ -100,11 +100,6 @@ void main() {
     await type(tester, 'Code from the e-mail', FakeIdentityStore.code);
     await press(tester, 'Continue');
     await type(tester, 'New password', 'second-password');
-    await type(tester, 'Repeat new password', 'other-password');
-    await press(tester, 'Save new password');
-    expect(find.text('Passwords do not match.'), findsOneWidget);
-
-    await type(tester, 'Repeat new password', 'second-password');
     await press(tester, 'Save new password');
     expect(find.text('Explore page'), findsOneWidget);
     expect(store.byEmail('mina@example.test')!.password, 'second-password');
@@ -129,15 +124,15 @@ void main() {
     await open(tester, '/sign-up');
     await type(tester, 'Full name', 'Nabin Rai');
     await type(tester, 'E-mail', 'nabin@example.test');
-    await type(tester, 'Mobile number', '9841000009');
     await type(tester, 'Password', 'first-password');
-    await type(tester, 'Confirm password', 'first-password');
     await press(tester, 'Create account');
     expect(find.textContaining('nabin@example.test'), findsOneWidget);
 
     await type(tester, 'Code from the e-mail', FakeIdentityStore.code);
     await press(tester, 'Confirm');
     expect(find.text('ID step'), findsOneWidget);
+    // The app asks for the number when it is first needed.
+    expect(store.byEmail('nabin@example.test')!.phone, isNull);
   });
 
   testWidgets('log in before confirming leads to the code screen', (
@@ -159,7 +154,6 @@ void main() {
     await open(tester, '/profile/change-password');
     await type(tester, 'Current password', 'nope');
     await type(tester, 'New password', 'second-password');
-    await type(tester, 'Repeat new password', 'second-password');
     await press(tester, 'Save new password');
     expect(find.text('Your current password is not correct.'), findsOneWidget);
 

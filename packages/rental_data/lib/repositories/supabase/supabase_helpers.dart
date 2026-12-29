@@ -66,6 +66,18 @@ AppException _mapAuth(AuthException e) {
       text.contains('email_exists')) {
     return const AppException('E-mail already used.', code: 'EMAIL_TAKEN');
   }
+  if (text.contains('same_password')) {
+    return const AppException('Same password.', code: 'SAME_PASSWORD');
+  }
+  if (text.contains('otp_expired') || text.contains('otp_disabled')) {
+    return const AppException('Wrong or expired code.', code: 'INVALID_CODE');
+  }
+  if (text.contains('rate_limit')) {
+    return const AppException('Too many tries.', code: 'TOO_MANY_REQUESTS');
+  }
+  if (text.contains('insufficient_aal')) {
+    return const AppException('Code needed.', code: 'TWO_STEP_REQUIRED');
+  }
   if (text.contains('weak_password') || text.contains('password should')) {
     return const AppException('Weak password.', code: 'WEAK_PASSWORD');
   }

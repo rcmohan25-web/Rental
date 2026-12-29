@@ -219,4 +219,135 @@ void main() {
       expect(await errorCode(admin.listPending), 'NOT_ADMIN');
     });
   });
+
+  group('account recovery and changes', () {
+    Future<void> signUp(String email) => auth.signUp(
+          email: email,
+          password: 'first-password',
+          fullName: 'Mina Tamang',
+          phone: '9841000001',
+        );
+
+    test('sign-up waits for the code when confirmation is on', () async {
+      store.requireEmailConfirmation = true;
+      final result = await auth.signUp(
+        email: 'mina@example.test',
+        password: 'first-password',
+        fullName: 'Mina Tamang',
+        phone: '9841000001',
+      );
+      expect(result.needsEmailConfirmation, isTrue);
+      expect(auth.currentUserId, isNull);
+      expect(
+        await errorCode(
+          () => auth.signIn(
+            email: 'mina@example.test',
+            password: 'first-password',
+          ),
+        ),
+        'EMAIL_NOT_CONFIRMED',
+      );
+      expect(
+        await errorCode(
+          () => auth.confirmSignUp(email: 'mina@example.test', code: '999999'),
+        ),
+        'INVALID_CODE',
+      );
+      await auth.confirmSignUp(
+        email: 'mina@example.test',
+        code: FakeIdentityStore.code,
+      );
+      expect(auth.currentEmail, 'mina@example.test');
+    });
+
+    test('a reset code opens the account and the new password replaces it',
+        () async {
+      await signUp('mina@example.test');
+      await auth.signOut();
+      expect(
+        await errorCode(
+          () => auth.confirmPasswordResetCode(
+            email: 'mina@example.test',
+            code: FakeIdentityStore.code,
+          ),
+        ),
+        'INVALID_CODE',
+        reason: 'no code was asked for yet',
+      );
+      await auth.sendPasswordResetCode('mina@example.test');
+      await auth.confirmPasswordResetCode(
+        email: 'mina@example.test',
+        code: FakeIdentityStore.code,
+      );
+      expect(
+        await errorCode(() => auth.setNewPassword('short')),
+        'WEAK_PASSWORD',
+      );
+      await auth.setNewPassword('second-password');
+      await auth.signOut();
+      expect(
+        await errorCode(
+          () => auth.signIn(
+            email: 'mina@example.test',
+            password: 'first-password',
+          ),
+        ),
+        'INVALID_CREDENTIALS',
+      );
+      await auth.signIn(
+        email: 'mina@example.test',
+        password: 'second-password',
+      );
+    });
+
+    test('asking a code for an unknown address looks the same', () async {
+      expect(
+        await errorCode(() => auth.sendPasswordResetCode('no@example.test')),
+        isNull,
+      );
+    });
+
+    test('changing the password needs the current one and a new one', () async {
+      await signUp('mina@example.test');
+      Future<String?> change(String current, String next) => errorCode(
+            () => auth.changePassword(
+              currentPassword: current,
+              newPassword: next,
+            ),
+          );
+      expect(await change('wrong', 'second-password'), 'INVALID_CREDENTIALS');
+      expect(
+        await change('first-password', 'first-password'),
+        'SAME_PASSWORD',
+      );
+      expect(await change('first-password', 'second-password'), isNull);
+    });
+
+    test('changing the e-mail needs a code from both addresses', () async {
+      await signUp('mina@example.test');
+      expect(
+        await errorCode(
+          () => auth.requestEmailChange(
+            currentPassword: 'first-password',
+            newEmail: 'admin@sapati.test',
+          ),
+        ),
+        'EMAIL_TAKEN',
+      );
+      await auth.requestEmailChange(
+        currentPassword: 'first-password',
+        newEmail: 'new@example.test',
+      );
+      await auth.confirmEmailChange(
+        email: 'new@example.test',
+        code: FakeIdentityStore.code,
+      );
+      expect(auth.currentEmail, 'mina@example.test');
+      await auth.confirmEmailChange(
+        email: 'mina@example.test',
+        code: FakeIdentityStore.code,
+      );
+      expect(auth.currentEmail, 'new@example.test');
+    });
+  });
 }

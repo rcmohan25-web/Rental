@@ -186,6 +186,20 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
               ),
               const Divider(height: 1),
               ListTile(
+                leading: const Icon(Icons.lock_outline),
+                title: const Text('Change password'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/profile/change-password'),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.alternate_email),
+                title: const Text('Change e-mail'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/profile/change-email'),
+              ),
+              const Divider(height: 1),
+              ListTile(
                 leading: const Icon(Icons.description_outlined),
                 title: const Text('Terms you accepted'),
                 trailing: const Icon(Icons.chevron_right),

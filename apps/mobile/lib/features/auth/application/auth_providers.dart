@@ -36,11 +36,15 @@ const Set<String> _signedOutPaths = {
   '/welcome',
   '/onboarding',
   '/login',
+  '/forgot-password',
   '/sign-up',
+  '/confirm-email',
 };
 
-/// Screens a signed-in user is moved away from. '/sign-up' is not listed so the
-/// optional ID step right after sign-up is not skipped.
+/// Screens a signed-in user is moved away from. '/sign-up' and '/confirm-email'
+/// are not listed so the optional ID step right after them is not skipped, and
+/// '/forgot-password' is not because the code signs in before the new password
+/// is chosen.
 const Set<String> _leaveWhenSignedIn = {
   '/splash',
   '/welcome',

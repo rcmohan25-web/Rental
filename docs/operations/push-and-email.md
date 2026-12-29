@@ -79,8 +79,24 @@ Authentication > Emails > SMTP Settings > **Enable custom SMTP**:
 | Username | the Gmail address |
 | Password | the app password |
 
-Then Authentication > Sign In / Providers > Email: turn **Confirm email** on when you want sign-up confirmation (keep
-it off for the demo accounts if you prefer). Password reset uses the same sender.
+### Codes, confirmation and password length
+The app asks for a **code**, but Supabase's standard e-mails carry a **link**. Without this step password reset does not
+work. It also turns **Confirm email** on and sets the minimum password to 8 characters.
+
+1. Finish the SMTP table above first. The script refuses a project without it, because Supabase's own mail server writes
+   only to your team.
+2. Create a token at https://supabase.com/dashboard/account/tokens.
+3. Look at what would change, then change it:
+   ```bash
+   SUPABASE_ACCESS_TOKEN=sbp_... node tools/setup_auth.mjs dev
+   SUPABASE_ACCESS_TOKEN=sbp_... node tools/setup_auth.mjs dev --apply
+   ```
+4. Try **Forgot password?** and **Create account** in the app with your own address.
+5. Repeat with `demo`, but only **after the new app version is published there**: version 1.0.0 tells a new user to open a
+   link, and the e-mail no longer has one. Accounts that exist keep working.
+6. Delete the token.
+
+The texts are in `supabase/templates/` and the subjects in `supabase/config.toml`; run the script again after a change.
 
 ## 6. Test it
 1. Run the app on a phone with the Firebase values in `env/dev.json`; sign in; allow notifications.

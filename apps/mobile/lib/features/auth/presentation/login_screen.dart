@@ -6,6 +6,7 @@ import 'package:rental_core/rental_core.dart';
 import '../../../shared/auth_brand_top.dart';
 import '../application/auth_error_messages.dart';
 import '../application/auth_providers.dart';
+import 'confirm_email_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -41,6 +42,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       // The router redirect moves a signed-in user to Explore.
     } catch (e) {
       if (!mounted) return;
+      if (e is AppException && e.code == 'EMAIL_NOT_CONFIRMED') {
+        context.go(confirmEmailLocation(_email.text));
+        return;
+      }
       setState(() {
         _busy = false;
         _error = friendlyAuthError(e);
@@ -90,6 +95,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 label: 'Log in',
                 loading: _busy,
                 onPressed: _submit,
+              ),
+              TextButton(
+                onPressed: () => context.go('/forgot-password'),
+                child: const Text('Forgot password?'),
               ),
               TextButton(
                 onPressed: () => context.go('/sign-up'),

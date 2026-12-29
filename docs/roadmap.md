@@ -23,8 +23,8 @@ Milestones 2.1 and 2.2 depend on papers that take weeks, so **start their paperw
 | --- | --- | --- |
 | 1 | **Done.** Release builds refuse to start without backend keys | They ran silently on in-memory data, with a known admin login. The release and deploy workflows now check the keys too |
 | 2 | A separate `rental-prod` project, with its own secrets, deploy step and approval | The release points at the demo project |
-| 3 | Forgot password, change password, change e-mail | The app has none: a user who forgets the password is locked out |
-| 4 | E-mail confirmation on, longer minimum password | Confirmation is off and the minimum is 6 characters |
+| 3 | **Done.** Forgot password, change password, change e-mail | A user who forgot the password was locked out |
+| 4 | **Built, to switch on.** E-mail confirmation on, longer minimum password | On in the repository and the local stack. The hosted projects still have confirmation off and a minimum of 6; `tools/setup_auth.mjs` switches them, after the new app version is out |
 | 5 | Two-step sign-in for admins | One admin password opens every ID photo |
 | 6 | Real backups and a tested restore, including photos | Weekly dumps only; the restore has never been tried |
 | 7 | Content-Security-Policy enforced on the admin panel | It only reports |

@@ -1,7 +1,8 @@
 # Design: marketplace modes and Peer-to-Peer
 
 **Approved on 29 Dec 2026.** The database and API are built: contract sections 5.6a and 5.6b (v2.14). The admin page is
-built: [../admin-guide.md](../admin-guide.md). Not built: the app screens (section 3). Requirements: [../requirements.md](../requirements.md). Reasons: [../adr/](../adr/README.md). When a build is merged, its part moves into
+built: [../admin-guide.md](../admin-guide.md). The app screens are built
+(section 3). Requirements: [../requirements.md](../requirements.md). Reasons: [../adr/](../adr/README.md). When a build is merged, its part moves into
 `docs/api-contract.md`, which stays the only contract. Owner lends, Renter takes; the existing columns `lender_id` and
 `borrower_id` mean Owner and Renter.
 
@@ -66,7 +67,10 @@ sequenceDiagram
 
 **App:** the listing page shows price, dates and "Send rental request" in Managed Rental. In Peer-to-Peer it shows
 "Asking price per day", a short notice that Sapati does not handle money here, and "Contact Owner". Conversations get a
-Messages list. While the mode is loading or unknown, neither button works.
+Messages list. While the mode is loading or unknown, neither button works. Someone's own listing has no button.
+
+The page reads the mode each time it opens. When the server answers `MODE_NOT_ACTIVE`, the page says that nothing was sent,
+reads the mode again and shows what is possible now.
 
 ## 4. Tests each part needs
 

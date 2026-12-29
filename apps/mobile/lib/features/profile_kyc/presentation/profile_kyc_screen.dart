@@ -8,6 +8,7 @@ import '../../../shared/notification_bell.dart';
 import '../../../shared/push/push_controller.dart';
 import '../../auth/application/auth_error_messages.dart';
 import '../../auth/application/auth_providers.dart';
+import '../../messages/application/messages_providers.dart';
 import '../application/profile_providers.dart';
 import 'widgets/kyc_status_banner.dart';
 import 'widgets/profile_photo_card.dart';
@@ -91,6 +92,7 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
   @override
   Widget build(BuildContext context) {
     final kyc = ref.watch(myKycStatusProvider);
+    final unread = ref.watch(unreadConversationsProvider).value?.total ?? 0;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -127,8 +129,8 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
                 label: 'Mobile number',
                 controller: _phone,
                 keyboardType: TextInputType.phone,
-                helperText: 'Required. Shared with the other person only '
-                    'after payment is verified.',
+                helperText: 'Required. Shared with the other person of a '
+                    'booking only after payment is verified.',
                 validator: NepaliPhone.validate,
               ),
               const SizedBox(height: 12),
@@ -169,6 +171,14 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
                 title: const Text('Saved listings'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/profile/saved'),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.chat_bubble_outline),
+                title: const Text('Messages'),
+                subtitle: unread == 0 ? null : Text('$unread new'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/messages'),
               ),
               const Divider(height: 1),
               ListTile(

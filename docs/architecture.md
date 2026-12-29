@@ -64,6 +64,31 @@ flowchart TB
 - **Feature folders.** `apps/*/lib/features/<feature>/{application,presentation}/` plus a `routes.dart` the router only
   aggregates.
 
+### The main models
+
+The Dart classes of `packages/rental_data`. Columns and rules are in [data-model.md](data-model.md).
+
+```mermaid
+classDiagram
+    class Profile { fullName; phone; kycStatus }
+    class Item { ownerId; title; dailyPrice; declaredValue; status }
+    class Booking { ownerId; renterId; dates; status; deposit }
+    class LedgerEntry { type; amount; status }
+    class ConversationThread { itemId; iAmOwner; canSend; termsNeeded }
+    class ChatMessage { senderId; body; readAt }
+    class TermsDocument { audience; version; body }
+    class MarketplaceConfig { mode; version }
+    Profile "1" --> "*" Item : lends
+    Item "1" --> "*" Booking : Managed Rental
+    Item "1" --> "*" ConversationThread : Peer-to-Peer
+    Booking "1" --> "*" LedgerEntry : payout and refund
+    Booking "1" --> "*" ChatMessage : masked until paid
+    ConversationThread "1" --> "*" ChatMessage : not masked
+    Booking "*" --> "3" TermsDocument : versions at the request
+    MarketplaceConfig ..> Booking : lets begin
+    MarketplaceConfig ..> ConversationThread : lets begin
+```
+
 ## 3. One request, end to end
 
 ```mermaid

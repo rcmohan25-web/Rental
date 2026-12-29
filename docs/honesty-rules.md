@@ -14,6 +14,8 @@ documents. When a milestone of `docs/roadmap.md` changes a fact (for example liv
 6. Ticking a box is a recorded acceptance, not a certified e-signature.
 7. Demo data is fake or consented. Never put real strangers' IDs or faces in screenshots.
 8. The identity-misuse clause is a template. Name no specific law or penalty until Sapati's legal team confirms it.
+9. In Peer-to-Peer the listing and every conversation say that Sapati does not handle money, deposits, delivery or insurance
+   there, and that messages are not filtered (`HonestyTexts.peerToPeer`).
 
 Ready-made texts: `packages/rental_core/lib/constants/honesty_texts.dart`.
 

@@ -12,6 +12,7 @@ import '../features/explore/routes.dart';
 import '../features/gateway_payment/routes.dart';
 import '../features/item_details/routes.dart';
 import '../features/legal/routes.dart';
+import '../features/messages/routes.dart';
 import '../features/notifications/routes.dart';
 import '../features/profile_kyc/routes.dart';
 import '../features/owner_earnings/routes.dart';
@@ -52,6 +53,7 @@ final mobileRouterProvider = Provider<GoRouter>((ref) {
       ...gatewayPaymentRoutes,
       ...deliveryRoutes,
       ...chatRoutes,
+      ...messagesRoutes,
       ...agreementRoutes,
       ...legalRoutes,
       ...complaintsRoutes,

@@ -5,15 +5,18 @@ import 'package:rental_core/rental_core.dart';
 import 'friendly_errors.dart';
 import 'safety_providers.dart';
 
+const String _paysOutside = 'Asked to pay outside Sapati';
+
 const List<String> _reasons = [
   'Misleading photos or description',
-  'Asked to pay outside Sapati',
+  _paysOutside,
   'Unsafe or illegal item',
   'Rude or threatening behaviour',
   'Other',
 ];
 
 /// "Report this listing" or "Report this person". Exactly one of [itemId] and [userId].
+/// In [peerToPeer] paying each other directly is normal, so that reason becomes a scam.
 /// Shows a snack bar with the result.
 Future<void> showReportDialog(
   BuildContext context,
@@ -21,11 +24,16 @@ Future<void> showReportDialog(
   String? itemId,
   String? userId,
   String? targetName,
+  bool peerToPeer = false,
 }) async {
   assert((itemId == null) != (userId == null), 'one target');
   final reason = await showDialog<String>(
     context: context,
     builder: (_) => _ReportDialog(
+      reasons: [
+        for (final r in _reasons)
+          peerToPeer && r == _paysOutside ? 'Looks like a scam' : r,
+      ],
       title: itemId != null
           ? 'Report this listing'
           : 'Report ${targetName ?? 'this person'}',
@@ -64,8 +72,9 @@ Future<void> showReportDialog(
 }
 
 class _ReportDialog extends StatefulWidget {
-  const _ReportDialog({required this.title});
+  const _ReportDialog({required this.title, required this.reasons});
 
+  final List<String> reasons;
   final String title;
 
   @override
@@ -110,7 +119,7 @@ class _ReportDialogState extends State<_ReportDialog> {
               spacing: 8,
               runSpacing: 4,
               children: [
-                for (final r in _reasons)
+                for (final r in widget.reasons)
                   ChoiceChip(
                     label: Text(r),
                     selected: _reason == r,

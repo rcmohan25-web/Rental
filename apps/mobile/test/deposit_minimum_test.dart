@@ -58,32 +58,4 @@ void main() {
 
     expect(find.text('Refundable deposit: NPR 5,000'), findsOneWidget);
   });
-
-  testWidgets(
-    'with the live backend the request button is replaced by a notice',
-    (tester) async {
-      tester.view.physicalSize = const Size(800, 4000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-
-      final camera = _noPhotos(FakeData.items.first);
-      final items = FakeItemRepository(items: [camera]);
-      final settings = FakeSettingsRepository();
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            itemRepositoryProvider.overrideWithValue(items),
-            settingsRepositoryProvider.overrideWithValue(settings),
-            bookingRepositoryProvider.overrideWithValue(
-              FakeBookingRepository(items: items, settings: settings),
-            ),
-            bookingRequestsEnabledProvider.overrideWithValue(false),
-          ],
-          child: const MaterialApp(home: ItemDetailsScreen(itemId: 'item-1')),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Send rental request'), findsNothing);
-    },
-  );
 }

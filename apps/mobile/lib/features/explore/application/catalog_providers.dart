@@ -18,7 +18,3 @@ final itemRepositoryProvider = Provider<ItemRepository>(
 final bookingRepositoryProvider = Provider<BookingRepository>(
   (ref) => RentalBackend.bookings(),
 );
-
-/// Whether "Send rental request" is available. Always true; kept as a provider so
-/// tests can switch it off.
-final bookingRequestsEnabledProvider = Provider<bool>((ref) => true);

@@ -53,9 +53,9 @@ class PushController {
       unawaited(_fallbackToken(messaging));
       _subscriptions
         ..add(FirebaseMessaging.onMessage.listen(_onForeground))
-        ..add(FirebaseMessaging.onMessageOpenedApp.listen(_open));
+        ..add(FirebaseMessaging.onMessageOpenedApp.listen(open));
       final initial = await messaging.getInitialMessage();
-      if (initial != null) _open(initial);
+      if (initial != null) open(initial);
     } catch (e) {
       debugPrint('Push registration failed: $e');
     }
@@ -108,12 +108,13 @@ class PushController {
     rootMessengerKey.currentState?.showSnackBar(
       SnackBar(
         content: Text(title),
-        action: SnackBarAction(label: 'Open', onPressed: () => _open(message)),
+        action: SnackBarAction(label: 'Open', onPressed: () => open(message)),
       ),
     );
   }
 
-  void _open(RemoteMessage message) {
+  /// Opens the screen of a tapped push on top of what is open.
+  void open(RemoteMessage message) {
     final n = notificationFromPushData(message.data);
     if (n == null) return;
     unawaited(_markRead(n.id));

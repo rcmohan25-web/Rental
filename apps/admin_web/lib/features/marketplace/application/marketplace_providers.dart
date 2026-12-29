@@ -3,8 +3,8 @@ import 'package:rental_data/rental_data.dart';
 
 import '../../shell/application/admin_providers.dart';
 
-/// The first app version that shows Peer-to-Peer. Raise it if a release without those screens is
-/// published first (docs/operations/release-runbook.md, section 4).
+/// The first app version that shows Peer-to-Peer. Change it if that release gets another
+/// number (docs/operations/release-runbook.md, section 4).
 const String firstPeerToPeerVersion = '1.1.0';
 
 /// The mode, its history and whether this admin may switch. Invalidate to reload.

@@ -132,7 +132,7 @@ roadmap. Rules for cancelling after payment do not exist yet (milestone 2.2).
 | Mode | What Sapati does |
 | --- | --- |
 | **Managed Rental** (active) | Everything above: request, payment, deposit, handover, return, settlement, disputes |
-| **Peer-to-Peer** (server built, screens not yet) | Shows listings and lets the two people talk. No payment, deposit, commission or handover code |
+| **Peer-to-Peer** (built, not switched on) | Shows listings and lets the two people talk. No payment, deposit, commission or handover code |
 
 - One mode is active for everyone. An admin with the permission switches it, always with a reason, and every switch is recorded.
 - A switch changes only what can begin. Running bookings finish as Managed Rental, with their deposit and settlement.

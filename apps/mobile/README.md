@@ -28,7 +28,7 @@ integration_test/                on-device smoke test
 | --- | --- |
 | `auth` | animated splash, welcome, How Rental works, log in, sign up with the optional ID step |
 | `profile_kyc` | profile, Verify identity, saved listings, delete account, terms you accepted (PDF), About |
-| `explore`, `item_details` | listings with filters; details, ratings, dates, cost, request |
+| `explore`, `item_details` | listings with filters; details, ratings, then dates, cost and request (Managed Rental) or Contact Owner (Peer-to-Peer) |
 | `renter_bookings` | My bookings, booking detail, payment, receipt, refund, rating prompt |
 | `notifications`, `reviews` | notification centre; rate a completed booking |
 | `owner_listings`, `owner_inbox` | listings and the form; requests with the owner terms tick |
@@ -36,26 +36,32 @@ integration_test/                on-device smoke test
 | `gateway_payment` | eSewa checkout in a web view (`/pay/esewa/:id`, test mode) |
 | `delivery` | delivery address and map pin (`/delivery/address`) |
 | `chat` | booking chat (`/chat/:id`) |
+| `messages` | Peer-to-Peer: Messages, conversation, first message, blocked people |
 | `agreement` | the rental agreement: print, share, check a printed copy (`/agreement/:id`) |
 
 ## Navigation
 Signed out: `/splash`, `/welcome`, `/onboarding`, `/login`, `/sign-up`, `/sign-up/id`. Tabs: Explore (`/explore`),
 Bookings (`/bookings`), Listings (`/listings`), Profile (`/profile`). Full-screen routes: `/item-details/:id`,
 `/listings/new`, `/listings/:id/edit`, `/inbox`, `/handover`, `/handover/:id`, `/handover/:id/return`,
-`/handover/:id/damage`, `/earnings`, `/bookings/:id`, `/bookings/:id/pay`, `/notifications`, `/reviews/:bookingId`,
+`/handover/:id/damage`, `/earnings`, `/bookings/:id`, `/bookings/:id/pay`, `/notifications`, `/messages`, `/messages/new/:itemId`,
+`/messages/blocked`, `/conversation/:id`, `/reviews/:bookingId`,
 `/profile/verify-id`, `/profile/saved`, `/profile/delete-account`, `/profile/terms`, `/profile/terms/view`, `/profile/about`.
 
 ## Shared helpers (use them, do not copy them)
 - `ensureIdSubmitted(context, ref)` (`shared/id_gate.dart`): the ID gate dialog before requesting, publishing or accepting.
 - `imageSelectorProvider` (`shared/image_selector.dart`): camera or gallery, about 1080 px and 300 KB, EXIF and location removed.
 - `AppEnv.appVersion`: send it with every terms tick.
-- `NotificationBell`, `showReportDialog`, `FavouriteButton`, `friendlyError`, `onlineProvider` (offline bar).
+- `listingModeProvider`, `marketplaceModeProvider` (`shared/marketplace_mode.dart`): the active marketplace mode. It only decides
+  what is shown; the server checks.
+- `BackToExplore` and `backToExploreButton` (`shared/back_to_explore.dart`): for every screen a link or push can open first.
+- `retryLostConnection` (`shared/retry.dart`): which failed reads providers repeat.
+- `MessagesButton`, `NotificationBell`, `showReportDialog`, `FavouriteButton`, `friendlyError`, `onlineProvider` (offline bar).
 - `AppStatusBanners`, `appStatusProvider` (`shared/app_status.dart`): "please update" and service notice bars.
 - Brand images: `shared/brand_assets.dart`; the R mark is `RentalMark` from `rental_core`.
 
 ## Tests
 `flutter test` (auth redirect, profile and KYC, Explore, item details, payment, next step, Renter handover, Owner
-listings, inbox and handover, notifications, reviews, terms, push settings, eSewa, chat, agreement, branding); device: `flutter test integration_test/app_smoke_test.dart -d <device id>`.
+listings, inbox and handover, notifications, reviews, terms, push settings, eSewa, chat, both marketplace modes, the way back, agreement, branding); device: `flutter test integration_test/app_smoke_test.dart -d <device id>`.
 
 ## Release
 - Version in `pubspec.yaml` equals the `AppEnv.appVersion` default; release builds pass `APP_VERSION`.

@@ -40,9 +40,12 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 - **Marketplace mode in the database:** Managed Rental or Peer-to-Peer, switched by an admin with a special permission and a
   reason. Every booking keeps the mode it began with. Managed Rental stays active (v2.13).
 - **Peer-to-Peer conversations on the server:** a Renter writes to the Owner of a listing, without a booking. ID, terms,
-  limits, reports and blocking included. The screens follow, so nobody can use it yet (v2.14).
+  limits, reports and blocking included. (v2.14).
 - **Marketplace Settings** in the admin panel: the active mode, what each mode means, the history, and a switch that needs a
   reason and the typed name of the mode. If another admin was faster, nothing is overwritten.
+- **The app in both modes:** in Peer-to-Peer a listing shows the asking price, says that Sapati does not handle money there, and
+  offers **Contact Owner**. New: first message with the terms, Messages list, conversations, block and report, blocked people,
+  and switches for message notifications. If the mode changes while a listing is open, the app says that nothing was sent.
 
 ### Changed
 - **New words: the Owner lends, the Renter takes.** Before, the app said Renter for the person who lends and Borrower for the
@@ -60,6 +63,11 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 - The in-app text about notifications now says that push and e-mail exist.
 
 ### Fixed
+- **Notifications is never a dead end:** when it, a listing or a conversation is the first screen of the app, the arrow and the
+  phone's back button lead to Explore instead of closing the app.
+- After a failed read the app showed a loading circle for up to 38 seconds before the error, also when trying again could not
+  help. Now only a lost connection is tried again, for less than a second.
+- "Mark all read" was dark blue on dark blue in Notifications. It is now a visible icon.
 - A message, booking change or notification that arrived while the live connection was starting stayed invisible until the next
   one. The app now reads again when the connection is ready.
 - The admin panel never sent crash reports, because its deploy workflow did not pass the Sentry address.

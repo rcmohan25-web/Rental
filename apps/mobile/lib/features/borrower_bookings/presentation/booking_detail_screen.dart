@@ -217,6 +217,13 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
             label: const Text('Report a problem with the Renter'),
           ),
         ),
+        Center(
+          child: TextButton.icon(
+            onPressed: () => context.push('/complaints/new?booking=${b.id}'),
+            icon: const Icon(Icons.feedback_outlined),
+            label: const Text('Send a complaint to Sapati'),
+          ),
+        ),
       ],
     );
   }

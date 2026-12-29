@@ -9,6 +9,13 @@ void main() {
   final expiry = _spec(SettingKeys.requestExpiryHours);
   final minDeposit = _spec(SettingKeys.minDepositAmount);
 
+  test('the complaint deadline stays between 1 and 90 days', () {
+    final days = _spec(SettingKeys.complaintResponseDays);
+    expect(parseSettingInput(days, '15'), 15);
+    expect(() => parseSettingInput(days, '0'), throwsFormatException);
+    expect(() => parseSettingInput(days, '91'), throwsFormatException);
+  });
+
   test('percent is typed as percent and stored as a fraction', () {
     expect(parseSettingInput(commission, '10'), 0.1);
     expect(parseSettingInput(commission, '7.25'), 0.0725);

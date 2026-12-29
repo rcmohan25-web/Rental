@@ -6,6 +6,7 @@ import '../features/auth/application/auth_providers.dart';
 import '../features/auth/routes.dart';
 import '../features/borrower_bookings/routes.dart';
 import '../features/chat/routes.dart';
+import '../features/complaints/routes.dart';
 import '../features/delivery/routes.dart';
 import '../features/explore/routes.dart';
 import '../features/gateway_payment/routes.dart';
@@ -53,6 +54,7 @@ final mobileRouterProvider = Provider<GoRouter>((ref) {
       ...chatRoutes,
       ...agreementRoutes,
       ...legalRoutes,
+      ...complaintsRoutes,
     ],
   );
 });

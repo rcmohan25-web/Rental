@@ -5,7 +5,7 @@ Sends the queued **push notifications** (Firebase Cloud Messaging) and **e-mails
 How it runs:
 1. Every new row in `notifications` queues deliveries in `notification_deliveries` (trigger): a push when the user has
    a registered phone and push is on, an e-mail for `booking_renter_accepted`, `booking_payment_verified` and
-   `booking_completed` when e-mail is on. Muted events queue nothing. The in-app bell is unchanged.
+   `booking_completed`, `complaint_received` and `complaint_answered` when e-mail is on. Muted events queue nothing. The in-app bell is unchanged.
 2. pg_cron runs `rental_private.run_notification_delivery()` every minute. When work is waiting it calls this function
    through pg_net with the header `x-cron-secret`. The URL and the secret come from Vault (`rental_functions_url`,
    `rental_cron_secret`).

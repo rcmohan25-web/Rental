@@ -5,7 +5,7 @@ Who runs Rental, how to reach support, and the privacy policy. Both screens also
 Layout
 - `routes.dart`: `/help` (Help and contact) and `/privacy`.
 - `application/legal_providers.dart`: `legalInfoProvider` (`LegalInfoRepository`, RPC `get_legal_info`).
-- `presentation/help_screen.dart`: support e-mail and phone, company details. Without a connection it still shows the
+- `presentation/help_screen.dart`: support e-mail and phone, complaints (`complaints/`, signed in only), company details. Without a connection it still shows the
   default support address.
 - `presentation/privacy_screen.dart`: the published policy, labelled as a draft until its legal review is recorded. Without
   a published policy it shows a short summary and says so.

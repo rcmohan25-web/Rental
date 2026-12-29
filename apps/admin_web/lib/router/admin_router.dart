@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../features/agreements/routes.dart';
 import '../features/analytics/routes.dart';
 import '../features/audit_log/routes.dart';
+import '../features/complaints/routes.dart';
 import '../features/disputes/routes.dart';
 import '../features/kyc_queue/routes.dart';
 import '../features/moderation/routes.dart';
@@ -51,6 +52,7 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
           ...paymentsRoutes,
           ...settlementRoutes,
           ...disputesRoutes,
+          ...complaintsRoutes,
           ...reportsRoutes,
           ...moderationRoutes,
           ...agreementsRoutes,

@@ -10,7 +10,9 @@ How each role uses Rental. Words in **bold** are the buttons and screens in the 
    **Notifications**, **Change password**, **Change e-mail**, **Terms you accepted**, **About Rental**, **Sign out**, **Delete my account**.
 3. **Forgot password?** on the log-in screen sends a code to your e-mail. Type it, choose a new password, and your other
    devices are signed out. Nobody from Sapati ever asks you for such a code.
-4. Your phone number and delivery address are shared only with the other person of a booking, and only after
+4. **Something went wrong?** **Profile > Help and contact > Send a complaint** gives you a number and a date for the answer.
+   **My complaints** shows the status and the answer. A suspended account can use it too.
+5. Your phone number and delivery address are shared only with the other person of a booking, and only after
    Sapati has verified the payment.
 
 ## Borrower
@@ -64,6 +66,7 @@ example Google Authenticator). Lost phone: ask the owner of the platform.
 | Settlement and ledger | Settle returned bookings, record payouts and refunds with a reference and screenshot |
 | Disputes | Locked codes (reset), overdue items, damage and concerns: compare pickup and return photos, decide with a note, escalate |
 | Users | Search, suspend with a reason, reactivate |
+| Complaints | Answer every complaint before its deadline (nearest first, late ones in red). The user reads your answer; it is final |
 | Reports | Decide reports, pause a reported listing |
 | Moderation | Hide reviews, handle reported chat messages |
 | Rental agreements | Open, print and check the agreement of a booking |

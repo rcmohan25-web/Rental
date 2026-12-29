@@ -8,6 +8,7 @@ import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../auth/application/auth_providers.dart';
 import '../application/legal_providers.dart';
 
 /// How to reach Sapati, and who Sapati is. Also open before sign-in, so that
@@ -18,6 +19,7 @@ class HelpScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final info = ref.watch(legalInfoProvider);
+    final signedIn = ref.watch(authRepositoryProvider).currentUserId != null;
     return Scaffold(
       appBar: AppBar(title: const Text('Help and contact')),
       body: info.when(
@@ -25,18 +27,24 @@ class HelpScreen extends ConsumerWidget {
         // Never leave someone who needs help without an address.
         error: (_, __) => _Help(
           company: const CompanyDetails(),
+          signedIn: signedIn,
           onRetry: () => ref.invalidate(legalInfoProvider),
         ),
-        data: (data) => _Help(company: data.company),
+        data: (data) => _Help(company: data.company, signedIn: signedIn),
       ),
     );
   }
 }
 
 class _Help extends StatelessWidget {
-  const _Help({required this.company, this.onRetry});
+  const _Help({
+    required this.company,
+    required this.signedIn,
+    this.onRetry,
+  });
 
   final CompanyDetails company;
+  final bool signedIn;
 
   /// Set when the details could not be loaded.
   final VoidCallback? onRetry;
@@ -82,6 +90,37 @@ class _Help extends StatelessWidget {
               ],
             ],
           ),
+        ),
+        const SizedBox(height: 20),
+        Text('Complaints', style: text.titleMedium),
+        const SizedBox(height: 8),
+        Card(
+          child: signedIn
+              ? Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.feedback_outlined),
+                      title: const Text('Send a complaint'),
+                      subtitle: const Text(
+                        'You get a number and a date for the answer.',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/complaints/new'),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.list_alt_outlined),
+                      title: const Text('My complaints'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/complaints'),
+                    ),
+                  ],
+                )
+              : const ListTile(
+                  leading: Icon(Icons.feedback_outlined),
+                  title: Text('Log in to send a complaint in the app.'),
+                  subtitle: Text('If you cannot log in, write to support.'),
+                ),
         ),
         const SizedBox(height: 20),
         Text('Who runs Rental', style: text.titleMedium),

@@ -28,13 +28,13 @@ We do not sell your data.
 Supabase stores the database and the photos. Google delivers push notifications and e-mail. eSewa handles online payments on its own page. OpenStreetMap supplies the map pictures. Sentry receives crash reports when they are switched on. These companies may store data outside Nepal.
 
 5. How long we keep it
-Handover ID and face photos of a booking without a dispute are deleted 30 days after it is completed. With a dispute they stay as evidence. Booking, payment and ledger records stay after you delete your account, under the name "Deleted user". The delivery address, the messages and the rental agreement of a past booking stay with that booking. We keep the rest while your account exists.
+Handover ID and face photos of a booking without a dispute are deleted 30 days after it is completed. With a dispute they stay as evidence. Booking, payment and ledger records stay after you delete your account, under the name "Deleted user". The delivery address, the messages and the rental agreement of a past booking stay with that booking. Complaints and our answers stay as well. We keep the rest while your account exists.
 
 6. What you can do
 You can change your details in Profile and delete your account in Profile > Delete my account. Deleting erases the name, phone, area, saved address, payout details, profile photo and ID photos of your account. It is refused while a booking, a case or a payment is still open. You can ask us what we keep about you, or ask us to correct it.
 
 7. Contact
-Write to the support address shown in the app under Help and contact.
+Write to the support address shown in the app under Help and contact, or send a complaint there. You get a number and a date by which we answer.
 
 ---
 

@@ -30,6 +30,7 @@ web/                              index.html (brand loading screen, og:image, no
 | Disputes and case page | `disputes` |
 | Settlement and ledger | `settlement` |
 | Users | `users` |
+| Complaints | `complaints` |
 | Reports | `reports` |
 | Terms manager, Platform settings | `terms_manager`, `settings` |
 | Analytics, Audit log | `analytics`, `audit_log` |

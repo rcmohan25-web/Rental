@@ -54,7 +54,7 @@ late fee; without pg_cron the jobs run only through `admin_run_jobs`; without Va
 | Where | Command | Expected |
 | --- | --- | --- |
 | Supabase Docker stack (reference, real pgTAP) | `python -B supabase/tests/run_local_regression.py fresh` | the counts above |
-| Plain PostgreSQL, no Docker | `python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed` | 1,110 assertions, 0 failures |
+| Plain PostgreSQL, no Docker | `python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed` | 1,157 assertions, 0 failures |
 | Concurrency | `python -B supabase/tests/check_concurrent_overlap.py <database>` | one accept wins, one idempotent settlement |
 | CI | `.github/workflows/db-ci.yml` on every PR touching `supabase/` | both jobs green |
 

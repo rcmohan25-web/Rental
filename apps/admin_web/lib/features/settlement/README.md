@@ -1,6 +1,6 @@
 # settlement
 
-Settle smooth returns, then record every payout (Renter earning) and refund (Borrower deposit) that an admin made **outside the app**.
+Settle smooth returns, then record every payout (Owner earning) and refund (Renter deposit) that an admin made **outside the app**.
 
 Layout
 - `routes.dart`: `/settlement`.
@@ -9,7 +9,7 @@ Layout
 
 Rules shown to the admin
 - "Payouts and refunds are recorded here, but paid outside the app by an admin."
-- A late return with no other issue appears in Ready and is settled with the approved late fee (taken from the refund, added to the Renter earning). Returns with an issue, a concern or a damage report never appear in Ready (`OPEN_CASE_EXISTS`); they are decided in Disputes.
+- A late return with no other issue appears in Ready and is settled with the approved late fee (taken from the refund, added to the Owner earning). Returns with an issue, a concern or a damage report never appear in Ready (`OPEN_CASE_EXISTS`); they are decided in Disputes.
 - A 0 NPR row (whole deposit deducted) is already marked paid with reference NOTHING_DUE.
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,

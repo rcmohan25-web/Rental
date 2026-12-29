@@ -11,7 +11,7 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 ### Added
 - **Push notifications and e-mail** for booking events, with settings per event (contract v2.3).
 - **eSewa online payment in test mode**, checked by the server without an admin (v2.4). No real money moves.
-- **Delivery:** the Renter delivers to the Borrower's pinned address and sets a delivery fee; map and "See on Google Maps"
+- **Delivery:** the Owner delivers to the Renter's pinned address and sets a delivery fee; map and "See on Google Maps"
   (v2.5).
 - **Auto-accept** per listing, with a 30-minute payment window (v2.5).
 - **Trust and chat:** profile photos, verified legal name, badges, review moderation, booking chat that hides contact
@@ -39,6 +39,9 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
   payment proof to handover, return and payout.
 
 ### Changed
+- **New words: the Owner lends, the Renter takes.** Before, the app said Renter for the person who lends and Borrower for the
+  person who takes. The app, admin panel, push, e-mail, PDFs and documents use the new words. Database names stay, so
+  installed apps keep working; the contract explains the old ones (v2.12.1).
 - **The plan follows the Phase 2 specification** (two marketplace modes, production readiness): requirements, seven decision
   records, a design for the database and API, and a new build order in the roadmap. Documents only; nothing in the product
   changed.
@@ -91,7 +94,7 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 
 ## 1.0.0 (5 Dec 2026)
 
-The first complete release: the Android app for Borrowers and Renters and the Rental Admin web panel.
+The first complete release: the Android app for both sides of a rental and the Rental Admin web panel.
 
 ### Added
 - Accounts with ID upload, admin ID check and the ID gate; a required Nepali mobile number.

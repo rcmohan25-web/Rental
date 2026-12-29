@@ -7,8 +7,8 @@ How the parts fit together. Read with `docs/data-model.md` (tables), `docs/state
 
 ```mermaid
 flowchart LR
-    B["Borrower<br/>(Android app)"] -->|HTTPS, anon key + user JWT| SB
-    R["Renter<br/>(Android app)"] -->|HTTPS, anon key + user JWT| SB
+    B["Renter<br/>(Android app)"] -->|HTTPS, anon key + user JWT| SB
+    R["Owner<br/>(Android app)"] -->|HTTPS, anon key + user JWT| SB
     A["Sapati admin<br/>(Rental Admin, Chrome)"] -->|HTTPS, anon key + admin JWT| SB
     subgraph SB["Supabase project (free tier)"]
         AUTH["Auth<br/>e-mail + password"]
@@ -28,7 +28,7 @@ flowchart LR
     PAY["eSewa / Khalti / bank<br/>(outside the app)"] -.manual payment.-> B
 ```
 
-With the static QR the Borrower pays Sapati outside the app and uploads proof, and an admin verifies it. eSewa online
+With the static QR the Renter pays Sapati outside the app and uploads proof, and an admin verifies it. eSewa online
 payment runs in test mode and is verified by the server. Payouts and refunds are made outside the app and only recorded (`docs/honesty-rules.md`).
 
 ## 2. Code structure
@@ -36,7 +36,7 @@ payment runs in test mode and is verified by the server. Payouts and refunds are
 ```mermaid
 flowchart TB
     subgraph apps
-        M["apps/mobile<br/>Borrower + Renter features"]
+        M["apps/mobile<br/>Renter + Owner features"]
         W["apps/admin_web<br/>admin features"]
     end
     subgraph packages
@@ -69,21 +69,21 @@ flowchart TB
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Bo as Borrower app
-    actor Re as Renter app
+    actor Bo as Renter app
+    actor Re as Owner app
     actor Ad as Admin web
     participant DB as Supabase (RPCs + RLS)
     Bo->>DB: create_booking_request(item, dates)
     Note over DB: ID gate, dates free, rates and<br/>3 terms versions snapshotted
     DB-->>Re: notification + realtime
-    Re->>DB: renter_decide_booking(accept, renter terms ticked)
+    Re->>DB: renter_decide_booking(accept, owner terms ticked)
     Note over DB: overlapping requests auto-declined
     alt auto_approve_orders on and both IDs verified
         DB->>DB: renter_accepted -> awaiting_payment
     else
         Ad->>DB: admin_approve_order
     end
-    Bo->>DB: upload proof, submit_payment_proof(borrower terms ticked)
+    Bo->>DB: upload proof, submit_payment_proof(renter terms ticked)
     Ad->>DB: admin_verify_payment(amount = fee + deposit)
     Note over DB: 6-digit code derived (HMAC, secret in Vault),<br/>phone and exact address unlock
     Bo->>Bo: shows the code (get_handover_code)
@@ -91,7 +91,7 @@ sequenceDiagram
     Bo->>DB: confirm_receipt
     Re->>DB: record_return (or report_damage)
     Ad->>DB: settle_booking or admin_resolve_case
-    Note over DB: 2 ledger lines: Renter earning, deposit refund<br/>(late fee or deduction moved between them)
+    Note over DB: 2 ledger lines: Owner earning, deposit refund<br/>(late fee or deduction moved between them)
     Ad->>DB: admin_mark_ledger_paid(reference, screenshot)
     Bo->>DB: submit_review
     Re->>DB: submit_review

@@ -9,7 +9,7 @@ changes only on the owner's decision; update this file, the contract and the ter
 | --- | --- | --- |
 | 1 | How is Rental built and run? | Flutter apps on Supabase, with an admin panel for Sapati staff. |
 | 2 | Commission, deposit, late fee, legal period | All are **admin-set values** in `app_settings`. The deposit is a **percentage of the declared value** (`deposit_rate`) with a **fixed minimum** (`min_deposit_amount`). |
-| 3 | Does the Renter pay a fee? | **No.** Sapati earns `commission_rate` of the rental fee. |
+| 3 | Does the Owner pay a fee? | **No.** Sapati earns `commission_rate` of the rental fee. |
 | 4 | Payment channels and account | **eSewa, Khalti or bank transfer**, one **static QR** each, always to the **Sapati company account**. |
 | 5 | ID before the first request? | **Yes, for everyone.** Submit, an admin verifies or declines, the request moves ahead once both parties are verified. |
 | 6 | Who reviews the terms wording? | **Sapati's legal team.** |
@@ -34,11 +34,11 @@ deposit    = max( round_half_up(declared_value x deposit_rate), min_deposit_amou
 commission = round_half_up(rental_fee x commission_rate)
 renter_earning = rental_fee - commission + delivery_fee   borrower_pays = rental_fee + deposit + delivery_fee
 ```
-The Renter sets a delivery fee per listing (0 to NPR 100,000); the Borrower pays
-it; the Renter keeps all of it (no commission). It is snapshotted with the request.
+The Owner sets a delivery fee per listing (0 to NPR 100,000); the Renter pays
+it; the Owner keeps all of it (no commission). It is snapshotted with the request.
 
-Example: 3 days at NPR 3,500 (fee 10,500), declared value 160,000 (deposit 32,000), commission 1,050, the Renter earns
-9,450 and the Borrower pays **42,500**. With an illustrative minimum of NPR 1,000, an item declared at 2,000 has a deposit
+Example: 3 days at NPR 3,500 (fee 10,500), declared value 160,000 (deposit 32,000), commission 1,050, the Owner earns
+9,450 and the Renter pays **42,500**. With an illustrative minimum of NPR 1,000, an item declared at 2,000 has a deposit
 of 1,000 (20% would be 400). `min_deposit_amount` may not exceed `min_declared_value` (`admin_update_setting` refuses).
 The formula lives only in `packages/rental_core/lib/money/money.dart` and the SQL calculator, checked on shared fixtures.
 
@@ -49,31 +49,31 @@ exact total verifies the booking without an admin; the server asks eSewa's statu
 bank keep the QR with proof and the admin check. No cash. Payouts and refunds stay manual; an eSewa payment that
 arrives for a booking that cannot take it is marked "refund due" for a manual refund.
 
-The Borrower scans the static QR, pays `fee + deposit`, picks the channel, uploads the screenshot and reference, and ticks
-the borrower terms. An admin compares the amount with the snapshot and verifies or rejects with a reason. QR images are
+The Renter scans the static QR, pays `fee + deposit`, picks the channel, uploads the screenshot and reference, and ticks
+the renter terms. An admin compares the amount with the snapshot and verifies or rejects with a reason. QR images are
 in `apps/mobile/assets/payment_qr/`. Every payment screen shows `HonestyTexts.manualPayment`.
 
 ## 5. ID rule
 
-An ID must be **submitted** before a Borrower's first request, before a Renter publishes a listing or accepts a request
+An ID must be **submitted** before a Renter's first request, before an Owner publishes a listing or accepts a request
 (`KYC_REQUIRED`). An admin verifies or declines it; a declined user sees the reason and may resubmit. A booking reaches
-payment **only when both parties are verified**. At handover the Renter compares the Borrower's original ID and
+payment **only when both parties are verified**. At handover the Owner compares the Renter's original ID and
 photographs it; the terms state that misusing another person's ID is punishable by law (wording reviewed by Sapati legal).
 
 ## 6. Privacy
 
-Phone numbers, the Borrower's delivery address and pin, and the verified legal name stay hidden until the payment is
+Phone numbers, the Renter's delivery address and pin, and the verified legal name stay hidden until the payment is
 verified (server-gated). Chat is open from the request on; until payment verification phone numbers, e-mail addresses
 and links are masked. The handover code has
-six digits, is shown only to the Borrower and locks after five wrong tries.
+six digits, is shown only to the Renter and locks after five wrong tries.
 
 ## 7. Settlement
 
 | Outcome | How it is decided | Money |
 | --- | --- | --- |
-| Smooth | Returned by the deadline, no issues, no concern, no damage report. Admin clicks **Settle**. | Renter earning = snapshot; full deposit refund. Both **due**. |
-| Late | Returned after the deadline. `settle_booking` applies the late-return rule (section 8). | Fee moves from the refund to the Renter earning. |
-| Damage or concern | Admin opens a dispute, compares pickup and return evidence, closes **with or without a deduction**. | Deduction 1 to the deposit, to the Renter. Above the deposit is `recoverable_amount`, recorded only. |
+| Smooth | Returned by the deadline, no issues, no concern, no damage report. Admin clicks **Settle**. | Owner earning = snapshot; full deposit refund. Both **due**. |
+| Late | Returned after the deadline. `settle_booking` applies the late-return rule (section 8). | Fee moves from the refund to the Owner earning. |
+| Damage or concern | Admin opens a dispute, compares pickup and return evidence, closes **with or without a deduction**. | Deduction 1 to the deposit, to the Owner. Above the deposit is `recoverable_amount`, recorded only. |
 | Non-return | The overdue job sets `disputed` after the end date + grace; earning on hold. After `legal_action_period_days` the admin may **escalate** (offline legal process) and close with a deduction. | `recoverable_amount` = declared value minus the deduction, recorded only. |
 
 - Sapati's commission is always the snapshot amount; deductions never change it.
@@ -88,7 +88,7 @@ six digits, is shown only to the Borrower and locks after five wrong tries.
 | Late days | Every started 24 hours after the deadline is one day (10 hours = 1; 24 h 1 min = 2). |
 | Fee | late days x agreed daily price x `late_fee_multiplier` (1.5), half up to whole NPR. |
 | Cap | Never more than the deposit; the excess is `recoverable_amount`, never charged. |
-| Where it goes | From the deposit refund to the Renter earning. |
+| Where it goes | From the deposit refund to the Owner earning. |
 | Snapshot | Multiplier and grace are copied into each new booking. |
 | Who | `settle_booking` (admin clicks Settle), recorded as a `deduct` decision with a note. A late return with damage or a concern still goes to Disputes. |
 
@@ -119,8 +119,8 @@ roadmap. Rules for cancelling after payment do not exist yet (milestone 2.2).
 
 | Topic | Rule |
 | --- | --- |
-| Delivery | The Renter delivers to the Borrower's address and collects it there. Pick-up by the Borrower is removed for now. A delivery address is needed before paying (`delivery_address_required`, on). |
-| Auto-accept | Per listing with "apply to all". The Renter ticks the renter terms once per version (standing tick). Instant bookings skip the admin approval (both IDs verified), are paid with eSewa only, and wait **30 minutes** (`payment_hold_minutes`) before the dates are released. |
+| Delivery | The Owner delivers to the Renter's address and collects it there. Pick-up by the Renter is removed for now. A delivery address is needed before paying (`delivery_address_required`, on). |
+| Auto-accept | Per listing with "apply to all". The Owner ticks the owner terms once per version (standing tick). Instant bookings skip the admin approval (both IDs verified), are paid with eSewa only, and wait **30 minutes** (`payment_hold_minutes`) before the dates are released. |
 | Chat | From the request on; contact details masked until payment is verified; reports go to admins. |
 | Prohibited items | A title with a word from the list cannot be published. An admin keeps the list; it is a draft until the setting `prohibited_items_approved` is on. Listings that were public before a change stay public. |
 | Complaints | Anyone with an account, also a suspended one, can send one and gets a number and a deadline (`complaint_response_days`, 15 until a lawyer confirms it). At most 5 open at once. An admin answers in writing; a closed complaint stays closed. Money and damage of a booking stay with Disputes. |

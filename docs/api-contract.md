@@ -1,6 +1,6 @@
 # Rental by Sapati: API contract
 
-**Version 2.12** (29 Dec 2026). This is the only API contract in the repository. Section 14 lists what each version changed;
+**Version 2.12.1** (29 Dec 2026). This is the only API contract in the repository. Section 14 lists what each version changed;
 Appendix A lists every function and is generated from the migrations.
 
 | | |
@@ -21,8 +21,8 @@ Appendix A lists every function and is generated from the migrations.
 
 ## 1. Conventions
 
-- **Roles:** UI **Renter** lends the item; UI **Borrower** takes it. Database and JSON use `lender_id` and `borrower_id`. One account can act as both. Admins are Sapati staff (`profiles.role = 'admin'`, set only by hand in SQL). An admin with an authenticator app counts as one only in a session that passed the second step (section 5.1).
-- **Casing:** SQL and wire JSON `snake_case`; Dart `camelCase`. Only `fromJson`/`toJson` know database names (section 1.1).
+- **Roles:** UI **Owner** lends the item; UI **Renter** takes it. Database and JSON use `lender_id` and `borrower_id`. One account can act as both. Admins are Sapati staff (`profiles.role = 'admin'`, set only by hand in SQL). An admin with an authenticator app counts as one only in a session that passed the second step (section 5.1).
+- **Casing:** SQL and wire JSON `snake_case`; Dart `camelCase`. Only `fromJson`/`toJson` know database names (sections 1.1 and 1.2).
 - **Types:** IDs are UUID; timestamps `timestamptz`, ISO-8601 UTC. Booking dates are `YYYY-MM-DD` in **Asia/Kathmandu**, both ends **inclusive**: `days = end - start + 1`.
 - **Money is whole NPR.** Rates are stored as fractional `NUMERIC(5,4)` (`0.2000`). Dart converts them to **integer basis points** (2000) and the late multiplier to x100 (150) at the repository boundary only (`Money.bpsFromRate`, `Money.multiplierX100FromFactor`). Never multiply doubles.
 - **Formulas (approved):**
@@ -32,14 +32,14 @@ days               = end_date - start_date + 1
 rental_fee         = days x agreed_daily_rate
 deposit_amount     = max( round_half_up(declared_value_snapshot x deposit_rate), min_deposit_amount )
 commission_amount  = round_half_up(rental_fee x commission_rate)
-delivery_fee       = items.delivery_fee (set by the Renter, 0 to 100,000)
-lender_earning     = rental_fee - commission_amount + delivery_fee      (Dart: renterEarning)
+delivery_fee       = items.delivery_fee (set by the Owner, 0 to 100,000)
+lender_earning     = rental_fee - commission_amount + delivery_fee      (Dart: ownerEarning)
 borrower_pays      = rental_fee + deposit_amount + delivery_fee         (rental_private.borrower_total)
 late_fee           = min( round_half_up(late_days x agreed_daily_rate x late_fee_multiplier), deposit_amount )
 ```
 
-  `round_half_up` rounds to whole NPR including `.5`; in Dart `(amount * bps + 5000) ~/ 10000`. The Renter pays no fee.
-  The Renter delivers and keeps the whole delivery fee (no commission on it, decided 6 Dec 2026). The
+  `round_half_up` rounds to whole NPR including `.5`; in Dart `(amount * bps + 5000) ~/ 10000`. The Owner pays no fee.
+  The Owner delivers and keeps the whole delivery fee (no commission on it, decided 6 Dec 2026). The
   7-argument `rental_private.calculate_money(..., p_delivery_fee)` adds it; the 5- and 6-argument forms are unchanged.
   Negative, fractional, NaN or out-of-range inputs fail with `INVALID_MONEY`. The server computes every amount; a total sent by a client is never trusted.
 - **Snapshot:** `create_booking_request` copies `delivery_fee`, `commission_rate`, `deposit_rate`, `min_deposit_amount`, `late_fee_multiplier`, `return_grace_hours`, the agreed daily rate, the declared value, every computed amount and the three active terms versions into the booking. Later changes never alter it (`SNAPSHOT_IMMUTABLE`).
@@ -49,14 +49,32 @@ late_fee           = min( round_half_up(late_days x agreed_daily_rate x late_fee
 - **Payment honesty:** QR payments (eSewa, Khalti or bank QR to the Sapati account) are checked by an admin; eSewa online payment runs in **TEST MODE: no real money** and verifies the booking through the server's own status check. Payouts and refunds stay manual. Screens show "Manual payment (prototype)" or "Test mode: no real money" (`docs/honesty-rules.md`).
 - **Audit:** every admin change (settings, terms, users, KYC, orders, payments, cases, ledger, reports, jobs, terms review) writes `audit_log` with actor, action, target, before and after.
 
-### 1.1 Dart mapping
+### 1.1 Old role words in the database
+
+People read **Owner** (lends) and **Renter** (takes). The database is older and calls them renter and borrower, so the
+stored word `renter` means the **Owner**. These names stay ([ADR-007](adr/ADR-007-owner-and-renter-names.md)):
+
+| In the database or JSON | Means |
+| --- | --- |
+| `lender_*` columns and keys | Owner |
+| `borrower_*` columns, keys and arguments | Renter |
+| the value `renter` in `audience`, `role`, `reviewer_role`, `viewer`; the key `renter` in an agreement | Owner |
+| the value `borrower` in the same places; the key `borrower` in an agreement | Renter |
+| `renter_accepted`, `booking_renter_accepted`, `renter_decide_booking`, `list_renter_inbox`, `renter_standing_terms`, `accept_standing_renter_terms` | accepted by, decided by, inbox of, terms of the Owner |
+
+- Never show such a value. Use the `label` of the Dart enum, `termsTitleFromDb` or `roleWordsFromDb`.
+- New tables and fields use `owner_id` and `renter_id`. No new value or function uses a bare `renter` for a role.
+- Comments in merged migrations still use the old words.
+- `packages/rental_data/test/role_words_test.dart` checks every old value against its meaning.
+
+### 1.2 Dart mapping
 
 | Wire | Dart | Note |
 | --- | --- | --- |
 | `profiles.display_name` | `Profile.fullName`, `firstName` (first word) | role, status and KYC default to the least privilege |
 | `items.daily_rate`, `pickup_area` | `Item.dailyPrice`, `pickupArea` | `declared_value` null reads as 0 |
-| `bookings.lender_earning` | `Booking.renterEarning` | snapshot columns as section 2.2 |
-| `ledger_entries.kind = 'lender_earning'` | `LedgerType.renterEarning` | read with `ledgerTypeFromDb` |
+| `bookings.lender_earning` | `Booking.ownerEarning` | snapshot columns as section 2.2 |
+| `ledger_entries.kind = 'lender_earning'` | `LedgerType.ownerEarning` | read with `ledgerTypeFromDb` |
 | `app_settings` rows | `AppSettings.fromRows` | a missing required key throws; no silent defaults |
 | `terms_documents.content` | `TermsDocument.body` | |
 | status text | `BookingStatus.fromWire` | rejects anything outside the 12 values |
@@ -75,9 +93,9 @@ Full column notes and the ER diagram: `docs/data-model.md`.
 | `profile_private` | Owner and admin: `phone`, `area`, `payout_details` (jsonb); `address_text`, `address_lat`, `address_lng`, `address_note` (RPC only); `legal_name` (admin only). |
 | `kyc_submissions` | ID and face photo paths, status, reason, reviewer. Admin read only. |
 | `items` | Listing: title, description, `daily_rate`, `declared_value`, `pickup_area`, `status` (`draft`/`active`/`paused`), `category`, `condition`, `rules`, `photo_paths` (1 to 5), `deleted_at` (soft delete); `delivery_fee` (owner-writable), `auto_accept` (only `set_auto_accept`). |
-| `item_pickup_details` | Old pick-up address (retired from the apps: the Renter delivers). Owner and admin. |
-| `booking_delivery` | The Borrower's delivery address and map pin per booking. No client access; `get_booking_delivery`, `get_booking_contact`. |
-| `renter_standing_terms` | The Renter's standing tick of one renter-terms version (auto-accept). No client access. |
+| `item_pickup_details` | Old pick-up address (retired from the apps: the Owner delivers). Owner and admin. |
+| `booking_delivery` | The Renter's delivery address and map pin per booking. No client access; `get_booking_delivery`, `get_booking_contact`. |
+| `renter_standing_terms` | The Owner's standing tick of one owner-terms version (auto-accept). No client access. |
 | `payment_intents` | One row per eSewa attempt: `transaction_uuid`, `amount` (snapshot total), `status` (`pending`/`completed`/`failed`/`expired`/`superseded`/`refund_due`), `gateway_ref`. No client access. |
 | `booking_messages` | Chat per booking; RLS read for the two parties and admins, in the realtime publication; no direct writes. Contact details masked before `payment_verified`. |
 | `booking_message_originals` | The unmasked text when masking changed it. Admin only (through `admin_list_message_reports`). |
@@ -92,8 +110,8 @@ Full column notes and the ER diagram: `docs/data-model.md`.
 | `notification_deliveries` | Outbox, one row per notification and channel (`push`, `email`): `pending`, `sending`, `sent`, `failed` (3 tries, 2 minutes apart), `skipped`. Rows older than 30 days are removed. |
 | `booking_payments` | Proof path, reference, `channel` (`esewa`/`khalti`/`bank`), status (`submitted`/`verified`/`rejected`), amount received, reason, reviewer; `source` (`manual`/`gateway`), `intent_id`. |
 | `booking_handover_codes` | Nonce, `code_hash`, `attempts`, `locked_at`, `used_at`, `reset_count`. No client access. |
-| `handover_records` | `stage` (`pickup`/`return`), item photos, checklist, Borrower face and ID photo paths, `no_issues`, note, `identity_purged_at`. Admin read only. |
-| `receipt_confirmations` | Borrower receipt and condition note. |
+| `handover_records` | `stage` (`pickup`/`return`), item photos, checklist, Renter face and ID photo paths, `no_issues`, note, `identity_purged_at`. Admin read only. |
+| `receipt_confirmations` | Renter receipt and condition note. |
 | `damage_reports` | Description, photos, `claimed_amount`, status (`open`/`resolved`/`escalated`), `escalated_at`. |
 | `booking_cases` | Admin decision per booking: decision, deduction, recoverable amount, note. Admin read only. |
 | `ledger_entries` | `kind` (`lender_earning`/`deposit_refund`), amount, status (`on_hold`/`due`/`paid`), reference, `paid_at`, `proof_path`. |
@@ -156,7 +174,7 @@ Workflow: `expires_at`, `receipt_confirmed_at`, `returned_at`, `decline_reason`,
 | `pending` | Requests and accepts work; the order waits in the admin ID queue; no payment instructions. |
 | Both parties `verified` | The order moves to `awaiting_payment` (automatic with `auto_approve_orders`, else `admin_approve_order`). |
 | `rejected` | The user sees the reason and may resubmit. |
-| No saved phone | With `phone_required` on: a new request (Borrower), an accept (Renter) and publishing a listing (Renter) fail with `PHONE_REQUIRED` (triggers on `bookings` and `items`). Drafts, pausing and deleting never need a phone. |
+| No saved phone | With `phone_required` on: a new request (Renter), an accept (Owner) and publishing a listing (Owner) fail with `PHONE_REQUIRED` (triggers on `bookings` and `items`). Drafts, pausing and deleting never need a phone. |
 
 **Phone numbers.** Nepali mobile only: optional `+977`, `00977` or `977`, spaces, dashes and brackets
 ignored, then ten digits starting with 96, 97 or 98; stored as the ten digits (`rental_private.normalize_phone`, the same
@@ -167,22 +185,22 @@ as user metadata `phone`; `handle_new_user` keeps it when valid and free, and ne
 
 ### 3.3 Payments
 
-**QR (manual).** Channels `esewa`, `khalti`, `bank`, each a static QR to the Sapati account. The Borrower pays the snapshot total (`rental_private.borrower_total`: fee + deposit + delivery fee), uploads a screenshot and reference, picks the channel and ticks the borrower terms. The admin types the amount received; anything but the exact total fails with `AMOUNT_MISMATCH`. A rejected payment returns the booking to `awaiting_payment` with a reason.
+**QR (manual).** Channels `esewa`, `khalti`, `bank`, each a static QR to the Sapati account. The Renter pays the snapshot total (`rental_private.borrower_total`: fee + deposit + delivery fee), uploads a screenshot and reference, picks the channel and ticks the renter terms. The admin types the amount received; anything but the exact total fails with `AMOUNT_MISMATCH`. A rejected payment returns the booking to `awaiting_payment` with a reason.
 
-**eSewa online, TEST MODE.** `start_gateway_payment` (through the Edge Function `esewa`, which signs the ePay v2 form with the merchant secret) records the borrower tick and creates a `payment_intents` row whose amount is the snapshot total. After the eSewa page, the function asks eSewa's status API and calls `service_complete_gateway_payment`: `COMPLETE` with the exact amount moves the booking to `payment_verified` exactly like `admin_verify_payment` (handover code, contact unlocked), with a `booking_payments` row (`source = gateway`). A replay returns `already_completed`; a callback naming another transaction raises `GATEWAY_MISMATCH`; a wrong amount, a closed booking or a second payment becomes `refund_due` (admins notified, refund by hand). An uploaded QR proof is closed when eSewa wins. Instant bookings are paid online only (`ONLINE_PAYMENT_ONLY`). With `delivery_address_required`, both ways need a delivery address (`ADDRESS_REQUIRED`).
+**eSewa online, TEST MODE.** `start_gateway_payment` (through the Edge Function `esewa`, which signs the ePay v2 form with the merchant secret) records the renter tick and creates a `payment_intents` row whose amount is the snapshot total. After the eSewa page, the function asks eSewa's status API and calls `service_complete_gateway_payment`: `COMPLETE` with the exact amount moves the booking to `payment_verified` exactly like `admin_verify_payment` (handover code, contact unlocked), with a `booking_payments` row (`source = gateway`). A replay returns `already_completed`; a callback naming another transaction raises `GATEWAY_MISMATCH`; a wrong amount, a closed booking or a second payment becomes `refund_due` (admins notified, refund by hand). An uploaded QR proof is closed when eSewa wins. Instant bookings are paid online only (`ONLINE_PAYMENT_ONLY`). With `delivery_address_required`, both ways need a delivery address (`ADDRESS_REQUIRED`).
 
 ### 3.4 Shared money fixtures
 
 `shared/fixtures/money_cases.json` is read by `money_test.dart` and, through `supabase/tests/approved_money_cases.json` and the regression runners, by the SQL suites. Both implementations must match every case, including the late-fee cases and the invalid inputs.
 
-| Case | Days | Daily | Declared | Min deposit | Fee | Deposit | Commission | Earning | Borrower pays |
+| Case | Days | Daily | Declared | Min deposit | Fee | Deposit | Commission | Earning | Renter pays |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | approved_three_days | 3 | 3,500 | 160,000 | 0 | 10,500 | 32,000 | 1,050 | 9,450 | 42,500 |
 | low_value_min_applies | 1 | 100 | 2,000 | 1,000 | 100 | 1,000 | 10 | 90 | 1,100 |
 | low_value_min_not_needed | 1 | 100 | 2,000 | 300 | 100 | 400 | 10 | 90 | 500 |
 | approved_boundary | 1 | 5 | 5 | 0 | 5 | 1 | 1 | 4 | 6 |
 
-delivery cases (section `delivery` of the fixture file; also in `auto_accept_and_delivery.test.sql`): worked example with a 300 delivery fee gives earning 9,750 and Borrower pays 42,800; minimum deposit 1,000 with delivery 150 gives earning 240 and 1,250.
+delivery cases (section `delivery` of the fixture file; also in `auto_accept_and_delivery.test.sql`): worked example with a 300 delivery fee gives earning 9,750 and Renter pays 42,800; minimum deposit 1,000 with delivery 150 gives earning 240 and 1,250.
 
 ## 4. Booking lifecycle
 
@@ -190,27 +208,27 @@ Diagram: `docs/state-machine.md`. Every change is an RPC or a scheduled job; the
 
 | # | From | Trigger | To | Caller and guards |
 | --- | --- | --- | --- | --- |
-| 1 | new | `create_booking_request` | `requested` | Borrower; ID submitted; active; item public and not own; dates free (also the open-ended block, section 6); settings and terms present; snapshot taken |
-| 2 | `requested` | `renter_decide_booking` (decline) | `declined` | Renter, optional reason |
+| 1 | new | `create_booking_request` | `requested` | Renter; ID submitted; active; item public and not own; dates free (also the open-ended block, section 6); settings and terms present; snapshot taken |
+| 2 | `requested` | `renter_decide_booking` (decline) | `declined` | Owner, optional reason |
 | 3 | `requested` | job `expire_requests` | `expired` | after `request_expiry_hours` |
-| 4 | `requested`, `renter_accepted`, `awaiting_payment` | `cancel_booking` | `cancelled` | Borrower |
-| 5 | `requested` | `renter_decide_booking` (accept) | `renter_accepted` | Renter ID submitted; renter terms ticked, version equals the snapshot; overlapping pending requests auto-declined (`dates_taken`) |
-| 5a | new | `create_booking_request` on an auto-accept listing | `awaiting_payment` (`instant`) | both IDs verified, the Renter's standing tick covers the snapshot renter version, eSewa on; the standing tick is recorded as the renter acceptance; `payment_hold_until` = now + `payment_hold_minutes` |
+| 4 | `requested`, `renter_accepted`, `awaiting_payment` | `cancel_booking` | `cancelled` | Renter |
+| 5 | `requested` | `renter_decide_booking` (accept) | `renter_accepted` | Owner ID submitted; owner terms ticked, version equals the snapshot; overlapping pending requests auto-declined (`dates_taken`) |
+| 5a | new | `create_booking_request` on an auto-accept listing | `awaiting_payment` (`instant`) | both IDs verified, the Owner's standing tick covers the snapshot owner version, eSewa on; the standing tick is recorded as the owner acceptance; `payment_hold_until` = now + `payment_hold_minutes` |
 | 5b | `awaiting_payment` (`instant`) | job `release_payment_holds` | `cancelled` (`payment_hold_expired`) | hold passed and no open eSewa attempt |
 | 6 | `renter_accepted` | auto approval or `admin_approve_order` (approve) | `awaiting_payment` | both IDs verified, neither suspended |
 | 7 | `renter_accepted` | `admin_approve_order` (decline) | `cancelled` | admin with reason |
-| 8 | `awaiting_payment` | `submit_payment_proof` | `payment_submitted` | Borrower; terms tick; proof, reference, channel |
+| 8 | `awaiting_payment` | `submit_payment_proof` | `payment_submitted` | Renter; terms tick; proof, reference, channel |
 | 9 | `payment_submitted` | `admin_verify_payment` (approve) | `payment_verified` | exact amount; both IDs verified; both ticks present; handover code issued; contact unlocked |
 | 9a | `awaiting_payment` or `payment_submitted` | `service_complete_gateway_payment` (eSewa `COMPLETE`) | `payment_verified` | exact snapshot total; both IDs verified; both ticks present; handover code issued; a submitted QR proof is closed |
 | 10 | `payment_submitted` | `admin_verify_payment` (reject) | `awaiting_payment` | admin with reason |
-| 11 | `payment_verified` | `record_handover` | `handed_over` | Renter; evidence first, then the correct unused code |
-| 12 | `handed_over` | `confirm_receipt` | stays | Borrower OK, or a concern with a note |
-| 13 | `handed_over` (or overdue `disputed` without return) | `record_return` | `returned` (stays `disputed`) | Renter; 1 to 5 photos; an issue needs a note |
+| 11 | `payment_verified` | `record_handover` | `handed_over` | Owner; evidence first, then the correct unused code |
+| 12 | `handed_over` | `confirm_receipt` | stays | Renter OK, or a concern with a note |
+| 13 | `handed_over` (or overdue `disputed` without return) | `record_return` | `returned` (stays `disputed`) | Owner; 1 to 5 photos; an issue needs a note |
 | 14 | `handed_over` | job `flag_overdue_bookings` | `disputed` + `is_overdue` | after end date + grace without a return; admins notified |
-| 15 | `returned` / `disputed` with return | `report_damage` | stays | Renter; one open report at a time |
+| 15 | `returned` / `disputed` with return | `report_damage` | stays | Owner; one open report at a time |
 | 16 | `returned`, or `handed_over` past grace | `admin_resolve_case` (`open_dispute`) | `disputed` | admin with note |
 | 17 | `returned` | `settle_booking` | `completed` | admin; no open case; writes two ledger rows; a late return is settled with the late fee; idempotent |
-| 18 | `returned` / `disputed` | `admin_resolve_case` (`no_deduction`, `deduct`) | `completed` | admin with note; deduction 1 to the deposit, moved to the Renter earning; excess is `recoverable_amount` |
+| 18 | `returned` / `disputed` | `admin_resolve_case` (`no_deduction`, `deduct`) | `completed` | admin with note; deduction 1 to the deposit, moved to the Owner earning; excess is `recoverable_amount` |
 | 19 | `disputed` | `admin_resolve_case` (`escalate`) | stays, case escalated | after due date + `legal_action_period_days` |
 
 Overdue is a flag and escalated is a timestamp; neither is a status.
@@ -260,55 +278,55 @@ Helpers `is_admin()`, `is_active_user()`, `can_rent()`, `item_is_public()`, `ite
 
 | RPC | Caller | Returns | Errors |
 | --- | --- | --- | --- |
-| `create_booking_request(p_item_id, p_start_date, p_end_date, p_idempotency_key?)` | Borrower | booking summary with the snapshot | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `OWN_ITEM`, `ITEM_UNAVAILABLE`, `INVALID_DATES`, `DATES_TAKEN`, `DUPLICATE_REQUEST`, `SETTING_UNAVAILABLE`, `TERMS_UNAVAILABLE`, `INVALID_MONEY` |
-| `renter_decide_booking(p_booking_id, p_accept, p_terms_accepted, p_terms_id?, p_reason?, p_app_version?)` | Renter | `{id, status}` | `NOT_ALLOWED`, `INVALID_STATE`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `DATES_TAKEN`, `ITEM_UNAVAILABLE` |
-| `list_renter_inbox()` | Renter | `{booking, item_title, borrower_first_name}[]` | |
+| `create_booking_request(p_item_id, p_start_date, p_end_date, p_idempotency_key?)` | Renter | booking summary with the snapshot | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `OWN_ITEM`, `ITEM_UNAVAILABLE`, `INVALID_DATES`, `DATES_TAKEN`, `DUPLICATE_REQUEST`, `SETTING_UNAVAILABLE`, `TERMS_UNAVAILABLE`, `INVALID_MONEY` |
+| `renter_decide_booking(p_booking_id, p_accept, p_terms_accepted, p_terms_id?, p_reason?, p_app_version?)` | Owner | `{id, status}` | `NOT_ALLOWED`, `INVALID_STATE`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `DATES_TAKEN`, `ITEM_UNAVAILABLE` |
+| `list_renter_inbox()` | Owner | `{booking, item_title, borrower_first_name}[]` | |
 | `admin_list_bookings(p_statuses)` | admin | `{booking, item_title, lender_name, borrower_name, lender_kyc, borrower_kyc, payment}[]` | `NOT_ADMIN` |
 | `admin_approve_order(p_booking_id, p_approve, p_reason?)` | admin | `{id, status}` | `NOT_ADMIN`, `INVALID_STATE`, `KYC_NOT_VERIFIED`, `REASON_REQUIRED` |
-| `cancel_booking(p_booking_id, p_reason?)` | Borrower | `{id, status}` | `NOT_ALLOWED`, `INVALID_STATE` |
+| `cancel_booking(p_booking_id, p_reason?)` | Renter | `{id, status}` | `NOT_ALLOWED`, `INVALID_STATE` |
 | `get_active_terms(p_audience)` | signed in | `{id, audience, version, content, published_at}` | `TERMS_UNAVAILABLE` |
-| `submit_payment_proof(p_booking_id, p_terms_accepted, p_terms_id, p_proof_path, p_reference, p_channel, p_app_version, p_idempotency_key?)` | Borrower | `{id, status, payment_id}`; a repeat with the same key returns the first result | `NOT_ALLOWED`, `INVALID_STATE`, `KYC_NOT_VERIFIED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `PROOF_MISSING`, `INVALID_VALUE` (also: key already used for another booking) |
+| `submit_payment_proof(p_booking_id, p_terms_accepted, p_terms_id, p_proof_path, p_reference, p_channel, p_app_version, p_idempotency_key?)` | Renter | `{id, status, payment_id}`; a repeat with the same key returns the first result | `NOT_ALLOWED`, `INVALID_STATE`, `KYC_NOT_VERIFIED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `PROOF_MISSING`, `INVALID_VALUE` (also: key already used for another booking) |
 | `admin_verify_payment(p_booking_id, p_approve, p_amount_received, p_reason?)` | admin | `{id, status, payment_status}`; never the code | `NOT_ADMIN`, `INVALID_STATE`, `AMOUNT_MISMATCH`, `KYC_NOT_VERIFIED`, `REASON_REQUIRED` |
-| `get_booking_contact(p_booking_id)` | parties, admin | `{first_name, area, unlocked, phone, exact_address, latitude, longitude, delivery_note, legal_name}`; all but name and area null before `payment_verified`. For the Renter `exact_address` is the Borrower's delivery address with its pin; `legal_name` is the other party's verified name | `NOT_ALLOWED` |
+| `get_booking_contact(p_booking_id)` | parties, admin | `{first_name, area, unlocked, phone, exact_address, latitude, longitude, delivery_note, legal_name}`; all but name and area null before `payment_verified`. For the Owner `exact_address` is the Renter's delivery address with its pin; `legal_name` is the other party's verified name | `NOT_ALLOWED` |
 
 **eSewa test mode**
 
 | RPC | Caller | Returns | Errors |
 | --- | --- | --- | --- |
-| `start_gateway_payment(p_booking_id, p_terms_accepted, p_terms_id, p_app_version, p_idempotency_key?)` | Borrower (through the Edge Function `esewa`) | `{intent_id, booking_id, gateway, transaction_uuid, amount, expires_at, test_mode}` | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `NOT_ALLOWED`, `GATEWAY_DISABLED`, `INVALID_STATE`, `ADDRESS_REQUIRED`, `KYC_NOT_VERIFIED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `INVALID_VALUE` |
-| `get_gateway_payment(p_booking_id)` | Borrower, admin | newest attempt or null | `NOT_ALLOWED` |
-| `admin_list_gateway_payments(p_status?, p_limit = 100)` | admin | attempts with item, Borrower, booking status (read-only) | `NOT_ADMIN`, `INVALID_VALUE` |
+| `start_gateway_payment(p_booking_id, p_terms_accepted, p_terms_id, p_app_version, p_idempotency_key?)` | Renter (through the Edge Function `esewa`) | `{intent_id, booking_id, gateway, transaction_uuid, amount, expires_at, test_mode}` | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `NOT_ALLOWED`, `GATEWAY_DISABLED`, `INVALID_STATE`, `ADDRESS_REQUIRED`, `KYC_NOT_VERIFIED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `INVALID_VALUE` |
+| `get_gateway_payment(p_booking_id)` | Renter, admin | newest attempt or null | `NOT_ALLOWED` |
+| `admin_list_gateway_payments(p_status?, p_limit = 100)` | admin | attempts with item, Renter, booking status (read-only) | `NOT_ADMIN`, `INVALID_VALUE` |
 
 **Auto-accept and delivery**
 
 | RPC | Caller | Returns | Errors |
 | --- | --- | --- | --- |
 | `set_my_address(p_address, p_lat, p_lng, p_note?)`, `get_my_address()` | user | `{address, latitude, longitude, note}` or null | `INVALID_VALUE` (pin outside Nepal, text under 5) |
-| `set_booking_delivery(p_booking_id, p_address, p_lat, p_lng, p_note?, p_save_as_default = false)` | Borrower, until payment | as `get_booking_delivery` | `NOT_ALLOWED`, `INVALID_STATE`, `INVALID_VALUE` |
-| `get_booking_delivery(p_booking_id)` | parties, admin | `{booking_id, delivery_fee, has_address, unlocked, address, latitude, longitude, note}`; the Renter gets the address only from `payment_verified` | `NOT_ALLOWED` |
-| `accept_standing_renter_terms(p_terms_id, p_app_version)` | Renter | auto-accept status | `TERMS_VERSION_MISMATCH`, `INVALID_VALUE` |
-| `get_auto_accept_status()` | Renter | `{terms_id, terms_version, terms_content, terms_accepted, kyc_verified, gateway_on, hold_minutes, items[]}` | |
-| `set_auto_accept(p_item_id?, p_enabled)` | Renter; null item = all own listings | `{updated, enabled}` | `NOT_ALLOWED`, `KYC_NOT_VERIFIED`, `TERMS_NOT_ACCEPTED`, `GATEWAY_DISABLED` |
+| `set_booking_delivery(p_booking_id, p_address, p_lat, p_lng, p_note?, p_save_as_default = false)` | Renter, until payment | as `get_booking_delivery` | `NOT_ALLOWED`, `INVALID_STATE`, `INVALID_VALUE` |
+| `get_booking_delivery(p_booking_id)` | parties, admin | `{booking_id, delivery_fee, has_address, unlocked, address, latitude, longitude, note}`; the Owner gets the address only from `payment_verified` | `NOT_ALLOWED` |
+| `accept_standing_renter_terms(p_terms_id, p_app_version)` | Owner | auto-accept status | `TERMS_VERSION_MISMATCH`, `INVALID_VALUE` |
+| `get_auto_accept_status()` | Owner | `{terms_id, terms_version, terms_content, terms_accepted, kyc_verified, gateway_on, hold_minutes, items[]}` | |
+| `set_auto_accept(p_item_id?, p_enabled)` | Owner; null item = all own listings | `{updated, enabled}` | `NOT_ALLOWED`, `KYC_NOT_VERIFIED`, `TERMS_NOT_ACCEPTED`, `GATEWAY_DISABLED` |
 
 ### 5.4 Handover, return and settlement
 
 | RPC | Caller | Returns | Errors |
 | --- | --- | --- | --- |
 | `get_handover_photos(p_booking_id)` | parties, admin | `[{stage, recorded_at, paths}]`: the item photos of pickup and return, never face or ID; files read with signed URLs | `NOT_AUTHENTICATED`, `NOT_ALLOWED` |
-| `get_handover_code(p_booking_id)` | Borrower | `{code}` (six digits), only in `payment_verified` | `NOT_ALLOWED`, `INVALID_STATE`, `CODE_USED`, `CODE_LOCKED`, `CODE_SECRET_MISSING` |
-| `get_handover_check(p_booking_id)` | Renter | `{booking_id, item_title, borrower_name, borrower_verified, attempts_left, locked, used}` | `NOT_ALLOWED`, `INVALID_STATE` |
-| `record_handover(p_booking_id, p_code, p_item_photo_paths, p_checklist, p_borrower_face_path, p_borrower_id_photo_path)` | Renter | `{id, status, handover_id}`, or **returned** `{id, status, error: CODE_INVALID or CODE_LOCKED, attempts_left}` | raised: `NOT_ALLOWED`, `INVALID_STATE`, `EVIDENCE_MISSING`, `CODE_USED`, `CODE_LOCKED` (already locked) |
+| `get_handover_code(p_booking_id)` | Renter | `{code}` (six digits), only in `payment_verified` | `NOT_ALLOWED`, `INVALID_STATE`, `CODE_USED`, `CODE_LOCKED`, `CODE_SECRET_MISSING` |
+| `get_handover_check(p_booking_id)` | Owner | `{booking_id, item_title, borrower_name, borrower_verified, attempts_left, locked, used}` | `NOT_ALLOWED`, `INVALID_STATE` |
+| `record_handover(p_booking_id, p_code, p_item_photo_paths, p_checklist, p_borrower_face_path, p_borrower_id_photo_path)` | Owner | `{id, status, handover_id}`, or **returned** `{id, status, error: CODE_INVALID or CODE_LOCKED, attempts_left}` | raised: `NOT_ALLOWED`, `INVALID_STATE`, `EVIDENCE_MISSING`, `CODE_USED`, `CODE_LOCKED` (already locked) |
 | `admin_reset_handover_code(p_booking_id, p_reason)` | admin | `{booking_id, reset_count}` | `NOT_ADMIN`, `INVALID_STATE`, `REASON_REQUIRED` |
-| `confirm_receipt(p_booking_id, p_ok, p_note?)` | Borrower | `{id, status, receipt_confirmed_at, condition_ok}` | `NOT_ALLOWED`, `INVALID_STATE`, `NOTE_REQUIRED` |
-| `record_return(p_booking_id, p_return_photo_paths, p_no_issues, p_note?)` | Renter | `{id, status, returned_at}` | `NOT_ALLOWED`, `INVALID_STATE`, `EVIDENCE_MISSING`, `NOTE_REQUIRED` |
-| `report_damage(p_booking_id, p_description, p_photo_paths, p_claimed_amount)` | Renter | `{report_id, status, booking_status}` | `NOT_ALLOWED`, `INVALID_STATE`, `EVIDENCE_MISSING`, `INVALID_VALUE` |
+| `confirm_receipt(p_booking_id, p_ok, p_note?)` | Renter | `{id, status, receipt_confirmed_at, condition_ok}` | `NOT_ALLOWED`, `INVALID_STATE`, `NOTE_REQUIRED` |
+| `record_return(p_booking_id, p_return_photo_paths, p_no_issues, p_note?)` | Owner | `{id, status, returned_at}` | `NOT_ALLOWED`, `INVALID_STATE`, `EVIDENCE_MISSING`, `NOTE_REQUIRED` |
+| `report_damage(p_booking_id, p_description, p_photo_paths, p_claimed_amount)` | Owner | `{report_id, status, booking_status}` | `NOT_ALLOWED`, `INVALID_STATE`, `EVIDENCE_MISSING`, `INVALID_VALUE` |
 | `get_late_fee_preview(p_booking_id)` | parties, admin | `{late_days, fee, uncapped_fee, multiplier, grace_hours, deadline}` | `NOT_ALLOWED`, `SETTING_UNAVAILABLE` |
 | `settle_booking(p_booking_id)` | admin | `{id, status, already_settled, ledger[], late_days, late_fee, recoverable_amount}` | `NOT_ADMIN`, `INVALID_STATE`, `OPEN_CASE_EXISTS`, `PAYMENT_NOT_VERIFIED`, `HANDOVER_MISSING`, `RETURN_EVIDENCE_MISSING`, `TERMS_NOT_ACCEPTED`, `LEDGER_MISMATCH`, `SETTING_UNAVAILABLE` |
 | `admin_resolve_case(p_booking_id, p_decision, p_deduction_amount?, p_note)` | admin | `{id, decision, status, deduction_amount?, recoverable_amount?, ledger?, escalated?}` | `NOT_ADMIN`, `INVALID_STATE`, `INVALID_VALUE`, `NOTE_REQUIRED`, `SETTING_UNAVAILABLE`, `PAYMENT_NOT_VERIFIED`, `HANDOVER_MISSING`, `LEDGER_MISMATCH` |
 | `admin_list_cases(p_queue)` | admin | `handover`, `settle`, `disputes`, `closed`; booking rows plus `flags`, `late_days`, `decision`, `deduction_amount`, `recoverable_amount` | `NOT_ADMIN` |
 | `admin_get_case(p_booking_id)` | admin | case row plus pickup, return, receipt, damage, case, code state (never the code or hash), ledger, settings | `NOT_ADMIN` |
 | `get_booking_settlement(p_booking_id)` | parties, admin | `{status, deposit_amount, lender_earning, decision, deduction_amount, in_dispute, escalated, entries}`; never admin notes | `NOT_ALLOWED` |
-| `list_my_earnings()` | Renter | ledger rows plus `on_hold` rows for unsettled bookings | |
+| `list_my_earnings()` | Owner | ledger rows plus `on_hold` rows for unsettled bookings | |
 | `admin_list_ledger(p_status)` | admin | ledger rows with payee name, phone and payout details | `NOT_ADMIN` |
 | `admin_mark_ledger_paid(p_ledger_entry_id, p_reference, p_proof_path?)` | admin | `{id, status, paid_at}`; payee notified | `NOT_ADMIN`, `INVALID_STATE`, `REASON_REQUIRED`, `PROOF_MISSING` |
 
@@ -368,7 +386,7 @@ Notification events (also `gateway_refund_due`, `chat_message`, `message_reporte
 
 | RPC | Who | Returns | Errors |
 | --- | --- | --- | --- |
-| `get_rental_agreement(p_booking_id)` | Borrower, Renter, admin; from `payment_verified` on | `{agreement_number, booking_id, item{title, category, condition, declared_value}, start_date, end_date, rental_days, money{daily_rate, rental_fee, deposit_amount, delivery_fee, commission_amount, lender_earning, borrower_total, late_fee_multiplier, return_grace_hours, currency}, borrower{name, legal_name, legal_name_verified, phone, id_verified}, renter{...}, delivery{address, latitude, longitude, note}?, terms[{role, title, version, accepted_at, app_version}], company, notes[], fingerprint, issued_at, status, viewer}`. Frozen on the first call; an admin who is not a party is audited (`print_agreement`). | `NOT_AUTHENTICATED`, `NOT_ALLOWED`, `AGREEMENT_NOT_READY` |
+| `get_rental_agreement(p_booking_id)` | Renter, Owner, admin; from `payment_verified` on | `{agreement_number, booking_id, item{title, category, condition, declared_value}, start_date, end_date, rental_days, money{daily_rate, rental_fee, deposit_amount, delivery_fee, commission_amount, lender_earning, borrower_total, late_fee_multiplier, return_grace_hours, currency}, borrower{name, legal_name, legal_name_verified, phone, id_verified}, renter{...}, delivery{address, latitude, longitude, note}?, terms[{role, title, version, accepted_at, app_version}], company, notes[], fingerprint, issued_at, status, viewer}`. Frozen on the first call; an admin who is not a party is audited (`print_agreement`). | `NOT_AUTHENTICATED`, `NOT_ALLOWED`, `AGREEMENT_NOT_READY` |
 | `verify_rental_agreement(p_booking_id, p_fingerprint)` | parties, admin | `{matches, issued_at}` (case and surrounding spaces ignored) | `NOT_ALLOWED`, `AGREEMENT_NOT_READY` |
 
 The PDF (both names, booking, money, accepted terms, signature lines for both parties, fingerprint on every page) is
@@ -427,7 +445,7 @@ through pg_net with the Vault secrets `rental_functions_url` and `rental_cron_se
 - Three audiences, exactly one active published version each; publishing archives the previous one; published text is immutable.
 - **Privacy policy:** the audience `privacy`. Published, versioned and reviewed like the terms, but never ticked and never part of a booking. The app calls it a draft until its review is recorded (`get_legal_info`, `reviewed`).
 - `create_booking_request` snapshots the three versions in `booking_terms`.
-- **Renter tick** inside `renter_decide_booking` (accept); **Borrower tick** inside `submit_payment_proof`. Each writes one immutable `terms_acceptances` row with the role version, server time and app version. A false flag or a version other than the snapshot is refused.
+- **Owner tick** inside `renter_decide_booking` (accept); **Renter tick** inside `submit_payment_proof`. Each writes one immutable `terms_acceptances` row with the role version, server time and app version. A false flag or a version other than the snapshot is refused.
 - **General terms.** Every `terms_acceptances` row also writes one `general_terms_acceptances` row (trigger) with the general version of the same booking snapshot, the same time and app version, and the source acceptance id. It is a separate table so the role foreign key of `terms_acceptances` stays exact. Users read their own rows; admins read all; nobody writes them. Bookings ticked before Build 1.1 have no general row (no backfill).
 - A tick is a recorded acceptance, not a certified e-signature. Sapati legal's review is recorded with `admin_record_terms_review`; users still see "Prototype terms, not legal advice".
 
@@ -435,7 +453,7 @@ through pg_net with the Vault secrets `rental_functions_url` and `rental_cron_se
 
 - Issued when the admin verifies the payment. Six digits derived as `HMAC-SHA256(secret, booking_id || nonce)` mod 1,000,000; only a verifier hash is stored.
 - The secret is read only through `rental_private.handover_secret()`: Supabase Vault (`rental_handover_code_secret`) first, the private table only where Vault does not exist. Migrations `20261217010000` and `20261217020000` move it; issued codes stay valid.
-- `get_handover_code`: Borrower only. Admins have no way to read a code.
+- `get_handover_code`: Renter only. Admins have no way to read a code.
 - `record_handover` checks the evidence first, then the code in constant time. A wrong code is counted and **returned** (so the counter survives); the fifth locks the code and notifies the admins. Success marks it used.
 - `admin_reset_handover_code` rotates the nonce, clears attempts and the lock, and is audited.
 
@@ -453,7 +471,7 @@ through pg_net with the Vault secrets `rental_functions_url` and `rental_cron_se
 | `item-photos` | public read | `<user_id>/<file>`; owner writes; referenced photos cannot be replaced or deleted |
 | `kyc` | private | `<user_id>/<file>`; owner uploads; admin reads |
 | `handover` | private | `<renter_id>/<booking_id>/<file>` (damage photos too); admin reads; the item photos recorded in `handover_records` (pickup and return) are also readable by the two parties; face and ID photos stay admin-only |
-| `payment-proof` | private | `<borrower_id>/<booking_id>/<file>`, payout screenshots `<admin_id>/payouts/<file>`; uploader and admin read; never the Renter |
+| `payment-proof` | private | `<borrower_id>/<booking_id>/<file>`, payout screenshots `<admin_id>/payouts/<file>`; uploader and admin read; never the Owner |
 
 JPEG, PNG and WebP only, under 5 MiB. Private files are served by short-lived signed URLs; the app strips location data before upload. Phone and exact address are server-gated until `payment_verified`. The apps hold only the anon key.
 
@@ -519,6 +537,7 @@ Every interface has a fake (`repositories/fake/`) and a Supabase implementation 
 | v2.10 | 29 Dec 2026 | Company details and privacy policy: eight text settings, terms audience `privacy`, `get_legal_info` (also signed out), release checks `privacy_policy` and `company_details`. Additive. |
 | v2.11 | 29 Dec 2026 | Complaints: table `complaints`, setting `complaint_response_days`, `submit_complaint`, `list_my_complaints`, `admin_list_complaints`, `admin_update_complaint`, four notification events, alert `complaints_open`. Additive. |
 | v2.12 | 29 Dec 2026 | Prohibited items: table `prohibited_items`, `PROHIBITED_ITEM` on publishing, `get_prohibited_items`, `admin_list_prohibited_items`, `admin_save_prohibited_item`, setting `prohibited_items_approved`, release check `prohibited_items`. An older app shows its general error for the new code. |
+| v2.12.1 | 29 Dec 2026 | Wording only: Owner lends, Renter takes; section 1.1 explains the old words in the database. No function, column or value changed. |
 
 ## Appendix A. Generated function reference
 

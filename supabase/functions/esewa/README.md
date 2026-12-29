@@ -1,6 +1,6 @@
 # Edge Function `esewa` (test mode)
 
-eSewa ePay v2 for the Borrower's payment, **test mode only: no real money**.
+eSewa ePay v2 for the Renter's payment, **test mode only: no real money**.
 
 | Action | Body | What happens |
 | --- | --- | --- |

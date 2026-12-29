@@ -4,10 +4,10 @@
 -- described in demo_seed.sql; borrower@sapati.test is required here). Paste into the SQL editor and run once.
 -- Every step goes through the same RPCs the apps call (the script only sets whose turn it is), so every rule,
 -- snapshot, terms tick, ledger line and notification is real. It creates six bookings by Bikash (the demo
--- Borrower), one at each stage, so every admin queue and every booking screen has something to show:
---   1. Pay now            PlayStation 5          awaiting_payment     (Borrower: pay with the terms tick)
+-- Renter), one at each stage, so every admin queue and every booking screen has something to show:
+--   1. Pay now            PlayStation 5          awaiting_payment     (Renter: pay with the terms tick)
 --   2. Verify payment     Canon EOS 90D          payment_submitted    (Admin: Payment verification)
---   3. Handover           Epson Projector        payment_verified     (Borrower: code; Renter: handover)
+--   3. Handover           Epson Projector        payment_verified     (Renter: code; Owner: handover)
 --   4. Settle             Bosch Drill Set        returned, no issues  (Admin: Settlement)
 --   5. Damage dispute     Yamaha F310 Guitar     returned + damage    (Admin: Disputes)
 --   6. Completed          4-Person Tent          completed, rated     (Ledger due, both ratings)
@@ -46,13 +46,13 @@ BEGIN
         (6, '4-Person Camping Tent', 50, 52, 'completed')
     ) AS t(n, title, start_in, end_in, target) ORDER BY n
     LOOP
-        -- Request (Borrower).
+        -- Request (Renter).
         PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_b, 'role', 'authenticated')::TEXT, TRUE);
         v_id := (public.create_booking_request(
             (SELECT id FROM public.items WHERE title = rec.title AND deleted_at IS NULL LIMIT 1),
             CURRENT_DATE + rec.start_in, CURRENT_DATE + rec.end_in)->>'id')::UUID;
 
-        -- Accept with the renter terms tick (Renter), approve if auto-approval is off (Admin).
+        -- Accept with the renter terms tick (Owner), approve if auto-approval is off (Admin).
         PERFORM set_config('request.jwt.claims', jsonb_build_object('sub',
             (SELECT lender_id FROM public.bookings WHERE id = v_id), 'role', 'authenticated')::TEXT, TRUE);
         PERFORM public.renter_decide_booking(v_id, TRUE, TRUE, (SELECT terms_document_id FROM public.booking_terms
@@ -64,7 +64,7 @@ BEGIN
         END IF;
         CONTINUE WHEN rec.target = 'awaiting_payment';
 
-        -- Pay with the borrower terms tick (Borrower).
+        -- Pay with the borrower terms tick (Renter).
         PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_b, 'role', 'authenticated')::TEXT, TRUE);
         v_path := v_b::TEXT || '/' || v_id::TEXT || '/demo-proof.jpg';
         INSERT INTO storage.objects(bucket_id, name) VALUES ('payment-proof', v_path) ON CONFLICT DO NOTHING;
@@ -78,7 +78,7 @@ BEGIN
             (SELECT (rental_fee + deposit_amount)::INTEGER FROM public.bookings WHERE id = v_id));
         CONTINUE WHEN rec.target = 'payment_verified';
 
-        -- Handover with the Borrower's code and the evidence (Renter); receipt confirmed (Borrower).
+        -- Handover with the Renter's code and the evidence (Owner); receipt confirmed (Renter).
         PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_b, 'role', 'authenticated')::TEXT, TRUE);
         v_code := public.get_handover_code(v_id)->>'code';
         PERFORM set_config('request.jwt.claims', jsonb_build_object('sub',
@@ -92,7 +92,7 @@ BEGIN
         PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_b, 'role', 'authenticated')::TEXT, TRUE);
         PERFORM public.confirm_receipt(v_id, TRUE);
 
-        -- Return (Renter): no issues, or a damage report.
+        -- Return (Owner): no issues, or a damage report.
         PERFORM set_config('request.jwt.claims', jsonb_build_object('sub',
             (SELECT lender_id FROM public.bookings WHERE id = v_id), 'role', 'authenticated')::TEXT, TRUE);
         IF rec.target = 'damage' THEN

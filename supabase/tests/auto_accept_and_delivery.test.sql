@@ -1,4 +1,4 @@
--- Delivery fee in the money formula and snapshot, the delivery address and its contact gate, Renter
+-- Delivery fee in the money formula and snapshot, the delivery address and its contact gate, Owner
 -- auto-accept (standing renter terms tick, instant path to awaiting_payment, online payment only, 30-minute hold).
 -- Test-only values, never configuration.
 -- assertions: 69
@@ -17,8 +17,8 @@ INSERT INTO public.terms_documents(title,version,content,status,audience,is_acti
  FROM unnest(ARRAY['general','borrower','renter']) a
  WHERE NOT EXISTS (SELECT 1 FROM public.terms_documents t WHERE t.audience = a AND t.is_active);
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
- ('c1400000-0000-0000-0000-000000000001','b14-renter@test.invalid','{"display_name":"Ram Renter","phone":"9841400001"}'),
- ('c1400000-0000-0000-0000-000000000002','b14-borrower@test.invalid','{"display_name":"Bina Borrower","phone":"9841400002"}'),
+ ('c1400000-0000-0000-0000-000000000001','b14-renter@test.invalid','{"display_name":"Ram Owner","phone":"9841400001"}'),
+ ('c1400000-0000-0000-0000-000000000002','b14-borrower@test.invalid','{"display_name":"Bina Renter","phone":"9841400002"}'),
  ('c1400000-0000-0000-0000-000000000003','b14-pending@test.invalid','{"display_name":"Pema Pending","phone":"9841400003"}'),
  ('c1400000-0000-0000-0000-000000000004','b14-admin@test.invalid','{"display_name":"Admin"}');
 UPDATE public.profiles SET role='admin' WHERE id='c1400000-0000-0000-0000-000000000004';
@@ -35,7 +35,7 @@ $$;
 -- ---------------------------------------------------------------- money with a delivery fee (mirrors money_test.dart)
 SELECT is(rental_private.calculate_money(3,3500,160000,0.1,0.2,0,300),
  '{"rental_fee":10500,"deposit_amount":32000,"commission_amount":1050,"lender_earning":9750,"borrower_total":42800,"delivery_fee":300}'::JSONB,
- 'worked example with a 300 delivery fee: the Renter keeps all of it');
+ 'worked example with a 300 delivery fee: the Owner keeps all of it');
 SELECT is(rental_private.calculate_money(1,100,2000,0.1,0.2,1000,150),
  '{"rental_fee":100,"deposit_amount":1000,"commission_amount":10,"lender_earning":240,"borrower_total":1250,"delivery_fee":150}'::JSONB,
  'minimum deposit and a delivery fee together');
@@ -59,7 +59,7 @@ INSERT INTO public.items(id,lender_id,title,daily_rate,declared_value,pickup_are
 SELECT pg_temp.as_user('c1400000-0000-0000-0000-000000000001');
 SET LOCAL ROLE authenticated;
 SELECT lives_ok($$UPDATE public.items SET delivery_fee=300 WHERE id='d1400000-0000-0000-0000-000000000001'$$,
- 'the Renter sets a delivery fee on the listing');
+ 'the Owner sets a delivery fee on the listing');
 SELECT lives_ok($$UPDATE public.items SET delivery_fee=200 WHERE id='d1400000-0000-0000-0000-000000000002'$$,
  'and on the second listing');
 SELECT throws_ok($$UPDATE public.items SET delivery_fee=-5 WHERE id='d1400000-0000-0000-0000-000000000001'$$,'23514',NULL,
@@ -97,7 +97,7 @@ SELECT throws_ok($$SELECT public.set_auto_accept('d1400000-0000-0000-0000-000000
  'nobody else switches my listing');
 RESET ROLE;
 
--- ---------------------------------------------------------------- the Borrower's address
+-- ---------------------------------------------------------------- the Renter's address
 SELECT pg_temp.as_user('c1400000-0000-0000-0000-000000000002');
 SET LOCAL ROLE authenticated;
 SELECT is(public.get_my_address(),NULL,'no saved address yet');
@@ -116,16 +116,16 @@ RESET ROLE;
 INSERT INTO ids SELECT 'instant',id FROM public.bookings WHERE item_id='d1400000-0000-0000-0000-000000000001'
  AND borrower_id='c1400000-0000-0000-0000-000000000002' AND start_date=CURRENT_DATE+3;
 SELECT is((SELECT status FROM public.bookings WHERE id=(SELECT id FROM ids WHERE name='instant')),'awaiting_payment',
- 'both IDs verified: straight to payment, no Renter tap and no admin approval');
+ 'both IDs verified: straight to payment, no Owner tap and no admin approval');
 SELECT ok((SELECT instant AND payment_hold_until BETWEEN NOW()+INTERVAL '29 minutes' AND NOW()+INTERVAL '31 minutes'
  FROM public.bookings WHERE id=(SELECT id FROM ids WHERE name='instant')),'marked instant with a 30-minute hold');
 SELECT is((SELECT array[rental_fee,deposit_amount,commission_amount,lender_earning,delivery_fee]::INTEGER[] FROM public.bookings
  WHERE id=(SELECT id FROM ids WHERE name='instant')),ARRAY[2000,4000,200,2100,300],
- 'the delivery fee is snapshotted and added to the Renter earning');
+ 'the delivery fee is snapshotted and added to the Owner earning');
 SELECT is((SELECT rental_private.borrower_total(b)::INTEGER FROM public.bookings b WHERE id=(SELECT id FROM ids WHERE name='instant')),
- 6300,'the Borrower pays fee + deposit + delivery');
+ 6300,'the Renter pays fee + deposit + delivery');
 SELECT is((SELECT app_version FROM public.terms_acceptances WHERE booking_id=(SELECT id FROM ids WHERE name='instant')
- AND role='renter'),'auto-accept 1.4.0','the standing tick is recorded as the Renter''s acceptance');
+ AND role='renter'),'auto-accept 1.4.0','the standing tick is recorded as the Owner''s acceptance');
 SELECT is((SELECT address_text FROM public.booking_delivery WHERE booking_id=(SELECT id FROM ids WHERE name='instant')),
  'House 12, Jhamsikhel, Lalitpur','the saved address is copied to the booking');
 SELECT throws_ok($$UPDATE public.bookings SET delivery_fee=0 WHERE id=(SELECT id FROM ids WHERE name='instant')$$,'P0001',
@@ -133,7 +133,7 @@ SELECT throws_ok($$UPDATE public.bookings SET delivery_fee=0 WHERE id=(SELECT id
 SELECT pg_temp.as_user('c1400000-0000-0000-0000-000000000003');
 SET LOCAL ROLE authenticated;
 SELECT lives_ok($$SELECT public.create_booking_request('d1400000-0000-0000-0000-000000000001',CURRENT_DATE+20,CURRENT_DATE+21)$$,
- 'a Borrower whose ID is still pending can request');
+ 'a Renter whose ID is still pending can request');
 RESET ROLE;
 SELECT is((SELECT status FROM public.bookings WHERE borrower_id='c1400000-0000-0000-0000-000000000003'),'requested',
  'without both IDs verified there is no instant booking');
@@ -156,14 +156,14 @@ RESET ROLE;
 SELECT pg_temp.as_user('c1400000-0000-0000-0000-000000000001');
 SET LOCAL ROLE authenticated;
 SELECT is(public.get_booking_delivery((SELECT id FROM ids WHERE name='instant'))->>'address',NULL,
- 'the Renter cannot read the address before payment_verified');
+ 'the Owner cannot read the address before payment_verified');
 SELECT is((public.get_booking_delivery((SELECT id FROM ids WHERE name='instant'))->>'has_address')::BOOLEAN,TRUE,
  'but knows an address is set');
 SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='instant'))->>'exact_address',NULL,
  'the contact gate hides it too');
 SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='instant'))->>'latitude',NULL,'and the pin');
 SELECT throws_ok($$SELECT public.set_booking_delivery((SELECT id FROM ids WHERE name='instant'),'Elsewhere 1',27.7,85.3)$$,
- 'P0001','NOT_ALLOWED','only the Borrower sets the delivery address');
+ 'P0001','NOT_ALLOWED','only the Renter sets the delivery address');
 SELECT throws_ok($$SELECT * FROM public.booking_delivery$$,'42501',NULL,'no direct read of delivery addresses');
 RESET ROLE;
 SELECT set_config('request.jwt.claims','{"role":"service_role"}',TRUE);
@@ -174,7 +174,7 @@ RESET ROLE;
 SELECT pg_temp.as_user('c1400000-0000-0000-0000-000000000001');
 SET LOCAL ROLE authenticated;
 SELECT is(public.get_booking_delivery((SELECT id FROM ids WHERE name='instant'))->>'address','House 12, Jhamsikhel, Lalitpur',
- 'from payment_verified the Renter sees where to deliver');
+ 'from payment_verified the Owner sees where to deliver');
 SELECT is((public.get_booking_contact((SELECT id FROM ids WHERE name='instant'))->>'latitude')::NUMERIC,27.678901,
  'with the pin for "See on Google Maps"');
 RESET ROLE;
@@ -194,12 +194,12 @@ SELECT lives_ok($$SELECT public.create_booking_request('d1400000-0000-0000-0000-
 RESET ROLE;
 INSERT INTO ids SELECT 'normal',id FROM public.bookings WHERE item_id='d1400000-0000-0000-0000-000000000002';
 SELECT is((SELECT status FROM public.bookings WHERE id=(SELECT id FROM ids WHERE name='normal')),'requested',
- 'auto-accept off: the Renter decides');
+ 'auto-accept off: the Owner decides');
 SELECT pg_temp.as_user('c1400000-0000-0000-0000-000000000001');
 SET LOCAL ROLE authenticated;
 SELECT lives_ok($$SELECT public.renter_decide_booking((SELECT id FROM ids WHERE name='normal'),TRUE,TRUE,(SELECT terms_document_id
  FROM public.booking_terms WHERE booking_id=(SELECT id FROM ids WHERE name='normal') AND audience='renter'),NULL,'1.4.0')$$,
- 'the Renter accepts');
+ 'the Owner accepts');
 RESET ROLE;
 SELECT pg_temp.as_user('c1400000-0000-0000-0000-000000000002');
 SET LOCAL ROLE authenticated;
@@ -207,7 +207,7 @@ SELECT throws_ok($$SELECT public.start_gateway_payment((SELECT id FROM ids WHERE
  FROM public.booking_terms WHERE booking_id=(SELECT id FROM ids WHERE name='normal') AND audience='borrower'),'1.4.0')$$,
  'P0001','ADDRESS_REQUIRED','no delivery address, no payment');
 SELECT is(public.set_booking_delivery((SELECT id FROM ids WHERE name='normal'),'Flat 3, Baneshwor, Kathmandu',27.6915,85.3420,
- 'Call at the gate',TRUE)->>'note','Call at the gate','the Borrower pins the address for this booking');
+ 'Call at the gate',TRUE)->>'note','Call at the gate','the Renter pins the address for this booking');
 SELECT is(public.get_my_address()->>'address','Flat 3, Baneshwor, Kathmandu','and saves it as the default');
 RESET ROLE;
 INSERT INTO storage.objects(bucket_id,name) VALUES

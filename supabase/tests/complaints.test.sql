@@ -7,7 +7,7 @@ SELECT no_plan();
 
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
  ('a2700000-0000-0000-0000-000000000001','comp-admin@test.invalid','{"display_name":"Asha Admin"}'),
- ('a2700000-0000-0000-0000-000000000002','comp-bina@test.invalid','{"display_name":"Bina Borrower"}'),
+ ('a2700000-0000-0000-0000-000000000002','comp-bina@test.invalid','{"display_name":"Bina Renter"}'),
  ('a2700000-0000-0000-0000-000000000003','comp-chet@test.invalid','{"display_name":"Chetan Other"}');
 UPDATE public.profiles SET role='admin' WHERE id='a2700000-0000-0000-0000-000000000001';
 DELETE FROM public.app_settings WHERE key='admin_two_step_required';

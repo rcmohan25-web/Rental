@@ -1,6 +1,6 @@
 # payments
 
-Verify proof of payment or reject with reason. Verifying creates the Borrower's handover code.
+Verify proof of payment or reject with reason. Verifying creates the Renter's handover code.
 
 Layout
 - `routes.dart`: exposes `paymentsRoutes`, aggregated by the app router. Keep all paths of this feature here.

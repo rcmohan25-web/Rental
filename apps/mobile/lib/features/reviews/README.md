@@ -2,7 +2,7 @@
 
 - `/reviews/:bookingId`: rate the other person of a **completed** booking with 1 to 5 stars and an optional comment (500
   characters), once; then both ratings are shown.
-- `ReviewPromptCard` (Borrower booking screen, completed bookings) and the "Rate the Borrower" button in Renter earnings
+- `ReviewPromptCard` (Renter booking screen, completed bookings) and the "Rate the Renter" button in Owner earnings
   open it.
-- `ItemRatingSection` on item details: average, count and the newest three Borrower comments with first names only.
+- `ItemRatingSection` on item details: average, count and the newest three Renter comments with first names only.
 - Data: `ReviewRepository` (`submit_review`, `get_booking_reviews`, `get_item_reviews`, `get_user_rating`).

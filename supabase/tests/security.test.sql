@@ -1,7 +1,7 @@
 -- The attack list of docs/security.md in one suite, part of the release gate.
 -- Every attack runs as the real client role (SET LOCAL ROLE anon or authenticated, with the JWT claims of a test
 -- user), never as the database owner. Setup runs as the owner through the same RPCs the apps use.
--- Users: s1 admin, s2 Renter, s3 Borrower, s4 stranger, s5 no ID, s6 suspended.
+-- Users: s1 admin, s2 Owner, s3 Renter, s4 stranger, s5 no ID, s6 suspended.
 -- assertions: 74
 BEGIN;
 -- The phone gate is tested in phone_and_retry_safety.test.sql; older suites run without it.
@@ -14,8 +14,8 @@ UPDATE public.app_settings SET value='false' WHERE key='delivery_address_require
 
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
  ('a7600000-0000-0000-0000-000000000001','sec-admin@test.invalid','{"display_name":"Sec Admin"}'),
- ('a7600000-0000-0000-0000-000000000002','sec-lender@test.invalid','{"display_name":"Rita Renter"}'),
- ('a7600000-0000-0000-0000-000000000003','sec-borrower@test.invalid','{"display_name":"Bina Borrower"}'),
+ ('a7600000-0000-0000-0000-000000000002','sec-lender@test.invalid','{"display_name":"Rita Owner"}'),
+ ('a7600000-0000-0000-0000-000000000003','sec-borrower@test.invalid','{"display_name":"Bina Renter"}'),
  ('a7600000-0000-0000-0000-000000000004','sec-stranger@test.invalid','{"display_name":"Sam Stranger"}'),
  ('a7600000-0000-0000-0000-000000000005','sec-noid@test.invalid','{"display_name":"Nima NoId"}'),
  ('a7600000-0000-0000-0000-000000000006','sec-suspended@test.invalid','{"display_name":"Suman Suspended"}');
@@ -88,7 +88,7 @@ BEGIN
     PERFORM public.admin_verify_payment(v, TRUE, (SELECT (rental_fee + deposit_amount)::INTEGER FROM public.bookings WHERE id = v));
     RETURN v;
 END; $$;
--- Handover evidence uploaded by the Renter (owner inserts, like the Storage API would after the upload).
+-- Handover evidence uploaded by the Owner (owner inserts, like the Storage API would after the upload).
 CREATE FUNCTION pg_temp.ev(p UUID, n TEXT) RETURNS TEXT LANGUAGE plpgsql AS $$
 BEGIN
     INSERT INTO storage.objects(bucket_id, name) VALUES ('handover', 'a7600000-0000-0000-0000-000000000002/' || p || '/' || n)
@@ -167,14 +167,14 @@ SELECT throws_ok($$INSERT INTO storage.objects(bucket_id,name) VALUES ('kyc','a7
     '42501',NULL,'nobody uploads into another user''s ID folder');
 RESET ROLE;
 
--- The Renter never sees the Borrower's payment proof or ID photos.
+-- The Owner never sees the Renter's payment proof or ID photos.
 SELECT pg_temp.as_user('a7600000-0000-0000-0000-000000000002');
 SET LOCAL ROLE authenticated;
-SELECT is((SELECT count(*)::INTEGER FROM public.booking_payments),0,'the Renter reads no payment proof row');
-SELECT is((SELECT count(*)::INTEGER FROM storage.objects WHERE bucket_id='payment-proof'),0,'the Renter opens no payment proof file');
-SELECT is((SELECT count(*)::INTEGER FROM storage.objects WHERE bucket_id='kyc'),0,'the Renter opens no Borrower ID photo');
+SELECT is((SELECT count(*)::INTEGER FROM public.booking_payments),0,'the Owner reads no payment proof row');
+SELECT is((SELECT count(*)::INTEGER FROM storage.objects WHERE bucket_id='payment-proof'),0,'the Owner opens no payment proof file');
+SELECT is((SELECT count(*)::INTEGER FROM storage.objects WHERE bucket_id='kyc'),0,'the Owner opens no Renter ID photo');
 SELECT is((SELECT count(*)::INTEGER FROM public.profile_private WHERE user_id='a7600000-0000-0000-0000-000000000003'),0,
-    'the Renter reads no Borrower private profile');
+    'the Owner reads no Renter private profile');
 RESET ROLE;
 
 -- ================================================================ 4. ID gate and account status
@@ -199,10 +199,10 @@ SELECT pg_temp.as_user('a7600000-0000-0000-0000-000000000002');
 SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.renter_decide_booking((SELECT id FROM ids WHERE name='pending'),TRUE,FALSE,
     (SELECT terms_document_id FROM public.booking_terms WHERE booking_id=(SELECT id FROM ids WHERE name='pending') AND audience='renter'),
-    NULL,'test')$$,'P0001','TERMS_NOT_ACCEPTED','the Renter cannot accept without the tick');
+    NULL,'test')$$,'P0001','TERMS_NOT_ACCEPTED','the Owner cannot accept without the tick');
 SELECT throws_ok($$SELECT public.renter_decide_booking((SELECT id FROM ids WHERE name='pending'),TRUE,TRUE,
     (SELECT terms_document_id FROM public.booking_terms WHERE booking_id=(SELECT id FROM ids WHERE name='pending') AND audience='borrower'),
-    NULL,'test')$$,'P0001','TERMS_VERSION_MISMATCH','the Renter cannot tick the wrong terms');
+    NULL,'test')$$,'P0001','TERMS_VERSION_MISMATCH','the Owner cannot tick the wrong terms');
 RESET ROLE;
 INSERT INTO storage.objects(bucket_id,name) SELECT 'payment-proof','a7600000-0000-0000-0000-000000000003/' || id || '/p.jpg'
     FROM ids WHERE name='approved';
@@ -213,7 +213,7 @@ SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.submit_payment_proof((SELECT id FROM ids WHERE name='approved'),FALSE,
     (SELECT terms_document_id FROM public.booking_terms WHERE booking_id=(SELECT id FROM ids WHERE name='approved') AND audience='borrower'),
     'a7600000-0000-0000-0000-000000000003/' || (SELECT id FROM ids WHERE name='approved') || '/p.jpg','REF-1','esewa','test')$$,
-    'P0001','TERMS_NOT_ACCEPTED','the Borrower cannot pay without the tick');
+    'P0001','TERMS_NOT_ACCEPTED','the Renter cannot pay without the tick');
 SELECT throws_ok($$SELECT public.submit_payment_proof((SELECT id FROM ids WHERE name='approved'),TRUE,
     (SELECT terms_document_id FROM public.booking_terms WHERE booking_id=(SELECT id FROM ids WHERE name='approved') AND audience='borrower'),
     'a7600000-0000-0000-0000-000000000004/' || (SELECT id FROM ids WHERE name='approved') || '/p.jpg','REF-1','esewa','test')$$,
@@ -223,11 +223,11 @@ RESET ROLE;
 -- ================================================================ 6. contact and address hidden until payment is verified
 SELECT pg_temp.as_user('a7600000-0000-0000-0000-000000000003');
 SET LOCAL ROLE authenticated;
-SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='submitted'))->>'phone',NULL,'no Renter phone before verification');
+SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='submitted'))->>'phone',NULL,'no Owner phone before verification');
 SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='submitted'))->>'exact_address',NULL,'no exact address before verification');
-SELECT is((SELECT count(*)::INTEGER FROM public.item_pickup_details),0,'the Borrower cannot read the address table directly');
+SELECT is((SELECT count(*)::INTEGER FROM public.item_pickup_details),0,'the Renter cannot read the address table directly');
 SELECT is((SELECT count(*)::INTEGER FROM public.profile_private WHERE user_id='a7600000-0000-0000-0000-000000000002'),0,
-    'the Borrower cannot read the Renter phone directly');
+    'the Renter cannot read the Owner phone directly');
 SELECT is(public.get_booking_contact((SELECT id FROM ids WHERE name='verified'))->>'phone','9800000062','phone unlocks after verification');
 RESET ROLE;
 
@@ -240,11 +240,11 @@ RESET ROLE;
 SELECT pg_temp.as_user('a7600000-0000-0000-0000-000000000002');
 SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.get_handover_code((SELECT id FROM ids WHERE name='verified'))$$,'P0001','NOT_ALLOWED',
-    'the Renter cannot read the handover code');
+    'the Owner cannot read the handover code');
 RESET ROLE;
 SELECT pg_temp.as_user('a7600000-0000-0000-0000-000000000003');
 SET LOCAL ROLE authenticated;
-SELECT matches(public.get_handover_code((SELECT id FROM ids WHERE name='verified'))->>'code','^[0-9]{6}$','only the Borrower reads it');
+SELECT matches(public.get_handover_code((SELECT id FROM ids WHERE name='verified'))->>'code','^[0-9]{6}$','only the Renter reads it');
 SELECT throws_ok($$SELECT public.get_handover_code((SELECT id FROM ids WHERE name='submitted'))$$,'P0001','INVALID_STATE',
     'no code before the payment is verified');
 RESET ROLE;
@@ -254,7 +254,7 @@ SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.record_handover((SELECT id FROM ids WHERE name='verified2'),'000000',
     ARRAY['a7600000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='verified2') || '/item.jpg'],'{"ok":true}'::JSONB,
     'a7600000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='verified2') || '/face.jpg', NULL)$$,
-    'P0001','EVIDENCE_MISSING','no handover without the Borrower ID photo');
+    'P0001','EVIDENCE_MISSING','no handover without the Renter ID photo');
 SELECT throws_ok($$SELECT public.record_handover((SELECT id FROM ids WHERE name='verified2'),'000000',
     ARRAY['a7600000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='verified2') || '/item.jpg'],'{"ok":true}'::JSONB,
     'a7600000-0000-0000-0000-000000000002/' || (SELECT id FROM ids WHERE name='verified2') || '/face.jpg',
@@ -288,7 +288,7 @@ RESET ROLE;
 SELECT pg_temp.as_user('a7600000-0000-0000-0000-000000000003');
 SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.get_handover_code((SELECT id FROM ids WHERE name='verified'))$$,'P0001','CODE_LOCKED',
-    'a locked code is hidden from the Borrower too');
+    'a locked code is hidden from the Renter too');
 RESET ROLE;
 
 -- ================================================================ 8. admin-only operations

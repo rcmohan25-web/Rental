@@ -13,7 +13,7 @@ SELECT no_plan();
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
  ('a7500000-0000-0000-0000-000000000001','p5-admin@test.invalid','{"display_name":"Asha Admin"}'),
  ('a7500000-0000-0000-0000-000000000002','p5-lender@test.invalid','{"display_name":"Lena Lender"}'),
- ('a7500000-0000-0000-0000-000000000003','p5-borrower@test.invalid','{"display_name":"Bikash Borrower"}'),
+ ('a7500000-0000-0000-0000-000000000003','p5-borrower@test.invalid','{"display_name":"Bikash Renter"}'),
  ('a7500000-0000-0000-0000-000000000004','p5-other@test.invalid','{"display_name":"Other Person"}');
 UPDATE public.profiles SET role='admin' WHERE id='a7500000-0000-0000-0000-000000000001';
 UPDATE public.profiles SET kyc_status='verified' WHERE id IN ('a7500000-0000-0000-0000-000000000002',
@@ -138,12 +138,12 @@ SELECT ok(NOT (public.get_public_settings() ? 'service_notice'),'get_public_sett
 SELECT pg_temp.as_user('a7500000-0000-0000-0000-000000000003');
 INSERT INTO ids SELECT 'b1', (public.create_booking_request('b7500000-0000-0000-0000-000000000001',
     CURRENT_DATE + 10, CURRENT_DATE + 12)->>'id')::UUID;
-SELECT is(public.get_my_terms_acceptances(), '[]'::JSONB, 'nothing accepted before the Renter accepts');
+SELECT is(public.get_my_terms_acceptances(), '[]'::JSONB, 'nothing accepted before the Owner accepts');
 SELECT pg_temp.as_user('a7500000-0000-0000-0000-000000000002');
 SELECT lives_ok($$SELECT public.renter_decide_booking((SELECT id FROM ids WHERE name='b1'), TRUE, TRUE,
     (SELECT terms_document_id FROM public.booking_terms WHERE booking_id=(SELECT id FROM ids WHERE name='b1') AND audience='renter'),
-    NULL, '1.0.0+1')$$,'the Renter accepts with the tick');
-SELECT ok(jsonb_array_length(public.get_my_terms_acceptances()) >= 1,'the Renter sees the accepted terms');
+    NULL, '1.0.0+1')$$,'the Owner accepts with the tick');
+SELECT ok(jsonb_array_length(public.get_my_terms_acceptances()) >= 1,'the Owner sees the accepted terms');
 SELECT is(public.get_my_terms_acceptances()->0->>'role','renter','the row is the renter acceptance');
 SELECT is(public.get_my_terms_acceptances()->0->>'item_title','Tent','with the item title');
 SELECT is(public.get_my_terms_acceptances()->0->>'app_version','1.0.0+1','with the app version that ticked');
@@ -152,7 +152,7 @@ SELECT ok((SELECT bool_and(e->'terms'->>'content' LIKE 'Prototype terms for %') 
 SELECT is(jsonb_array_length(public.get_my_terms_acceptances((SELECT id FROM ids WHERE name='b1'))),
     jsonb_array_length(public.get_my_terms_acceptances()),'filter by booking works');
 SELECT pg_temp.as_user('a7500000-0000-0000-0000-000000000003');
-SELECT is(public.get_my_terms_acceptances(), '[]'::JSONB, 'the Borrower does not see the Renter''s acceptance');
+SELECT is(public.get_my_terms_acceptances(), '[]'::JSONB, 'the Renter does not see the Owner''s acceptance');
 SELECT pg_temp.as_user('a7500000-0000-0000-0000-000000000004');
 SELECT throws_ok($$SELECT public.get_my_terms_acceptances((SELECT id FROM ids WHERE name='b1'))$$,'P0001','NOT_ALLOWED',
     'an outsider cannot ask about the booking');

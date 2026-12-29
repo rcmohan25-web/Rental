@@ -7,7 +7,7 @@ Import everything with `import 'package:rental_core/rental_core.dart';`.
 | --- | --- |
 | `lib/theme/` | `BrandColors` and the one Material 3 theme (light first) |
 | `lib/widgets/` | `PrimaryButton`, `AppTextField`, `StatusChip`, `ItemCard`, `EmptyState`, `ErrorState`, `LoadingView`, `AdminDataTable`, `RentalMark` (the brand R, animatable) |
-| `lib/widgets/terms_checkbox.dart` | `TermsCheckbox`: "I have read and accept" with the honesty line; used by the Renter accept sheet and the payment screen |
+| `lib/widgets/terms_checkbox.dart` | `TermsCheckbox`: "I have read and accept" with the honesty line; used by the Owner accept sheet and the payment screen |
 | `lib/money/money.dart` | `Money`: days, fee, deposit with the minimum, commission, earning, total, late days and late fee (approved rule); basis-point conversion. Mirrors SQL, checked on `shared/fixtures/money_cases.json` |
 | `lib/config/backend_keys.dart` | `checkBackendKeys`: whether a build may start (no Flutter import: the release workflow uses it too) |
 | `lib/widgets/startup_blocked_app.dart` | `StartupBlockedApp`: the only screen of a build that may not start |
@@ -26,7 +26,7 @@ Tests: `money_test.dart`, `terms_checkbox_test.dart`, `theme_test.dart`, `consta
 `deposit = max(round_half_up(declared value x deposit_rate), min_deposit_amount)`; every money number in a screen comes
 from `Money`, never from arithmetic in a widget (`docs/business-rules.md`).
 
-The delivery fee is part of `Money.breakdown(..., deliveryFee:)`: the Borrower pays it and the Renter keeps all of it
+The delivery fee is part of `Money.breakdown(..., deliveryFee:)`: the Renter pays it and the Owner keeps all of it
 (`Money.maxDeliveryFee` is the limit).
 
 ## Look and layout

@@ -24,7 +24,7 @@ SELECT is((SELECT count(*)::INTEGER FROM pg_trigger WHERE tgname IN ('profiles_s
 INSERT INTO auth.users(id, email, raw_user_meta_data) VALUES
 ('a2400000-0000-0000-0000-000000000001','audit-admin@test.invalid','{"display_name":"Admin"}'),
 ('a2400000-0000-0000-0000-000000000002','audit-lender@test.invalid','{"display_name":"Lender","role":"admin","kyc_status":"verified"}'),
-('a2400000-0000-0000-0000-000000000003','audit-borrower@test.invalid','{"display_name":"Borrower"}'),
+('a2400000-0000-0000-0000-000000000003','audit-borrower@test.invalid','{"display_name":"Renter"}'),
 ('a2400000-0000-0000-0000-000000000004','audit-stranger@test.invalid','{"display_name":"Stranger"}');
 SELECT is((SELECT role FROM public.profiles WHERE id='a2400000-0000-0000-0000-000000000002'), 'user', 'signup ignores metadata role');
 SELECT is((SELECT kyc_status FROM public.profiles WHERE id='a2400000-0000-0000-0000-000000000002'), 'none', 'signup ignores metadata verification');

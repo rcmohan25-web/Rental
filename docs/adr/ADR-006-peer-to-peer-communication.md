@@ -1,6 +1,6 @@
 # ADR-006: Peer-to-Peer reuses the existing chat
 
-**Status:** Proposed, 29 Dec 2026 · **Approver:** Mohan Rokaya
+**Status:** Accepted, 29 Dec 2026 · **Approver:** Mohan Rokaya
 
 ## Context
 A chat exists, with live updates, push, reports, admin moderation and rate limits. It belongs to a booking, and it masks phone

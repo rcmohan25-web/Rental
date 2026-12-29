@@ -1,6 +1,6 @@
 # ADR-007: Owner and Renter everywhere people read; old wire names stay
 
-**Status:** Proposed, 29 Dec 2026 · **Approver:** Mohan Rokaya
+**Status:** Accepted, 29 Dec 2026 · **Approver:** Mohan Rokaya
 
 ## Context
 Phase 2 fixes the words: the **Owner** lends, the **Renter** takes. Until now the product called the lender *Renter* and the

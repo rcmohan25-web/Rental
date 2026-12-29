@@ -1,4 +1,4 @@
-# renter_listings
+# owner_listings
 
 Add, edit, pause and delete listings (1 to 5 photos, declared value, rules, pickup area).
 
@@ -6,7 +6,7 @@ Layout
 - `routes.dart`: `/listings` (Listings tab), `/listings/new`, `/listings/:id/edit`.
 - `application/listing_providers.dart`: `listingRepositoryProvider`, `myItemsProvider`.
 - `application/listing_error_messages.dart`: friendly text for contract error codes, `parseNpr`.
-- `presentation/renter_listings_screen.dart`: the Renter's items with status chips, Pause, Publish, Edit, Delete, and the Add listing button.
+- `presentation/owner_listings_screen.dart`: the Owner's items with status chips, Pause, Publish, Edit, Delete, and the Add listing button.
 - `presentation/listing_form_screen.dart`: the form. "Publish" saves as active, "Save as draft" as draft. The exact address is private.
 - `presentation/prohibited_items_screen.dart`: `/listings/prohibited`, what cannot be listed.
 

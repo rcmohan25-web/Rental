@@ -16,9 +16,8 @@ built: [design/marketplace-modes.md](design/marketplace-modes.md). When: [roadma
 | **Peer-to-Peer** | Owner and Renter arrange everything themselves; the app helps them find and message each other |
 | **Marketplace mode** | Which of the two applies to new interactions, for everyone |
 
-> **The older documents, the app and the code still say Renter for the person who lends and Borrower for the person who
-> takes.** The first build of Phase 2 changes that ([ADR-007](adr/ADR-007-owner-and-renter-names.md)). This file, `adr/`,
-> `design/` and the Phase 2 part of the roadmap already use the words above.
+> Until December 2026 the app said Renter for the person who lends and Borrower for the person who takes. The database
+> still stores those old words ([contract, section 1.1](api-contract.md#11-old-role-words-in-the-database)).
 
 ## 2. People
 

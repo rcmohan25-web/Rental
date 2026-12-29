@@ -1,6 +1,6 @@
 # purge-identity-photos (Edge Function, Deno / TypeScript)
 
-Retention job for the handover **Borrower face photo and ID photo**.
+Retention job for the handover **Renter face photo and ID photo**.
 
 - Due: the pickup record of a booking that is `completed`, was settled more than `id_photo_retention_days`
   ago (admin setting, 30 days, approved on 3 Dec 2026), and never had a dispute,

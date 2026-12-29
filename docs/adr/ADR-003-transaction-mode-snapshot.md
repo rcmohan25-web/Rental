@@ -1,6 +1,6 @@
 # ADR-003: Every booking and conversation stores its mode
 
-**Status:** Proposed, 29 Dec 2026 · **Approver:** Mohan Rokaya
+**Status:** Accepted, 29 Dec 2026 · **Approver:** Mohan Rokaya
 
 ## Context
 A booking lives for weeks. The mode can change in that time, and the booking must finish under its own rules.

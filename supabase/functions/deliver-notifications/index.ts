@@ -203,14 +203,15 @@ function pemToDer(pem: string): ArrayBuffer {
 /** Short title and body for the phone's notification shade. */
 export function pushText(row: Pick<Delivery, "event" | "role" | "item_title">): { title: string; body: string } {
   const item = row.item_title ?? "your booking";
-  const renter = row.role === "renter";
+  // The database still says "renter" for the Owner (docs/adr/ADR-007).
+  const owner = row.role === "renter";
   switch (row.event) {
     case "welcome":
       return { title: "Welcome to Rental", body: "Submit your ID once, then you can borrow and lend." };
     case "booking_requested":
-      return renter
+      return owner
         ? { title: "New request", body: `Someone wants to rent ${item}. Accept or decline it.` }
-        : { title: "Request sent", body: `The Renter of ${item} must accept before anything is confirmed.` };
+        : { title: "Request sent", body: `The Owner of ${item} must accept before anything is confirmed.` };
     case "booking_declined":
       return { title: "Request declined", body: `The request for ${item} was declined. Nothing was charged.` };
     case "booking_expired":
@@ -218,32 +219,32 @@ export function pushText(row: Pick<Delivery, "event" | "role" | "item_title">): 
     case "booking_cancelled":
       return { title: "Booking cancelled", body: `The booking for ${item} was cancelled.` };
     case "booking_renter_accepted":
-      return renter
-        ? { title: "You accepted", body: `Sapati checks both IDs, then the Borrower can pay for ${item}.` }
-        : { title: "Request accepted", body: `The Renter accepted ${item}. Sapati checks the order next.` };
+      return owner
+        ? { title: "You accepted", body: `Sapati checks both IDs, then the Renter can pay for ${item}.` }
+        : { title: "Request accepted", body: `The Owner accepted ${item}. Sapati checks the order next.` };
     case "booking_awaiting_payment":
-      return renter
-        ? { title: "Waiting for payment", body: `The Borrower can now pay for ${item}.` }
+      return owner
+        ? { title: "Waiting for payment", body: `The Renter can now pay for ${item}.` }
         : { title: "Pay now", body: `Your booking for ${item} is approved. Pay with eSewa (test mode) or by QR.` };
     case "booking_payment_submitted":
       return { title: "Payment sent for checking", body: `Sapati is checking the payment for ${item}.` };
     case "booking_payment_verified":
-      return renter
-        ? { title: "Payment verified", body: `Hand over ${item}. Ask the Borrower for the 6-digit code.` }
+      return owner
+        ? { title: "Payment verified", body: `Hand over ${item}. Ask the Renter for the 6-digit code.` }
         : { title: "Payment verified", body: `Show your handover code when you receive ${item}.` };
     case "booking_handed_over":
       return {
         title: "Item handed over",
-        body: renter ? `${item} is with the Borrower now.` : `Confirm you received ${item} in good condition.`,
+        body: owner ? `${item} is with the Renter now.` : `Confirm you received ${item} in good condition.`,
       };
     case "booking_returned":
       return { title: "Item returned", body: `The return of ${item} is recorded. Sapati settles the booking next.` };
     case "booking_completed":
       return {
         title: "Booking completed",
-        body: renter
-          ? `Your earning for ${item} is due. You can rate the Borrower.`
-          : `Your deposit refund for ${item} is due. You can rate the Renter.`,
+        body: owner
+          ? `Your earning for ${item} is due. You can rate the Renter.`
+          : `Your deposit refund for ${item} is due. You can rate the Owner.`,
       };
     case "booking_disputed":
       return { title: "Sapati is reviewing this booking", body: `An issue with ${item} is open. Check the booking.` };
@@ -252,13 +253,13 @@ export function pushText(row: Pick<Delivery, "event" | "role" | "item_title">): 
     case "refund_paid":
       return { title: "Deposit refunded", body: `Sapati recorded your deposit refund for ${item}.` };
     case "reminder_return_tomorrow":
-      return { title: "Return due tomorrow", body: renter ? `${item} should come back tomorrow.` : `Please return ${item} tomorrow.` };
+      return { title: "Return due tomorrow", body: owner ? `${item} should come back tomorrow.` : `Please return ${item} tomorrow.` };
     case "reminder_return_today":
-      return { title: "Return due today", body: renter ? `${item} should come back today.` : `Please return ${item} today.` };
+      return { title: "Return due today", body: owner ? `${item} should come back today.` : `Please return ${item} today.` };
     case "reminder_pickup_today":
       return {
         title: "Handover day",
-        body: renter ? `Hand over ${item} with the Borrower's code and ID check.` : `Receive ${item} and show your handover code.`,
+        body: owner ? `Hand over ${item} with the Renter's code and ID check.` : `Receive ${item} and show your handover code.`,
       };
     case "reminder_pay_now":
       return { title: "Payment still open", body: `Pay for ${item} soon, or the dates may go to someone else.` };
@@ -331,23 +332,24 @@ type EmailText = { subject: string; heading: string; lines: string[] };
 
 export function emailText(row: Pick<Delivery, "event" | "role" | "item_title">): EmailText | null {
   const item = row.item_title ?? "your booking";
-  const renter = row.role === "renter";
+  // The database still says "renter" for the Owner (docs/adr/ADR-007).
+  const owner = row.role === "renter";
   const footer = "Open the Rental app for the details. Payments, payouts and refunds are handled by Sapati.";
   switch (row.event) {
     case "booking_renter_accepted":
-      return renter
+      return owner
         ? { subject: `You accepted the request for ${item}`, heading: "Request accepted",
-          lines: [`You accepted the request for ${item}.`, "Sapati checks both IDs, then the Borrower can pay.", footer] }
+          lines: [`You accepted the request for ${item}.`, "Sapati checks both IDs, then the Renter can pay.", footer] }
         : { subject: `Your request for ${item} was accepted`, heading: "Request accepted",
-          lines: [`Good news: the Renter accepted your request for ${item}.`, "Sapati checks the order next, then you can pay.", footer] };
+          lines: [`Good news: the Owner accepted your request for ${item}.`, "Sapati checks the order next, then you can pay.", footer] };
     case "booking_payment_verified":
-      return renter
+      return owner
         ? { subject: `Payment verified for ${item}`, heading: "Payment verified",
-          lines: [`The Borrower's payment for ${item} is verified.`, "Deliver the item on the agreed day and ask for the 6-digit handover code.", footer] }
+          lines: [`The Renter's payment for ${item} is verified.`, "Deliver the item on the agreed day and ask for the 6-digit handover code.", footer] }
         : { subject: `Payment verified for ${item}`, heading: "Payment verified",
           lines: [`Your payment for ${item} is verified.`, "Your handover code is in the app. Share it only when you have the item.", footer] };
     case "booking_completed":
-      return renter
+      return owner
         ? { subject: `Booking completed: ${item}`, heading: "Booking completed",
           lines: [`The booking for ${item} is settled.`, "Your earning is due; Sapati records the payout in the app.", footer] }
         : { subject: `Booking completed: ${item}`, heading: "Booking completed",

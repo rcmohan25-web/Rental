@@ -1,6 +1,6 @@
 # ADR-002: The mode lives in its own one-row table with a version
 
-**Status:** Proposed, 29 Dec 2026 · **Approver:** Mohan Rokaya
+**Status:** Accepted, 29 Dec 2026 · **Approver:** Mohan Rokaya
 
 ## Context
 The mode needs a version number, protection against two admins switching at once, and a permission of its own. The existing

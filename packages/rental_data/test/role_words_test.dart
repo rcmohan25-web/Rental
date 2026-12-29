@@ -43,6 +43,7 @@ void main() {
       'start_date': '2026-12-10',
       'end_date': '2026-12-12',
       'status': 'renter_accepted',
+      'rental_days': 3,
       'agreed_daily_rate': 1000,
       'rental_fee': 3000,
       'deposit_amount': 4000,

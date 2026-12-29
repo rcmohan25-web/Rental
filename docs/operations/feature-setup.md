@@ -38,7 +38,7 @@ again from `supabase/migrations/20261228010000_build15_trust_chat.sql` section 1
    ```
 2. Optional secrets (only to override the defaults): `ESEWA_SUCCESS_URL`, `ESEWA_FAILURE_URL`. Never set
    `ESEWA_MODE=live` before milestone 2.2 of the roadmap.
-3. Test: as a Borrower with a booking in "awaiting payment", open **Pay now > Pay with eSewa**, tick the terms, continue,
+3. Test: as a Renter with a booking in "awaiting payment", open **Pay now > Pay with eSewa**, tick the terms, continue,
    sign in on the eSewa test page with a test account from https://developer.esewa.com.np (at the time of writing
    eSewa ID `9806800001`, password `Nepal@123`, MPIN `1122`, token `123456`; check the page), and pay. The app returns to
    the booking in **Payment verified** with the handover code, and no admin action. **Admin > eSewa payments (test)**
@@ -50,9 +50,9 @@ again from `supabase/migrations/20261228010000_build15_trust_chat.sql` section 1
 
 - No keys. Map tiles come from OpenStreetMap with the app id as user agent; "See on Google Maps" is a plain link.
 - Old listings have a delivery fee of 0 ("Free delivery"). Edit a listing to set one.
-- Borrowers add a delivery address in **Profile > Delivery address** or from the booking ("Add delivery address").
+- Renters add a delivery address in **Profile > Delivery address** or from the booking ("Add delivery address").
   Payment is refused without one while "Delivery address required" is on.
-- Auto-accept: **My listings > lightning icon**. The Renter needs a checked ID, ticks the renter terms once, then
+- Auto-accept: **My listings > lightning icon**. The Owner needs a checked ID, ticks the owner terms once, then
   switches listings on (or "Apply to all"). eSewa must be on. Test: request the listing from another verified account:
   it goes straight to "Pay now" with a 30-minute limit; if not paid, the job cancels it within 5 minutes after the limit.
 
@@ -101,9 +101,9 @@ again from `supabase/migrations/20261228010000_build15_trust_chat.sql` section 1
 
 - No keys, no new Edge Function: the migration `20270102010000_build17_rental_agreement.sql` comes with `db push` in
   part 2. Check: `select count(*) from rental_agreements;` (0 until someone opens an agreement).
-- Test on dev: open a booking in **Payment verified** (or later) as the Borrower: **Rental agreement (PDF)** shows the
+- Test on dev: open a booking in **Payment verified** (or later) as the Renter: **Rental agreement (PDF)** shows the
   agreement number, both names, the totals and the fingerprint; **Print or save PDF** and **Share PDF** open the system
-  sheets; the PDF has signature lines for both parties. As the Renter (Requests or Handover screen) the fingerprint is
+  sheets; the PDF has signature lines for both parties. As the Owner (Requests or Handover screen) the fingerprint is
   the same. Before payment the screen says "Not ready yet".
 - Admin: **Rental agreements** in the side navigation, paste a booking id (from Orders), **Open**, **Print agreement**;
   the Audit log shows `print_agreement`. "Check a printed copy" with the fingerprint says "It matches".

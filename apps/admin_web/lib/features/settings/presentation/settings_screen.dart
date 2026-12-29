@@ -89,8 +89,12 @@ class _SettingRowState extends ConsumerState<_SettingRow> {
       if (!mounted) return;
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Saved. ${HonestyTexts.appliesToNewRequests}'),
+        SnackBar(
+          content: Text(
+            widget.spec.kind == SettingKind.flag
+                ? 'Saved.'
+                : 'Saved. ${HonestyTexts.appliesToNewRequests}',
+          ),
         ),
       );
     } catch (e) {
@@ -118,12 +122,18 @@ class _SettingRowState extends ConsumerState<_SettingRow> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: isFlag
-            ? SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(spec.label),
-                subtitle: Text(spec.help),
-                value: widget.value == true,
-                onChanged: _busy ? null : _save,
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(spec.label),
+                    subtitle: Text(spec.help),
+                    value: widget.value == true,
+                    onChanged: _busy ? null : _save,
+                  ),
+                  if (_error != null) _ErrorText(_error!),
+                ],
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,16 +171,22 @@ class _SettingRowState extends ConsumerState<_SettingRow> {
                       ),
                     ],
                   ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      _error!,
-                      style: const TextStyle(color: BrandColors.danger),
-                    ),
-                  ],
+                  if (_error != null) _ErrorText(_error!),
                 ],
               ),
       ),
     );
   }
+}
+
+class _ErrorText extends StatelessWidget {
+  const _ErrorText(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text(text, style: const TextStyle(color: BrandColors.danger)),
+      );
 }

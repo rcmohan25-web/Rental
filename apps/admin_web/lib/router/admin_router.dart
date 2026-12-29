@@ -14,20 +14,17 @@ import '../features/release/routes.dart';
 import '../features/reports/routes.dart';
 import '../features/settings/routes.dart';
 import '../features/settlement/routes.dart';
-import '../features/shell/application/admin_guard.dart';
 import '../features/shell/application/admin_providers.dart';
 import '../features/shell/presentation/admin_login_screen.dart';
 import '../features/shell/presentation/admin_shell.dart';
+import '../features/shell/presentation/two_step_screen.dart';
 import '../features/terms_manager/routes.dart';
 import '../features/users/routes.dart';
 
-/// Every admin screen lives inside the shell (side navigation), except the
-/// login page. Keep this file thin: add paths in the feature's own routes.dart.
+/// Every admin screen lives inside the shell (side navigation), except
+/// login and the second step. Keep this file thin: add paths in the feature's own routes.dart.
 final adminRouterProvider = Provider<GoRouter>((ref) {
-  final gate = AdminGate(
-    ref.watch(adminAuthRepositoryProvider),
-    ref.watch(adminProfileRepositoryProvider),
-  );
+  final gate = ref.watch(adminGateProvider);
   return GoRouter(
     initialLocation: '/',
     refreshListenable: ref.watch(adminAuthRefreshProvider),
@@ -38,6 +35,10 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => AdminLoginScreen(
           denied: state.uri.queryParameters['denied'] == '1',
         ),
+      ),
+      GoRoute(
+        path: '/two-step',
+        builder: (context, state) => const TwoStepScreen(),
       ),
       ShellRoute(
         builder: (context, state, child) =>

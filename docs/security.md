@@ -36,8 +36,6 @@ Role, account status, KYC status and every money column are never client-writabl
 
 ## Not implemented (do not assume)
 
-- Two-step sign-in for admins (roadmap, milestone 2.0).
-- An enforced content security policy on the admin web: it only reports today (last section).
 - An outside security review.
 - On a database without pg_cron the jobs run only through "Run checks now" (`admin_run_jobs`); without Vault the code
   secret stays in `rental_private` (both reported by Release checks).
@@ -71,6 +69,30 @@ Borrower.
   tell the app that an address is taken.
 - The owner of an account gets an e-mail after its password or address changed.
 - Covered against a real Auth server by `packages/rental_data/live_test/auth_live_test.dart`.
+
+## Two-step sign-in for admins
+
+An admin sees every ID photo and records payouts, so a stolen password alone must not be enough.
+
+- The second step is a six-digit code from an authenticator app (Supabase Auth, TOTP). The panel offers the set-up after
+  sign-in. The QR code is drawn in the browser; the key goes to no other service.
+- **The database enforces it**, not the panel. `is_admin()` is behind every admin function, admin read and private photo,
+  and is false for a session that owes the second step.
+- Setting an app up protects that admin at once. **Settings > Two-step sign-in required for admins** closes the gap for the
+  admins who have not done it. Only an admin who passed the second step can turn it on.
+- The gap that is left: while an admin has not set an app up, whoever knows the password can set up their own. So let each
+  new admin do it on the day the account becomes an admin. **Release checks** counts the admins who have not.
+- Supabase limits how often codes can be tried. Removing an app needs the second step too.
+- Covered by `supabase/tests/admin_two_step.test.sql` and, against a real Auth server, by
+  `packages/rental_data/live_test/two_step_live_test.dart`.
+
+**A lost phone.** Check who is asking, by calling them on a number you already know. Then, in the SQL editor of the project:
+```sql
+delete from auth.mfa_factors where user_id = (select id from auth.users where email = '<the admin''s e-mail>');
+delete from auth.sessions where user_id = (select id from auth.users where email = '<the admin''s e-mail>');
+```
+The admin changes the password, signs in and sets the app up again. When the lost phone was yours and you are the only admin,
+the same works: the SQL editor uses your Supabase login, not the panel. Protect that login with two steps as well.
 
 ## Release, terms and secrets
 
@@ -135,8 +157,12 @@ function as a user; the wrong amount; out-of-range rates; the snapshot rule; boo
 
 ## Content-Security-Policy (admin web)
 
-Step 1: `Content-Security-Policy-Report-Only` in `apps/admin_web/web/_headers` allows only this site,
-Supabase (HTTPS and WSS), Google's Flutter CanvasKit and fonts, and Sentry; no inline scripts (`web/loading.js`).
-Step 2: after a week of admin use without CSP messages in the browser console, rename the header to
-`Content-Security-Policy` and redeploy. If Flutter needs another source, add it to the policy, not `'unsafe-inline'` for
-scripts.
+`apps/admin_web/web/_headers` sends an **enforced** policy: the browser loads and contacts only this site, Supabase (HTTPS and
+WSS), Google's Flutter CanvasKit and fonts, and Sentry. There is no `'unsafe-inline'` for scripts. One inline script is
+allowed by its hash: the `printing` package adds it to print an agreement.
+
+Check the policy after an upgrade of Flutter, `printing` or `sentry_flutter`, and after adding a service: deploy, open the panel
+with the browser console open, sign in, open a private photo and print an agreement. A blocked address is named in the
+console. Add that address to the policy. If the hash of the printing script changed, the console shows the new one; until it
+is added, printing opens the PDF in a new tab instead. If the panel does not start at all, rename the header to
+`Content-Security-Policy-Report-Only` and deploy again: it then reports and blocks nothing.

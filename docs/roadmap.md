@@ -25,9 +25,9 @@ Milestones 2.1 and 2.2 depend on papers that take weeks, so **start their paperw
 | 2 | A separate `rental-prod` project, with its own secrets, deploy step and approval | The release points at the demo project |
 | 3 | **Done.** Forgot password, change password, change e-mail | A user who forgot the password was locked out |
 | 4 | **Built, to switch on.** E-mail confirmation on, longer minimum password | On in the repository and the local stack. The hosted projects still have confirmation off and a minimum of 6; `tools/setup_auth.mjs` switches them, after the new app version is out |
-| 5 | Two-step sign-in for admins | One admin password opens every ID photo |
+| 5 | **Built, to switch on.** Two-step sign-in for admins | One admin password opened every ID photo. Each admin sets it up in the panel, then one of them requires it in Settings |
 | 6 | Real backups and a tested restore, including photos | Weekly dumps only; the restore has never been tried |
-| 7 | Content-Security-Policy enforced on the admin panel | It only reports |
+| 7 | **Done.** Content-Security-Policy enforced on the admin panel | It only reported |
 | 8 | Supabase, Sentry and uptime alerts that reach a person | Only a daily check that opens a GitHub issue |
 | 9 | **Done.** Dependency updates that pass again | One workflow file was not valid YAML, which stopped Dependabot. It is fixed, and CI now checks every workflow file |
 | 10 | End-to-end test of the booking flow against a real Supabase stack in CI | Today the Dart tests use in-memory data and the SQL tests use no app |

@@ -1,6 +1,6 @@
 # Edge Function `ops-check`
 
-The daily operations check. Returns `service_ops_status()`: the eleven Release checks of the admin page plus
+The daily operations check. Returns `service_ops_status()`: the twelve Release checks of the admin page plus
 operational alerts, and one level `ok`, `warn` or `fail`.
 
 | Alert | Level | Meaning |

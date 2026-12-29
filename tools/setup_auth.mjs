@@ -1,5 +1,5 @@
 // Gives a hosted Supabase project the sign-in settings of supabase/config.toml: e-mail confirmation, codes instead of
-// links in the e-mails, and an 8-character minimum password.
+// links in the e-mails, an 8-character minimum password and authenticator apps for admins.
 //
 //   SUPABASE_ACCESS_TOKEN=sbp_... node tools/setup_auth.mjs dev|demo            shows what would change
 //   SUPABASE_ACCESS_TOKEN=sbp_... node tools/setup_auth.mjs dev|demo --apply    changes it
@@ -33,6 +33,8 @@ export function wantedSettings() {
     mailer_otp_exp: 3600,
     mailer_otp_length: 6,
     password_min_length: 8,
+    mfa_totp_enroll_enabled: true, // authenticator apps, for the second step of admins
+    mfa_totp_verify_enabled: true,
   };
   for (const name of ['confirmation', 'recovery', 'email_change']) {
     const { subject, content } = email(`template.${name}`);

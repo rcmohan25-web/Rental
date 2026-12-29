@@ -51,6 +51,9 @@ print and sign.
 
 ## Sapati admin (Rental Admin in Chrome)
 
+After the password the panel asks for a six-digit code. The first time, scan the QR code with an authenticator app (for
+example Google Authenticator). Lost phone: ask the owner of the platform.
+
 | Screen | Use |
 | --- | --- |
 | Overview | Counts that need work, platform size, scheduled checks and **Run checks now** |

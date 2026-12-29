@@ -5,7 +5,7 @@ The database, its tests and the Edge Functions. Contract: `docs/api-contract.md`
 ```
 supabase/
   config.toml                    supabase init (seed path: seed/seed.sql)
-  migrations/                    41 files, YYYYMMDDHHMMSS_area_description.sql, never edited after merge
+  migrations/                    42 files, YYYYMMDDHHMMSS_area_description.sql, never edited after merge
   functions/                     Edge Functions, each with a README: delete-user, purge-identity-photos,
                                  deliver-notifications, esewa, ops-check, backup-manifest
   functions/_shared/             helpers shared by the functions
@@ -32,6 +32,7 @@ supabase/
 | Trust and chat | `20261228010000` | profile photos, legal name, moderation, booking chat |
 | Operations | `20261230010000` | operations status, bucket manifest |
 | Rental agreement | `20270102010000` | frozen agreements with a fingerprint |
+| Two-step sign-in | `20270105010000` | `is_admin()` asks for the second step, the setting that requires it, a release check |
 
 Behaviour notes that are easy to miss: a wrong handover code is **returned**, not raised; `settle_booking` applies the
 late fee; without pg_cron the jobs run only through `admin_run_jobs`; without Vault the secret stays in `rental_private`.
@@ -47,12 +48,13 @@ late fee; without pg_cron the jobs run only through `admin_run_jobs`; without Va
 | `handover_to_settlement` | 129 | | `trust_and_chat` | 64 |
 | `jobs_and_engagement` | 153 | | `operations` | 16 |
 | `release_readiness` | 69 | | `rental_agreement` | 25 |
-| `security` | 74 | | `legacy_upgrade` (legacy mode only) | 10 |
+| `security` | 74 | | `admin_two_step` | 26 |
+| | | | `legacy_upgrade` (legacy mode only) | 10 |
 
 | Where | Command | Expected |
 | --- | --- | --- |
 | Supabase Docker stack (reference, real pgTAP) | `python -B supabase/tests/run_local_regression.py fresh` | the counts above |
-| Plain PostgreSQL, no Docker | `python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed` | 1,050 assertions, 0 failures |
+| Plain PostgreSQL, no Docker | `python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed` | 1,076 assertions, 0 failures |
 | Concurrency | `python -B supabase/tests/check_concurrent_overlap.py <database>` | one accept wins, one idempotent settlement |
 | CI | `.github/workflows/db-ci.yml` on every PR touching `supabase/` | both jobs green |
 

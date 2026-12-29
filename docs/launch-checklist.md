@@ -10,7 +10,8 @@ project; this list covers everything else.
 ### Data and access
 - [ ] Production project exists, separate from demo, with no demo accounts or demo data
 - [ ] A release build without backend keys refuses to start
-- [ ] Password reset, e-mail confirmation and two-step sign-in for admins work
+- [ ] Password reset and e-mail confirmation work
+- [ ] Two-step sign-in is required for admins and every admin set it up (Release checks shows it)
 - [ ] Automatic daily backup is on, and a restore was done and checked, photos included
 - [ ] Secrets are in a password manager that two people can open
 - [ ] The repository is private, or its licence and content were reviewed for being public

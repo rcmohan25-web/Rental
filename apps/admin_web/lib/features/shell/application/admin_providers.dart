@@ -4,9 +4,24 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rental_data/rental_data.dart';
 
+import 'admin_guard.dart';
+
 /// The one place the admin panel picks its repositories.
 final adminAuthRepositoryProvider = Provider<AuthRepository>(
   (ref) => RentalBackend.auth(),
+);
+
+final adminTwoStepRepositoryProvider = Provider<TwoStepRepository>(
+  (ref) => RentalBackend.twoStep(),
+);
+
+/// Decides which page a visitor may see (login, second step or the panel).
+final adminGateProvider = Provider<AdminGate>(
+  (ref) => AdminGate(
+    ref.watch(adminAuthRepositoryProvider),
+    ref.watch(adminProfileRepositoryProvider),
+    ref.watch(adminTwoStepRepositoryProvider),
+  ),
 );
 
 final adminProfileRepositoryProvider = Provider<ProfileRepository>(

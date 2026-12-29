@@ -69,7 +69,9 @@ AppException _mapAuth(AuthException e) {
   if (text.contains('same_password')) {
     return const AppException('Same password.', code: 'SAME_PASSWORD');
   }
-  if (text.contains('otp_expired') || text.contains('otp_disabled')) {
+  if (text.contains('otp_expired') ||
+      text.contains('otp_disabled') ||
+      text.contains('mfa_verification_failed')) {
     return const AppException('Wrong or expired code.', code: 'INVALID_CODE');
   }
   if (text.contains('rate_limit')) {

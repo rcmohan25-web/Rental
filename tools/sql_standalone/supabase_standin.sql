@@ -29,6 +29,11 @@ CREATE TABLE IF NOT EXISTS auth.users (
   is_anonymous boolean DEFAULT false, banned_until timestamptz, deleted_at timestamptz,
   created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now(), last_sign_in_at timestamptz);
 GRANT SELECT ON auth.users TO service_role;
+-- Second sign-in steps (authenticator apps), only the columns the project reads.
+CREATE TABLE IF NOT EXISTS auth.mfa_factors (
+  id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE, friendly_name text,
+  factor_type text NOT NULL, status text NOT NULL CHECK (status IN ('unverified', 'verified')),
+  created_at timestamptz NOT NULL, updated_at timestamptz NOT NULL);
 CREATE OR REPLACE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$
   SELECT coalesce(nullif(current_setting('request.jwt.claims', true), ''),
                   json_build_object('sub', nullif(current_setting('request.jwt.claim.sub', true), ''))::text)::jsonb $$;

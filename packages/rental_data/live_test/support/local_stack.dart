@@ -25,6 +25,12 @@ abstract final class LocalStack {
         ),
       );
 
+  /// Makes [userId] an admin, as the owner does by hand in the SQL editor.
+  static Future<void> makeAdmin(String userId) => SupabaseClient(
+        url,
+        _env('SERVICE_ROLE_KEY'),
+      ).from('profiles').update({'role': 'admin'}).eq('id', userId);
+
   static int _counter = 0;
 
   /// An address no earlier run used, so the tests need no database reset.

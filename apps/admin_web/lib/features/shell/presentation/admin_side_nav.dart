@@ -76,12 +76,16 @@ class AdminSideNav extends StatelessWidget {
                   semanticLabel: AppConstants.appName,
                 ),
                 SizedBox(width: 4),
-                Text(
-                  'Admin',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: BrandColors.hotPink,
+                Flexible(
+                  child: Text(
+                    'Admin',
+                    softWrap: false,
+                    overflow: TextOverflow.fade,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: BrandColors.hotPink,
+                    ),
                   ),
                 ),
               ],

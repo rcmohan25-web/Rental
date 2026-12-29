@@ -72,6 +72,9 @@ abstract final class RentalBackend {
   static final FakeAdminModerationRepository _fakeModeration =
       FakeAdminModerationRepository(latency: _fakeLatency);
 
+  static final FakeTwoStepRepository _fakeTwoStep =
+      FakeTwoStepRepository(latency: _fakeLatency);
+
   static SupabaseClient? _client;
 
   /// True when the Supabase repositories are in use.
@@ -92,6 +95,12 @@ abstract final class RentalBackend {
     return client == null
         ? FakeAuthRepository(store: _identity, latency: _fakeLatency)
         : SupabaseAuthRepository(client);
+  }
+
+  /// The second sign-in step of an admin.
+  static TwoStepRepository twoStep() {
+    final client = _client;
+    return client == null ? _fakeTwoStep : SupabaseTwoStepRepository(client);
   }
 
   static ProfileRepository profiles() {

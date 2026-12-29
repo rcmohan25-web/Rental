@@ -7,6 +7,7 @@ import '../features/audit_log/routes.dart';
 import '../features/complaints/routes.dart';
 import '../features/disputes/routes.dart';
 import '../features/kyc_queue/routes.dart';
+import '../features/marketplace/routes.dart';
 import '../features/moderation/routes.dart';
 import '../features/orders/routes.dart';
 import '../features/overview/routes.dart';
@@ -59,6 +60,7 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
           ...agreementsRoutes,
           ...prohibitedItemsRoutes,
           ...termsManagerRoutes,
+          ...marketplaceRoutes,
           ...settingsRoutes,
           ...analyticsRoutes,
           ...auditLogRoutes,

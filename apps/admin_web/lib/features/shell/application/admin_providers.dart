@@ -87,6 +87,16 @@ final adminProhibitedItemsRepositoryProvider =
   (ref) => RentalBackend.prohibitedItems(),
 );
 
+/// The marketplace mode: Managed Rental or Peer-to-Peer.
+final adminMarketplaceRepositoryProvider = Provider<MarketplaceRepository>(
+  (ref) => RentalBackend.marketplace(),
+);
+
+/// What apps read at their start: the minimum version and the notice.
+final adminAppStatusRepositoryProvider = Provider<AppStatusRepository>(
+  (ref) => RentalBackend.appStatus(),
+);
+
 /// Go-live checks, legal review of terms and the two release settings.
 final adminReleaseRepositoryProvider = Provider<AdminReleaseRepository>(
   (ref) => RentalBackend.adminRelease(),

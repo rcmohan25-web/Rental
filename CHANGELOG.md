@@ -37,6 +37,8 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 
 ### Fixed
 - The weekly backup of the private photo buckets never ran, because its workflow file was not valid YAML.
+- That backup no longer stops at demo records that have no picture. It skips them with a warning and still fails on any other
+  download error.
 
 - The database check in CI failed at random with "address already in use", because an outgoing connection could take a port
   of the local Supabase stack. The ports are now reserved.

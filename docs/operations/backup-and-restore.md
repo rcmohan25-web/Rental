@@ -60,6 +60,10 @@ No restore has been tested yet. Do one before real customers, and again every th
 and `payment-proof` of the demo project through the `backup-manifest` Edge Function and keeps them as
 `rental-buckets.tar.gz.gpg` (AES-256, passphrase `BACKUP_PASSPHRASE`) for 7 days.
 
+The run shows a warning when the database lists files that Storage does not have, and `missing.txt` in the archive names them.
+On the demo project 20 are expected: `supabase/seed/demo_scenario.sql` creates the rows without pictures. More than that, or
+any on a project with real customers, means files were lost: look into it.
+
 Restore into a project:
 ```bash
 gpg --decrypt rental-buckets.tar.gz.gpg > buckets.tar.gz && tar xzf buckets.tar.gz

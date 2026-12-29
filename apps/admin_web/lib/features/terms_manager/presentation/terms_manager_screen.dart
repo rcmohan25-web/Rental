@@ -7,7 +7,7 @@ import '../../shell/application/admin_error_messages.dart';
 import '../../shell/application/admin_providers.dart';
 import '../application/terms_providers.dart';
 
-/// Three term sets (general, renter, owner) and the privacy policy. Publishing creates a new version and
+/// The term sets of a booking (general, renter, owner), the Peer-to-Peer terms and the privacy policy. Publishing creates a new version and
 /// archives the old one. Old versions stay readable so every acceptance can be traced.
 class TermsManagerScreen extends ConsumerStatefulWidget {
   const TermsManagerScreen({super.key});
@@ -21,10 +21,16 @@ class _TermsManagerScreenState extends ConsumerState<TermsManagerScreen> {
   bool _busy = false;
 
   /// The privacy policy is read, not ticked, so it applies to everyone at once.
-  String get _note => _audience == TermsAudience.privacy
-      ? 'Everyone can read it at once, also before signing in. The app calls '
-          'it a draft until you record the legal review in Release checks.'
-      : '${HonestyTexts.termsTemplate} ${HonestyTexts.appliesToNewRequests}';
+  String get _note => switch (_audience) {
+        TermsAudience.privacy =>
+          'Everyone can read it at once, also before signing in. The app calls '
+              'it a draft until you record the legal review in Release checks.',
+        TermsAudience.peerToPeer =>
+          '${HonestyTexts.termsTemplate} Needed before Peer-to-Peer can be '
+              'switched on. Never part of a rental booking.',
+        _ =>
+          '${HonestyTexts.termsTemplate} ${HonestyTexts.appliesToNewRequests}',
+      };
 
   Future<void> _publish(TermsDocument? active) async {
     final body = await showDialog<String>(

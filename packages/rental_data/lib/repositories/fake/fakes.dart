@@ -26,6 +26,7 @@ export 'fake_item_repository.dart';
 export 'fake_kyc_repository.dart';
 export 'fake_listing_repository.dart';
 export 'fake_profile_repository.dart';
+export 'fake_marketplace_repository.dart';
 export 'fake_prohibited_items_repository.dart';
 export 'fake_push_repository.dart';
 export 'fake_release_repositories.dart';

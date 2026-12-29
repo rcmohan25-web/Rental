@@ -8,6 +8,9 @@ const Map<String, String> _messages = {
   'NOT_AUTHENTICATED': 'Please sign in to continue.',
   'NOT_ALLOWED': 'You cannot do this on this booking.',
   'ACCOUNT_RESTRICTED': 'Your account is restricted. Please contact support.',
+  'MODE_NOT_ACTIVE':
+      'Rental requests through Sapati are switched off right now. Your '
+          'running bookings are not affected.',
   'KYC_REQUIRED': 'Please submit your ID before sending a request.',
   'PHONE_REQUIRED':
       'Please add your mobile number in Profile before sending a request.',

@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import 'enums.dart';
 import 'json_helpers.dart';
+import 'marketplace.dart';
 
 /// One row of `bookings`. All money columns are snapshots taken by
 /// `create_booking_request`; later changes to settings never alter them.
@@ -45,6 +46,8 @@ class Booking extends Equatable {
     this.deliveryFee = 0,
     this.instant = false,
     this.paymentHoldUntil,
+    this.marketplaceMode = MarketplaceMode.managedRental,
+    this.marketplaceVersion = 1,
   });
 
   /// Only the columns of the committed schema are required. The snapshot and
@@ -88,6 +91,12 @@ class Booking extends Equatable {
             json['delivery_fee'] == null ? 0 : wholeNpr(json['delivery_fee']),
         instant: (json['instant'] as bool?) ?? false,
         paymentHoldUntil: parseTimestampOrNull(json['payment_hold_until']),
+        // Missing in answers from before contract v2.13; those bookings were managed, version 1.
+        marketplaceMode: json['marketplace_mode'] == null
+            ? MarketplaceMode.managedRental
+            : MarketplaceMode.fromWire(json['marketplace_mode'] as String),
+        marketplaceVersion:
+            (json['marketplace_config_version'] as num?)?.toInt() ?? 1,
       );
 
   final String id;
@@ -145,6 +154,12 @@ class Booking extends Equatable {
   final bool instant;
   final DateTime? paymentHoldUntil;
 
+  /// The mode the booking began in and keeps to its end, whatever the marketplace does later.
+  final MarketplaceMode marketplaceMode;
+
+  /// The configuration version at that moment.
+  final int marketplaceVersion;
+
   /// What the Renter pays in total (fee + refundable deposit + delivery fee).
   int get renterPays => rentalFee + deposit + deliveryFee;
 
@@ -186,6 +201,8 @@ class Booking extends Equatable {
         deliveryFee: deliveryFee,
         instant: instant,
         paymentHoldUntil: paymentHoldUntil,
+        marketplaceMode: marketplaceMode,
+        marketplaceVersion: marketplaceVersion,
       );
 
   Map<String, dynamic> toJson() => {
@@ -225,6 +242,8 @@ class Booking extends Equatable {
         'payment_hold_until': paymentHoldUntil == null
             ? null
             : formatTimestamp(paymentHoldUntil!),
+        'marketplace_mode': marketplaceMode.wire,
+        'marketplace_config_version': marketplaceVersion,
       };
 
   @override
@@ -260,5 +279,7 @@ class Booking extends Equatable {
         deliveryFee,
         instant,
         paymentHoldUntil,
+        marketplaceMode,
+        marketplaceVersion,
       ];
 }

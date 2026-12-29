@@ -177,6 +177,10 @@ class FakeCodeState {
 /// It also holds handover, return, damage, case and ledger records and applies
 /// the same rules as the SQL (docs/api-contract.md). Fake data only.
 class FakeBookingStore {
+  /// The mode for new requests, switched by FakeMarketplaceRepository.
+  MarketplaceConfig marketplace =
+      const MarketplaceConfig(mode: MarketplaceMode.managedRental, version: 1);
+
   final List<Booking> bookings = [];
   final Map<String, FakePaymentRow> payments = {};
   final Map<String, String> handoverCodes = {};

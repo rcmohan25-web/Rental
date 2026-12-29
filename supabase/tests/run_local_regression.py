@@ -24,7 +24,7 @@ EXPECTED = {"core_schema.test.sql": 101, "integrity_rules.test.sql": 85,
             "auto_accept_and_delivery.test.sql": 69, "trust_and_chat.test.sql": 64,
             "operations.test.sql": 16, "rental_agreement.test.sql": 25,
             "admin_two_step.test.sql": 26, "legal_info.test.sql": 34, "complaints.test.sql": 47,
-            "prohibited_items.test.sql": 45}
+            "prohibited_items.test.sql": 45, "marketplace_modes.test.sql": 70}
 
 
 def command(args, sql=None):
@@ -51,7 +51,7 @@ def check_tap(output, expected):
 
 def run(mode):
     migrations = sorted((ROOT / "supabase" / "migrations").glob("*.sql"))
-    suites = ["legacy_upgrade.test.sql"] if mode == "legacy" else ["core_schema.test.sql", "integrity_rules.test.sql", "catalogue_and_settings.test.sql", "request_to_payment.test.sql", "handover_to_settlement.test.sql", "jobs_and_engagement.test.sql", "release_readiness.test.sql", "security.test.sql", "phone_and_retry_safety.test.sql", "push_and_email.test.sql", "esewa_gateway.test.sql", "auto_accept_and_delivery.test.sql", "trust_and_chat.test.sql", "operations.test.sql", "rental_agreement.test.sql", "admin_two_step.test.sql", "legal_info.test.sql", "complaints.test.sql", "prohibited_items.test.sql"]
+    suites = ["legacy_upgrade.test.sql"] if mode == "legacy" else ["core_schema.test.sql", "integrity_rules.test.sql", "catalogue_and_settings.test.sql", "request_to_payment.test.sql", "handover_to_settlement.test.sql", "jobs_and_engagement.test.sql", "release_readiness.test.sql", "security.test.sql", "phone_and_retry_safety.test.sql", "push_and_email.test.sql", "esewa_gateway.test.sql", "auto_accept_and_delivery.test.sql", "trust_and_chat.test.sql", "operations.test.sql", "rental_agreement.test.sql", "admin_two_step.test.sql", "legal_info.test.sql", "complaints.test.sql", "prohibited_items.test.sql", "marketplace_modes.test.sql"]
     run_id = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S") + "_" + uuid.uuid4().hex[:6]
     RESULTS.mkdir(exist_ok=True)
     database = "postgres"

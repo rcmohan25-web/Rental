@@ -22,6 +22,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import check_mode_switch
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 MIGRATIONS = ROOT / "supabase" / "migrations"
@@ -47,6 +49,7 @@ SUITES = [
     ("legal_info.test.sql", None),
     ("complaints.test.sql", None),
     ("prohibited_items.test.sql", None),
+    ("marketplace_modes.test.sql", None),
 ]
 
 
@@ -151,6 +154,8 @@ def main():
             total += count
             print(f"{name}: {count} assertions, " + ("OK" if not problems else "PROBLEMS: " + " | ".join(problems)))
             bad = bad or bool(problems)
+        # Last, because it keeps its rows. Exits with an error itself.
+        check_mode_switch.run(db)
         if args.seed:
             psql(db, file=ROOT / "supabase" / "seed" / "seed.sql")
             print("seed.sql applied")

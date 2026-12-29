@@ -195,8 +195,8 @@ SELECT pg_temp.as_admin();
 CREATE TEMP TABLE rs AS SELECT e->>'key' AS key, e->>'level' AS level, e->>'detail' AS detail
     FROM jsonb_array_elements(public.admin_release_status()->'checks') e;
 SELECT is((SELECT string_agg(key, ',' ORDER BY key COLLATE "C") FROM rs),
-    'admin_two_step,admins,anon_surface,app_version,buckets,code_secret,company_details,definer_path,jobs,privacy_policy,prohibited_items,rls,settings,terms_active,terms_reviewed',
-    'fifteen checks');
+    'admin_two_step,admins,anon_surface,app_version,buckets,code_secret,company_details,definer_path,jobs,marketplace_mode,peer_terms,privacy_policy,prohibited_items,rls,settings,terms_active,terms_reviewed',
+    'seventeen checks');
 SELECT is((SELECT level FROM rs WHERE key='settings'),'ok','settings complete');
 SELECT is((SELECT level FROM rs WHERE key='terms_active'),'ok','three active terms');
 SELECT is((SELECT level FROM rs WHERE key='terms_reviewed'),'warn','borrower and renter v2 not reviewed yet');

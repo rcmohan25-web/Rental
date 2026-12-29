@@ -16,6 +16,8 @@ dependencies:
   material_ui: ^1.11.1
   # Print the rental agreement (the PDF is drawn in rental_data).
   printing: ^5.14.2
+  # The QR code of a new authenticator key, drawn in the browser.
+  qr: ^3.0.2
   rental_core:
     path: ../../packages/rental_core
   rental_data:

@@ -1,6 +1,6 @@
 # Data model
 
-Matches the 41 migrations and `docs/api-contract.md` v2.8. Column notes list only what is not obvious from the SQL.
+Matches the 42 migrations and `docs/api-contract.md` v2.9. Column notes list only what is not obvious from the SQL.
 
 ```mermaid
 erDiagram

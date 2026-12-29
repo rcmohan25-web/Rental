@@ -16,7 +16,7 @@ Every feature is in exactly one group: the system does it, a person does it, or 
 | Handover code | Derived six-digit code, hash stored, secret in Vault, five attempts then locked, single use |
 | Money records | Two ledger lines per completed booking; late fee and damage deduction move money only within the deposit |
 | Admin | ID queue, orders, payments, settlement and ledger, disputes, users (suspend, reactivate), terms manager, settings, reports, analytics, audit log of every admin change, release checks |
-| Quality | 1,050 SQL assertions (74 of them attacks run as real client roles), Dart unit, widget and integration tests, CI on every change, signed release builds |
+| Quality | 1,076 SQL assertions (74 of them attacks run as real client roles), Dart unit, widget and integration tests, CI on every change, signed release builds |
 
 ## Built, but a person does it (manual for now)
 
@@ -42,7 +42,7 @@ Every feature is in exactly one group: the system does it, a person does it, or 
 | eSewa runs in test mode only | No real money moves online; a real merchant account is needed for live use | QR with an admin check stays for real payments |
 | Agreement signatures are on paper | The PDF has signature lines; nothing is signed inside the app | Fingerprint check of a printed copy; the accepted terms apply either way |
 | Chat masking is pattern based | Numbers written in words or images slip through | Reports, admin hiding, terms forbid off-platform deals |
-| CSP is report-only | Not yet enforced on the admin web | Switch after a week without reports (`docs/security.md`) |
+| Lost admin phone | The panel cannot reset the second step | The project owner does it in the SQL editor (`docs/security.md`) |
 | English only, Android only | Nepali speakers and iPhone users not served | Plain-language texts |
 | Release check warnings are expected | Terms not yet reviewed by Sapati legal; pg_cron and Vault warnings on a local machine | Shown honestly on the Release checks screen |
 

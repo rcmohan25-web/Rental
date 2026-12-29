@@ -3,7 +3,7 @@ class SignUpResult {
   const SignUpResult({required this.needsEmailConfirmation});
 
   /// True when the project requires e-mail confirmation: the account exists
-  /// but there is no session until the user opens the link in the e-mail.
+  /// but there is no session until the user enters the code from the e-mail.
   final bool needsEmailConfirmation;
 }
 

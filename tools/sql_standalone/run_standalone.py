@@ -43,6 +43,7 @@ SUITES = [
     ("trust_and_chat.test.sql", None),
     ("operations.test.sql", None),
     ("rental_agreement.test.sql", None),
+    ("admin_two_step.test.sql", None),
 ]
 
 

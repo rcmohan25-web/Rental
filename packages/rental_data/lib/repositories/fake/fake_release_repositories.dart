@@ -174,6 +174,13 @@ class FakeAdminReleaseRepository implements AdminReleaseRepository {
           detail: '1 active admin account(s). The plan expects one or two.',
         ),
         const ReleaseCheck(
+          key: 'admin_two_step',
+          label: 'Two-step sign-in for admins',
+          level: ReleaseLevel.warn,
+          detail: 'Not required yet: turn it on in Settings. '
+              'Every admin has set it up.',
+        ),
+        const ReleaseCheck(
           key: 'buckets',
           label: 'Storage buckets',
           level: ReleaseLevel.ok,

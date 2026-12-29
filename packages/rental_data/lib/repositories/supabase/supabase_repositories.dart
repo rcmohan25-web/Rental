@@ -29,3 +29,4 @@ export 'supabase_push_repository.dart';
 export 'supabase_settings_repository.dart';
 export 'supabase_trust_chat_repositories.dart';
 export 'supabase_agreement_repository.dart';
+export 'supabase_two_step_repository.dart';

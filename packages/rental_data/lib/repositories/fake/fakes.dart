@@ -31,3 +31,4 @@ export 'fake_renter_booking_repository.dart';
 export 'fake_renter_handover_repository.dart';
 export 'fake_settings_repository.dart';
 export 'fake_trust_chat_repositories.dart';
+export 'fake_two_step_repository.dart';

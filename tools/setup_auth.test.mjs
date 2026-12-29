@@ -20,6 +20,11 @@ test('confirmation is on and passwords have at least 8 characters', () => {
   assert.ok(wanted.password_min_length >= 8);
 });
 
+test('authenticator apps are on, for the second step of admins', () => {
+  assert.equal(wanted.mfa_totp_enroll_enabled, true);
+  assert.equal(wanted.mfa_totp_verify_enabled, true);
+});
+
 const current = (over = {}) => ({
   ...Object.fromEntries(Object.keys(wanted).map((k) => [k, null])),
   smtp_host: 'smtp.gmail.com',

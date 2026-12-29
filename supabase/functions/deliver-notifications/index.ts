@@ -20,6 +20,7 @@ type Delivery = {
   notification_id: string;
   event: string;
   booking_id: string | null;
+  conversation_id?: string | null;
   role: "borrower" | "renter" | "admin" | "none";
   item_title: string | null;
   display_name: string | null;
@@ -89,6 +90,7 @@ async function sendPush(fcm: FcmSender | null, problem: string, row: Delivery): 
     event: row.event,
     role: row.role,
     booking_id: row.booking_id ?? "",
+    conversation_id: row.conversation_id ?? "",
     item_title: row.item_title ?? "",
   };
   const invalid: string[] = [];
@@ -271,6 +273,8 @@ export function pushText(row: Pick<Delivery, "event" | "role" | "item_title">): 
       return { title: "Report reviewed", body: "Sapati reviewed the report you sent. Thank you." };
     case "chat_message":
       return { title: "New message", body: `You have a new message about ${item}.` };
+    case "conversation_message":
+      return { title: "New message", body: `You have a new message about ${row.item_title ?? "a listing"}.` };
     case "review_hidden":
       return { title: "Review removed", body: "Sapati removed a review you wrote because it broke the terms." };
     case "gateway_refund_due":

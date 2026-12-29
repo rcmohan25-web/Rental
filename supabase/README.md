@@ -5,7 +5,7 @@ The database, its tests and the Edge Functions. Contract: `docs/api-contract.md`
 ```
 supabase/
   config.toml                    supabase init (seed path: seed/seed.sql)
-  migrations/                    46 files, YYYYMMDDHHMMSS_area_description.sql, never edited after merge
+  migrations/                    47 files, YYYYMMDDHHMMSS_area_description.sql, never edited after merge
   functions/                     Edge Functions, each with a README: delete-user, purge-identity-photos,
                                  deliver-notifications, esewa, ops-check, backup-manifest
   functions/_shared/             helpers shared by the functions
@@ -54,7 +54,7 @@ late fee; without pg_cron the jobs run only through `admin_run_jobs`; without Va
 | Where | Command | Expected |
 | --- | --- | --- |
 | Supabase Docker stack (reference, real pgTAP) | `python -B supabase/tests/run_local_regression.py fresh` | the counts above |
-| Plain PostgreSQL, no Docker | `python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed` | 1,272 assertions, 0 failures |
+| Plain PostgreSQL, no Docker | `python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed` | 1,390 assertions, 0 failures |
 | Concurrency | `python -B supabase/tests/check_concurrent_overlap.py <database>` | one accept wins, one idempotent settlement |
 | CI | `.github/workflows/db-ci.yml` on every PR touching `supabase/` | both jobs green |
 

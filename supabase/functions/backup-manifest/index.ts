@@ -1,4 +1,4 @@
-// backup-manifest: short-lived download links for the files of the private buckets (Build 1.6, Phase 9).
+// backup-manifest: short-lived download links for the files of the private buckets.
 //
 // Called by .github/workflows/backup-buckets.yml (weekly) with x-cron-secret (CRON_SECRET) and the anon key.
 // Body: {bucket: "kyc" | "handover" | "payment-proof", after?: "<last name>"}. Returns up to 500 files per call as

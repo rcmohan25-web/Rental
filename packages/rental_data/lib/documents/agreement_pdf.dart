@@ -6,7 +6,7 @@ import 'package:rental_core/rental_core.dart';
 
 import '../repositories/agreement_repository.dart';
 
-/// The rental agreement PDF (Build 1.7), drawn the same way by the mobile app (Borrower and Renter) and the admin
+/// The rental agreement PDF, drawn the same way by the mobile app (Borrower and Renter) and the admin
 /// panel (print). Two parties' names, the booking and money details, the accepted terms, signature lines for both
 /// parties and the fingerprint on every page. Built-in PDF fonts cover Latin-1 only: see [agreementPdfSafe].
 

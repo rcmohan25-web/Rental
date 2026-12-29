@@ -1,7 +1,5 @@
 # analytics
 
-**Owner: Smaran** (built by Mohan in Build 0.7; Smaran reviews as CODEOWNER)
-
 Totals for 7, 30, 90 or 365 days (requests, paid bookings, completed, rental value paid, Sapati commission of settled
 bookings, deposit deductions, recorded payouts, request-to-payment percentage), a daily bar chart (requests and paid
 bookings), and bars for bookings by status, category and area, plus people and listings.

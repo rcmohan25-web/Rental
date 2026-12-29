@@ -17,9 +17,9 @@ Future<void> main() async {
       anonKey: AppEnv.supabaseAnonKey,
     );
   }
-  // Build 1.2: push needs the Firebase values in the env file; without them
+  // Push needs the Firebase values in the env file; without them
   // it stays off and nothing else changes.
   await PushSetup.initialize();
-  // Build 1.6: crash reports when SENTRY_DSN is set (no personal data).
+  // Crash reports when SENTRY_DSN is set (no personal data).
   await Monitoring.run(() => runApp(const ProviderScope(child: RentalApp())));
 }

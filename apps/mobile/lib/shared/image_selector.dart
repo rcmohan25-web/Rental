@@ -10,7 +10,7 @@ enum PhotoSource { camera, gallery }
 
 /// Takes or picks one photo and returns it compressed (about 1080 px, under
 /// about 300 KB, JPEG, EXIF and location removed). Features use this through
-/// [imageSelectorProvider], so tests can replace it. Owner: Mohan.
+/// [imageSelectorProvider], so tests can replace it.
 abstract class ImageSelector {
   /// Null when the user cancels. Throws AppException IMAGE_TOO_LARGE when the
   /// photo is still above the 5 MB upload limit after compression.

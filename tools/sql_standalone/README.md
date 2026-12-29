@@ -1,8 +1,7 @@
 # Standalone SQL checks (no Docker)
 
 Runs every migration in `supabase/migrations/` and every pgTAP suite in `supabase/tests/` on a plain PostgreSQL 15+
-server. Added in Build 0.8 so the SQL can be checked where the Supabase CLI stack is not available (the build
-environment, a laptop without Docker, the fast CI job in `.github/workflows/db-ci.yml`).
+server. It checks the SQL where the Supabase CLI stack is not available (a laptop without Docker, the fast CI job in `.github/workflows/db-ci.yml`).
 
 | File | What it is |
 | --- | --- |
@@ -19,9 +18,9 @@ python3 -B tools/sql_standalone/run_standalone.py                  # later runs
 python3 -B tools/sql_standalone/run_standalone.py --seed --keep    # also apply seed.sql and keep the database
 ```
 
-Expected (Build 1.7): 41 migrations, 101 + 85 + 40 + 74 + 129 + 153 + 69 + 74 + 54 + 48 + 49 + 69 + 64 + 16 + 25 =
+Expected: 41 migrations, 101 + 85 + 40 + 74 + 129 + 153 + 69 + 74 + 54 + 48 + 49 + 69 + 64 + 16 + 25 =
 **1,050 assertions, 0 failures**.
 
-**What this does not check:** pg_cron, Supabase Vault (simulated inside `phase5_release.test.sql`), Storage HTTP,
+**What this does not check:** pg_cron, Supabase Vault (simulated inside `release_readiness.test.sql`), Storage HTTP,
 Realtime, Auth and the Edge Functions. The reference run stays `supabase/tests/run_local_regression.py fresh` on the
 Supabase Docker stack with real pgTAP.

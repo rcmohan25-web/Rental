@@ -1,4 +1,4 @@
-/// Public API of rental_core. Add new exports here (Mohan owns this file).
+/// Public API of rental_core. Add new exports here.
 library;
 
 export 'constants/app_constants.dart';
@@ -18,7 +18,7 @@ export 'widgets/error_state.dart';
 export 'widgets/item_card.dart';
 export 'widgets/loading_view.dart';
 export 'widgets/primary_button.dart';
-export 'widgets/refresh_widgets.dart';
+export 'widgets/layout_widgets.dart';
 export 'widgets/rental_mark.dart';
 export 'widgets/status_chip.dart';
 export 'widgets/terms_checkbox.dart';

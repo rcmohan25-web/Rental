@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rental_data/rental_data.dart';
 
-/// Build 1.4: delivery by the Renter. The one place this feature picks its repositories.
-/// Owner: Smaran (Borrower side) and Srijan (Renter side), built by Mohan.
+/// Delivery by the Renter. The one place this feature picks its repositories.
 final deliveryRepositoryProvider = Provider<DeliveryRepository>(
   (ref) => RentalBackend.delivery(),
 );

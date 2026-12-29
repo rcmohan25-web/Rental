@@ -1,4 +1,4 @@
--- DEMO SCENARIO (Build 0.8) for the demo project, the rehearsal and the backup screen recording. Fake people only.
+-- DEMO SCENARIO for the demo project, the rehearsal and the backup screen recording. Fake people only.
 --
 -- Run AFTER seed.sql and demo_seed.sql, with the demo accounts created (tools/create_demo_users.mjs, or by hand as
 -- described in demo_seed.sql; borrower@sapati.test is required here). Paste into the SQL editor and run once.
@@ -33,7 +33,7 @@ BEGIN
         VALUES (v_b, '9800000099', 'kathmandu') ON CONFLICT (user_id) DO NOTHING;
     INSERT INTO public.profile_private(user_id)
         SELECT DISTINCT lender_id FROM public.items ON CONFLICT (user_id) DO NOTHING;
-    -- Build 1.1: phones are ten digits (97/98 prefix) and unique per account.
+    -- Phones are ten digits (97/98 prefix) and unique per account.
     UPDATE public.profile_private SET phone = coalesce(phone, '9800' || lpad((abs(hashtext(user_id::TEXT)) % 1000000)::TEXT, 6, '0'))
         WHERE user_id IN (SELECT lender_id FROM public.items);
 

@@ -14,7 +14,7 @@ class PayoutInput {
 }
 
 /// Asks for the transfer reference (required) and an optional screenshot of the transfer.
-/// Returns null when cancelled. Owner: Mohan (Build 0.7).
+/// Returns null when cancelled.
 Future<PayoutInput?> askPayout(
   BuildContext context, {
   required String title,

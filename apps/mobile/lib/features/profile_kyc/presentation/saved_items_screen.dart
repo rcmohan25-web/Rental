@@ -8,7 +8,6 @@ import '../../../shared/friendly_errors.dart';
 import '../../../shared/safety_providers.dart';
 
 /// Saved listings (the heart on an item). Paused or deleted listings drop out on their own.
-/// Owner: Mohan (Build 0.7).
 class SavedItemsScreen extends ConsumerWidget {
   const SavedItemsScreen({super.key});
 

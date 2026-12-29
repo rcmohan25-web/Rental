@@ -39,9 +39,9 @@ void main() {
     }
   });
 
-  // Build 1.4: the delivery fee goes to the Renter in full and is paid by the Borrower.
+  // The delivery fee goes to the Renter in full and is paid by the Borrower.
   // The same cases are checked against rental_private.calculate_money in
-  // supabase/tests/build14_auto_accept_delivery.test.sql.
+  // supabase/tests/auto_accept_and_delivery.test.sql.
   group('Money.breakdown with a delivery fee (fixtures)', () {
     for (final c in fixtures['delivery'] as List<dynamic>) {
       final testCase = c as Map<String, dynamic>;

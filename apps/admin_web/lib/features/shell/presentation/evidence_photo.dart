@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 
 /// One private evidence photo (signed URL). Tap to open it large. Used by the case screens.
-/// Owner: Mohan.
 class EvidencePhoto extends StatelessWidget {
   const EvidencePhoto({
     required this.url,

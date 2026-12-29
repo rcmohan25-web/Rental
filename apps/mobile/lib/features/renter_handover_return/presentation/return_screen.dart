@@ -8,7 +8,7 @@ import '../application/handover_providers.dart';
 import 'widgets/evidence_picker.dart';
 
 /// Records the return with photos: "no issues", or an issue with a short note. After an issue
-/// the Renter can file a damage claim. Owner: Srijan.
+/// the Renter can file a damage claim.
 class ReturnScreen extends ConsumerStatefulWidget {
   const ReturnScreen({required this.bookingId, super.key});
 

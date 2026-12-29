@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import 'presentation/analytics_screen.dart';
 
-/// Routes of the analytics feature (owner: Smaran).
+/// Routes of the analytics feature.
 /// Aggregated by the app router, do not add paths anywhere else.
 final List<RouteBase> analyticsRoutes = [
   GoRoute(

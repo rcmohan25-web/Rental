@@ -1,7 +1,5 @@
 # profile_kyc
 
-**Owner: Mohan**
-
 Profile edit, ID upload with consent notice, verification status banner, ID gate.
 
 Layout
@@ -16,7 +14,7 @@ The ID gate for other features lives in `apps/mobile/lib/shared/id_gate.dart`:
 `if (!await ensureIdSubmitted(context, ref)) return;` before sending a request, publishing a listing or accepting a request.
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,
-handle loading, empty and error states, edit only this folder (open an issue for anything else).
+handle loading, empty and error states.
 
 ## Saved listings and account deletion
 - Profile has the notification bell, **Saved listings** (`/profile/saved`, the heart on item details), a link to
@@ -35,5 +33,5 @@ handle loading, empty and error states, edit only this folder (open an issue for
   "your data in short", support e-mail, open source licences.
 - The app status bars (update required, service notice) live in `apps/mobile/lib/shared/app_status.dart` and are shown
   by the main shell on the four tabs.
-- Build 1.1: the mobile number is required (validated with `NepaliPhone`, saved through `set_my_phone`; it cannot be
+- The mobile number is required (validated with `NepaliPhone`, saved through `set_my_phone`; it cannot be
   cleared). The gate in `apps/mobile/lib/shared/id_gate.dart` asks for it in a dialog when it is missing.

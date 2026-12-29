@@ -5,7 +5,7 @@ import 'package:rental_data/rental_data.dart';
 
 import '../config/app_env.dart';
 
-/// App status (minimum version and Sapati's service notice). Owner: Mohan (Build 0.8).
+/// App status (minimum version and Sapati's service notice).
 final appStatusRepositoryProvider = Provider<AppStatusRepository>(
   (ref) => RentalBackend.appStatus(),
 );

@@ -143,7 +143,7 @@ class ItemReviews extends Equatable {
 }
 
 /// Ratings and reviews after a completed booking (RPCs `submit_review`, `get_booking_reviews`,
-/// `get_item_reviews`, `get_user_rating`). Owner: Mohan (Build 0.7, drafted for Smaran's reviews feature).
+/// `get_item_reviews`, `get_user_rating`).
 abstract class ReviewRepository {
   Future<BookingReviews> bookingReviews(String bookingId);
 

@@ -1,4 +1,4 @@
-/// Nepali mobile numbers (Build 1.1). The same rule as
+/// Nepali mobile numbers. The same rule as
 /// `rental_private.normalize_phone` in the database: optional +977, 00977 or
 /// 977 prefix, spaces, dashes and brackets ignored, then ten digits starting
 /// with 96, 97 or 98. Stored and sent in the ten-digit form.

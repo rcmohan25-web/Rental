@@ -3,7 +3,7 @@ import '../admin_ledger_repository.dart';
 import '../image_upload.dart';
 import 'fake_booking_store.dart';
 
-/// In-memory ledger on the shared [FakeBookingStore]. Owner: Mohan.
+/// In-memory ledger on the shared [FakeBookingStore].
 class FakeAdminLedgerRepository implements AdminLedgerRepository {
   FakeAdminLedgerRepository({
     FakeBookingStore? store,

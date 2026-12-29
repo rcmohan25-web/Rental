@@ -41,7 +41,7 @@ final handoverCodeProvider = FutureProvider.autoDispose.family<String, String>(
       ref.watch(borrowerPaymentRepositoryProvider).handoverCode(bookingId),
 );
 
-// ---------------------------------------------------------------- Phase 3 (Build 0.6)
+// ---------------------------------------------------------------- Handover, return and settlement
 final borrowerHandoverRepositoryProvider = Provider<BorrowerHandoverRepository>(
   (ref) => RentalBackend.borrowerHandover(),
 );

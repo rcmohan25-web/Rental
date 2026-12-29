@@ -1,4 +1,4 @@
-# Daily retention job (Build 0.7): deletes handover ID and face photos of undisputed bookings completed
+# Daily retention job: deletes handover ID and face photos of undisputed bookings completed
 # more than id_photo_retention_days ago, through the purge-identity-photos Edge Function.
 # Secrets (set the ones you have): SUPABASE_DEV_URL, SUPABASE_DEV_ANON_KEY, SUPABASE_DEMO_URL,
 # SUPABASE_DEMO_ANON_KEY (same as keepalive.yml) and RETENTION_CRON_SECRET (the same value as the

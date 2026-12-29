@@ -7,8 +7,8 @@ import '../../../../shared/image_selector.dart';
 import '../../../../shared/trust_summary.dart';
 import '../../../item_details/application/booking_error_messages.dart';
 
-/// Build 1.5: the user's profile photo (public: other users see it on listings and bookings) and their own
-/// trust badges. Owner: Mohan.
+/// The user's profile photo (public: other users see it on listings and bookings) and their own
+/// trust badges.
 class ProfilePhotoCard extends ConsumerStatefulWidget {
   const ProfilePhotoCard({required this.profile, super.key});
 

@@ -1,4 +1,4 @@
-# Shared lint rules (owner: Mohan). Each package includes this file.
+# Shared lint rules. Each package includes this file.
 include: package:flutter_lints/flutter.yaml
 
 analyzer:

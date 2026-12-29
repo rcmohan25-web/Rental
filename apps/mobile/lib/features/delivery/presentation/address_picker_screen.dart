@@ -9,9 +9,8 @@ import '../../item_details/application/booking_error_messages.dart';
 import '../application/delivery_providers.dart';
 import 'widgets/delivery_map.dart';
 
-/// Build 1.4: the delivery address with a pin on the map. With [bookingId] it sets that booking's
+/// The delivery address with a pin on the map. With [bookingId] it sets that booking's
 /// delivery address (and can save it as the default); without it, it edits the saved address (Profile).
-/// Owner: Smaran (built by Mohan).
 class AddressPickerScreen extends ConsumerStatefulWidget {
   const AddressPickerScreen({this.bookingId, super.key});
 

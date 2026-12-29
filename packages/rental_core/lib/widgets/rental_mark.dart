@@ -9,7 +9,7 @@ import '../theme/brand_colors.dart';
 /// stem `M171 128V384`, bowl `M171 128H251A76 76 0 0 1 251 280H171`, pink leg `M241 290L341 384`.
 ///
 /// [progress] from 0 to 1 draws it on stroke by stroke (stem, bowl, then the leg), which is the
-/// motion of the splash screen; 1 (the default) is the finished mark. Owner: Mohan (Build 0.8).
+/// motion of the splash screen; 1 (the default) is the finished mark.
 class RentalMark extends StatelessWidget {
   const RentalMark({
     this.size = 96,

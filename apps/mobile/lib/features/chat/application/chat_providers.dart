@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rental_data/rental_data.dart';
 
-/// Build 1.5: booking chat. The one place this feature picks its repository.
-/// Owner: Smaran (built by Mohan).
+/// Booking chat. The one place this feature picks its repository.
 final chatRepositoryProvider = Provider<ChatRepository>(
   (ref) => RentalBackend.chat(),
 );

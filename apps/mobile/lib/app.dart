@@ -21,7 +21,7 @@ class _RentalAppState extends ConsumerState<RentalApp> {
   @override
   void initState() {
     super.initState();
-    // Build 1.2: register this phone for push whenever someone is signed in.
+    // Register this phone for push whenever someone is signed in.
     final auth = ref.read(authRepositoryProvider);
     if (auth.currentUserId != null) {
       unawaited(ref.read(pushControllerProvider).start());

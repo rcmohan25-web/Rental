@@ -1,6 +1,6 @@
-// OWNER: Smaran. The one money library for Rental.
+// The one money library for Rental.
 //
-// Rules (plan section 4.4, docs/business-rules.md, docs/api-contract.md v1.0 section 1):
+// Rules (docs/business-rules.md, docs/api-contract.md v1.0 section 1):
 // - All amounts are whole NPR stored in `int`. Never use `double` for money.
 // - Inside Dart, rates are basis points: 1000 = 10%, 2000 = 20%. This keeps all
 //   arithmetic in exact integers. The database stores fractions (commission_rate
@@ -11,12 +11,12 @@
 //   non-negative numbers (approved in contract v0.3).
 // - Deposit = max( round_half_up(declared value x deposit rate), minimum deposit ).
 //   The minimum (`min_deposit_amount`) is a whole-NPR admin setting for
-//   low-value items (supervisor decision, 23 Nov 2026). Zero means no minimum.
+//   low-value items (docs/business-rules.md). Zero means no minimum.
 // - APPROVED: 20% deposit, 10% commission, 1.5x multiplier. The late rule (grace period,
-//   late-day rounding, cap at the deposit, fee paid to the Renter) was approved by the
-//   supervisor on 3 Dec 2026; the SQL mirror is rental_private.late_fee (Build 0.7).
+//   late-day rounding, cap at the deposit, fee paid to the Renter) was approved
+//   on 3 Dec 2026; the SQL mirror is rental_private.late_fee.
 //
-// - Build 1.4: the Renter delivers the item and sets a delivery fee per listing. The Borrower pays it on top of
+// - The Renter delivers the item and sets a delivery fee per listing. The Borrower pays it on top of
 //   fee and deposit and the Renter keeps all of it (no commission, decided 6 Dec 2026):
 //     borrowerPays  = rentalFee + deposit + deliveryFee
 //     renterEarning = rentalFee - commission + deliveryFee
@@ -24,7 +24,7 @@
 //
 // The SQL function rental_private.calculate_money gives exactly the same
 // numbers. Both sides are tested with shared/fixtures/money_cases.json. Do not
-// change a formula without updating the fixtures and telling Srijan.
+// change a formula without updating the fixtures and the SQL.
 
 /// The amounts for one booking, all in whole NPR.
 class MoneyBreakdown {
@@ -52,7 +52,7 @@ class MoneyBreakdown {
   /// rentalFee - commission + deliveryFee (the Renter keeps the whole delivery fee).
   final int renterEarning;
 
-  /// Build 1.4: set by the Renter per listing, paid by the Borrower, no commission on it.
+  /// Set by the Renter per listing, paid by the Borrower, no commission on it.
   final int deliveryFee;
 
   /// What the Borrower pays in total: rental fee, refundable deposit and delivery fee.

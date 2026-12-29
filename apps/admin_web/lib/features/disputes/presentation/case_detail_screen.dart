@@ -24,7 +24,6 @@ const Map<String, String> _caseErrors = {
 /// One case: every piece of evidence side by side, the handover code state, the money, and the
 /// decisions that fit the booking's state (settle, open a dispute, close with or without a
 /// deduction, escalate, reset the code). Every decision needs a note and is audited.
-/// Owner: Mohan.
 class CaseDetailScreen extends ConsumerWidget {
   const CaseDetailScreen({required this.bookingId, super.key});
 

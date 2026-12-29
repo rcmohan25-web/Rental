@@ -3,7 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../agreement_repository.dart';
 import 'supabase_helpers.dart';
 
-/// The rental agreement through `get_rental_agreement` and `verify_rental_agreement` (Build 1.7).
+/// The rental agreement through `get_rental_agreement` and `verify_rental_agreement`.
 class SupabaseAgreementRepository implements AgreementRepository {
   SupabaseAgreementRepository(this._client);
 

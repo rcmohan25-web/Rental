@@ -19,7 +19,7 @@ const Set<BookingStatus> _unlocked = {
   BookingStatus.disputed,
 };
 
-/// Delivery addresses offline, with the same rules as the Build 1.4 RPCs. Fake data only.
+/// Delivery addresses offline, with the same rules as the RPCs. Fake data only.
 class FakeDeliveryRepository implements DeliveryRepository {
   FakeDeliveryRepository({required this.store, this.latency = Duration.zero});
 

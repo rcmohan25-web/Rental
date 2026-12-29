@@ -1,13 +1,33 @@
-// In-memory repositories for UI work and tests. Replaced one by one by the
-// Supabase implementations (Srijan) without changing any screen.
+// Barrel for the in-memory repositories: offline runs, UI work and tests.
 
+export 'fake_admin_case_repository.dart';
+export 'fake_admin_insight_repositories.dart';
 export 'fake_admin_kyc_repository.dart';
+export 'fake_admin_ledger_repository.dart';
+export 'fake_admin_order_repository.dart';
+export 'fake_admin_payment_repository.dart';
+export 'fake_admin_settings_repository.dart';
+export 'fake_admin_terms_repository.dart';
+export 'fake_admin_user_repository.dart';
+export 'fake_agreement_repository.dart';
 export 'fake_auth_repository.dart';
 export 'fake_booking_repository.dart';
+export 'fake_booking_store.dart';
+export 'fake_borrower_handover_repository.dart';
+export 'fake_borrower_payment_repository.dart';
 export 'fake_data.dart';
+export 'fake_delivery_repositories.dart';
+export 'fake_engagement_repositories.dart';
+export 'fake_gateway_payment_repository.dart';
+export 'fake_handover_photos_repository.dart';
 export 'fake_identity_store.dart';
 export 'fake_item_repository.dart';
 export 'fake_kyc_repository.dart';
 export 'fake_listing_repository.dart';
 export 'fake_profile_repository.dart';
+export 'fake_push_repository.dart';
+export 'fake_release_repositories.dart';
+export 'fake_renter_booking_repository.dart';
+export 'fake_renter_handover_repository.dart';
 export 'fake_settings_repository.dart';
+export 'fake_trust_chat_repositories.dart';

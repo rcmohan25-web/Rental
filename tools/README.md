@@ -1,6 +1,6 @@
 # tools/
 
-Helper scripts. Owner: Mohan (Srijan reviews the SQL ones).
+Helper scripts.
 
 | Tool | What it does |
 | --- | --- |
@@ -12,5 +12,5 @@ Helper scripts. Owner: Mohan (Srijan reviews the SQL ones).
 | `brand/make_icons.py` | Regenerates every icon and app-sized brand image from `docs/brand/source/`. |
 | `brand/render_splash_video.py` | Renders `docs/brand/splash_motion.mp4` (same motion as the app splash). |
 
-`setup_push_email.sh dev|demo|both` (Build 1.2): sets the push and e-mail secrets, deploys `deliver-notifications`
+`setup_push_email.sh dev|demo|both`: sets the push and e-mail secrets, deploys `deliver-notifications`
 and prints the Vault SQL and SMTP values. Secrets are typed in when asked; nothing is saved.

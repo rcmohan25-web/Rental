@@ -7,7 +7,7 @@ import '../../../item_details/application/booking_error_messages.dart';
 import '../../application/booking_providers.dart';
 
 /// After the handover: the Borrower confirms the item is fine, or reports a problem with a
-/// short note (Sapati sees it before the return). Once only. Owner: Smaran.
+/// short note (Sapati sees it before the return). Once only.
 class ReceiptCard extends ConsumerStatefulWidget {
   const ReceiptCard({required this.booking, super.key});
 
@@ -185,7 +185,6 @@ class _ProblemDialogState extends State<_ProblemDialog> {
 }
 
 /// Where the deposit stands after the return: held, refund due or paid, any deduction.
-/// Owner: Smaran.
 class RefundCard extends ConsumerWidget {
   const RefundCard({required this.booking, super.key});
 

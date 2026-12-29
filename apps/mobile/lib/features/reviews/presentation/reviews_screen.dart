@@ -8,8 +8,7 @@ import '../application/review_providers.dart';
 import 'widgets/stars.dart';
 
 /// Rate the other person of a completed booking (1 to 5 stars, optional comment), then see both
-/// ratings. One rating per person and booking; it cannot be changed. Owner: Smaran (built by Mohan in
-/// Build 0.7).
+/// ratings. One rating per person and booking; it cannot be changed.
 class ReviewsScreen extends ConsumerStatefulWidget {
   const ReviewsScreen({required this.bookingId, super.key});
 

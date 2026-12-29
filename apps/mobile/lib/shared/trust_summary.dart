@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
-/// Build 1.5: the trust summary of another person (photo, ID badge, rating, completed rentals).
-/// Owner: Mohan (shared/).
+/// The trust summary of another person (photo, ID badge, rating, completed rentals).
 final trustRepositoryProvider = Provider<TrustRepository>(
   (ref) => RentalBackend.trust(),
 );

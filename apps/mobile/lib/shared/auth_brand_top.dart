@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 
-/// Brand area above the bottom form panel on Log in and Create account (Build 1.7, decision 12): back button,
+/// Brand area above the bottom form panel on Log in and Create account: back button,
 /// the drawn R, a title and a line under it, white on the navy gradient.
 class AuthBrandTop extends StatelessWidget {
   const AuthBrandTop({

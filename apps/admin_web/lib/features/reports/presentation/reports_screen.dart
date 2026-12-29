@@ -18,7 +18,7 @@ class ReportDecision {
 
 /// Reports of listings and people sent from the app. The admin dismisses a report or marks it
 /// actioned, always with a note (audited, and the reporter is told it was reviewed). An item report
-/// can pause the listing in the same step; suspending a person stays in Users. Owner: Mohan (Build 0.7).
+/// can pause the listing in the same step; suspending a person stays in Users.
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
 

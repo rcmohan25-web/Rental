@@ -21,7 +21,7 @@ class AdminShell extends ConsumerWidget {
     final nav = AdminSideNav(location: location);
     return Scaffold(
       appBar: AppBar(
-        // Build 0.8: the brand R tile next to the title.
+        // The brand R tile next to the title.
         title: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [

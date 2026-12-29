@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rental_data/rental_data.dart';
 
-/// Build 1.7: the rental agreement. The one place this feature picks its repository. Owner: Mohan.
+/// The rental agreement. The one place this feature picks its repository.
 final agreementRepositoryProvider = Provider<AgreementRepository>(
   (ref) => RentalBackend.agreement(),
 );

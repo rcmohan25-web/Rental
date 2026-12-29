@@ -23,7 +23,7 @@ String _kycLabel(KycStatus s) => switch (s) {
 
 /// Users: search by name or phone, see ID and account status, suspend or reactivate with a
 /// reason (audited). A suspended user cannot request, accept, pay or list. Soft delete comes
-/// with account deletion in Phase 4. Owner: Mohan.
+/// with account deletion.
 class UsersScreen extends ConsumerStatefulWidget {
   const UsersScreen({super.key});
 
@@ -82,7 +82,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
     }
   }
 
-  /// Build 1.5: records the name on the user's checked ID (audited). Shown to the other party of a
+  /// Records the name on the user's checked ID (audited). Shown to the other party of a
   /// booking from payment_verified and printed on the rental agreement.
   Future<void> _setLegalName(AdminUserRow u) async {
     final name = await askReason(
@@ -227,7 +227,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                                   _setStatus(u, AccountStatus.active),
                               child: const Text('Reactivate'),
                             ),
-                          // Build 1.5: the name on the checked ID.
+                          // The name on the checked ID.
                           if (u.status != AccountStatus.deleted)
                             TextButton(
                               onPressed: () => _setLegalName(u),

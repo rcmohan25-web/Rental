@@ -14,24 +14,28 @@ and demo earnings. Admin steps need the admin panel.
 
 ## Structure
 ```
-lib/main.dart, app.dart          entry and MaterialApp.router (Mohan)
-lib/router/mobile_router.dart    auth redirect, bottom-bar shell, aggregates each feature's routes.dart (Mohan)
-lib/config/app_env.dart          build-time config; appVersion is recorded with every terms tick (Mohan)
-lib/shared/                      shared helpers (Mohan), below
-lib/features/<feature>/          one owner per folder, see each README
+lib/main.dart, app.dart          entry and MaterialApp.router
+lib/router/mobile_router.dart    auth redirect, bottom-bar shell, aggregates each feature's routes.dart
+lib/config/app_env.dart          build-time config; appVersion is recorded with every terms tick
+lib/shared/                      shared helpers, below
+lib/features/<feature>/          one folder per feature, see each README
 assets/brand/, assets/payment_qr/  brand images; static eSewa, Khalti and bank QR images
-integration_test/                on-device smoke test (Smaran)
+integration_test/                on-device smoke test
 ```
 
-| Feature | Owner | Screens |
-| --- | --- | --- |
-| `auth` | Mohan | animated splash, welcome, How Rental works, log in, sign up with the optional ID step |
-| `profile_kyc` | Mohan | profile, Verify identity, saved listings, delete account, terms you accepted (PDF), About |
-| `explore`, `item_details` | Smaran | listings with filters; details, ratings, dates, cost, request |
-| `borrower_bookings` | Smaran | My bookings, booking detail, payment, receipt, refund, rating prompt |
-| `notifications`, `reviews` | Smaran (built by Mohan) | notification centre; rate a completed booking |
-| `renter_listings`, `renter_inbox` | Srijan | listings and the form; requests with the renter terms tick |
-| `renter_handover_return`, `renter_earnings` | Srijan (built by Mohan) | handover with code and evidence, return, damage; earnings |
+| Feature | Screens |
+| --- | --- |
+| `auth` | animated splash, welcome, How Rental works, log in, sign up with the optional ID step |
+| `profile_kyc` | profile, Verify identity, saved listings, delete account, terms you accepted (PDF), About |
+| `explore`, `item_details` | listings with filters; details, ratings, dates, cost, request |
+| `borrower_bookings` | My bookings, booking detail, payment, receipt, refund, rating prompt |
+| `notifications`, `reviews` | notification centre; rate a completed booking |
+| `renter_listings`, `renter_inbox` | listings and the form; requests with the renter terms tick |
+| `renter_handover_return`, `renter_earnings` | handover with code and evidence, return, damage; earnings |
+| `gateway_payment` | eSewa checkout in a web view (`/pay/esewa/:id`, test mode) |
+| `delivery` | delivery address and map pin (`/delivery/address`) |
+| `chat` | booking chat (`/chat/:id`) |
+| `agreement` | the rental agreement: print, share, check a printed copy (`/agreement/:id`) |
 
 ## Navigation
 Signed out: `/splash`, `/welcome`, `/onboarding`, `/login`, `/sign-up`, `/sign-up/id`. Tabs: Explore (`/explore`),
@@ -50,28 +54,17 @@ Bookings (`/bookings`), Listings (`/listings`), Profile (`/profile`). Full-scree
 
 ## Tests
 `flutter test` (auth redirect, profile and KYC, Explore, item details, payment, next step, Borrower handover, Renter
-listings, inbox and handover, Phase 4 and 5 screens, branding); device: `flutter test integration_test/app_smoke_test.dart -d <device id>`.
+listings, inbox and handover, notifications, reviews, terms, push settings, eSewa, chat, agreement, branding); device: `flutter test integration_test/app_smoke_test.dart -d <device id>`.
 
 ## Release
 - Version in `pubspec.yaml` equals the `AppEnv.appVersion` default; release builds pass `APP_VERSION`.
 - Signing from `android/key.properties` (git-ignored; copy `key.properties.example`); without it a release build uses the
   debug key (never share that APK). CI signs from secrets in `.github/workflows/release.yml`; procedure in
-  `docs/release/release-runbook.md`.
+  `docs/operations/release-runbook.md`.
 - Icons, adaptive and themed icons, native and Android 12+ splash come from the brand pack (`docs/brand/README.md`).
 - The `android/` folder was created once by `scripts/bootstrap.sh` and is committed; it declares the INTERNET permission.
 
-## Builds 1.3 to 1.6
-- New packages: `webview_flutter` (eSewa test page), `flutter_map` + `latlong2` (OpenStreetMap pin), `url_launcher`
-  ("See on Google Maps"), `sentry_flutter` (crash reports, off without `SENTRY_DSN`). Run `flutter pub get`.
-- New features: `gateway_payment` (`/pay/esewa/:id`), `delivery` (`/delivery/address`), `chat` (`/chat/:id`);
-  auto-accept screen `/listings/auto-accept`; shared `trust_summary.dart` and `monitoring.dart`.
-- AndroidManifest: a `<queries>` entry for https links (Google Maps directions).
-- Env file keys: `SENTRY_DSN`, `SENTRY_ENVIRONMENT` (optional). Setup: `docs/setup/builds-1.3-1.6.md`.
-
-## Build 1.7
-- New feature `agreement` (`/agreement/:id`): the rental agreement with print, share and "Check a printed copy";
-  "Rental agreement (PDF)" on booking detail, the Renter's Requests and Handover screens, from payment verified on.
-- UI refresh from the approved mockups: floating navy bottom bar (`FloatingNavBar`), Explore with the gradient header
-  and the search inside it, Log in and Create account with the form at the bottom of a navy screen
-  (`BottomFormPanel`, `shared/auth_brand_top.dart`; `shared/auth_header.dart` is no longer used). The font and card
-  look come from `AppTheme` for every screen.
+## Third-party pieces
+`webview_flutter` (eSewa page), `flutter_map` with `latlong2` (OpenStreetMap pin), `url_launcher` ("See on Google Maps";
+the manifest has a `<queries>` entry for https links), `firebase_messaging` (push, off without the Firebase keys) and
+`sentry_flutter` (crash reports, off without `SENTRY_DSN`). Setup: `docs/operations/feature-setup.md`.

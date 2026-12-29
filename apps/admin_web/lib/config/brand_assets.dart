@@ -1,4 +1,4 @@
-/// Brand images bundled with the admin panel (`assets/brand/`, from `docs/brand/source/`). Owner: Mohan (Build 0.8).
+/// Brand images bundled with the admin panel (`assets/brand/`, from `docs/brand/source/`).
 abstract final class AdminBrandAssets {
   /// Full logo (mark + "Rental") for light backgrounds: top of the side navigation.
   static const String logoHorizontal =

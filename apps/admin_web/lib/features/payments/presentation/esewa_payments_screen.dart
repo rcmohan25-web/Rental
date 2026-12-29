@@ -5,9 +5,9 @@ import 'package:rental_data/rental_data.dart';
 
 import '../../shell/application/admin_providers.dart';
 
-/// Build 1.3: every eSewa attempt, read-only. eSewa (TEST MODE) verifies a booking without an admin; this
+/// Every eSewa attempt, read-only. eSewa (TEST MODE) verifies a booking without an admin; this
 /// page only shows what happened. A "refund due" row was paid but could not be used: refund it by hand
-/// and note it in the audit trail. Owner: Mohan.
+/// and note it in the audit trail.
 final esewaPaymentsProvider =
     FutureProvider.autoDispose.family<List<GatewayPayment>, String?>(
   (ref, status) =>

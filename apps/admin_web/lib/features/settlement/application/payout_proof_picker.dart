@@ -4,7 +4,7 @@ import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
 /// Picks the optional screenshot of a payout or refund transfer (browser file picker on the web).
-/// Tests override [payoutProofPickerProvider]. Owner: Mohan (Build 0.7).
+/// Tests override [payoutProofPickerProvider].
 abstract class PayoutProofPicker {
   /// Null when cancelled. Throws AppException IMAGE_TOO_LARGE (over 5 MB) or UNSUPPORTED_FILE.
   Future<ImageUpload?> pick();

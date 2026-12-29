@@ -1,4 +1,4 @@
-// ops-check: the daily operations check (Build 1.6, Phase 9).
+// ops-check: the daily operations check.
 //
 // Called once a day by .github/workflows/ops-check.yml with the header x-cron-secret (Edge Function secret
 // CRON_SECRET, the same one purge-identity-photos uses) and the anon key as the bearer token.

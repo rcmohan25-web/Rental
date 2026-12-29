@@ -1,5 +1,5 @@
-/// Keys of the app_settings table (plan Section 4.3 plus the minimum deposit
-/// decided with the supervisor). The values are set by an admin and are never
+/// Keys of the app_settings table (with the minimum deposit
+/// docs/business-rules.md). The values are set by an admin and are never
 /// hard-coded in the apps.
 abstract final class SettingKeys {
   static const String commissionRate = 'commission_rate';
@@ -15,20 +15,20 @@ abstract final class SettingKeys {
   static const String autoApproveOrders = 'auto_approve_orders';
 
   /// Days after an undisputed completion before the handover ID and face photos are deleted
-  /// (Build 0.7 retention job). 30 days, approved by the supervisor on 3 Dec 2026.
+  /// (retention job). 30 days.
   static const String idPhotoRetentionDays = 'id_photo_retention_days';
 
-  /// Build 1.1: a saved mobile number is needed to request, accept or publish
+  /// A saved mobile number is needed to request, accept or publish
   /// (PHONE_REQUIRED). On by default; not a money setting, so not snapshotted.
   static const String phoneRequired = 'phone_required';
 
-  /// Build 1.3: eSewa in test mode on or off (the QR channels always stay).
+  /// eSewa in test mode on or off (the QR channels always stay).
   static const String gatewayPayments = 'gateway_payments';
 
-  /// Build 1.4: minutes an instant booking waits for its online payment.
+  /// Minutes an instant booking waits for its online payment.
   static const String paymentHoldMinutes = 'payment_hold_minutes';
 
-  /// Build 1.4: a delivery address is needed before paying.
+  /// A delivery address is needed before paying.
   static const String deliveryAddressRequired = 'delivery_address_required';
 
   static const List<String> all = [

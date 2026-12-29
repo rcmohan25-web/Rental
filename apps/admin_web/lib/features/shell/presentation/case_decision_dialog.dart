@@ -5,7 +5,7 @@ import 'package:rental_core/rental_core.dart';
 typedef CaseDecisionInput = ({String note, int? amount});
 
 /// Asks for the note of a case decision and, when [maxAmount] is given, an amount from 1 to
-/// [maxAmount] (whole NPR). Returns null when cancelled. Owner: Mohan.
+/// [maxAmount] (whole NPR). Returns null when cancelled.
 Future<CaseDecisionInput?> askCaseDecision(
   BuildContext context, {
   required String title,

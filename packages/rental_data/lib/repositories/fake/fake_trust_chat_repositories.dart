@@ -23,7 +23,7 @@ const Set<BookingStatus> _unlocked = {
   BookingStatus.disputed,
 };
 
-/// The same masking as rental_private.mask_contact (Build 1.5): e-mail addresses, links and numbers of
+/// The same masking as rental_private.mask_contact: e-mail addresses, links and numbers of
 /// 9 or more digits. Dates, prices and times stay. Used by the fakes only; the server is authoritative.
 String maskContactDetails(String text) {
   var v = text.replaceAll(

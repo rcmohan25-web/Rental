@@ -8,7 +8,7 @@ import 'package:rental_admin/features/shell/application/admin_providers.dart';
 import 'package:rental_admin/features/users/presentation/users_screen.dart';
 import 'package:rental_data/rental_data.dart';
 
-/// Build 0.6: case decision, settlement and payout recording, user suspension (fake data).
+/// Case decision, settlement and payout recording, user suspension (fake data).
 Future<void> _pump(
   WidgetTester tester,
   Widget screen,
@@ -64,7 +64,7 @@ void main() {
         FakeAdminLedgerRepository(store: store),
       ),
     ]);
-    // Build 0.7: the late return (late fee approved) is ready to settle too.
+    // The late return (late fee approved) is ready to settle too.
     expect(find.text('Settle'), findsNWidgets(2));
     await tester.tap(find.text('Settle').first);
     await tester.pumpAndSettle();

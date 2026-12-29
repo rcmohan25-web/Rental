@@ -28,7 +28,7 @@ BEGIN
     UPDATE public.profiles SET role = 'admin', kyc_status = 'verified' WHERE id = v_admin;
     UPDATE public.profiles SET kyc_status = 'verified' WHERE id IN (v_r1, v_r2, v_r3);
     IF v_b IS NOT NULL THEN UPDATE public.profiles SET kyc_status = 'verified' WHERE id = v_b; END IF;
-    -- Build 1.1: publishing and requesting need a saved phone (phone_required). Demo numbers only.
+    -- Publishing and requesting need a saved phone (phone_required). Demo numbers only.
     INSERT INTO public.profile_private(user_id, phone) VALUES (v_r1, '9800000001'), (v_r2, '9800000002'),
         (v_r3, '9800000003') ON CONFLICT (user_id) DO UPDATE SET phone = coalesce(public.profile_private.phone, EXCLUDED.phone);
     IF v_b IS NOT NULL THEN

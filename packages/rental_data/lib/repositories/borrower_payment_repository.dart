@@ -49,8 +49,8 @@ class PaymentRecord extends Equatable {
 }
 
 /// What one party may know about the other (RPC `get_booking_contact`).
-/// First name and area are always there. Phone, address and (Build 1.5) the verified legal name are null
-/// until the server has verified the payment. Build 1.4: for the Renter, [exactAddress] is the Borrower's
+/// First name and area are always there. Phone, address and the verified legal name are null
+/// until the server has verified the payment. For the Renter, [exactAddress] is the Borrower's
 /// delivery address with its map pin ([latitude], [longitude]) and [deliveryNote].
 class BookingContact extends Equatable {
   const BookingContact({
@@ -86,7 +86,7 @@ class BookingContact extends Equatable {
   final double? longitude;
   final String? deliveryNote;
 
-  /// The name on the other party's checked ID (Build 1.5), from payment_verified.
+  /// The name on the other party's checked ID, from payment_verified.
   final String? legalName;
 
   bool get hasPin => latitude != null && longitude != null;
@@ -118,7 +118,7 @@ abstract class BorrowerPaymentRepository {
   /// Uploads [proof] to the private payment-proof bucket, then calls `submit_payment_proof`.
   /// TERMS_NOT_ACCEPTED when [termsAccepted] is false. Repeating the call with
   /// the same [idempotencyKey] (a double tap or a lost response) returns the
-  /// first result instead of INVALID_STATE (Build 1.1).
+  /// first result instead of INVALID_STATE.
   Future<void> submitPaymentProof({
     required String bookingId,
     required String termsId,

@@ -8,7 +8,7 @@ import '../../../auth/application/auth_error_messages.dart';
 import '../../application/profile_providers.dart';
 
 /// ID photo + face photo + consent, then `submit_kyc`. Used by the sign-up ID
-/// step and by Profile > Verify identity. Owner: Mohan.
+/// step and by Profile > Verify identity.
 class IdUploadForm extends ConsumerStatefulWidget {
   const IdUploadForm({required this.onSubmitted, super.key});
 

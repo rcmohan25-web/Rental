@@ -16,7 +16,7 @@ abstract final class BrandColors {
   static const Color danger = Color(0xFFC62828);
   static const Color info = Color(0xFF1565C0);
 
-  // Build 1.7 (UI refresh, mockups approved 5 Dec 2026).
+  // UI refresh, mockups approved 5 Dec 2026.
   /// Lighter navy at the end of the header gradient.
   static const Color navyLight = Color(0xFF233366);
 

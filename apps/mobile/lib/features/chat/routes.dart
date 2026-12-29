@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import 'presentation/chat_screen.dart';
 
-/// Routes of the chat feature (Build 1.5; owner: Smaran, built by Mohan).
+/// Routes of the chat feature.
 /// Aggregated by the app router, do not add paths anywhere else.
 final List<RouteBase> chatRoutes = [
   GoRoute(

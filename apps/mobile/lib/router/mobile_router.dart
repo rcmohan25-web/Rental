@@ -47,7 +47,6 @@ final mobileRouterProvider = Provider<GoRouter>((ref) {
       ...renterInboxRoutes,
       ...renterHandoverReturnRoutes,
       ...renterEarningsRoutes,
-      // Builds 1.3 to 1.5.
       ...gatewayPaymentRoutes,
       ...deliveryRoutes,
       ...chatRoutes,

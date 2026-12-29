@@ -19,7 +19,7 @@ enum PushAvailability { notSetUp, notAllowed, on }
 
 /// Registers this phone for push after sign-in, removes it before sign-out,
 /// and opens the right screen when a push is tapped. Does nothing when
-/// Firebase is not set up. Owner: Mohan (shared, Build 1.2).
+/// Firebase is not set up.
 class PushController {
   PushController(this._ref);
 

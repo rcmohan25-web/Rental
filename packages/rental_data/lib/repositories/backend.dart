@@ -1,45 +1,13 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'admin_kyc_repository.dart';
-import 'auth_repository.dart';
-import 'booking_repository.dart';
-import 'build11/build11_ops.dart';
-import 'build12/build12_ops.dart';
-import 'build13/build13_ops.dart';
-import 'build14/build14_ops.dart';
-import 'build15/build15_ops.dart';
-import 'build17/build17_ops.dart';
 import 'fake/fakes.dart';
-import 'item_repository.dart';
-import 'kyc_repository.dart';
-import 'listing_repository.dart';
-import 'phase2/admin_ops.dart';
-import 'phase2/borrower_ops.dart';
-import 'phase2/renter_ops.dart';
-import 'phase3/admin_ops.dart';
-import 'phase3/borrower_ops.dart';
-import 'phase3/renter_ops.dart';
-import 'phase4/admin_ops.dart';
-import 'phase4/app_ops.dart';
-import 'phase5/release_ops.dart';
-import 'profile_repository.dart';
-import 'settings_repository.dart';
+import 'repositories.dart';
 import 'supabase/supabase_repositories.dart';
 
 /// The one seam between the apps and the data layer. Apps never import
 /// Supabase: they call these factories (from a Riverpod provider) and get the
 /// Supabase repositories after [initialize], or the in-memory fakes before it
 /// (no keys: the app still runs offline).
-///
-/// Owner: Srijan. Build 0.5: every Phase 2 factory is wired to Supabase when live, fakes otherwise.
-/// Build 0.6: every Phase 3 factory is wired to Supabase when live (Srijan's zip), fakes otherwise.
-/// Build 0.7 (Mohan): the Phase 4 factories (notifications, reviews, reports, favourites, account,
-/// admin overview, analytics, audit log, reports) are wired the same way.
-/// Build 0.8 (Mohan): the Phase 5 factories (app status, accepted terms, admin release checks).
-/// Build 1.1 (Mohan): handover item photos for both parties.
-/// Build 1.2 (Mohan): device tokens and notification preferences.
-/// Builds 1.3 to 1.5 (Mohan): eSewa test mode; delivery addresses and auto-accept; chat, trust and
-/// admin moderation.
 abstract final class RentalBackend {
   static const Duration _fakeLatency = Duration(milliseconds: 300);
   static final FakeIdentityStore _identity = FakeIdentityStore();
@@ -47,14 +15,14 @@ abstract final class RentalBackend {
     latency: _fakeLatency,
   );
 
-  /// One shared in-memory booking "database" for every fake of Phase 2.
+  /// One shared in-memory booking "database" for every fake.
   static final FakeBookingStore _bookingStore = FakeBookingStore();
   static final FakeAdminSettingsRepository _fakeAdminSettings =
       FakeAdminSettingsRepository(latency: _fakeLatency);
   static final FakeAdminTermsRepository _fakeAdminTerms =
       FakeAdminTermsRepository(latency: _fakeLatency);
 
-  // Phase 4 fakes that keep state for the whole app session. The ones that existing screens read
+  // Fakes that keep state for the whole app session. The ones that existing screens read
   // in the background (bell, ratings, saved heart) answer without latency, so widget tests of those
   // screens never leave a pending timer.
   static final FakeJobLog _fakeJobs = FakeJobLog();
@@ -69,20 +37,20 @@ abstract final class RentalBackend {
   static final FakeAdminReportRepository _fakeAdminReports =
       FakeAdminReportRepository(latency: _fakeLatency);
 
-  // Phase 5: one app status shared by the admin fake (writes) and the apps (reads).
+  // One app status shared by the admin fake (writes) and the apps (reads).
   static final FakeAppStatusRepository _fakeAppStatus =
       FakeAppStatusRepository();
   static final FakeAdminReleaseRepository _fakeAdminRelease =
       FakeAdminReleaseRepository(appStatus: _fakeAppStatus);
 
-  // Build 1.1: handover photos (fakes start empty).
+  // Handover photos (fakes start empty).
   static final FakeHandoverPhotosRepository _fakeHandoverPhotos =
       FakeHandoverPhotosRepository();
 
-  // Build 1.2: push settings (fakes keep them for the session).
+  // Push settings (fakes keep them for the session).
   static final FakePushRepository _fakePush = FakePushRepository();
 
-  // Builds 1.3 to 1.5: one fake each for the whole app session. The ones existing screens read in the
+  // One fake each for the whole app session. The ones existing screens read in the
   // background (payment options, delivery card, unread chat count) answer without latency.
   static final FakeGatewayPaymentRepository _fakeGateway =
       FakeGatewayPaymentRepository(store: _bookingStore);
@@ -166,7 +134,7 @@ abstract final class RentalBackend {
     return client == null ? _fakeListings : SupabaseListingRepository(client);
   }
 
-  // ---------------------------------------------------------------- Phase 2
+  // Bookings and payments.
   static BookingRepository bookings() {
     final client = _client;
     return client == null
@@ -230,7 +198,7 @@ abstract final class RentalBackend {
         : SupabaseAdminTermsRepository(client);
   }
 
-  // ---------------------------------------------------------------- Phase 3
+  // Handover, return, settlement and users.
   static AdminCaseRepository adminCases() {
     final client = _client;
     return client == null
@@ -272,7 +240,7 @@ abstract final class RentalBackend {
         : SupabaseRenterHandoverRepository(client);
   }
 
-  // ---------------------------------------------------------------- Phase 4
+  // Notifications, reviews, safety, account and admin insight.
   static NotificationRepository notifications() {
     final client = _client;
     return client == null
@@ -344,7 +312,7 @@ abstract final class RentalBackend {
         : SupabaseAdminReportRepository(client);
   }
 
-  // ---------------------------------------------------------------- Phase 5
+  // App status, accepted terms and release checks.
   static AppStatusRepository appStatus() {
     final client = _client;
     return client == null
@@ -369,7 +337,6 @@ abstract final class RentalBackend {
         : SupabaseAdminReleaseRepository(client);
   }
 
-  // ---------------------------------------------------------------- Build 1.1
   static HandoverPhotosRepository handoverPhotos() {
     final client = _client;
     return client == null
@@ -377,13 +344,12 @@ abstract final class RentalBackend {
         : SupabaseHandoverPhotosRepository(client);
   }
 
-  // ---------------------------------------------------------------- Build 1.2
   static PushRepository push() {
     final client = _client;
     return client == null ? _fakePush : SupabasePushRepository(client);
   }
 
-  // ---------------------------------------------------------------- Build 1.3
+  // Online payment, delivery and instant booking.
   static GatewayPaymentRepository gatewayPayments() {
     final client = _client;
     return client == null
@@ -391,7 +357,6 @@ abstract final class RentalBackend {
         : SupabaseGatewayPaymentRepository(client);
   }
 
-  // ---------------------------------------------------------------- Build 1.4
   static DeliveryRepository delivery() {
     final client = _client;
     return client == null ? _fakeDelivery : SupabaseDeliveryRepository(client);
@@ -404,7 +369,7 @@ abstract final class RentalBackend {
         : SupabaseAutoAcceptRepository(client);
   }
 
-  // ---------------------------------------------------------------- Build 1.5
+  // Chat, trust and moderation.
   static ChatRepository chat() {
     final client = _client;
     return client == null ? _fakeChat : SupabaseChatRepository(client);
@@ -422,7 +387,7 @@ abstract final class RentalBackend {
         : SupabaseAdminModerationRepository(client);
   }
 
-  // ---------------------------------------------------------------- Build 1.7
+  // Rental agreement.
   static AgreementRepository agreement() {
     final client = _client;
     return client == null

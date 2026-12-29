@@ -9,7 +9,7 @@ import '../../config/app_env.dart';
 @pragma('vm:entry-point')
 Future<void> rentalBackgroundMessage(RemoteMessage message) async {}
 
-/// Starts Firebase for push (Build 1.2). Owner: Mohan (shared).
+/// Starts Firebase for push.
 abstract final class PushSetup {
   static bool _ready = false;
 

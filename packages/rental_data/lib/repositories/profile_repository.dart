@@ -8,7 +8,7 @@ abstract class ProfileRepository {
 
   /// Writes the display name (profiles) and the area (profile_private). A
   /// non-empty [phone] is saved through [setMyPhone]; null or empty leaves the
-  /// saved number unchanged (Build 1.1: the number is required, it cannot be
+  /// saved number unchanged (the number is required, it cannot be
   /// cleared from the app).
   Future<Profile> updateMyProfile({
     required String fullName,

@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import 'image_upload.dart';
 
-/// What one user may see about another (`get_user_trust`, Build 1.5).
+/// What one user may see about another (`get_user_trust`).
 class UserTrust extends Equatable {
   const UserTrust({
     required this.userId,
@@ -76,7 +76,7 @@ class UserTrust extends Equatable {
       ];
 }
 
-/// Trust summary and the profile photo (Build 1.5): `get_user_trust`, `set_my_avatar`, bucket `avatars`.
+/// Trust summary and the profile photo: `get_user_trust`, `set_my_avatar`, bucket `avatars`.
 abstract class TrustRepository {
   Future<UserTrust> trust(String userId);
 

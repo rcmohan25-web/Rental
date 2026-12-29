@@ -94,7 +94,6 @@ const List<SettingSpec> settingSpecs = [
         'publish. Applies at once (not a money setting).',
     SettingKind.flag,
   ),
-  // Build 1.3.
   SettingSpec(
     SettingKeys.gatewayPayments,
     'eSewa online payment (test mode)',
@@ -103,7 +102,6 @@ const List<SettingSpec> settingSpecs = [
         'Instant booking needs this on.',
     SettingKind.flag,
   ),
-  // Build 1.4.
   SettingSpec(
     SettingKeys.paymentHoldMinutes,
     'Instant booking payment time (minutes)',

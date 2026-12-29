@@ -1,17 +1,17 @@
-# Release build (Build 0.8, Phase 5). Push a tag such as v1.0.0 (or run it by hand) to build:
+# Release build. Push a tag such as v1.0.0 (or run it by hand) to build:
 #   - the signed release APKs (one per CPU type and one universal), with obfuscated Dart code and the
 #     symbol files kept as an artifact so crash stack traces can be read later;
 #   - the admin web build as a zip;
 #   - SHA-256 checksums;
-# and attach them to a DRAFT GitHub release. Mohan checks the draft and publishes it by hand.
+# and attach them to a DRAFT GitHub release. A maintainer checks the draft and publishes it by hand.
 #
-# Secrets (Settings > Secrets and variables > Actions; see docs/release/release-runbook.md):
+# Secrets (Settings > Secrets and variables > Actions; see docs/operations/release-runbook.md):
 #   ANDROID_KEYSTORE_BASE64   base64 of rental-upload.jks
 #   ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 #   SUPABASE_URL, SUPABASE_ANON_KEY   the DEMO project (anon key only, never the service key)
-#   FIREBASE_API_KEY, FIREBASE_APP_ID, FIREBASE_SENDER_ID, FIREBASE_PROJECT_ID   optional (Build 1.2): push; empty = push off
-#   SENTRY_DSN, SENTRY_DSN_ADMIN   optional (Build 1.6): crash reports to Sentry's free tier; empty = off
-# Build 1.6 also builds the Play App Bundle (.aab) for a Google Play upload (docs/release/play-store.md).
+#   FIREBASE_API_KEY, FIREBASE_APP_ID, FIREBASE_SENDER_ID, FIREBASE_PROJECT_ID   optional: push; empty = push off
+#   SENTRY_DSN, SENTRY_DSN_ADMIN   optional: crash reports to Sentry's free tier; empty = off
+# Also builds the Play App Bundle (.aab) for a Google Play upload (docs/operations/google-play.md).
 name: Release
 
 on:
@@ -125,7 +125,7 @@ jobs:
             --dart-define=APP_VERSION=$version"
           flutter build apk $common --split-per-abi
           flutter build apk $common
-          # Build 1.6: the Play App Bundle, signed with the same upload key (Play App Signing re-signs it).
+          # The Play App Bundle, signed with the same upload key (Play App Signing re-signs it).
           flutter build appbundle $common
           mkdir -p ../../dist
           short="${version%%+*}"
@@ -204,9 +204,9 @@ jobs:
           body: |
             Rental by Sapati, prototype release. QR payments checked by an admin, eSewa in TEST MODE only (no real
             money), manual ID checks, no escrow or insurance (docs/honesty-rules.md). The .aab is for a Google Play
-            upload (docs/release/play-store.md). Install the APK for your phone's CPU (arm64-v8a for almost every phone from the
+            upload (docs/operations/google-play.md). Install the APK for your phone's CPU (arm64-v8a for almost every phone from the
             last five years) or the universal APK. Check the file against SHA256SUMS.txt.
-            Release notes: docs/release/release-notes.md
+            Release notes: CHANGELOG.md
           files: |
             dist/*.apk
             dist/*.aab

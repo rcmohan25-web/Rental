@@ -69,7 +69,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Build 1.7: the sign-up form sits at the bottom of a navy screen (decision 12, approved mockups).
+    // The sign-up form sits at the bottom of a navy screen (approved mockups).
     if (!_checkEmail) return Scaffold(body: _buildForm());
     return Scaffold(
       appBar: AppBar(
@@ -134,7 +134,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
               validator: validateEmail,
             ),
             const SizedBox(height: 12),
-            // Build 1.1: required. Shown to the other party only after the
+            // Required. Shown to the other party only after the
             // payment is verified.
             AppTextField(
               label: 'Mobile number',

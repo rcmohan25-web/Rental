@@ -5,7 +5,7 @@ import 'package:rental_core/rental_core.dart';
 import 'friendly_errors.dart';
 import 'safety_providers.dart';
 
-/// Heart button that saves or removes one listing. Owner: Mohan (Build 0.7).
+/// Heart button that saves or removes one listing.
 class FavouriteButton extends ConsumerStatefulWidget {
   const FavouriteButton({required this.itemId, super.key});
 

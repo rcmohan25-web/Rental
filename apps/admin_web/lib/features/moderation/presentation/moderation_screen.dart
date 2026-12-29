@@ -7,8 +7,7 @@ import '../../shell/application/admin_error_messages.dart';
 import '../../shell/application/admin_providers.dart';
 import '../../shell/presentation/ask_reason_dialog.dart';
 
-/// Build 1.5: review moderation and reported chat messages. Every decision is audited on the server.
-/// Owner: Mohan.
+/// Review moderation and reported chat messages. Every decision is audited on the server.
 final adminReviewsProvider =
     FutureProvider.autoDispose.family<List<AdminReview>, bool>(
   (ref, hiddenOnly) => ref

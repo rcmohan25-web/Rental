@@ -1,4 +1,4 @@
-// esewa: eSewa ePay v2 in TEST MODE (Build 1.3, Phase 8). Called by the app with the user's own JWT.
+// esewa: eSewa ePay v2 in TEST MODE. Called by the app with the user's own JWT.
 //
 // POST {action: "start", booking_id, terms_id, terms_accepted, app_version, idempotency_key?}
 //   1. Calls start_gateway_payment AS THE USER (terms tick, amount from the booking snapshot, retry key).

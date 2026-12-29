@@ -26,7 +26,7 @@ class FakeListingRepository implements ListingRepository {
   final List<MyListing> _listings = [];
   int _counter = 0;
 
-  /// The listings saved in this session (Build 1.4: read by the fake auto-accept repository).
+  /// The listings saved in this session (read by the fake auto-accept repository).
   List<Item> get items => [for (final l in _listings) l.item];
 
   void _validate(ListingInput input, {required bool publishing}) {

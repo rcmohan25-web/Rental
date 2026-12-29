@@ -8,7 +8,7 @@ import 'stars.dart';
 
 /// On a completed booking: "Rate the Renter" (or Borrower) while not rated yet, otherwise the
 /// rating given. Hidden while loading or on error (rating is optional). Used by the Borrower booking
-/// screen and the Renter earnings list. Owner: Mohan (Build 0.7).
+/// screen and the Renter earnings list.
 class ReviewPromptCard extends ConsumerWidget {
   const ReviewPromptCard({
     required this.bookingId,

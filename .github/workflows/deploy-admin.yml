@@ -1,7 +1,7 @@
 # Deploy of the admin web to Cloudflare Pages (project rental-admin).
 # Needs repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID,
 # SUPABASE_URL, SUPABASE_ANON_KEY (the DEMO project; anon key only).
-# Build 0.8: runs by hand and on every release tag; Flutter is pinned like CI; the build carries the
+# Runs by hand and on every release tag; Flutter is pinned like CI; the build carries the
 # version; web/_headers (security headers, no caching of index.html) is deployed with it.
 name: Deploy admin web
 

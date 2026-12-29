@@ -1,0 +1,36 @@
+# Documentation
+
+## Product
+| Document | Answers |
+| --- | --- |
+| [roadmap.md](roadmap.md) | What we build next, and why in that order |
+| [launch-checklist.md](launch-checklist.md) | What must be true before real customers use Rental |
+| [business-rules.md](business-rules.md) | Prices, deposits, late fees, who may do what |
+| [honesty-rules.md](honesty-rules.md) | What the product may and may not claim |
+| [limitations.md](limitations.md) | What is automatic, what a person does, what is missing |
+| [user-guide.md](user-guide.md) | How Borrowers, Renters and admins use it |
+| [brand/README.md](brand/README.md) | Colours, icons, images |
+
+## Engineering
+| Document | Answers |
+| --- | --- |
+| [architecture.md](architecture.md) | How the parts fit together |
+| [api-contract.md](api-contract.md) | Every function, table and error code. The only contract |
+| [data-model.md](data-model.md), [state-machine.md](state-machine.md) | Tables; booking statuses and who may change them |
+| [security.md](security.md) | Who can read and write what, and how it is tested |
+| [development/setup.md](development/setup.md) | Set up a machine |
+| [development/testing.md](development/testing.md) | Run the tests; what each suite covers |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | How to make a change |
+
+## Operations
+| Document | Answers |
+| --- | --- |
+| [environments.md](environments.md) | Development, demo and production; every secret and where it lives |
+| [operations/release-runbook.md](operations/release-runbook.md) | Set up a project, release, roll back |
+| [operations/feature-setup.md](operations/feature-setup.md) | Switch on eSewa, delivery, chat, monitoring |
+| [operations/push-and-email.md](operations/push-and-email.md) | Switch on push notifications and e-mail |
+| [operations/backup-and-restore.md](operations/backup-and-restore.md) | Backups and how to restore them |
+| [operations/google-play.md](operations/google-play.md) | Store listing and data safety |
+| [operations/release-test-matrix.md](operations/release-test-matrix.md) | The manual test pass before a release |
+
+Every feature also has a README in `apps/*/lib/features/<feature>/`. The history is in [../CHANGELOG.md](../CHANGELOG.md).

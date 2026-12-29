@@ -9,7 +9,7 @@ import 'widgets/case_card.dart';
 
 /// The two queues an admin watches after payment: bookings that need a decision (damage,
 /// return issue, Borrower concern, late or overdue, in dispute) and bookings around the
-/// handover (codes, locked codes). Open a card to decide. Owner: Mohan.
+/// handover (codes, locked codes). Open a card to decide.
 class DisputesScreen extends ConsumerStatefulWidget {
   const DisputesScreen({super.key});
 

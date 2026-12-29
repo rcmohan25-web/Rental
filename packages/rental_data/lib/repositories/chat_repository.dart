@@ -83,9 +83,9 @@ class ChatThread extends Equatable {
   List<Object?> get props => [bookingId, messages, canSend, masking];
 }
 
-/// Booking chat (Build 1.5): RPCs `list_booking_messages`, `send_booking_message`,
+/// Booking chat: RPCs `list_booking_messages`, `send_booking_message`,
 /// `mark_booking_messages_read`, `count_unread_messages`, `report_booking_message`; Supabase Realtime on
-/// `booking_messages` (RLS: the two parties and admins only). Owner: Srijan (built by Mohan).
+/// `booking_messages` (RLS: the two parties and admins only).
 abstract class ChatRepository {
   Future<ChatThread> thread(String bookingId);
 

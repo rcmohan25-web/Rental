@@ -99,13 +99,13 @@ class Item extends Equatable {
   /// Read-only joined field (profiles name), not a column of `items`.
   final String? lenderFirstName;
 
-  /// Build 1.4: set by the Renter, added to what the Borrower pays, kept in full by the Renter.
+  /// Set by the Renter, added to what the Borrower pays, kept in full by the Renter.
   final int deliveryFee;
 
-  /// Build 1.4: requests are accepted automatically (instant booking, online payment only).
+  /// Requests are accepted automatically (instant booking, online payment only).
   final bool autoAccept;
 
-  /// Build 1.5: the Renter's profile photo (public URL) and ID badge, from `public_items`.
+  /// The Renter's profile photo (public URL) and ID badge, from `public_items`.
   final String? lenderAvatarUrl;
   final bool lenderIdVerified;
 

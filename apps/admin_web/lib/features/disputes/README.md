@@ -1,7 +1,5 @@
 # disputes
 
-**Owner: Mohan** (Build 0.6, Phase 3)
-
 Every booking after payment that needs an admin, and the case page where the admin decides.
 
 Layout
@@ -19,4 +17,4 @@ Rules shown to the admin
 - Evidence photos are private (admin-only bucket) and load through signed URLs that expire: reload the case if a photo stops loading.
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,
-handle loading, empty and error states, edit only this folder (open an issue for anything else).
+handle loading, empty and error states.

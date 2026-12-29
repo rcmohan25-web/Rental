@@ -16,13 +16,13 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 CONTAINER = "supabase_db_Rental"
 RESULTS = ROOT / "supabase" / "tests" / "results"
-EXPECTED = {"phase0_regression.test.sql": 101, "corrections_regression.test.sql": 85,
-            "legacy_after_corrections.test.sql": 10, "phase1_regression.test.sql": 40, "phase2_regression.test.sql": 74, "phase3_regression.test.sql": 129,
-            "phase4_regression.test.sql": 153, "phase5_release.test.sql": 69, "security_regression.test.sql": 74,
-            "build11_reliability.test.sql": 54,
-            "build12_push_email.test.sql": 48, "build13_esewa_gateway.test.sql": 49,
-            "build14_auto_accept_delivery.test.sql": 69, "build15_trust_chat.test.sql": 64,
-            "build16_operations.test.sql": 16, "build17_rental_agreement.test.sql": 25}
+EXPECTED = {"core_schema.test.sql": 101, "integrity_rules.test.sql": 85,
+            "legacy_upgrade.test.sql": 10, "catalogue_and_settings.test.sql": 40, "request_to_payment.test.sql": 74, "handover_to_settlement.test.sql": 129,
+            "jobs_and_engagement.test.sql": 153, "release_readiness.test.sql": 69, "security.test.sql": 74,
+            "phone_and_retry_safety.test.sql": 54,
+            "push_and_email.test.sql": 48, "esewa_gateway.test.sql": 49,
+            "auto_accept_and_delivery.test.sql": 69, "trust_and_chat.test.sql": 64,
+            "operations.test.sql": 16, "rental_agreement.test.sql": 25}
 
 
 def command(args, sql=None):
@@ -49,7 +49,7 @@ def check_tap(output, expected):
 
 def run(mode):
     migrations = sorted((ROOT / "supabase" / "migrations").glob("*.sql"))
-    suites = ["legacy_after_corrections.test.sql"] if mode == "legacy" else ["phase0_regression.test.sql", "corrections_regression.test.sql", "phase1_regression.test.sql", "phase2_regression.test.sql", "phase3_regression.test.sql", "phase4_regression.test.sql", "phase5_release.test.sql", "security_regression.test.sql", "build11_reliability.test.sql", "build12_push_email.test.sql", "build13_esewa_gateway.test.sql", "build14_auto_accept_delivery.test.sql", "build15_trust_chat.test.sql", "build16_operations.test.sql", "build17_rental_agreement.test.sql"]
+    suites = ["legacy_upgrade.test.sql"] if mode == "legacy" else ["core_schema.test.sql", "integrity_rules.test.sql", "catalogue_and_settings.test.sql", "request_to_payment.test.sql", "handover_to_settlement.test.sql", "jobs_and_engagement.test.sql", "release_readiness.test.sql", "security.test.sql", "phone_and_retry_safety.test.sql", "push_and_email.test.sql", "esewa_gateway.test.sql", "auto_accept_and_delivery.test.sql", "trust_and_chat.test.sql", "operations.test.sql", "rental_agreement.test.sql"]
     run_id = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S") + "_" + uuid.uuid4().hex[:6]
     RESULTS.mkdir(exist_ok=True)
     database = "postgres"
@@ -83,7 +83,7 @@ def run(mode):
         pending = [p for p in migrations if p.name.split("_")[0] not in applied]
     for name in suites:
         test = (Path(__file__).parent / name).read_text()
-        if name == "corrections_regression.test.sql":
+        if name == "integrity_rules.test.sql":
             cases = json.loads((Path(__file__).parent / "approved_money_cases.json").read_text())["cases"]
             checks = []
             for case in cases:

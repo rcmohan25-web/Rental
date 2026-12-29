@@ -1,0 +1,47 @@
+# Environments and secrets
+
+| Environment | Purpose | Data | State |
+| --- | --- | --- | --- |
+| **Local** | Development without a backend | In memory | Works, no keys |
+| **rental-dev** | Development against Supabase; may be reset | Invented | Exists |
+| **rental-demo** | Shows the product; the release APK and the admin panel point here | Demo accounts only | Exists |
+| **rental-prod** | Real customers | Real | **Does not exist.** Milestone 2.0 of the [roadmap](roadmap.md) |
+
+Rules: changes go to development first, then demo, then production. Demo accounts and demo seeds never go into production.
+Production data is never copied to another environment. Each environment has its own secrets.
+
+## What an app build needs
+Passed with `--dart-define-from-file=env/<name>.json`; examples are in `env/`.
+
+| Key | Needed | Without it |
+| --- | --- | --- |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | for a real backend | the app **silently runs on in-memory data**, including in a release build. Fixing this is the first item of milestone 2.0 |
+| `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_SENDER_ID`, `FIREBASE_PROJECT_ID` | for push | push is off, the bell still works |
+| `SENTRY_DSN`, `SENTRY_ENVIRONMENT` | for crash reports | crash reports are off |
+| `APP_VERSION` | set by the release workflow | the version in the code |
+
+## GitHub Actions secrets
+| Secret | Value | Used by |
+| --- | --- | --- |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | the project the release points at (rental-demo today) | release, admin deploy |
+| `SUPABASE_DEV_URL`, `SUPABASE_DEV_ANON_KEY`, `SUPABASE_DEMO_URL`, `SUPABASE_DEMO_ANON_KEY` | both projects | keep-alive, retention, operations check, bucket backup |
+| `RETENTION_CRON_SECRET` | same value as the Edge Function secret `CRON_SECRET` | retention, operations check, bucket backup |
+| `SUPABASE_DB_URL` | session pooler connection string of rental-demo | database backup |
+| `BACKUP_PASSPHRASE` | long random passphrase, also kept in the password manager | both backups; without it they stop |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | token with "Cloudflare Pages: Edit" | admin deploy |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | the upload key | release |
+| `FIREBASE_*` (four), `SENTRY_DSN`, `SENTRY_DSN_ADMIN` | optional | release |
+
+## Edge Function secrets (each Supabase project)
+| Secret | Used by |
+| --- | --- |
+| `CRON_SECRET` | every scheduled function |
+| `FCM_SERVICE_ACCOUNT`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `MAIL_FROM_NAME` | `deliver-notifications` |
+| `ESEWA_MODE`, `ESEWA_PRODUCT_CODE`, `ESEWA_SECRET_KEY`, `ESEWA_SUCCESS_URL`, `ESEWA_FAILURE_URL` | `esewa`; the defaults are eSewa's public test merchant |
+
+Supabase provides `SUPABASE_SERVICE_ROLE_KEY` to the functions. Two Vault entries, `rental_functions_url` and
+`rental_cron_secret`, let the database call `deliver-notifications` (`docs/operations/push-and-email.md`).
+
+## If a secret leaks
+Replace it at its source first, then update GitHub and Supabase, then check the audit log and the access logs. The
+Android upload key can be reset only through Play App Signing, so keep two copies of it, one offline.

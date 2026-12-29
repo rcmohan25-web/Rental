@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// An address with its map pin (Build 1.4). Latitude and longitude are WGS84 degrees inside Nepal.
+/// An address with its map pin. Latitude and longitude are WGS84 degrees inside Nepal.
 class DeliveryAddress extends Equatable {
   const DeliveryAddress({
     required this.address,
@@ -76,9 +76,8 @@ class BookingDelivery extends Equatable {
       [bookingId, deliveryFee, hasAddress, unlocked, address];
 }
 
-/// The Borrower's saved address and the delivery address of each booking (Build 1.4): RPCs
+/// The Borrower's saved address and the delivery address of each booking: RPCs
 /// `get_my_address`, `set_my_address`, `get_booking_delivery`, `set_booking_delivery`.
-/// Owner: Srijan (built by Mohan); the screens are in apps/mobile/lib/features/delivery.
 abstract class DeliveryRepository {
   /// Null when nothing is saved yet.
   Future<DeliveryAddress?> myAddress();

@@ -1,5 +1,5 @@
 {
-  "note": "Backend-owned fixtures for Smaran to adopt in shared/fixtures after coordination. Rates in cases test configurable rules; defaults are listed separately.",
+  "note": "Fixtures for the SQL calculator. Rates in cases test configurable rules; defaults are listed separately.",
   "approved_defaults": {"commission_bps": 1000, "deposit_bps": 2000, "late_fee_multiplier_x100": 150},
   "cases": [
     {"id": "approved_three_days", "days": 3, "daily_npr": 3500, "declared_npr": 160000, "commission_bps": 1000, "deposit_bps": 2000, "expected": {"rental_fee": 10500, "deposit_amount": 32000, "commission_amount": 1050, "lender_earning": 9450, "borrower_total": 42500}},

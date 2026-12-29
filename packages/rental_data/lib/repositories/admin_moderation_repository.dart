@@ -131,8 +131,8 @@ class MessageReport extends Equatable {
       ];
 }
 
-/// Admin moderation (Build 1.5): reviews, chat reports and the verified legal name. Every change is
-/// audited on the server. Owner: Mohan (admin web).
+/// Admin moderation: reviews, chat reports and the verified legal name. Every change is
+/// audited on the server.
 abstract class AdminModerationRepository {
   Future<List<AdminReview>> listReviews({bool hiddenOnly = false});
 

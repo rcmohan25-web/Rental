@@ -7,7 +7,7 @@ import 'package:rental_data/rental_data.dart';
 import '../../../shared/friendly_errors.dart';
 import '../application/agreement_providers.dart';
 
-/// The rental agreement of one booking (Build 1.7): summary, print or share the PDF with signature lines, and check
+/// The rental agreement of one booking: summary, print or share the PDF with signature lines, and check
 /// a printed copy by its fingerprint.
 class AgreementScreen extends ConsumerStatefulWidget {
   const AgreementScreen({required this.bookingId, super.key});

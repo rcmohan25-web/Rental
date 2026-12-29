@@ -11,7 +11,7 @@ import 'fake_data.dart';
 
 /// In-memory bookings that apply the same checks as `create_booking_request`
 /// (docs/api-contract.md section 6.1), so screens can be built and tested
-/// before the database exists. Since Build 0.5 the bookings live in a
+/// before the database exists. The bookings live in a
 /// [FakeBookingStore] that the Renter and admin fakes share.
 class FakeBookingRepository implements BookingRepository {
   FakeBookingRepository({

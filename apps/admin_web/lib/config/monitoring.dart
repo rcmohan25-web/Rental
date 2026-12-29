@@ -4,9 +4,9 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'app_env.dart';
 
-/// Build 1.6: crash reports to Sentry's free tier. Off unless the build has SENTRY_DSN
+/// Crash reports to Sentry's free tier. Off unless the build has SENTRY_DSN
 /// (--dart-define-from-file or the release workflow). No personal data: no user, no IP address,
-/// no screenshots, no breadcrumbs (they can hold request URLs). Owner: Mohan.
+/// no screenshots, no breadcrumbs (they can hold request URLs).
 abstract final class Monitoring {
   static bool get enabled => AppEnv.sentryDsn.isNotEmpty;
 

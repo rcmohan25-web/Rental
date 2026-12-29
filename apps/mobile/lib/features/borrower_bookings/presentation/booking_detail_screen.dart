@@ -19,7 +19,7 @@ import 'widgets/booking_cards.dart';
 import 'widgets/handover_cards.dart';
 
 /// One booking: status, next step, cost, contact, handover code, receipt confirmation, deposit
-/// refund and progress. Owner: Smaran.
+/// refund and progress.
 class BookingDetailScreen extends ConsumerStatefulWidget {
   const BookingDetailScreen({required this.bookingId, super.key});
 
@@ -150,7 +150,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           ReceiptCard(booking: b),
           const SizedBox(height: 12),
         ],
-        // Build 1.1: the item photos recorded at pickup and return.
+        // The item photos recorded at pickup and return.
         if (hasHandoverPhotos(b.status)) ...[
           HandoverPhotosSection(bookingId: b.id),
           const SizedBox(height: 12),
@@ -159,19 +159,19 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           RefundCard(booking: b),
           const SizedBox(height: 12),
         ],
-        // Build 0.7: rate the Renter once Sapati completes the booking.
+        // Rate the Renter once Sapati completes the booking.
         if (b.status == BookingStatus.completed) ...[
           ReviewPromptCard(bookingId: b.id, otherPartyLabel: 'Renter'),
           const SizedBox(height: 12),
         ],
         BookingCostCard(booking: b),
         const SizedBox(height: 12),
-        // Build 1.4: where the Renter brings the item.
+        // Where the Renter brings the item.
         if (showContact) ...[
           BorrowerDeliveryCard(booking: b),
           const SizedBox(height: 12),
         ],
-        // Build 1.5: who the Renter is, and the booking chat.
+        // Who the Renter is, and the booking chat.
         TrustSummaryCard(
           userId: b.lenderId,
           fallbackName: 'Renter',
@@ -179,7 +179,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         ),
         const SizedBox(height: 8),
         ChatButton(bookingId: b.id, otherParty: 'the Renter'),
-        // Build 1.7: the rental agreement with signature lines.
+        // The rental agreement with signature lines.
         AgreementButton(booking: b),
         const SizedBox(height: 12),
         if (showContact) ...[
@@ -195,7 +195,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           ),
         ],
         const SizedBox(height: 8),
-        // Build 0.8: re-read (and save as PDF) the exact terms ticked for this booking.
+        // Re-read (and save as PDF) the exact terms ticked for this booking.
         // (Enum order: payment_submitted and every later status.)
         if (b.status.index >= BookingStatus.paymentSubmitted.index)
           Center(

@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Build 1.4: an OpenStreetMap map with the Rental pin (navy, hot-pink dot). Tiles from
+/// An OpenStreetMap map with the Rental pin (navy, hot-pink dot). Tiles from
 /// tile.openstreetmap.org with the app's own user agent, as OSM's tile policy asks; no API key.
 class DeliveryMap extends StatelessWidget {
   const DeliveryMap({

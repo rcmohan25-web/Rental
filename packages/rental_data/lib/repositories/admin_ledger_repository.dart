@@ -91,13 +91,13 @@ class AdminLedgerRow extends Equatable {
 }
 
 /// Settlement ledger (RPCs `admin_list_ledger`, `admin_mark_ledger_paid`). The app moves no money:
-/// the admin pays outside the app and records the reference here. Owner: Mohan.
+/// the admin pays outside the app and records the reference here.
 abstract class AdminLedgerRepository {
   /// Oldest first. Null [status] means every row.
   Future<List<AdminLedgerRow>> listLedger({LedgerStatus? status});
 
   /// Records a payout or refund made outside the app. REASON_REQUIRED without a [reference],
-  /// INVALID_STATE when the row is not due (already paid, or nothing to pay). [proof] (Build 0.7) is an
+  /// INVALID_STATE when the row is not due (already paid, or nothing to pay). [proof] is an
   /// optional screenshot of the transfer, stored privately under `payment-proof/<admin>/payouts/`.
   Future<void> markPaid({
     required String entryId,

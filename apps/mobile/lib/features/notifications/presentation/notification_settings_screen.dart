@@ -9,9 +9,9 @@ import '../../../shared/friendly_errors.dart';
 import '../../../shared/push/push_controller.dart';
 import '../application/notification_providers.dart';
 
-/// Push and e-mail settings (Build 1.2). The bell in the app always lists
+/// Push and e-mail settings. The bell in the app always lists
 /// everything; these switches only decide what reaches the phone and the
-/// inbox. Owner: Smaran (built by Mohan).
+/// inbox.
 class NotificationSettingsScreen extends ConsumerStatefulWidget {
   const NotificationSettingsScreen({super.key});
 

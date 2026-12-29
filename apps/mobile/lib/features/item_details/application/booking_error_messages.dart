@@ -3,7 +3,7 @@ import 'package:rental_core/rental_core.dart';
 const String _generic = 'Something went wrong. Please try again.';
 
 /// Friendly text for each error code in docs/api-contract.md section 11.
-/// (Later this can move to rental_core/errors, which Mohan owns.)
+/// (Later this can move to rental_core/errors.)
 const Map<String, String> _messages = {
   'NOT_AUTHENTICATED': 'Please sign in to continue.',
   'NOT_ALLOWED': 'You cannot do this on this booking.',
@@ -34,9 +34,8 @@ const Map<String, String> _messages = {
   'IMAGE_TOO_LARGE': 'This photo is too large. Please choose a smaller one.',
   'UPLOAD_FAILED': 'The photo could not be uploaded. Please try again.',
   'NETWORK': 'No connection. Check your internet and try again.',
-  // Phase 3 (Build 0.6).
+  // Handover, return and settlement.
   'NOTE_REQUIRED': 'Please describe the problem in a few words.',
-  // Builds 1.3 to 1.5.
   'GATEWAY_DISABLED':
       'Online payment is switched off right now. Please pay by QR instead.',
   'GATEWAY_MISMATCH':

@@ -88,7 +88,7 @@ class ItemPage extends Equatable {
 }
 
 /// Read access to listings. Renter-side writes (add, edit, pause) belong to
-/// Srijan's `renter_listings` feature and will extend a separate interface.
+/// the `renter_listings` feature and will extend a separate interface.
 abstract class ItemRepository {
   /// Active, not removed items matching [query]. 12 per page by default.
   Future<ItemPage> listItems({

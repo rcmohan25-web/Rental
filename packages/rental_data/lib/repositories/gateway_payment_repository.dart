@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../models/json_helpers.dart';
 
-/// What the payment screens need from the platform settings (Build 1.3 and 1.4), read from
+/// What the payment screens need from the platform settings, read from
 /// `get_public_settings`. Kept outside the frozen AppSettings model.
 class PaymentOptions extends Equatable {
   const PaymentOptions({
@@ -216,8 +216,7 @@ class GatewayPayment extends Equatable {
       ];
 }
 
-/// eSewa in TEST MODE (Build 1.3). The amount always comes from the booking snapshot on the server.
-/// Owner: Srijan (built by Mohan); the Borrower screens are Smaran's, the admin list Mohan's.
+/// eSewa in TEST MODE. The amount always comes from the booking snapshot on the server.
 abstract class GatewayPaymentRepository {
   /// Whether eSewa is offered, the instant-booking hold and the address rule.
   Future<PaymentOptions> options();

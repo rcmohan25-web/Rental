@@ -1,17 +1,16 @@
 # Business rules
 
-The decisions taken with the supervisor and the team. Where this file differs from the implementation plan, **this file
-wins**; `docs/api-contract.md` turns each rule into exact fields and RPCs. Restored in Build 0.9: the Phase 0 to 3 rules
-below had been overwritten by mistake in Build 0.7 (the file then held only the late-return rule).
+What Rental promises and how it calculates. `docs/api-contract.md` turns each rule into exact fields and functions. A rule
+changes only on the owner's decision; update this file, the contract and the terms together.
 
-## 1. Supervisor decisions (23 Nov 2026)
+## 1. Principles
 
 | # | Question | Decision |
 | --- | --- | --- |
-| 1 | Mandated backend or architecture? Admin panel? | No backend is mandated (we use Flutter + Supabase). An admin panel **is** needed. |
+| 1 | How is Rental built and run? | Flutter apps on Supabase, with an admin panel for Sapati staff. |
 | 2 | Commission, deposit, late fee, legal period | All are **admin-set values** in `app_settings`. The deposit is a **percentage of the declared value** (`deposit_rate`) with a **fixed minimum** (`min_deposit_amount`). |
 | 3 | Does the Renter pay a fee? | **No.** Sapati earns `commission_rate` of the rental fee. |
-| 4 | Payment channels and account | **eSewa, Khalti or bank transfer**, one **static QR** each, always to the **Sapati company account** (also in the demo). |
+| 4 | Payment channels and account | **eSewa, Khalti or bank transfer**, one **static QR** each, always to the **Sapati company account**. |
 | 5 | ID before the first request? | **Yes, for everyone.** Submit, an admin verifies or declines, the request moves ahead once both parties are verified. |
 | 6 | Who reviews the terms wording? | **Sapati's legal team.** |
 
@@ -19,11 +18,11 @@ below had been overwritten by mistake in Build 0.7 (the file then held only the 
 
 | Setting | Value | Approved |
 | --- | --- | --- |
-| `deposit_rate` | 20% (`0.2000`) | team, 24 Nov 2026 |
-| `commission_rate` | 10% (`0.1000`) | team, 24 Nov 2026 |
-| `late_fee_multiplier` | 1.5 | team 24 Nov; applied since the supervisor approved the late rule on 3 Dec 2026 |
-| `id_photo_retention_days` | 30 | supervisor, 3 Dec 2026 |
-| Reminder timing | pay within 12 hours of approval; request expiry warning 6 hours before | supervisor, 3 Dec 2026 |
+| `deposit_rate` | 20% (`0.2000`) | 24 Nov 2026 |
+| `commission_rate` | 10% (`0.1000`) | 24 Nov 2026 |
+| `late_fee_multiplier` | 1.5 | 24 Nov 2026; applied since 3 Dec 2026 |
+| `id_photo_retention_days` | 30 | 3 Dec 2026 |
+| Reminder timing | pay within 12 hours of approval; request expiry warning 6 hours before | 3 Dec 2026 |
 
 Every other setting is set by an admin (dev and demo values in `supabase/seed/seed.sql`). Changes apply to new requests only.
 
@@ -35,7 +34,7 @@ deposit    = max( round_half_up(declared_value x deposit_rate), min_deposit_amou
 commission = round_half_up(rental_fee x commission_rate)
 renter_earning = rental_fee - commission + delivery_fee   borrower_pays = rental_fee + deposit + delivery_fee
 ```
-Build 1.4 (decided 5 and 6 Dec 2026): the Renter sets a delivery fee per listing (0 to NPR 100,000); the Borrower pays
+The Renter sets a delivery fee per listing (0 to NPR 100,000); the Borrower pays
 it; the Renter keeps all of it (no commission). It is snapshotted with the request.
 
 Example: 3 days at NPR 3,500 (fee 10,500), declared value 160,000 (deposit 32,000), commission 1,050, the Renter earns
@@ -45,7 +44,7 @@ The formula lives only in `packages/rental_core/lib/money/money.dart` and the SQ
 
 ## 4. Payments
 
-Build 1.3 (decided 5 Dec 2026): **eSewa only** as a gateway, in **test mode** (no real money). An eSewa payment of the
+**eSewa only** as a gateway, in **test mode** (no real money). An eSewa payment of the
 exact total verifies the booking without an admin; the server asks eSewa's status API, never trusts the app. Khalti and
 bank keep the QR with proof and the admin check. No cash. Payouts and refunds stay manual; an eSewa payment that
 arrives for a booking that cannot take it is marked "refund due" for a manual refund.
@@ -65,10 +64,10 @@ photographs it; the terms state that misusing another person's ID is punishable 
 
 Phone numbers, the Borrower's delivery address and pin, and the verified legal name stay hidden until the payment is
 verified (server-gated). Chat is open from the request on; until payment verification phone numbers, e-mail addresses
-and links are masked (Build 1.5). The handover code has
+and links are masked. The handover code has
 six digits, is shown only to the Borrower and locks after five wrong tries.
 
-## 7. Settlement (team decision, Build 0.6; late rule approved 3 Dec 2026)
+## 7. Settlement
 
 | Outcome | How it is decided | Money |
 | --- | --- | --- |
@@ -81,7 +80,7 @@ six digits, is shown only to the Borrower and locks after five wrong tries.
 - Every decision needs a note and is audited; the parties see the decision and amount, never the note.
 - Payouts and refunds are paid **outside the app**; the admin records the reference (and optionally a screenshot) and the payee is notified.
 
-## 8. Late-return rule (approved by the supervisor on 3 Dec 2026)
+## 8. Late returns
 
 | Part | Rule |
 | --- | --- |
@@ -95,13 +94,13 @@ six digits, is shown only to the Borrower and locks after five wrong tries.
 
 Same numbers in Dart (`Money.lateDays`, `Money.lateFee`), SQL (`rental_private.late_fee`) and the fixtures.
 
-## 9. Account deletion (approved 3 Dec 2026)
+## 9. Account deletion
 
 Refused while a booking is in progress (accepted to returned), a case is open, or a payout or refund is due or on hold.
 Otherwise the profile is anonymised ("Deleted user"), private data and ID files are erased, listings are soft-deleted;
 bookings, ledger and audit rows are kept. Admins cannot delete themselves.
 
-## 10. Release rules (Build 0.8)
+## 10. Release rules
 
 | Rule | Decision |
 | --- | --- |
@@ -109,14 +108,14 @@ bookings, ledger and audit rows are kept. Admins cannot delete themselves.
 | Service notice | `service_notice` (≤ 280 characters, empty = none), a blue bar for every user. |
 | Legal review | Sapati legal approves each published terms version; an admin records it in Release checks. Users still see "Prototype terms, not legal advice". |
 | Accepted terms | Users can re-read, share as PDF and print the exact versions they accepted. |
-| Release channel | Signed APKs on the GitHub release page; admin panel on Cloudflare Pages. Google Play is future work. |
+| Release channel | Signed APKs on the GitHub release page; admin panel on Cloudflare Pages. Google Play is on the roadmap. |
 
-## 11. Still team decisions
+## 11. Open points
 
-Escalation stays a manual admin decision; ratings are final once sent; e-mail confirmation stays off for the demo
-(built-in Supabase e-mail is rate-limited).
+Escalation stays a manual admin decision; ratings are final once sent; e-mail confirmation is off today and comes on in milestone 2.0 of the
+roadmap. Rules for cancelling after payment do not exist yet (milestone 2.2).
 
-## 12. Builds 1.3 to 1.6 decisions (5 and 6 Dec 2026)
+## 12. Delivery, auto-accept, chat, trust and operations
 
 | Topic | Rule |
 | --- | --- |
@@ -124,4 +123,4 @@ Escalation stays a manual admin decision; ratings are final once sent; e-mail co
 | Auto-accept | Per listing with "apply to all". The Renter ticks the renter terms once per version (standing tick). Instant bookings skip the admin approval (both IDs verified), are paid with eSewa only, and wait **30 minutes** (`payment_hold_minutes`) before the dates are released. |
 | Chat | From the request on; contact details masked until payment is verified; reports go to admins. |
 | Trust | "ID verified" means checked by an admin; the legal name is the name on the checked ID, entered by an admin. Badges: ID verified, phone added, 5+ rentals, top rated (4.5 from 3+ reviews). |
-| Operations | Free tiers only (no Supabase Pro): daily operations check with an issue as the alert, weekly encrypted bucket backup, Sentry free tier without personal data, CSP report-only first. |
+| Operations | Free tiers during development: daily operations check with an issue as the alert, weekly encrypted bucket backup, Sentry free tier without personal data, CSP report-only first. |

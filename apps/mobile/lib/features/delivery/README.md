@@ -1,7 +1,6 @@
-# delivery (Build 1.4)
+# delivery
 
-The Renter delivers the item to the Borrower's address and collects it there. Owner: Smaran (Borrower side) and Srijan
-(Renter side), built by Mohan.
+The Renter delivers the item to the Borrower's address and collects it there.
 
 - `AddressPickerScreen` (`/delivery/address`, `?booking=<id>` for one booking): address text, optional note and a pin
   tapped on an OpenStreetMap map (`flutter_map`). Saved with `set_my_address` or `set_booking_delivery` (until payment).

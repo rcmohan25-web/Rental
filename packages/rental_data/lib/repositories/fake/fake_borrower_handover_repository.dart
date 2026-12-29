@@ -3,7 +3,6 @@ import 'fake_booking_store.dart';
 import 'fake_data.dart';
 
 /// In-memory Borrower receipt and settlement on the shared [FakeBookingStore].
-/// Owner: Smaran (drafted with the Phase 3 data seam).
 class FakeBorrowerHandoverRepository implements BorrowerHandoverRepository {
   FakeBorrowerHandoverRepository({
     FakeBookingStore? store,

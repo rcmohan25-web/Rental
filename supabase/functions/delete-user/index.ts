@@ -1,4 +1,4 @@
-// delete-user: the signed-in user deletes their own account (Build 0.7, Phase 4).
+// delete-user: the signed-in user deletes their own account.
 //
 // 1. Calls request_account_deletion() AS THE USER (their JWT). The database refuses while a booking is in
 //    progress, a case is open or a payout is still due, and otherwise anonymises the profile, soft-deletes
@@ -49,7 +49,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       console.error(`delete-user ${userId}: KYC files not removed: ${removeError.message}`);
     }
   }
-  // Build 1.5: the profile photo lives in the public avatars bucket under the user's own folder.
+  // The profile photo lives in the public avatars bucket under the user's own folder.
   const { data: avatars } = await admin.storage.from("avatars").list(userId, { limit: 100 });
   const avatarPaths = (avatars ?? []).map((f) => `${userId}/${f.name}`);
   if (avatarPaths.length > 0) {

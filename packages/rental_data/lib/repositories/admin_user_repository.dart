@@ -64,8 +64,8 @@ class AdminUserRow extends Equatable {
       ];
 }
 
-/// Users screen (RPCs `admin_list_users`, `admin_set_user_status`). Soft delete is Phase 4
-/// (`request_account_deletion`). Owner: Mohan.
+/// Users screen (RPCs `admin_list_users`, `admin_set_user_status`). Soft delete is account deletion
+/// (`request_account_deletion`).
 abstract class AdminUserRepository {
   /// Newest first. [search] matches the name or the phone number.
   Future<List<AdminUserRow>> listUsers({String? search});

@@ -16,9 +16,9 @@ import '../application/gateway_providers.dart';
 
 enum _Stage { form, paying, checking, done }
 
-/// Build 1.3: pay a booking with eSewa in TEST MODE. The Borrower ticks the borrower terms, the eSewa page
+/// Pay a booking with eSewa in TEST MODE. The Borrower ticks the borrower terms, the eSewa page
 /// opens in a web view, and the app asks the server (which asks eSewa) whether the money arrived. Only the
-/// server's answer verifies the booking. Owner: Smaran (built by Mohan).
+/// server's answer verifies the booking.
 class EsewaCheckoutScreen extends ConsumerStatefulWidget {
   const EsewaCheckoutScreen({required this.bookingId, super.key});
 

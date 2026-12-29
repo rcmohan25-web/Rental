@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rental_data/rental_data.dart';
 
-/// Build 1.3: eSewa in test mode. The one place this feature picks its repository.
-/// Owner: Smaran (Borrower screens), built by Mohan.
+/// eSewa in test mode. The one place this feature picks its repository.
 final gatewayRepositoryProvider = Provider<GatewayPaymentRepository>(
   (ref) => RentalBackend.gatewayPayments(),
 );

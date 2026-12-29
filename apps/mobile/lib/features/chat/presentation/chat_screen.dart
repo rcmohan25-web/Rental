@@ -9,9 +9,9 @@ import '../../item_details/application/booking_error_messages.dart';
 import '../../item_details/application/idempotency.dart';
 import '../application/chat_providers.dart';
 
-/// Build 1.5: the chat of one booking, open from the request on. Until the payment is verified the
+/// The chat of one booking, open from the request on. Until the payment is verified the
 /// server hides phone numbers, e-mail addresses and links. Long-press a message from the other person to
-/// report it. Owner: Smaran (built by Mohan).
+/// report it.
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({required this.bookingId, super.key});
 

@@ -7,7 +7,7 @@ import 'package:rental_data/rental_data.dart';
 import '../../shell/application/admin_error_messages.dart';
 import '../../shell/application/admin_providers.dart';
 
-/// Rental agreements (Build 1.7): open a booking's agreement by its id, print it (signature lines for both
+/// Rental agreements: open a booking's agreement by its id, print it (signature lines for both
 /// parties) and check a printed copy's fingerprint. Opening one is audited (print_agreement).
 class AgreementsScreen extends ConsumerStatefulWidget {
   const AgreementsScreen({this.initialBookingId, super.key});

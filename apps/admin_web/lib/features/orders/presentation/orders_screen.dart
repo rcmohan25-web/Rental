@@ -9,7 +9,7 @@ import '../../shell/presentation/ask_reason_dialog.dart';
 import '../application/orders_providers.dart';
 
 /// Order queue. The first filter shows orders both parties agreed on, waiting for an admin
-/// to approve them so that payment can open. Owner: Mohan.
+/// to approve them so that payment can open.
 class OrdersScreen extends ConsumerStatefulWidget {
   const OrdersScreen({super.key});
 

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rental_data/rental_data.dart';
 
-/// Phase 4 repositories shared by several features. Owner: Mohan (Build 0.7).
+/// Repositories shared by several features.
 final reportRepositoryProvider = Provider<ReportRepository>(
   (ref) => RentalBackend.reports(),
 );

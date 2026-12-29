@@ -18,12 +18,12 @@ const Map<String, String> _messages = {
   'NOT_ADMIN': 'Only Sapati admins can do this.',
   'TERMS_NOT_ACCEPTED': 'The terms were not accepted for this order.',
   'NETWORK': 'No connection. Check your internet and try again.',
-  // Phase 3 (Build 0.6).
+  // Handover, return and settlement.
   'NOTE_REQUIRED': 'Please write a note. It is kept in the audit log.',
   'OPEN_CASE_EXISTS':
       'This booking has an issue (damage, a return issue or a Borrower '
           'concern). Decide it in Disputes instead of settling it.',
-  // No longer raised since Build 0.7 (late fee approved); kept for older servers.
+  // No longer raised (late fee approved); kept for older servers.
   'LATE_RULE_NOT_APPROVED':
       'This server does not apply the late fee yet. Decide the booking in '
           'Disputes.',
@@ -39,7 +39,7 @@ const Map<String, String> _messages = {
   'LEDGER_MISMATCH':
       'The ledger of this booking does not match. Do not pay; tell the lead.',
   'PROOF_MISSING': 'The payout proof file was not found. Upload it again.',
-  // Phase 4 (Build 0.7).
+  // Engagement, reports and account.
   'IMAGE_TOO_LARGE': 'That file is larger than 5 MB. Choose a smaller one.',
   'UPLOAD_FAILED': 'The file could not be uploaded. Please try again.',
   'UNSUPPORTED_FILE': 'Use a JPEG, PNG or WebP image.',

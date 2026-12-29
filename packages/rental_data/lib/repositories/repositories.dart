@@ -1,13 +1,51 @@
-// Barrel for repository interfaces (one file per actor, owned by the feature
-// owner). Supabase implementations live in supabase/ (Srijan) and fakes in
-// fake/. Export interfaces only from here.
+// Barrel for every repository interface, grouped by domain. Implementations live in
+// fake/ (in memory) and supabase/ (live); backend.dart picks one.
 
-export 'admin_kyc_repository.dart';
+// Identity and account
 export 'auth_repository.dart';
-export 'booking_repository.dart';
-export 'image_upload.dart';
-export 'item_repository.dart';
 export 'kyc_repository.dart';
-export 'listing_repository.dart';
 export 'profile_repository.dart';
+export 'trust_repository.dart';
+
+// Catalogue
+export 'auto_accept_repository.dart';
+export 'item_repository.dart';
+export 'listing_repository.dart';
+
+// Bookings and payments
+export 'agreement_repository.dart';
+export 'booking_repository.dart';
+export 'borrower_payment_repository.dart';
+export 'delivery_repository.dart';
+export 'gateway_payment_repository.dart';
+export 'renter_booking_repository.dart';
+
+// Handover, return and settlement
+export 'borrower_handover_repository.dart';
+export 'handover_photos_repository.dart';
+export 'ledger_kind.dart';
+export 'renter_handover_repository.dart';
+
+// Messaging, reviews and safety
+export 'chat_repository.dart';
+export 'notification_repository.dart';
+export 'push_repository.dart';
+export 'review_repository.dart';
+export 'safety_repositories.dart';
+
+// Admin panel
+export 'admin_case_repository.dart';
+export 'admin_insight_repositories.dart';
+export 'admin_kyc_repository.dart';
+export 'admin_ledger_repository.dart';
+export 'admin_moderation_repository.dart';
+export 'admin_order_repository.dart';
+export 'admin_payment_repository.dart';
+export 'admin_settings_repository.dart';
+export 'admin_terms_repository.dart';
+export 'admin_user_repository.dart';
+
+// Platform
+export 'image_upload.dart';
+export 'release_repositories.dart';
 export 'settings_repository.dart';

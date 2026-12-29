@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rental_data/rental_data.dart';
 
-/// "My accepted terms" (Build 0.8, owner Mohan).
+/// "My accepted terms".
 final termsHistoryRepositoryProvider = Provider<TermsHistoryRepository>(
   (ref) => RentalBackend.termsHistory(),
 );

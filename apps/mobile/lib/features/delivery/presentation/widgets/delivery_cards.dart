@@ -8,7 +8,7 @@ import '../../../item_details/application/booking_error_messages.dart';
 import '../../application/delivery_providers.dart';
 import 'delivery_map.dart';
 
-/// Build 1.4, Borrower: where the Renter will bring the item, with "Add" or "Change" until the payment.
+/// Borrower: where the Renter will bring the item, with "Add" or "Change" until the payment.
 class BorrowerDeliveryCard extends ConsumerWidget {
   const BorrowerDeliveryCard({required this.booking, super.key});
 
@@ -81,7 +81,7 @@ class BorrowerDeliveryCard extends ConsumerWidget {
   }
 }
 
-/// Build 1.4, Renter: deliver to and collect from the Borrower's address. The address and pin are shown
+/// Renter: deliver to and collect from the Borrower's address. The address and pin are shown
 /// only from payment_verified (server gate); before that the card says so.
 class RenterDeliveryCard extends ConsumerWidget {
   const RenterDeliveryCard({required this.booking, super.key});

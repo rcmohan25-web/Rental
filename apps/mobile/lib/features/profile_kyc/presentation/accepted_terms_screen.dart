@@ -7,7 +7,7 @@ import 'package:rental_data/rental_data.dart';
 import '../../../shared/friendly_errors.dart';
 import '../application/terms_history_providers.dart';
 
-/// Every terms version the user ticked, newest first (Build 0.8). Opened from Profile (all bookings)
+/// Every terms version the user ticked, newest first. Opened from Profile (all bookings)
 /// or from a booking (`?booking=<id>`). Each row opens the full text with "Save as PDF".
 class AcceptedTermsScreen extends ConsumerWidget {
   const AcceptedTermsScreen({this.bookingId, super.key});

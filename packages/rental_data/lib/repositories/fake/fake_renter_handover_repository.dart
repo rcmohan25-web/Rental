@@ -7,8 +7,7 @@ import 'fake_booking_store.dart';
 import 'fake_data.dart';
 
 /// In-memory Renter handover, return, damage and earnings on the shared [FakeBookingStore].
-/// The fake Renter is Prasanta (items 1, 3, 8 and 11). Owner: Srijan (drafted with the Phase 3
-/// data seam).
+/// The fake Renter is Prasanta (items 1, 3, 8 and 11).
 class FakeRenterHandoverRepository implements RenterHandoverRepository {
   FakeRenterHandoverRepository({
     FakeBookingStore? store,

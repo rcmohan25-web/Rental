@@ -3,7 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../push_repository.dart';
 import 'supabase_helpers.dart';
 
-/// Device tokens and preferences through the Build 1.2 RPCs.
+/// Device tokens and preferences through the RPCs.
 class SupabasePushRepository implements PushRepository {
   SupabasePushRepository(this._client);
 

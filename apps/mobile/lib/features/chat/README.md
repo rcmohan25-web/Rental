@@ -1,7 +1,6 @@
-# chat (Build 1.5)
+# chat
 
-Booking chat, open from the request on and read-only once a request is declined, expired or cancelled. Owner: Smaran
-(built by Mohan).
+Booking chat, open from the request on and read-only once a request is declined, expired or cancelled.
 
 - `ChatScreen` (`/chat/:id`) watches `booking_messages` (Supabase Realtime; RLS lets only the two parties and admins read)
   and re-reads `list_booking_messages`. Each send has a client id, so a retry sends once.

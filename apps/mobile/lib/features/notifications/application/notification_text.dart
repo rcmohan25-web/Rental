@@ -1,6 +1,6 @@
 import 'package:rental_data/rental_data.dart';
 
-/// What one notification says and where tapping it goes. Owner: Mohan (Build 0.7).
+/// What one notification says and where tapping it goes.
 class NotificationCopy {
   const NotificationCopy(this.title, this.body, {this.route});
 
@@ -187,7 +187,6 @@ NotificationCopy notificationCopy(AppNotification n) {
         'Report reviewed',
         'Sapati reviewed the report you sent. Thank you.',
       );
-    // Builds 1.3 to 1.5.
     case 'chat_message':
       return NotificationCopy(
         'New message',

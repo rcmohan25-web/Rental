@@ -21,8 +21,8 @@ const List<_Tab> _tabs = [
 ];
 
 /// Bottom navigation for the signed-in app. The bar only shows on the four
-/// tab screens, so forms and detail screens get the full height. Build 1.7: floating navy bar. Build 0.7: an offline bar on top
-/// while the backend cannot be reached. Build 0.8: "please update" and service notice banners.
+/// tab screens, so forms and detail screens get the full height. A floating navy bar, with an offline bar on top
+/// while the backend cannot be reached, and "please update" and service notice banners.
 class MainShell extends ConsumerWidget {
   const MainShell({required this.location, required this.child, super.key});
 
@@ -51,7 +51,7 @@ class MainShell extends ConsumerWidget {
       ),
       bottomNavigationBar: index == -1
           ? null
-          // Build 1.7: the floating navy bar of the approved mockups.
+          // The floating navy bar of the approved mockups.
           : FloatingNavBar(
               selectedIndex: index,
               onSelected: (i) => context.go(_tabs[i].path),

@@ -14,7 +14,7 @@ abstract final class AppEnv {
   static bool get isConfigured =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
-  // Build 1.2: Firebase Cloud Messaging (push). Values from the Firebase
+  // Firebase Cloud Messaging (push). Values from the Firebase
   // console (google-services.json of the Android app com.sapati.rental):
   // api_key, mobilesdk_app_id, project_number and project_id. They are not
   // secret, but stay in the git-ignored env file. Without them push is off and
@@ -33,7 +33,7 @@ abstract final class AppEnv {
       firebaseSenderId.isNotEmpty &&
       firebaseProjectId.isNotEmpty;
 
-  // Build 1.6: Sentry (free tier). Empty = crash reporting off. The DSN is not a secret but stays in the
+  // Sentry (free tier). Empty = crash reporting off. The DSN is not a secret but stays in the
   // git-ignored env file or the release workflow's secrets.
   static const String sentryDsn = String.fromEnvironment('SENTRY_DSN');
   static const String sentryEnvironment =

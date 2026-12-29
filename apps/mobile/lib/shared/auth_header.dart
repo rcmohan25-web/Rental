@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'brand_assets.dart';
 
-/// The brand header banner (navy, the R, "Rental from Sapati") on top of Log in and Create account
-/// (Build 0.8). Decorative: screen readers skip it, the screen title says where the user is.
+/// The brand header banner (navy, the R, "Rental from Sapati") on top of Log in and Create account. Decorative: screen readers skip it, the screen title says where the user is.
 class AuthHeader extends StatelessWidget {
   const AuthHeader({super.key});
 

@@ -1,7 +1,5 @@
 # renter_handover_return
 
-**Owner: Srijan** (built by Mohan in Build 0.6)
-
 Handover with evidence and the Borrower's six-digit code, return with photos, damage report.
 
 Layout
@@ -16,4 +14,4 @@ Layout
 Rules enforced by the server: evidence before the code, a wrong code is counted and kept, five lock it, photos must be the Renter's own uploads in `handover/<renter>/<booking>/`, an issue needs a note, one open damage report per booking. Evidence is private: only Sapati admins see the face and ID photos. From Build 1.1 the item photos recorded at pickup and return are also shown to both parties (on the handover list here and in the Borrower's booking detail).
 
 Rules: use repository interfaces from `rental_data` (fakes first), no direct Supabase calls from screens,
-handle loading, empty and error states, edit only this folder (open an issue for anything else).
+handle loading, empty and error states.

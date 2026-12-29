@@ -18,7 +18,7 @@ import 'widgets/photo_carousel.dart';
 
 /// One item: photos, price, deposit (always separate), date picker that
 /// refuses taken dates, cost breakdown and "Send rental request".
-/// A request is NOT a booking: the Renter must accept first. Owner: Smaran.
+/// A request is NOT a booking: the Renter must accept first.
 class ItemDetailsScreen extends ConsumerStatefulWidget {
   const ItemDetailsScreen({this.itemId, super.key});
 
@@ -120,7 +120,7 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Item details'),
-        // Build 0.7: save the listing, report it or its Renter.
+        // Save the listing, report it or its Renter.
         actions: loaded == null
             ? null
             : [
@@ -213,7 +213,7 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
                 runSpacing: 8,
                 children: [
                   Chip(label: Text(item.pickupArea)),
-                  // Build 1.4: delivery by the Renter and instant booking.
+                  // Delivery by the Renter and instant booking.
                   Chip(
                     avatar: const Icon(Icons.local_shipping_outlined, size: 18),
                     label: Text(
@@ -242,7 +242,7 @@ class _ItemDetailsScreenState extends ConsumerState<ItemDetailsScreen> {
                 Text(item.rules!),
               ],
               const SizedBox(height: 16),
-              // Build 1.5: photo, ID badge, rating and completed rentals of the Renter.
+              // Photo, ID badge, rating and completed rentals of the Renter.
               TrustSummaryCard(
                 userId: item.lenderId,
                 fallbackName: item.lenderFirstName ?? 'Renter',

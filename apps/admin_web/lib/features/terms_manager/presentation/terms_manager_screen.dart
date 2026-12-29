@@ -15,7 +15,6 @@ String _audienceLabel(TermsAudience a) => switch (a) {
 
 /// Three term sets (general, borrower, renter). Publishing creates a new version and
 /// archives the old one. Old versions stay readable so every acceptance can be traced.
-/// Owner: Mohan.
 class TermsManagerScreen extends ConsumerStatefulWidget {
   const TermsManagerScreen({super.key});
 

@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import 'presentation/esewa_checkout_screen.dart';
 
-/// Routes of the gateway_payment feature (Build 1.3; owner: Smaran, built by Mohan).
+/// Routes of the gateway_payment feature.
 /// Aggregated by the app router, do not add paths anywhere else.
 final List<RouteBase> gatewayPaymentRoutes = [
   GoRoute(

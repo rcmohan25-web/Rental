@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'brand_colors.dart';
 
 /// The single app theme (light first). Both apps use [AppTheme.light].
-/// Build 1.7 (UI refresh): Plus Jakarta Sans, rounder corners, borderless cards with a soft shadow, navy
+/// Plus Jakarta Sans, rounder corners, borderless cards with a soft shadow, navy
 /// gradient headers ([headerGradient]) and a floating navy bottom bar. The navy and hot-pink brand is unchanged.
 abstract final class AppTheme {
   /// Inputs and buttons.

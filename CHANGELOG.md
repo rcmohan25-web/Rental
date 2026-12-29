@@ -41,6 +41,7 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 - The weekly backup of the private photo buckets never ran, because its workflow file was not valid YAML.
 - The database check in CI failed at random with "address already in use", because an outgoing connection could take a port
   of the local Supabase stack. The ports are now reserved.
+- The debug APK check could fail after a good build, because a needless `hashFiles()` condition before the upload timed out.
 - Dependabot stopped on one invalid workflow file. CI now checks that every workflow file is valid YAML.
 
 ### Security

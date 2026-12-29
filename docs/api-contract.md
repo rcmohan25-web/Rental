@@ -1,13 +1,13 @@
 # Rental by Sapati: API contract
 
-**Version 2.8** (6 Dec 2026). This is the only API contract in the repository. Section 14 lists what each version changed;
+**Version 2.9** (29 Dec 2026). This is the only API contract in the repository. Section 14 lists what each version changed;
 Appendix A lists every function and is generated from the migrations.
 
 | | |
 | --- | --- |
 | Precedence | `docs/business-rules.md` > this contract > the code |
-| Matches | the 41 migrations in `supabase/migrations/` (up to `20270102010000_build17_rental_agreement.sql`) and `packages/rental_data` |
-| Proof | 1,050 SQL assertions in 15 suites, 0 failures (standalone runner); Appendix A is generated from the migrations |
+| Matches | the 42 migrations in `supabase/migrations/` (up to `20270105010000_admin_two_step_sign_in.sql`) and `packages/rental_data` |
+| Proof | 1,076 SQL assertions in 16 suites, 0 failures (standalone runner); Appendix A is generated from the migrations |
 
 ## 0. How this contract changes
 
@@ -21,7 +21,7 @@ Appendix A lists every function and is generated from the migrations.
 
 ## 1. Conventions
 
-- **Roles:** UI **Renter** lends the item; UI **Borrower** takes it. Database and JSON use `lender_id` and `borrower_id`. One account can act as both. Admins are Sapati staff (`profiles.role = 'admin'`, set only by hand in SQL).
+- **Roles:** UI **Renter** lends the item; UI **Borrower** takes it. Database and JSON use `lender_id` and `borrower_id`. One account can act as both. Admins are Sapati staff (`profiles.role = 'admin'`, set only by hand in SQL). An admin with an authenticator app counts as one only in a session that passed the second step (section 5.1).
 - **Casing:** SQL and wire JSON `snake_case`; Dart `camelCase`. Only `fromJson`/`toJson` know database names (section 1.1).
 - **Types:** IDs are UUID; timestamps `timestamptz`, ISO-8601 UTC. Booking dates are `YYYY-MM-DD` in **Asia/Kathmandu**, both ends **inclusive**: `days = end - start + 1`.
 - **Money is whole NPR.** Rates are stored as fractional `NUMERIC(5,4)` (`0.2000`). Dart converts them to **integer basis points** (2000) and the late multiplier to x100 (150) at the repository boundary only (`Money.bpsFromRate`, `Money.multiplierX100FromFactor`). Never multiply doubles.
@@ -140,6 +140,7 @@ Workflow: `expires_at`, `receipt_confirmed_at`, `returned_at`, `decline_reason`,
 | `gateway_payments` | boolean | eSewa test-mode payment offered (`GATEWAY_DISABLED` when off); also needed for auto-accept | **true**  |
 | `payment_hold_minutes` | whole minutes 5 to 1440 | Time an instant booking waits for its online payment | **30** (approved 5 Dec 2026) |
 | `delivery_address_required` | boolean | A delivery address is needed before paying (`ADDRESS_REQUIRED`); missing = off | **true**  |
+| `admin_two_step_required` | boolean | Every admin needs the second sign-in step; missing = off. Turning it on needs a session that passed it (`TWO_STEP_REQUIRED`) | not set |
 
 - Migrations seed only the three approved financial values; the rest come from `supabase/seed/seed.sql` or the admin panel. A missing setting makes the dependent RPC fail with `SETTING_UNAVAILABLE`; it never falls back to 0.
 - Changes apply to bookings created afterwards. `get_public_settings` returns the booking-related keys only (not retention, version or notice; those come from `get_app_status`).
@@ -230,6 +231,8 @@ All RPCs are granted to `authenticated` only, except `get_app_status` and the in
 | `get_my_phone_status()` | user | `{has_phone, required}` | |
 
 Helpers `is_admin()`, `is_active_user()`, `can_rent()`, `item_is_public()`, `item_photo_is_referenced()`, `can_read_handover_item_photo()` are policy helpers, not data reads.
+
+**Second sign-in step.** `is_admin()` is true for an active admin whose session passed the second step (JWT claim `aal` = `aal2`). A session with only a password counts while the admin has no verified authenticator app **and** `admin_two_step_required` is off. Otherwise every admin RPC raises `NOT_ADMIN` and every admin read returns nothing. The factors live in Supabase Auth; the panel uses `TwoStepRepository`.
 
 ### 5.2 Listings and catalogue
 
@@ -453,6 +456,7 @@ JPEG, PNG and WebP only, under 5 MiB. Private files are served by short-lived si
 | `ADDRESS_REQUIRED` | no delivery address before paying |
 | `RATE_LIMITED` | more than 20 chat messages a minute |
 | `AGREEMENT_NOT_READY` | no rental agreement before `payment_verified` |
+| `TWO_STEP_REQUIRED` | an admin without the second step tried to require it |
 | `CONTACT_LOCKED` | reserved, not raised |
 
 Integrity codes (generic message in the app, code logged): `INVALID_SNAPSHOT`, `SNAPSHOT_REQUIRED`, `SNAPSHOT_IMMUTABLE`, `TERMS_SNAPSHOT_INCOMPLETE`, `TERMS_IMMUTABLE`, `AGREEMENT_IMMUTABLE`, `LEGACY_RECONCILIATION_REQUIRED`, `PAYMENT_NOT_VERIFIED`, `HANDOVER_MISSING`, `RETURN_EVIDENCE_MISSING`, `LEDGER_MISMATCH`.
@@ -488,11 +492,12 @@ Every interface has a fake (`repositories/fake/`) and a Supabase implementation 
 | v2.6 | 6 Dec 2026 | Avatars, legal name, `get_user_trust`, review moderation, booking chat with masking and reports, `RATE_LIMITED`. |
 | v2.7 | 6 Dec 2026 | `rental_private.release_checks` shared by `admin_release_status` (same output) and `service_ops_status`; `service_bucket_objects`; Edge Functions `ops-check`, `backup-manifest`. |
 | v2.8 | 6 Dec 2026 | `rental_agreements`, `get_rental_agreement`, `verify_rental_agreement`, `AGREEMENT_NOT_READY`, `AGREEMENT_IMMUTABLE`, audit action `print_agreement`. Additive. |
+| v2.9 | 29 Dec 2026 | Second sign-in step for admins: `is_admin()` checks it, setting `admin_two_step_required`, `TWO_STEP_REQUIRED`, release check `admin_two_step`. No signature changed; an admin without an authenticator app notices nothing while the setting is off. |
 
 ## Appendix A. Generated function reference
 
 <!-- BEGIN GENERATED RPC REFERENCE -->
-Generated by `tools/sql_standalone/rpc_reference.py` from the 41 migrations in `supabase/migrations/`.
+Generated by `tools/sql_standalone/rpc_reference.py` from the 42 migrations in `supabase/migrations/`.
 Do not edit this block by hand: rerun the tool after a migration. Trigger functions and the `btree_gist` extension
 functions are left out. "Executable by" is the EXECUTE privilege; every function also checks the caller itself.
 

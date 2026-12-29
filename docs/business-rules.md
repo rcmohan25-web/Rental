@@ -123,4 +123,4 @@ roadmap. Rules for cancelling after payment do not exist yet (milestone 2.2).
 | Auto-accept | Per listing with "apply to all". The Renter ticks the renter terms once per version (standing tick). Instant bookings skip the admin approval (both IDs verified), are paid with eSewa only, and wait **30 minutes** (`payment_hold_minutes`) before the dates are released. |
 | Chat | From the request on; contact details masked until payment is verified; reports go to admins. |
 | Trust | "ID verified" means checked by an admin; the legal name is the name on the checked ID, entered by an admin. Badges: ID verified, phone added, 5+ rentals, top rated (4.5 from 3+ reviews). |
-| Operations | Free tiers during development: daily operations check with an issue as the alert, weekly encrypted bucket backup, Sentry free tier without personal data, CSP report-only first. |
+| Operations | Free tiers during development: daily operations check with an issue as the alert, weekly encrypted bucket backup, Sentry free tier without personal data, an enforced content security policy on the admin panel. |

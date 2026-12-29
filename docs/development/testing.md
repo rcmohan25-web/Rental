@@ -16,7 +16,7 @@ dart format --output=none --set-exit-if-changed apps packages
 flutter analyze
 for d in packages/rental_core packages/rental_data apps/mobile apps/admin_web; do (cd "$d" && flutter test); done
 
-# Database: plain PostgreSQL, no Docker (41 migrations, 1,050 assertions)
+# Database: plain PostgreSQL, no Docker (42 migrations, 1,076 assertions)
 python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed
 # Database: the full Supabase stack with real pgTAP
 python -B supabase/tests/run_local_regression.py fresh
@@ -48,6 +48,7 @@ Files are named after what they cover.
 | | `renter_listings_test`, `renter_inbox_test`, `renter_handover_test` | The Renter's screens |
 | | `esewa_and_chat_test`, `rental_agreement_test`, `notifications_reviews_account_test`, `app_status_and_terms_test`, `push_settings_test` | The other features |
 | `admin_web` | `overview_test`, `overview_reports_audit_test`, `kyc_queue_test`, `orders_payments_test`, `cases_ledger_users_test`, `settings_values_test`, `release_checks_test`, `esewa_and_moderation_test`, `agreements_and_login_test` | Each admin page |
+| | `two_step_test` | The second sign-in step: code, set-up, "Not now", no answer |
 
 ## SQL suites
 In `supabase/tests/`; each runs in a transaction that is rolled back. The number of assertions is in `supabase/README.md`.

@@ -44,6 +44,7 @@ export 'admin_payment_repository.dart';
 export 'admin_settings_repository.dart';
 export 'admin_terms_repository.dart';
 export 'admin_user_repository.dart';
+export 'two_step_repository.dart';
 
 // Platform
 export 'image_upload.dart';

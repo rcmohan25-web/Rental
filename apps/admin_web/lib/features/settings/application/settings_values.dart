@@ -117,6 +117,13 @@ const List<SettingSpec> settingSpecs = [
         'delivers). Applies at once.',
     SettingKind.flag,
   ),
+  SettingSpec(
+    SettingKeys.adminTwoStepRequired,
+    'Two-step sign-in required for admins',
+    'Every admin needs a code from an authenticator app on top of the '
+        'password. Set up your own first. Applies at once.',
+    SettingKind.flag,
+  ),
 ];
 
 /// Turns what the admin typed into the value the database stores.

@@ -18,8 +18,8 @@ python3 -B tools/sql_standalone/run_standalone.py                  # later runs
 python3 -B tools/sql_standalone/run_standalone.py --seed --keep    # also apply seed.sql and keep the database
 ```
 
-Expected: 41 migrations, 101 + 85 + 40 + 74 + 129 + 153 + 69 + 74 + 54 + 48 + 49 + 69 + 64 + 16 + 25 =
-**1,050 assertions, 0 failures**.
+Expected: 42 migrations, 101 + 85 + 40 + 74 + 129 + 153 + 69 + 74 + 54 + 48 + 49 + 69 + 64 + 16 + 25 + 26 =
+**1,076 assertions, 0 failures**.
 
 **What this does not check:** pg_cron, Supabase Vault (simulated inside `release_readiness.test.sql`), Storage HTTP,
 Realtime, Auth and the Edge Functions. The reference run stays `supabase/tests/run_local_regression.py fresh` on the

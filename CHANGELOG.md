@@ -17,13 +17,15 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 - **Trust and chat:** profile photos, verified legal name, badges, review moderation, booking chat that hides contact
   details until payment is verified (v2.6).
 - **Operations:** daily operations check, weekly backup of the private photo buckets, optional crash reports, a
-  report-only Content-Security-Policy and a Play App Bundle (v2.7).
+  Content-Security-Policy and a Play App Bundle (v2.7).
 - **Rental agreement** as a PDF for both parties with a fingerprint to check a printed copy (v2.8).
 - **Roadmap, launch checklist and environment guide** in `docs/`.
 - **Forgot password, change password and change e-mail** in the app, with one-time codes instead of links. Saving a new
   password signs the other devices out.
 - **E-mail confirmation** at sign-up, and a minimum password of 8 characters on the server. Hosted projects switch to
   these settings with `tools/setup_auth.mjs`.
+- **Two-step sign-in for admins** with an authenticator app. The database refuses an admin session that owes the second
+  step; a setting requires it from every admin, and Release checks counts who has not set it up (v2.9).
 - **Live tests:** the apps' data layer runs against a real Supabase stack in CI.
 
 ### Changed
@@ -37,12 +39,13 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 
 ### Fixed
 - The weekly backup of the private photo buckets never ran, because its workflow file was not valid YAML.
-
 - The database check in CI failed at random with "address already in use", because an outgoing connection could take a port
   of the local Supabase stack. The ports are now reserved.
+- The debug APK check could fail after a good build, because a needless `hashFiles()` condition before the upload timed out.
 - Dependabot stopped on one invalid workflow file. CI now checks that every workflow file is valid YAML.
 
 ### Security
+- The admin panel's Content-Security-Policy is enforced instead of only reporting.
 - The weekly database backup is now encrypted before it is stored on GitHub. It needs the secret `BACKUP_PASSPHRASE` and
   stops with an error without it. Earlier backups were unencrypted and have been deleted.
 

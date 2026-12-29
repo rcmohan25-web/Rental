@@ -253,7 +253,7 @@ otp_expiry = 3600
 # sender_name = "Admin"
 
 # E-mails carry a code to type into the app, not a link: the app needs no web page or deep link, and mail scanners that
-# open links cannot use up a code. Hosted projects get the same settings from tools/setup_auth.sh.
+# open links cannot use up a code. Hosted projects get the same settings from tools/setup_auth.mjs.
 [auth.email.template.confirmation]
 subject = "Your Rental code: {{ .Token }}"
 content_path = "./supabase/templates/confirmation.html"
@@ -323,9 +323,10 @@ auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
 max_enrolled_factors = 10
 
 # Control MFA via App Authenticator (TOTP)
+# Authenticator apps: the second sign-in step of admins.
 [auth.mfa.totp]
-enroll_enabled = false
-verify_enabled = false
+enroll_enabled = true
+verify_enabled = true
 
 # Configure MFA via Phone Messaging
 [auth.mfa.phone]

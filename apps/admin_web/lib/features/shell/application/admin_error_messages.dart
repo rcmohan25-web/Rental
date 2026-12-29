@@ -15,6 +15,8 @@ const Map<String, String> _messages = {
       'That value is not allowed. The minimum deposit must not be higher than '
           'the minimum declared value.',
   'INVALID_KEY': 'That setting does not exist.',
+  'TWO_STEP_REQUIRED':
+      'Set up two-step sign-in for your own account first, then require it.',
   'NOT_ADMIN': 'Only Sapati admins can do this.',
   'TERMS_NOT_ACCEPTED': 'The terms were not accepted for this order.',
   'NETWORK': 'No connection. Check your internet and try again.',

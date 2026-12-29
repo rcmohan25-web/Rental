@@ -31,6 +31,9 @@ abstract final class SettingKeys {
   /// A delivery address is needed before paying.
   static const String deliveryAddressRequired = 'delivery_address_required';
 
+  /// Admins need a code from an authenticator app on top of the password.
+  static const String adminTwoStepRequired = 'admin_two_step_required';
+
   static const List<String> all = [
     commissionRate,
     depositRate,
@@ -46,5 +49,6 @@ abstract final class SettingKeys {
     gatewayPayments,
     paymentHoldMinutes,
     deliveryAddressRequired,
+    adminTwoStepRequired,
   ];
 }

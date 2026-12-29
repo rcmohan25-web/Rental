@@ -1,12 +1,11 @@
 # Cloudflare Pages response headers for the Rental Admin panel.
 # Flutter copies this file into build/web; Cloudflare Pages applies it on deploy.
-# Content-Security-Policy, step 1 of 2 = REPORT-ONLY. Browsers report what the policy would block in the
-# developer console (and to Sentry when a report URI is added) but block nothing. After a week of normal admin use
-# with no reports, rename the header to "Content-Security-Policy" (step 2, enforced): docs/security.md section 9.
-# Allowed: this site, Supabase (API, storage, realtime), Google's Flutter CanvasKit and fonts, Sentry. No inline
-# script (web/loading.js), inline styles only for the loading screen and Flutter's own styles.
+# Content-Security-Policy is enforced: the browser blocks whatever is not listed. Allowed: this site, Supabase (API,
+# storage, realtime), Google's Flutter CanvasKit and fonts, Sentry. No inline script (web/loading.js) except the one the
+# printing package adds to print an agreement (the sha256 value), which prints a PDF from a blob: frame. Inline styles are
+# for the loading screen and Flutter. How to check a change: docs/security.md, last section.
 /*
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.gstatic.com https://fonts.gstatic.com https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://*.ingest.us.sentry.io; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com https://browser.sentry-cdn.com 'sha256-+M0fGRkOqgYlCQCff9oNQn6k6a7Si4Et8iofLMceadE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.gstatic.com https://fonts.gstatic.com https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://*.ingest.us.sentry.io; worker-src 'self' blob:; frame-src blob:; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer

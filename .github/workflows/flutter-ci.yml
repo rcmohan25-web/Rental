@@ -84,17 +84,13 @@ jobs:
           done
           exit 1
       - name: Build
-        run: |
-          if [ -d apps/mobile/android ]; then
-            cd apps/mobile && flutter build apk --debug
-          else
-            echo "apps/mobile/android not created yet, run scripts/bootstrap first"
-          fi
+        working-directory: apps/mobile
+        run: flutter build apk --debug
       - uses: actions/upload-artifact@v7
-        if: hashFiles('apps/mobile/build/app/outputs/flutter-apk/app-debug.apk') != ''
         with:
           name: rental-debug-apk
           path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
           retention-days: 14
 
   build-web:

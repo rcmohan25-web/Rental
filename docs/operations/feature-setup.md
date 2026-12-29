@@ -10,7 +10,7 @@ flutter pub get
 dart format .
 flutter analyze                    # must say "No issues found!" (infos count)
 for d in packages/rental_core packages/rental_data apps/mobile apps/admin_web; do (cd "$d" && flutter test); done
-python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed   # expect 1,050 assertions, 0 failures
+python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed   # expect 1,076 assertions, 0 failures
 ```
 Everything must be clean before you touch a project.
 
@@ -85,9 +85,8 @@ again from `supabase/migrations/20261228010000_build15_trust_chat.sql` section 1
    `rental-admin`), copy each DSN. Locally add `"SENTRY_DSN": "<mobile dsn>"` to `env/dev.json`; for releases add the
    GitHub secrets `SENTRY_DSN` (mobile) and `SENTRY_DSN_ADMIN`. No user data is sent (no user, IP, screenshots or
    breadcrumbs). Leave empty to keep it off.
-6. CSP: the admin panel sends `Content-Security-Policy-Report-Only`. After a week of normal use with no CSP messages in
-   the browser console, rename the header in `apps/admin_web/web/_headers` to `Content-Security-Policy` and redeploy
-   (`docs/security.md`).
+6. The admin panel sends an enforced Content-Security-Policy. How to check it after an upgrade: `docs/security.md`, last
+   section.
 7. Google Play (when a developer account exists): the release workflow now attaches `rental-<version>.aab`. Data
    safety answers: `docs/operations/google-play.md`.
 
@@ -101,3 +100,16 @@ again from `supabase/migrations/20261228010000_build15_trust_chat.sql` section 1
   the same. Before payment the screen says "Not ready yet".
 - Admin: **Rental agreements** in the side navigation, paste a booking id (from Orders), **Open**, **Print agreement**;
   the Audit log shows `print_agreement`. "Check a printed copy" with the fingerprint says "It matches".
+
+## 8. Two-step sign-in for admins
+
+Needs the migration `20270105010000_admin_two_step_sign_in.sql` (part 2) and the admin panel deployed from the same version.
+Deploy the panel right after the migration: the old panel has no page for the code, so an admin with an app could not use it.
+
+1. Hosted projects allow authenticator apps by default. Check **Authentication > Multi-Factor**: TOTP must be enabled.
+   `tools/setup_auth.mjs` sets it too.
+2. Every admin signs in to Rental Admin, scans the QR code and enters the code.
+3. One of them turns on **Settings > Two-step sign-in required for admins**.
+4. **Release checks** shows "Two-step sign-in for admins" in green.
+
+A shared demo admin account can stay on **Not now**; leave the setting off there. Lost phone: `docs/security.md`.

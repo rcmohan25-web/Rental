@@ -81,7 +81,8 @@ Authentication > Emails > SMTP Settings > **Enable custom SMTP**:
 
 ### Codes, confirmation and password length
 The app asks for a **code**, but Supabase's standard e-mails carry a **link**. Without this step password reset does not
-work. It also turns **Confirm email** on and sets the minimum password to 8 characters.
+work. It also turns **Confirm email** on, sets the minimum password to 8 characters and allows authenticator apps
+(for admins).
 
 1. Finish the SMTP table above first. The script refuses a project without it, because Supabase's own mail server writes
    only to your team.

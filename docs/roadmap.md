@@ -1,7 +1,8 @@
 # Roadmap
 
 How Rental goes from a working prototype to a service real people can use. Written 29 Dec 2026. The order matters more than
-the dates: each milestone removes a reason why the next one would be unsafe. Nothing here is built yet unless it says so.
+the dates: each milestone removes a reason why the next one would be unsafe. Nothing here is built yet unless it says
+**Done**.
 
 | Milestone | Outcome | Needs from outside the code |
 | --- | --- | --- |
@@ -20,7 +21,7 @@ Milestones 2.1 and 2.2 depend on papers that take weeks, so **start their paperw
 
 | # | Change | Why (what is true today) |
 | --- | --- | --- |
-| 1 | Release builds refuse to start without backend keys | They silently run on in-memory data, with a known admin login. The release and deploy workflows do not check that the keys are there |
+| 1 | **Done.** Release builds refuse to start without backend keys | They ran silently on in-memory data, with a known admin login. The release and deploy workflows now check the keys too |
 | 2 | A separate `rental-prod` project, with its own secrets, deploy step and approval | The release points at the demo project |
 | 3 | Forgot password, change password, change e-mail | The app has none: a user who forgets the password is locked out |
 | 4 | E-mail confirmation on, longer minimum password | Confirmation is off and the minimum is 6 characters |
@@ -28,7 +29,7 @@ Milestones 2.1 and 2.2 depend on papers that take weeks, so **start their paperw
 | 6 | Real backups and a tested restore, including photos | Weekly dumps only; the restore has never been tried |
 | 7 | Content-Security-Policy enforced on the admin panel | It only reports |
 | 8 | Supabase, Sentry and uptime alerts that reach a person | Only a daily check that opens a GitHub issue |
-| 9 | Dependency updates that pass again | The last Dependabot run failed |
+| 9 | **Done.** Dependency updates that pass again | One workflow file was not valid YAML, which stopped Dependabot. It is fixed, and CI now checks every workflow file |
 | 10 | End-to-end test of the booking flow against a real Supabase stack in CI | Today the Dart tests use in-memory data and the SQL tests use no app |
 
 The free Supabase plan pauses after a week without use, has no automatic backups and allows 500 MB of data. The Pro plan

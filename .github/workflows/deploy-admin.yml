@@ -30,6 +30,11 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Backend keys are usable
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: dart run tools/check_backend_keys.dart
       - name: Build web
         working-directory: apps/admin_web
         run: |

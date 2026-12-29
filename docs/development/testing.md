@@ -30,6 +30,7 @@ Files are named after what they cover.
 | Package | Files | Covers |
 | --- | --- | --- |
 | `rental_core` | `money_test` | Every case in `shared/fixtures/money_cases.json`: fee, deposit with the minimum, commission, delivery fee, late fee |
+| | `backend_keys_test`, `startup_blocked_test` | A release refuses to start without usable keys |
 | | `phone_test`, `terms_checkbox_test`, `theme_test`, `layout_widgets_test`, `rental_mark_test`, `constants_and_widgets_test` | Phone rule, shared widgets, brand colours and contrast |
 | `rental_data` | `models_test`, `min_deposit_models_test`, `renter_and_json_test` | Reading and writing database rows |
 | | `fake_repositories_test`, `identity_fakes_test`, `listing_fakes_test` | Request, ID and listing rules |

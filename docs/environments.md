@@ -15,10 +15,21 @@ Passed with `--dart-define-from-file=env/<name>.json`; examples are in `env/`.
 
 | Key | Needed | Without it |
 | --- | --- | --- |
-| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | for a real backend | the app **silently runs on in-memory data**, including in a release build. Fixing this is the first item of milestone 2.0 |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | always for a release; for development when you want a real backend | a **release build refuses to start** and the release and deploy workflows stop; a development build runs on in-memory data |
 | `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_SENDER_ID`, `FIREBASE_PROJECT_ID` | for push | push is off, the bell still works |
 | `SENTRY_DSN`, `SENTRY_ENVIRONMENT` | for crash reports | crash reports are off |
 | `APP_VERSION` | set by the release workflow | the version in the code |
+
+### When a build refuses to start
+Both apps and both workflows use the same rule (`packages/rental_core/lib/config/backend_keys.dart`).
+
+| Code | Meaning | Fix |
+| --- | --- | --- |
+| `BACKEND_KEYS_MISSING` | the address or the key is empty | set both GitHub secrets, or both lines of the env file |
+| `BACKEND_URL_INVALID` | the address is not a full `https://` address (`http://` is allowed in development) | copy the project URL again |
+| `BACKEND_KEY_IS_SECRET` | the key is a secret or service-role key | use the publishable (anon) key, and replace the secret key |
+
+Check the values without building: `SUPABASE_URL=... SUPABASE_ANON_KEY=... dart run tools/check_backend_keys.dart`.
 
 ## GitHub Actions secrets
 | Secret | Value | Used by |

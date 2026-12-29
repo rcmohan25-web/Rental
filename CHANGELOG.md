@@ -22,6 +22,8 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 - **Roadmap, launch checklist and environment guide** in `docs/`.
 
 ### Changed
+- **A release build without usable backend keys refuses to start** and shows a code, instead of running on in-memory data
+  with a known admin login. The release and admin deploy workflows stop for the same reasons.
 - New look for the app and the admin panel (Plus Jakarta Sans, navy headers, soft cards, floating bottom bar).
 - The project is organised as one product. Folders, tests, SQL suites and documents are named after what they cover instead
   of the build or person that made them. Database migrations keep their names, because Supabase records them by name.
@@ -30,6 +32,10 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 
 ### Fixed
 - The weekly backup of the private photo buckets never ran, because its workflow file was not valid YAML.
+
+- The database check in CI failed at random with "address already in use", because an outgoing connection could take a port
+  of the local Supabase stack. The ports are now reserved.
+- Dependabot stopped on one invalid workflow file. CI now checks that every workflow file is valid YAML.
 
 ### Security
 - The weekly database backup is now encrypted before it is stored on GitHub. It needs the secret `BACKUP_PASSPHRASE` and

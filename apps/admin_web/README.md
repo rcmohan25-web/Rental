@@ -7,9 +7,10 @@ Panel for Sapati staff, version **1.0.0+1**, hosted on Cloudflare Pages (project
 flutter run -d chrome --dart-define-from-file=../../env/dev.json
 flutter build web --release --dart-define-from-file=../../env/demo.json
 ```
-Without the env file the panel runs on fakes (admin@sapati.test / admin12345) with demo data in every queue: orders and
+Without the env file a **development** build runs on fakes (admin@sapati.test / admin12345) with demo data in every queue: orders and
 payments to check, one case per disputes and settlement queue, demo users, two open reports, audit entries, and an
-overview and analytics computed from the same fake bookings.
+overview and analytics computed from the same fake bookings. A **release** build without usable keys shows only
+"Rental Admin cannot start" and a code (`docs/environments.md`).
 
 ## Structure
 ```

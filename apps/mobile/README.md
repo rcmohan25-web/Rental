@@ -7,10 +7,11 @@ Borrower and Renter app, version **1.0.0+1**. Package id `com.sapati.rental`, la
 cp ../../env/dev.example.json ../../env/dev.json   # Supabase URL and anon key
 flutter run --dart-define-from-file=../../env/dev.json
 ```
-Without the env file the app runs on in-memory fakes, so every screen works offline. Fake mode: sign-up works in
+Without the env file a **development** build runs on in-memory fakes, so every screen works offline. Fake mode: sign-up works in
 memory; the Borrower, Renter and payment fakes share one fake booking store (send a request in Explore, open Listings >
 Requests inbox as the fake Renter, accept, follow it in Bookings); the fake Renter also has a booking ready to hand over
-and demo earnings. Admin steps need the admin panel.
+and demo earnings. Admin steps need the admin panel. A **release** build without usable keys shows only "Rental cannot
+start" and a code (`docs/environments.md`).
 
 ## Structure
 ```

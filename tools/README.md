@@ -5,6 +5,7 @@ Helper scripts.
 | Tool | What it does |
 | --- | --- |
 | `release_check.sh` | Release preflight: versions agree, no secret tracked, format, analyze, all Dart tests, all SQL suites. Run before tagging. |
+| `check_backend_keys.dart` | Stops a release whose Supabase address or key is missing or wrong. Used by `release.yml` and `deploy-admin.yml`. |
 | `sql_standalone/run_standalone.py` | Runs every migration and pgTAP suite on plain PostgreSQL without Docker (1,050 assertions); also the fast job of `db-ci.yml`. See its README. |
 | `sql_standalone/rpc_reference.py` | Regenerates Appendix A of `docs/api-contract.md` (every function, its arguments and grants) from a database kept by the runner. |
 | `create_demo_users.mjs` | Creates the five confirmed demo accounts on the demo project through the Auth admin API (service-role key in an environment variable on your machine only). |

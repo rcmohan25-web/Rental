@@ -146,6 +146,10 @@ function as a user; the wrong amount; out-of-range rates; the snapshot rule; boo
   the phone). Pins are limited to Nepal's bounding box.
 - **Chat:** RLS lets only the two parties and admins read `booking_messages` (also over Realtime); no direct writes;
   20 messages a minute; contact details masked before payment; unmasked originals readable only by admins for reports.
+- **Peer-to-Peer conversations:** the same table and RLS idea; only the two people and admins read, and only functions
+  write. ID, phone rule, terms, blocks and limits are checked in the database, one call per person at a time, so parallel
+  calls cannot pass a limit. `USER_BLOCKED` is the same for both sides. An admin can read every conversation, as with
+  booking chats, and can never write.
 - **Avatars:** public bucket, own folder only, 2 MiB, images only; removed on account deletion.
 - **Operations:** `service_ops_status` returns no personal data; both backups are encrypted with GPG before they
   are stored as GitHub artifacts; the service-role key never leaves Supabase (functions use `x-cron-secret`).

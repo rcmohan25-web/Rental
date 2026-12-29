@@ -132,8 +132,13 @@ roadmap. Rules for cancelling after payment do not exist yet (milestone 2.2).
 | Mode | What Sapati does |
 | --- | --- |
 | **Managed Rental** (active) | Everything above: request, payment, deposit, handover, return, settlement, disputes |
-| **Peer-to-Peer** (not built for users yet) | Shows listings and lets the two people talk. No payment, deposit, commission or handover code |
+| **Peer-to-Peer** (server built, screens not yet) | Shows listings and lets the two people talk. No payment, deposit, commission or handover code |
 
 - One mode is active for everyone. An admin with the permission switches it, always with a reason, and every switch is recorded.
 - A switch changes only what can begin. Running bookings finish as Managed Rental, with their deposit and settlement.
 - Peer-to-Peer cannot be switched on before its own terms are published.
+- **Before the first message** in Peer-to-Peer a person needs an ID and a phone number (the same rules as for a request) and
+  accepts the Peer-to-Peer terms, once per version. Only a Renter can begin; an Owner cannot write to strangers.
+- **Protection:** 10 new conversations a day, 20 messages a minute, blocking, and reports of a message, a listing or a person.
+  A block also stops new rental requests between the two, but not the chat of a running booking.
+- No star ratings from Peer-to-Peer: nothing proves that a rental took place.

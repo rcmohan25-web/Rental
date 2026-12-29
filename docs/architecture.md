@@ -97,13 +97,36 @@ sequenceDiagram
     Re->>DB: submit_review
 ```
 
+### Peer-to-Peer instead
+
+One mode is active for the whole marketplace (contract 5.6a). In Peer-to-Peer the steps above cannot begin, and running
+bookings still finish. Accounts, ID check, listings, search, reports and notifications are the same in both modes.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Re as Renter app
+    actor Ow as Owner app
+    participant DB as Supabase (RPCs + RLS)
+    Re->>DB: get_peer_terms
+    Re->>DB: start_conversation(listing, first message, terms ticked)
+    Note over DB: mode, ID, phone, listing, block,<br/>terms and daily limit checked
+    DB-->>Ow: notification + realtime
+    Ow->>DB: send_conversation_message(answer, terms ticked once)
+    DB-->>Re: notification + realtime
+    Note over Re,Ow: They agree on price, handover and payment themselves.<br/>No booking, payment or deposit exists in the database.
+    opt trouble
+        Re->>DB: report_booking_message, set_user_block
+    end
+```
+
 ## 4. Deployment and operations
 
 ```mermaid
 flowchart LR
     dev["Developer machine<br/>flutter run (fakes or dev project)"] -->|PR| gh["GitHub main<br/>(protected)"]
     gh -->|flutter-ci.yml| ci1["format, analyze,<br/>all Dart tests, debug APK, web build"]
-    gh -->|db-ci.yml| ci2["migrations + 1,272 SQL assertions<br/>(plain PostgreSQL and Supabase stack)"]
+    gh -->|db-ci.yml| ci2["migrations + 1,390 SQL assertions<br/>(plain PostgreSQL and Supabase stack)"]
     gh -->|tag v1.0.0: release.yml| rel["signed APKs + admin zip<br/>+ checksums -> draft release"]
     gh -->|tag or manual: deploy-admin.yml| cf["Cloudflare Pages<br/>rental-admin"]
     sched["Scheduled workflows"] --> keep["keepalive.yml<br/>every 3 days"]

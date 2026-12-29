@@ -34,11 +34,11 @@ built: [design/marketplace-modes.md](design/marketplace-modes.md). When: [roadma
 | --- | --- | --- |
 | M1 | One mode applies to the whole app: `managed_rental` or `peer_to_peer`. The server decides it; an app never does | Built |
 | M2 | An admin with the mode permission switches it in the panel, after a confirmation and with a reason | Built in the database; page planned |
-| M3 | A switch changes only new interactions. Every existing booking and conversation keeps the rules it began with | Built for bookings |
-| M4 | Each booking and conversation stores its mode and configuration version. Neither ever changes | Built for bookings |
+| M3 | A switch changes only new interactions. Every existing booking and conversation keeps the rules it began with | Built |
+| M4 | Each booking and conversation stores its mode and configuration version. Neither ever changes | Built |
 | M5 | Two admins cannot overwrite each other: a switch based on an old version is refused | Built |
 | M6 | Every switch records the admin, both modes, the version, the reason and the time | Built |
-| M7 | A request sent while the mode changes is handled completely under one mode | Built for bookings |
+| M7 | A request sent while the mode changes is handled completely under one mode | Built |
 
 ### Managed Rental
 | # | Requirement | State |
@@ -50,13 +50,13 @@ built: [design/marketplace-modes.md](design/marketplace-modes.md). When: [roadma
 ### Peer-to-Peer
 | # | Requirement | State |
 | --- | --- | --- |
-| P1 | A Renter contacts the Owner of a listing in the app. One conversation per listing and Renter | Planned |
-| P2 | The two may exchange phone numbers and addresses; nothing is masked | Planned |
+| P1 | A Renter contacts the Owner of a listing in the app. One conversation per listing and Renter | Built on the server; screens planned |
+| P2 | The two may exchange phone numbers and addresses; nothing is masked | Built on the server |
 | P3 | The app offers no checkout, deposit, commission, handover code or settlement in this mode, and says so before the first message | Planned |
-| P4 | Each person accepts the Peer-to-Peer terms once per version before contacting or answering | Planned; wording open (lawyer) |
-| P5 | Either person can block the other and report a message, the listing or the person | Reports built; blocking planned |
-| P6 | Limits on new conversations and messages stop mass messaging | Planned |
-| P7 | No star ratings from Peer-to-Peer, because nothing proves that a rental took place | Planned |
+| P4 | Each person accepts the Peer-to-Peer terms once per version before contacting or answering | Built on the server; wording open (lawyer) |
+| P5 | Either person can block the other and report a message, the listing or the person | Built on the server; screens planned |
+| P6 | Limits on new conversations and messages stop mass messaging | Built |
+| P7 | No star ratings from Peer-to-Peer, because nothing proves that a rental took place | Built: there is nothing to rate |
 
 ### Listings, accounts and administration
 | # | Requirement | State |

@@ -1,13 +1,13 @@
 # Rental by Sapati: API contract
 
-**Version 2.12.1** (29 Dec 2026). This is the only API contract in the repository. Section 14 lists what each version changed;
+**Version 2.14** (29 Dec 2026). This is the only API contract in the repository. Section 14 lists what each version changed;
 Appendix A lists every function and is generated from the migrations.
 
 | | |
 | --- | --- |
 | Precedence | `docs/business-rules.md` > this contract > the code |
-| Matches | the 46 migrations in `supabase/migrations/` (up to `20270109010000_marketplace_modes.sql`) and `packages/rental_data` |
-| Proof | 1,272 SQL assertions in 20 suites, 0 failures (standalone runner); Appendix A is generated from the migrations |
+| Matches | the 47 migrations in `supabase/migrations/` (up to `20270110010000_peer_to_peer_conversations.sql`) and `packages/rental_data` |
+| Proof | 1,390 SQL assertions in 21 suites, 0 failures (standalone runner); Appendix A is generated from the migrations |
 
 ## 0. How this contract changes
 
@@ -97,7 +97,10 @@ Full column notes and the ER diagram: `docs/data-model.md`.
 | `booking_delivery` | The Renter's delivery address and map pin per booking. No client access; `get_booking_delivery`, `get_booking_contact`. |
 | `renter_standing_terms` | The Owner's standing tick of one owner-terms version (auto-accept). No client access. |
 | `payment_intents` | One row per eSewa attempt: `transaction_uuid`, `amount` (snapshot total), `status` (`pending`/`completed`/`failed`/`expired`/`superseded`/`refund_due`), `gateway_ref`. No client access. |
-| `booking_messages` | Chat per booking; RLS read for the two parties and admins, in the realtime publication; no direct writes. Contact details masked before `payment_verified`. |
+| `booking_messages` | Chat messages of a booking or a conversation: exactly one of `booking_id` and `conversation_id` is set; RLS read for the two parties and admins, in the realtime publication; no direct writes. Contact details of bookings masked before `payment_verified`. |
+| `conversations` | One per listing and Renter: `item_id`, `owner_id`, `renter_id`, `marketplace_mode`, `marketplace_config_version`, `last_message_at`, `closed_at`, `closed_reason`. RLS read for the two people and admins; no direct writes. |
+| `user_blocks` | `blocker_id`, `blocked_id`. No client access. |
+| `peer_terms_acceptances` | Immutable: person, version of the Peer-to-Peer terms, time, app version. No client access. |
 | `booking_message_originals` | The unmasked text when masking changed it. Admin only (through `admin_list_message_reports`). |
 | `message_reports` | Reported chat messages, status `open`/`dismissed`/`actioned`. No client access. |
 | `bookings` | Section 2.2. No client update grant. |
@@ -118,7 +121,7 @@ Full column notes and the ER diagram: `docs/data-model.md`.
 | `booking_cases` | Admin decision per booking: decision, deduction, recoverable amount, note. Admin read only. |
 | `ledger_entries` | `kind` (`lender_earning`/`deposit_refund`), amount, status (`on_hold`/`due`/`paid`), reference, `paid_at`, `proof_path`. |
 | `app_settings` | `key`, `value jsonb`; written only by `admin_update_setting`, checked by the `validate_setting` trigger. |
-| `notifications` | Recipient-only `event`, `booking_id`, `read_at`; in the realtime publication. |
+| `notifications` | Recipient-only `event`, `booking_id`, `conversation_id`, `read_at`; in the realtime publication. |
 | `reviews` | 1 to 5 `rating`, optional comment (1 to 500), `reviewer_role`; one per person per completed booking; written only through `submit_review`. `hidden_at`, `hidden_by`, `hidden_reason` (admin moderation). |
 | `reports` | Item or user target, reason, status (`open`/`dismissed`/`actioned`), resolution note, resolver. |
 | `favourites` | Saved listings; own rows readable; written only through `toggle_favourite`. |
@@ -281,7 +284,7 @@ Helpers `is_admin()`, `is_active_user()`, `can_rent()`, `item_is_public()`, `ite
 
 | RPC | Caller | Returns | Errors |
 | --- | --- | --- | --- |
-| `create_booking_request(p_item_id, p_start_date, p_end_date, p_idempotency_key?)` | Renter | booking summary with the snapshot | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `OWN_ITEM`, `ITEM_UNAVAILABLE`, `INVALID_DATES`, `DATES_TAKEN`, `DUPLICATE_REQUEST`, `SETTING_UNAVAILABLE`, `TERMS_UNAVAILABLE`, `INVALID_MONEY`, `MODE_NOT_ACTIVE` (a repeat with the same key still returns the first booking) |
+| `create_booking_request(p_item_id, p_start_date, p_end_date, p_idempotency_key?)` | Renter | booking summary with the snapshot | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `OWN_ITEM`, `ITEM_UNAVAILABLE`, `INVALID_DATES`, `DATES_TAKEN`, `DUPLICATE_REQUEST`, `SETTING_UNAVAILABLE`, `TERMS_UNAVAILABLE`, `INVALID_MONEY`, `ITEM_UNAVAILABLE` also after a block, `MODE_NOT_ACTIVE` (a repeat with the same key still returns the first booking) |
 | `renter_decide_booking(p_booking_id, p_accept, p_terms_accepted, p_terms_id?, p_reason?, p_app_version?)` | Owner | `{id, status}` | `NOT_ALLOWED`, `INVALID_STATE`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `DATES_TAKEN`, `ITEM_UNAVAILABLE` |
 | `list_renter_inbox()` | Owner | `{booking, item_title, borrower_first_name}[]` | |
 | `admin_list_bookings(p_statuses)` | admin | `{booking, item_title, lender_name, borrower_name, lender_kyc, borrower_kyc, payment}[]` | `NOT_ADMIN` |
@@ -347,15 +350,15 @@ A 0 NPR ledger row is written as `paid` with reference `NOTHING_DUE`.
 | `admin_list_reviews(p_hidden_only = false, p_limit = 100)`, `admin_hide_review(p_review_id, p_hidden, p_reason?)` | admin, audited | reviews / `{id, hidden}` | `NOT_ADMIN`, `REASON_REQUIRED`, `INVALID_STATE`, `NOT_FOUND` |
 | `send_booking_message(p_booking_id, p_body, p_client_id?)` | parties; open from the request on, closed when declined, expired or cancelled | the message; masked before `payment_verified` | `NOT_ALLOWED`, `INVALID_STATE`, `INVALID_VALUE`, `RATE_LIMITED` (20 a minute) |
 | `list_booking_messages(p_booking_id, p_before?, p_limit = 50)` | parties, admin | `{messages[], can_send, masking}` | `NOT_ALLOWED` |
-| `mark_booking_messages_read(p_booking_id)`, `count_unread_messages()` | parties / signed in | count / `{total, by_booking}` | `NOT_ALLOWED` |
-| `report_booking_message(p_message_id, p_reason)` | the other party | `{id, status}` | `NOT_ALLOWED`, `REASON_REQUIRED`, `ALREADY_REPORTED` |
-| `admin_list_message_reports(p_status = 'open')`, `admin_resolve_message_report(p_report_id, p_outcome, p_note, p_hide_message = false)` | admin, audited | reports with the original text / `{id, status, message_hidden}` | `NOT_ADMIN`, `INVALID_VALUE`, `NOTE_REQUIRED`, `INVALID_STATE` |
+| `mark_booking_messages_read(p_booking_id)`, `count_unread_messages()` | parties / signed in | count / `{total, by_booking, conversations_total, by_conversation}`; `total` counts bookings only, because an installed app cannot open a conversation | `NOT_ALLOWED` |
+| `report_booking_message(p_message_id, p_reason)` (also conversations) | the other party | `{id, status}` | `NOT_ALLOWED`, `REASON_REQUIRED`, `ALREADY_REPORTED` |
+| `admin_list_message_reports(p_status = 'open')`, `admin_resolve_message_report(p_report_id, p_outcome, p_note, p_hide_message = false)` | admin, audited | reports with the original text, `booking_id` or `conversation_id` / `{id, status, message_hidden}` | `NOT_ADMIN`, `INVALID_VALUE`, `NOTE_REQUIRED`, `INVALID_STATE` |
 
 Masking (`rental_private.mask_contact`): e-mail addresses, links (http, www, common domains) and numbers of 9 or more digits become `[email hidden]`, `[link hidden]`, `[number hidden]`; dates, prices and times stay. One `chat_message` notification (push) per unread conversation. Hidden reviews leave every average.
 
 | RPC | Caller | Returns | Errors |
 | --- | --- | --- | --- |
-| `list_my_notifications(p_limit = 50, p_before?)` | signed in | `{id, event, booking_id, item_title, created_at, read_at, role}[]` (≤ 100) | |
+| `list_my_notifications(p_limit = 50, p_before?)` | signed in | `{id, event, booking_id, conversation_id, item_title, created_at, read_at, role}[]` (≤ 100) | |
 | `mark_notifications_read(p_ids?)` | signed in | integer; null marks all | |
 | `count_unread_notifications()` | signed in | integer | |
 | `register_device_token(p_token, p_platform = 'android', p_app_version?)` | signed in, active | `{registered}`; a token moves to the user signed in on that phone | `NOT_AUTHENTICATED`, `ACCOUNT_RESTRICTED`, `INVALID_VALUE` |
@@ -383,7 +386,7 @@ Masking (`rental_private.mask_contact`): e-mail addresses, links (http, www, com
 and, for `booking_renter_accepted`, `booking_payment_verified`, `booking_completed`, `complaint_received` and
 `complaint_answered`, an e-mail (e-mail on, event not muted). The bell is never filtered.
 
-Notification events (also `gateway_refund_due`, `chat_message`, `message_reported`, `review_hidden`): `booking_<status>`, `receipt_disagreement`, `return_issue`, `damage_report`, `handover_code_locked`, `payout_paid`, `refund_paid`, `booking_overdue`, `case_escalation_due`, `report_submitted`, `report_reviewed`, `complaint_received`, `complaint_in_review`, `complaint_answered`, `complaint_submitted` (admins), `review_received`, `reminder_return_tomorrow`, `reminder_return_today`, `reminder_pickup_today`, `reminder_pay_now`, `reminder_request_expiring`. Apps show a readable fallback for unknown events.
+Notification events (also `gateway_refund_due`, `chat_message`, `conversation_message`, `message_reported`, `review_hidden`): `booking_<status>`, `receipt_disagreement`, `return_issue`, `damage_report`, `handover_code_locked`, `payout_paid`, `refund_paid`, `booking_overdue`, `case_escalation_due`, `report_submitted`, `report_reviewed`, `complaint_received`, `complaint_in_review`, `complaint_answered`, `complaint_submitted` (admins), `review_received`, `reminder_return_tomorrow`, `reminder_return_today`, `reminder_pickup_today`, `reminder_pay_now`, `reminder_request_expiring`. Apps show a readable fallback for unknown events.
 
 ### 5.5a Rental agreement
 
@@ -428,7 +431,31 @@ active mode.
 - **One at a time.** A switch takes the advisory lock 624003 alone; a new request shares it. A request is therefore handled
   completely under one mode, and of two admins with the same version exactly one succeeds.
 - **Permission.** A row in `admin_permissions`, written in SQL only. Existing admins got it with the migration; new admins do not.
-- **Until Peer-to-Peer is built** (section 13) do not switch a real marketplace: nothing new could begin.
+- **Until the app shows Peer-to-Peer** (roadmap, build 6) do not switch a real marketplace: nothing new could begin.
+
+### 5.6b Peer-to-Peer conversations
+
+A Renter writes to the Owner of a listing. The two arrange everything themselves: a conversation never creates a booking, a
+payment or a ledger entry, and nothing is masked. Messages share the table, reports and moderation of the booking chat.
+
+| RPC | Caller | Returns | Errors |
+| --- | --- | --- | --- |
+| `get_peer_terms()` | signed in | `{terms{id, audience, version, content, published_at}, accepted}` | `TERMS_UNAVAILABLE` |
+| `start_conversation(p_item_id, p_body, p_terms_id?, p_app_version?, p_client_id?)` | Renter | `{conversation_id, message}`; continues the conversation when there is one for this listing | `MODE_NOT_ACTIVE`, `ACCOUNT_RESTRICTED`, `KYC_REQUIRED`, `PHONE_REQUIRED`, `OWN_ITEM`, `ITEM_UNAVAILABLE`, `USER_BLOCKED`, `TERMS_NOT_ACCEPTED`, `TERMS_VERSION_MISMATCH`, `TERMS_UNAVAILABLE`, `INVALID_VALUE`, `RATE_LIMITED` |
+| `send_conversation_message(p_conversation_id, p_body, p_client_id?, p_terms_id?, p_app_version?)` | the two people | the message | `NOT_ALLOWED`, `ACCOUNT_RESTRICTED`, `INVALID_STATE` (closed), `USER_BLOCKED`, the three terms codes, `INVALID_VALUE`, `RATE_LIMITED` |
+| `list_my_conversations(p_before?, p_limit = 30)` | signed in | `{id, item_id, item_title, item_photo_path, i_am_owner, other_user_id, other_first_name, last_message, last_message_at, unread, closed}[]`, newest first; `p_before` is the last `last_message_at` shown | |
+| `list_conversation_messages(p_conversation_id, p_before?, p_limit = 50)` | the two people, admin | `{conversation_id, item_id, item_title, i_am_owner, other_user_id, other_first_name, messages[], masking (false), closed, blocked_by_me, terms_needed, can_send}` | `NOT_ALLOWED` |
+| `mark_conversation_read(p_conversation_id)` | the two people | count | `NOT_ALLOWED` |
+| `set_user_block(p_user_id, p_blocked)` | signed in | `{blocked}` | `INVALID_VALUE` (yourself), `NOT_ALLOWED` (an admin, or no conversation or booking with this person) |
+| `list_my_blocks()` | signed in | `{user_id, first_name, blocked_at}[]` | |
+
+- **Mode.** Only a new conversation needs Peer-to-Peer to be active. An open one continues after a switch back.
+- **Terms.** Each person accepts each published version once, with their first message under it: `p_terms_id` is the version
+  on the screen. Leave both terms arguments out when `accepted` is true or `terms_needed` is false.
+- **Limits.** 10 new conversations in 24 hours and 20 messages a minute per person, over all conversations.
+- **Block.** Works both ways for Peer-to-Peer messages (`USER_BLOCKED` for both) and for new booking requests
+  (`ITEM_UNAVAILABLE`). The chat of a running booking stays open.
+- **Closed** when one of the two deletes the account. A paused or deleted listing does not close it.
 
 ### 5.7 Service role only
 
@@ -521,6 +548,7 @@ JPEG, PNG and WebP only, under 5 MiB. Private files are served by short-lived si
 | `TWO_STEP_REQUIRED` | an admin without the second step tried to require it |
 | `MODE_NOT_ACTIVE` | this kind of interaction cannot begin in the active marketplace mode; read the mode again |
 | `STALE_VERSION` | someone else switched the mode first; read again |
+| `USER_BLOCKED` | one of the two blocked the other; it does not say who |
 | `PERMISSION_REQUIRED` | an admin without the needed permission |
 | `CONTACT_LOCKED` | reserved, not raised |
 
@@ -537,7 +565,6 @@ Every interface has a fake (`repositories/fake/`) and a Supabase implementation 
 | Item | Note |
 | --- | --- |
 | Live (real-money) eSewa, Khalti gateway, automatic payouts and refunds, escrow, insurance, automated KYC | `docs/limitations.md` |
-| Peer-to-Peer conversations, blocking, terms acceptance | [design](design/marketplace-modes.md); no function exists yet |
 
 ## 14. Change log
 
@@ -564,15 +591,16 @@ Every interface has a fake (`repositories/fake/`) and a Supabase implementation 
 | v2.12 | 29 Dec 2026 | Prohibited items: table `prohibited_items`, `PROHIBITED_ITEM` on publishing, `get_prohibited_items`, `admin_list_prohibited_items`, `admin_save_prohibited_item`, setting `prohibited_items_approved`, release check `prohibited_items`. An older app shows its general error for the new code. |
 | v2.12.1 | 29 Dec 2026 | Wording only: Owner lends, Renter takes; section 1.1 explains the old words in the database. No function, column or value changed. |
 | v2.13 | 29 Dec 2026 | Marketplace mode: tables `marketplace_config` and `admin_permissions`, two columns on `bookings`, `get_marketplace_config`, `admin_get_marketplace_config`, `admin_set_marketplace_mode`, terms audience `peer_to_peer`, release checks `marketplace_mode` and `peer_terms`; `create_booking_request` can answer `MODE_NOT_ACTIVE`. Managed Rental stays active, so nothing changes for users. Deploy the admin panel before publishing Peer-to-Peer terms: an older panel cannot read that audience. |
+| v2.14 | 29 Dec 2026 | Peer-to-Peer conversations (section 5.6b): tables `conversations`, `user_blocks`, `peer_terms_acceptances`; `booking_messages.booking_id` may be null; `conversation_id` in messages, notifications, message reports and push data; event `conversation_message`; `USER_BLOCKED`. Nothing is reachable while Managed Rental is active. Deploy the admin panel with it: an older panel cannot read a report of a conversation message. |
 
 ## Appendix A. Generated function reference
 
 <!-- BEGIN GENERATED RPC REFERENCE -->
-Generated by `tools/sql_standalone/rpc_reference.py` from the 46 migrations in `supabase/migrations/`.
+Generated by `tools/sql_standalone/rpc_reference.py` from the 47 migrations in `supabase/migrations/`.
 Do not edit this block by hand: rerun the tool after a migration. Trigger functions and the `btree_gist` extension
 functions are left out. "Executable by" is the EXECUTE privilege; every function also checks the caller itself.
 
-### A.1 Callable by the apps (105)
+### A.1 Callable by the apps (113)
 
 | Function | Arguments | Returns | Security definer | Executable by |
 | --- | --- | --- | --- | --- |
@@ -641,6 +669,7 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `get_my_notification_preferences` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_phone_status` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_my_terms_acceptances` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `get_peer_terms` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_prohibited_items` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_public_settings` | `-` | `jsonb` | yes | authenticated, service_role |
 | `get_rental_agreement` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
@@ -651,11 +680,15 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `item_is_public` | `p_item_id uuid` | `boolean` | yes | anon, authenticated, service_role |
 | `item_photo_is_referenced` | `p_path text` | `boolean` | yes | authenticated, service_role |
 | `list_booking_messages` | `p_booking_id uuid, p_before timestamp with time zone, p_limit integer` | `jsonb` | yes | authenticated, service_role |
+| `list_conversation_messages` | `p_conversation_id uuid, p_before timestamp with time zone, p_limit integer` | `jsonb` | yes | authenticated, service_role |
+| `list_my_blocks` | `-` | `jsonb` | yes | authenticated, service_role |
 | `list_my_complaints` | `-` | `jsonb` | yes | authenticated, service_role |
+| `list_my_conversations` | `p_before timestamp with time zone, p_limit integer` | `jsonb` | yes | authenticated, service_role |
 | `list_my_earnings` | `-` | `jsonb` | yes | authenticated, service_role |
 | `list_my_notifications` | `p_limit integer, p_before timestamp with time zone` | `jsonb` | yes | authenticated, service_role |
 | `list_renter_inbox` | `-` | `jsonb` | yes | authenticated, service_role |
 | `mark_booking_messages_read` | `p_booking_id uuid` | `integer` | yes | authenticated, service_role |
+| `mark_conversation_read` | `p_conversation_id uuid` | `integer` | yes | authenticated, service_role |
 | `mark_notifications_read` | `p_ids uuid[]` | `integer` | yes | authenticated, service_role |
 | `record_handover` | `p_booking_id uuid, p_code text, p_item_photo_paths text[], p_checklist jsonb, p_borrower_face_path text, p_borrower_id_photo_path text` | `jsonb` | yes | authenticated, service_role |
 | `record_return` | `p_booking_id uuid, p_return_photo_paths text[], p_no_issues boolean, p_note text` | `jsonb` | yes | authenticated, service_role |
@@ -666,13 +699,16 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `report_damage` | `p_booking_id uuid, p_description text, p_photo_paths text[], p_claimed_amount integer` | `jsonb` | yes | authenticated, service_role |
 | `request_account_deletion` | `-` | `jsonb` | yes | authenticated, service_role |
 | `send_booking_message` | `p_booking_id uuid, p_body text, p_client_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `send_conversation_message` | `p_conversation_id uuid, p_body text, p_client_id uuid, p_terms_id uuid, p_app_version text` | `jsonb` | yes | authenticated, service_role |
 | `set_auto_accept` | `p_item_id uuid, p_enabled boolean` | `jsonb` | yes | authenticated, service_role |
 | `set_booking_delivery` | `p_booking_id uuid, p_address text, p_lat numeric, p_lng numeric, p_note text, p_save_as_default boolean` | `jsonb` | yes | authenticated, service_role |
 | `set_my_address` | `p_address text, p_lat numeric, p_lng numeric, p_note text` | `jsonb` | yes | authenticated, service_role |
 | `set_my_avatar` | `p_path text` | `jsonb` | yes | authenticated, service_role |
 | `set_my_notification_preferences` | `p_push_enabled boolean, p_email_enabled boolean, p_muted_events text[]` | `jsonb` | yes | authenticated, service_role |
 | `set_my_phone` | `p_phone text` | `jsonb` | yes | authenticated, service_role |
+| `set_user_block` | `p_user_id uuid, p_blocked boolean` | `jsonb` | yes | authenticated, service_role |
 | `settle_booking` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
+| `start_conversation` | `p_item_id uuid, p_body text, p_terms_id uuid, p_app_version text, p_client_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `start_gateway_payment` | `p_booking_id uuid, p_terms_accepted boolean, p_terms_id uuid, p_app_version text, p_idempotency_key uuid` | `jsonb` | yes | authenticated, service_role |
 | `submit_complaint` | `p_category text, p_description text, p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `submit_kyc` | `p_id_path text, p_face_path text` | `jsonb` | yes | authenticated, service_role |

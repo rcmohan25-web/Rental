@@ -69,7 +69,7 @@ base64 -w0 rental-upload.jks > rental-upload.jks.b64      # macOS: base64 -i ren
 ## 4. Before every release
 
 1. `bash tools/release_check.sh` on a machine with Flutter 3.47.3 and PostgreSQL (or `SKIP_SQL=1` and rely on CI).
-   It checks versions, secrets, format, analyze, every Dart test and the SQL assertions (1,272 today).
+   It checks versions, secrets, format, analyze, every Dart test and the SQL assertions (1,390 today).
 2. Every row of `release-test-matrix.md` has a result on two phones and Chrome, and `CHANGELOG.md` has a section for the version.
 3. The version is the same in `apps/mobile/pubspec.yaml`, `apps/admin_web/pubspec.yaml` and the `APP_VERSION`
    defaults (the preflight checks this). For a new version: bump all three (for example `1.1.0+2`; the number after `+` must grow

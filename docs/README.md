@@ -17,7 +17,7 @@
 | Document | Answers |
 | --- | --- |
 | [architecture.md](architecture.md) | How the parts fit together |
-| [design/marketplace-modes.md](design/marketplace-modes.md) | Approved database and API changes for Phase 2. Not built yet |
+| [design/marketplace-modes.md](design/marketplace-modes.md) | Approved Phase 2 design. Database and API built, screens not yet |
 | [adr/](adr/README.md) | Why the important choices were made |
 | [api-contract.md](api-contract.md) | Every function, table and error code. The only contract |
 | [data-model.md](data-model.md), [state-machine.md](state-machine.md) | Tables; booking statuses and who may change them |

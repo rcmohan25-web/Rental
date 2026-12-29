@@ -1,6 +1,6 @@
 # Data model
 
-Matches the 46 migrations and `docs/api-contract.md` v2.13. Column notes list only what is not obvious from the SQL.
+Matches the 47 migrations and `docs/api-contract.md` v2.14. Column notes list only what is not obvious from the SQL.
 
 ```mermaid
 erDiagram
@@ -23,6 +23,9 @@ erDiagram
     profiles ||--o{ idempotency_keys : "retry keys"
     profiles ||--o{ notifications : recipient
     profiles ||--o{ reports : reporter
+    items ||--o{ conversations : "Peer-to-Peer"
+    conversations ||--o{ booking_messages : ""
+    bookings ||--o{ booking_messages : ""
     bookings ||--o{ reviews : "foundation only"
     profiles ||--o{ audit_log : actor
 ```
@@ -56,6 +59,10 @@ erDiagram
 | `marketplace_config` | Exactly one row (`id` = 1): `active_mode`, `version` (+1 per switch), `updated_at`, `updated_by`. Changed only by `admin_set_marketplace_mode`. No client grants. |
 | `admin_permissions` | `(user_id, permission)` primary key, `granted_at`. Written in SQL only. No client grants. |
 | `bookings.marketplace_mode`, `marketplace_config_version` | Stamped by a trigger from `marketplace_config` on insert; a change raises `SNAPSHOT_IMMUTABLE`. Bookings from before Phase 2 are `managed_rental`, version 1. |
+| `conversations` | Peer-to-Peer. Unique `(item_id, renter_id)`; `(item_id, owner_id)` references the listing's owner. Mode, version and people never change (`SNAPSHOT_IMMUTABLE`). `last_message_at` sorts the list. `closed_at` is set when one account is deleted. |
+| `booking_messages.conversation_id` | A message has a booking **or** a conversation (check constraint). The table name stays because installed apps listen to it. |
+| `user_blocks` | `(blocker_id, blocked_id)`. Removed when either account is deleted. No client grants. |
+| `peer_terms_acceptances` | `(user_id, terms_document_id)`, `accepted_at`, `app_version`. No update, no delete, also after an account deletion. |
 | `favourites` | `(user_id, item_id)` primary key, `created_at`. Own rows readable; written only by `toggle_favourite`. |
 | `profiles.deleted_at`, `handover_records.identity_purged_at` | Account deletion time; time the handover ID and face photos were deleted by the retention job. The `profiles -> auth.users` foreign key is dropped. |
 | `terms_documents.reviewed_by`, `reviewed_at`, `review_note` | Legal sign-off of a published version, written only by `admin_record_terms_review` (active version only; never changes the text). Both or neither set. |

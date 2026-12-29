@@ -34,6 +34,7 @@ jobs:
           set -euo pipefail
           mkdir -p buckets
           total=0
+          missing=0
           for bucket in kyc handover payment-proof; do
             after=null
             while :; do
@@ -44,8 +45,19 @@ jobs:
               while IFS=$'\t' read -r name link; do
                 [ -z "$name" ] && continue
                 mkdir -p "buckets/$bucket/$(dirname "$name")"
-                curl -sS -m 120 -f -o "buckets/$bucket/$name" "$link"
-                total=$((total + 1))
+                file="buckets/$bucket/$name"
+                code=$(curl -sS -m 120 --retry 2 -o "$file" -w '%{http_code}' "$link")
+                if [ "$code" = 200 ]; then
+                  total=$((total + 1))
+                elif [ "$(jq -r '.statusCode? // empty' "$file" 2>/dev/null)" = 404 ]; then
+                  # Listed in the database, but Storage has no file (the demo seed creates such rows).
+                  rm -f "$file"
+                  echo "$bucket/$name" >> buckets/missing.txt
+                  missing=$((missing + 1))
+                else
+                  echo "::error::$bucket: a download failed with HTTP $code: $(head -c 300 "$file")"
+                  exit 1
+                fi
               done < <(echo "$page" | jq -r '.files[] | [.name, .url] | @tsv')
               next=$(echo "$page" | jq -r '.next_after // empty')
               [ -z "$next" ] && break
@@ -54,6 +66,9 @@ jobs:
           done
           date -u +"%Y-%m-%dT%H:%M:%SZ" > buckets/taken_at.txt
           echo "$total files downloaded"
+          if [ "$missing" -gt 0 ]; then
+            echo "::warning::$missing files are listed in the database but do not exist in Storage (names in missing.txt in the archive)"
+          fi
       - name: Pack and encrypt
         if: env.URL != '' && env.KEY != '' && env.CRON_SECRET != '' && env.PASSPHRASE != ''
         run: |

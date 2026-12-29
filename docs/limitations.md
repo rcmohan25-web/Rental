@@ -43,7 +43,7 @@ Every feature is in exactly one group: the system does it, a person does it, or 
 | E-mail sender | A Gmail account (custom SMTP for Auth, port 465 for booking e-mails): about 500 a day, may land in spam | A sapati.com domain with a provider such as Resend is on the roadmap |
 | eSewa runs in test mode only | No real money moves online; a real merchant account is needed for live use | QR with an admin check stays for real payments |
 | Agreement signatures are on paper | The PDF has signature lines; nothing is signed inside the app | Fingerprint check of a printed copy; the accepted terms apply either way |
-| Peer-to-Peer cannot be used yet | The server part exists; the app shows no Messages screen and the panel no switch | Roadmap, builds 5 and 6. Managed Rental stays active |
+| Peer-to-Peer cannot be used yet | The server part and the switch exist; the app has no screens for it | Roadmap, build 6. Managed Rental stays active |
 | Chat masking is pattern based | Numbers written in words or images slip through | Reports, admin hiding, terms forbid off-platform deals |
 | Lost admin phone | The panel cannot reset the second step | The project owner does it in the SQL editor (`docs/security.md`) |
 | English only, Android only | Nepali speakers and iPhone users not served | Plain-language texts |

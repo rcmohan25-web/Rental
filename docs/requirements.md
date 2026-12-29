@@ -33,7 +33,7 @@ built: [design/marketplace-modes.md](design/marketplace-modes.md). When: [roadma
 | # | Requirement | State |
 | --- | --- | --- |
 | M1 | One mode applies to the whole app: `managed_rental` or `peer_to_peer`. The server decides it; an app never does | Built |
-| M2 | An admin with the mode permission switches it in the panel, after a confirmation and with a reason | Built in the database; page planned |
+| M2 | An admin with the mode permission switches it in the panel, after a confirmation and with a reason | Built |
 | M3 | A switch changes only new interactions. Every existing booking and conversation keeps the rules it began with | Built |
 | M4 | Each booking and conversation stores its mode and configuration version. Neither ever changes | Built |
 | M5 | Two admins cannot overwrite each other: a switch based on an old version is refused | Built |
@@ -67,7 +67,7 @@ built: [design/marketplace-modes.md](design/marketplace-modes.md). When: [roadma
 | A1 | Accounts, ID check, password reset, deletion, two-step sign-in for admins | Built |
 | A2 | Notifications can always be left again, whichever way they were opened | Planned |
 | D1 | Panel pages for users, listings, orders, payments, disputes, audit log and system state | Built |
-| D2 | Marketplace Settings page: current mode, who changed it and when, what each mode means, history | Planned |
+| D2 | Marketplace Settings page: current mode, who changed it and when, what each mode means, history | Built |
 
 ## 4. Quality requirements
 

@@ -74,6 +74,8 @@ base64 -w0 rental-upload.jks > rental-upload.jks.b64      # macOS: base64 -i ren
 3. The version is the same in `apps/mobile/pubspec.yaml`, `apps/admin_web/pubspec.yaml` and the `APP_VERSION`
    defaults (the preflight checks this). For a new version: bump all three (for example `1.1.0+2`; the number after `+` must grow
    for every APK so Android accepts the update).
+   Is it published without the Peer-to-Peer screens (roadmap, build 6)? Then raise `firstPeerToPeerVersion` in
+   `apps/admin_web/lib/features/marketplace/application/marketplace_providers.dart` to the version that will have them.
 4. If the release changes the database in a way older apps cannot handle, plan to raise **Minimum app version** in
    Release checks right after the new APK is published.
 

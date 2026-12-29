@@ -51,27 +51,6 @@ The two people of a booking can **chat** from the request on; phone numbers, e-m
 is verified. After that, **Rental agreement (PDF)** shows both names, the item, the money and the accepted terms, ready to
 print and sign.
 
-## Sapati admin (Rental Admin in Chrome)
+## Sapati admin
 
-After the password the panel asks for a six-digit code. The first time, scan the QR code with an authenticator app (for
-example Google Authenticator). Lost phone: ask the owner of the platform.
-
-| Screen | Use |
-| --- | --- |
-| Overview | Counts that need work, platform size, scheduled checks and **Run checks now** |
-| ID verification queue | Compare the ID and face photo, verify or reject with a reason |
-| Orders | Approve or decline accepted requests (when auto-approval is off or an ID was pending) |
-| Payment verification | Compare the amount with the booking, verify or reject with a reason |
-| eSewa payments (test) | Every online attempt; "refund due" rows need a manual refund |
-| Settlement and ledger | Settle returned bookings, record payouts and refunds with a reference and screenshot |
-| Disputes | Locked codes (reset), overdue items, damage and concerns: compare pickup and return photos, decide with a note, escalate |
-| Users | Search, suspend with a reason, reactivate |
-| Complaints | Answer every complaint before its deadline (nearest first, late ones in red). The user reads your answer; it is final |
-| Reports | Decide reports, pause a reported listing |
-| Moderation | Hide reviews, handle reported chat messages |
-| Rental agreements | Open, print and check the agreement of a booking |
-| Prohibited items | Words that stop a listing title, in groups. Add, change or switch a group off; it applies at once |
-| Terms manager | Publish a new version per audience (applies to new requests only), and the privacy policy (applies at once) |
-| Platform settings | Commission, deposit rate and minimum, late fee, grace, expiry, legal period, retention, auto-approval (new requests only) |
-| Analytics, Audit log | Activity charts; every admin change with before and after |
-| Release checks | Go-live checklist, legal review of the terms, minimum app version, service notice |
+See [admin-guide.md](admin-guide.md).

@@ -10,14 +10,15 @@
 | [honesty-rules.md](honesty-rules.md) | What the product may and may not claim |
 | [limitations.md](limitations.md) | What is automatic, what a person does, what is missing |
 | [legal/privacy-policy-draft.md](legal/privacy-policy-draft.md) | Draft privacy policy with questions for the lawyer. Not approved |
-| [user-guide.md](user-guide.md) | How Renters, Owners and admins use it |
+| [user-guide.md](user-guide.md) | How Renters and Owners use it |
+| [admin-guide.md](admin-guide.md) | How Sapati staff use the panel; switching the marketplace mode |
 | [brand/README.md](brand/README.md) | Colours, icons, images |
 
 ## Engineering
 | Document | Answers |
 | --- | --- |
 | [architecture.md](architecture.md) | How the parts fit together |
-| [design/marketplace-modes.md](design/marketplace-modes.md) | Approved Phase 2 design. Database and API built, screens not yet |
+| [design/marketplace-modes.md](design/marketplace-modes.md) | Approved Phase 2 design. Database, API and admin page built, app screens not yet |
 | [adr/](adr/README.md) | Why the important choices were made |
 | [api-contract.md](api-contract.md) | Every function, table and error code. The only contract |
 | [data-model.md](data-model.md), [state-machine.md](state-machine.md) | Tables; booking statuses and who may change them |

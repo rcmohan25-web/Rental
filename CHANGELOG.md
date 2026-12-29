@@ -38,9 +38,11 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 - **Live tests:** the apps' data layer runs against a real Supabase stack in CI, including one booking from sign-up, ID check and
   payment proof to handover, return and payout.
 - **Marketplace mode in the database:** Managed Rental or Peer-to-Peer, switched by an admin with a special permission and a
-  reason. Every booking keeps the mode it began with. Managed Rental stays active; there is no page for it yet (v2.13).
+  reason. Every booking keeps the mode it began with. Managed Rental stays active (v2.13).
 - **Peer-to-Peer conversations on the server:** a Renter writes to the Owner of a listing, without a booking. ID, terms,
   limits, reports and blocking included. The screens follow, so nobody can use it yet (v2.14).
+- **Marketplace Settings** in the admin panel: the active mode, what each mode means, the history, and a switch that needs a
+  reason and the typed name of the mode. If another admin was faster, nothing is overwritten.
 
 ### Changed
 - **New words: the Owner lends, the Renter takes.** Before, the app said Renter for the person who lends and Borrower for the
@@ -58,6 +60,8 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 - The in-app text about notifications now says that push and e-mail exist.
 
 ### Fixed
+- A message, booking change or notification that arrived while the live connection was starting stayed invisible until the next
+  one. The app now reads again when the connection is ready.
 - The admin panel never sent crash reports, because its deploy workflow did not pass the Sentry address.
 - The weekly backup of the private photo buckets never ran, because its workflow file was not valid YAML.
 - That backup no longer stops at demo records that have no picture. It skips them with a warning and still fails on any other

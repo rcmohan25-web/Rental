@@ -1,7 +1,7 @@
 # Design: marketplace modes and Peer-to-Peer
 
-**Approved on 29 Dec 2026.** The database and API are built: contract sections 5.6a and 5.6b (v2.14). Not built: the screens
-(section 3). Requirements: [../requirements.md](../requirements.md). Reasons: [../adr/](../adr/README.md). When a build is merged, its part moves into
+**Approved on 29 Dec 2026.** The database and API are built: contract sections 5.6a and 5.6b (v2.14). The admin page is
+built: [../admin-guide.md](../admin-guide.md). Not built: the app screens (section 3). Requirements: [../requirements.md](../requirements.md). Reasons: [../adr/](../adr/README.md). When a build is merged, its part moves into
 `docs/api-contract.md`, which stays the only contract. Owner lends, Renter takes; the existing columns `lender_id` and
 `borrower_id` mean Owner and Renter.
 
@@ -63,10 +63,6 @@ sequenceDiagram
 | Installed app older than Phase 2 | Browses normally. In Peer-to-Peer its request fails with a general message. So the new app must be released before the first switch; the settings page warns when the minimum version is older |
 
 ## 3. Screens
-
-**Admin panel, Marketplace Settings:** current mode with date and admin, what each mode means, number of managed bookings
-still running, history, and one button to switch. The dialog names the effect, asks for a reason and the typed mode name.
-`STALE_VERSION` reloads the page and says that someone else changed it. Without the permission the page is read-only.
 
 **App:** the listing page shows price, dates and "Send rental request" in Managed Rental. In Peer-to-Peer it shows
 "Asking price per day", a short notice that Sapati does not handle money here, and "Contact Owner". Conversations get a

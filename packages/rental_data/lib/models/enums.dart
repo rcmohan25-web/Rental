@@ -100,10 +100,14 @@ enum TermsStatus {
       );
 }
 
+/// The kinds of `terms_documents`. The first three are ticked in a booking.
+/// [privacy] is the privacy policy: published and reviewed the same way, but
+/// only read, never ticked.
 enum TermsAudience {
   general('general'),
   borrower('borrower'),
-  renter('renter');
+  renter('renter'),
+  privacy('privacy');
 
   const TermsAudience(this.wire);
   final String wire;

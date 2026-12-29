@@ -10,7 +10,7 @@ flutter pub get
 dart format .
 flutter analyze                    # must say "No issues found!" (infos count)
 for d in packages/rental_core packages/rental_data apps/mobile apps/admin_web; do (cd "$d" && flutter test); done
-python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed   # expect 1,076 assertions, 0 failures
+python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed   # expect 1,110 assertions, 0 failures
 ```
 Everything must be clean before you touch a project.
 
@@ -120,3 +120,15 @@ Deploy the panel right after the migration: the old panel has no page for the co
 4. **Release checks** shows "Two-step sign-in for admins" in green.
 
 A shared demo admin account can stay on **Not now**; leave the setting off there. Lost phone: `docs/security.md`.
+
+## 9. Company details and privacy policy
+
+Needs the migration `20270106010000_company_details_and_privacy.sql` (part 2) and the admin panel from the same version. Run
+the migration first: the new panel offers settings the old database refuses.
+
+1. **Settings > Company details:** fill in what the registration papers say. Leave the rest empty; the app shows only what is
+   filled in.
+2. **Terms > Privacy policy > Publish a new version:** paste the text between the two lines of
+   `docs/legal/privacy-policy-draft.md`, or the lawyer's text.
+3. **Release checks:** record the legal review only when a lawyer approved that exact version. This removes the draft label.
+4. Open the app signed out: **Help and contact** and **Privacy policy** under the sign-up form show both.

@@ -43,6 +43,26 @@ class SettingsScreen extends ConsumerWidget {
                       spec: spec,
                       value: map[spec.key],
                     ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Company details',
+                    key: const Key('company-details'),
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Everyone sees these in the app under Help and contact, '
+                    'also before signing in. They change at once. Copy them '
+                    'from the registration papers.',
+                    style: TextStyle(color: BrandColors.textMuted),
+                  ),
+                  const SizedBox(height: 8),
+                  for (final spec in companySpecs)
+                    _SettingRow(
+                      key: ValueKey('${spec.key}-${map[spec.key]}'),
+                      spec: spec,
+                      value: map[spec.key],
+                    ),
                 ],
               ),
             ),
@@ -91,7 +111,8 @@ class _SettingRowState extends ConsumerState<_SettingRow> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            widget.spec.kind == SettingKind.flag
+            widget.spec.kind == SettingKind.flag ||
+                    widget.spec.kind == SettingKind.text
                 ? 'Saved.'
                 : 'Saved. ${HonestyTexts.appliesToNewRequests}',
           ),
@@ -118,6 +139,7 @@ class _SettingRowState extends ConsumerState<_SettingRow> {
   Widget build(BuildContext context) {
     final spec = widget.spec;
     final isFlag = spec.kind == SettingKind.flag;
+    final isText = spec.kind == SettingKind.text;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -144,7 +166,7 @@ class _SettingRowState extends ConsumerState<_SettingRow> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    widget.value == null
+                    widget.value == null || widget.value == ''
                         ? '${spec.help} Not set yet.'
                         : spec.help,
                     style: const TextStyle(color: BrandColors.textMuted),
@@ -153,11 +175,13 @@ class _SettingRowState extends ConsumerState<_SettingRow> {
                   Row(
                     children: [
                       SizedBox(
-                        width: 200,
+                        width: isText ? 420 : 200,
                         child: AppTextField(
                           label: 'Value',
                           controller: _controller,
-                          keyboardType: TextInputType.number,
+                          keyboardType: isText
+                              ? TextInputType.text
+                              : TextInputType.number,
                         ),
                       ),
                       const SizedBox(width: 12),

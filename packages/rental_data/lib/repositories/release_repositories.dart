@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:rental_core/rental_core.dart' show SettingKeys;
 
 import '../models/json_helpers.dart';
 import '../models/models.dart';
@@ -64,6 +65,111 @@ class AppStatus extends Equatable {
 
   @override
   List<Object?> get props => [minAppVersion, serviceNotice];
+}
+
+/// What Sapati publishes about itself. Every field is null until an admin fills
+/// it in (Settings > Company details).
+class CompanyDetails extends Equatable {
+  const CompanyDetails({
+    this.name,
+    this.registrationNumber,
+    this.pan,
+    this.listingNumber,
+    this.address,
+    this.contactPerson,
+    this.supportEmail,
+    this.supportPhone,
+  });
+
+  factory CompanyDetails.fromJson(Map<String, dynamic> json) => CompanyDetails(
+        name: _text(json[SettingKeys.companyName]),
+        registrationNumber: _text(json[SettingKeys.companyRegistrationNumber]),
+        pan: _text(json[SettingKeys.companyPan]),
+        listingNumber: _text(json[SettingKeys.companyListingNumber]),
+        address: _text(json[SettingKeys.companyAddress]),
+        contactPerson: _text(json[SettingKeys.companyContactPerson]),
+        supportEmail: _text(json[SettingKeys.supportEmail]),
+        supportPhone: _text(json[SettingKeys.supportPhone]),
+      );
+
+  final String? name;
+  final String? registrationNumber;
+  final String? pan;
+  final String? listingNumber;
+  final String? address;
+  final String? contactPerson;
+  final String? supportEmail;
+  final String? supportPhone;
+
+  /// The app never hints at a registration that is not on file.
+  bool get hasRegistration => name != null && registrationNumber != null;
+
+  @override
+  List<Object?> get props => [
+        name,
+        registrationNumber,
+        pan,
+        listingNumber,
+        address,
+        contactPerson,
+        supportEmail,
+        supportPhone,
+      ];
+}
+
+/// The published privacy policy.
+class PrivacyPolicy extends Equatable {
+  const PrivacyPolicy({
+    required this.version,
+    required this.body,
+    required this.publishedAt,
+    required this.reviewed,
+  });
+
+  factory PrivacyPolicy.fromJson(Map<String, dynamic> json) => PrivacyPolicy(
+        version: '${json['version']}',
+        body: json['content'] as String,
+        publishedAt: parseTimestamp(json['published_at']),
+        reviewed: json['reviewed'] == true,
+      );
+
+  final String version;
+  final String body;
+  final DateTime publishedAt;
+
+  /// True once an admin recorded the legal review. Until then the app labels
+  /// the text as a draft.
+  final bool reviewed;
+
+  @override
+  List<Object?> get props => [version, body, publishedAt, reviewed];
+}
+
+/// `get_legal_info`: company details and privacy policy. Readable before
+/// sign-in.
+class LegalInfo extends Equatable {
+  const LegalInfo({this.company = const CompanyDetails(), this.privacy});
+
+  factory LegalInfo.fromJson(Map<String, dynamic> json) => LegalInfo(
+        company: json['company'] is Map
+            ? CompanyDetails.fromJson(
+                Map<String, dynamic>.from(json['company'] as Map),
+              )
+            : const CompanyDetails(),
+        privacy: json['privacy'] is Map
+            ? PrivacyPolicy.fromJson(
+                Map<String, dynamic>.from(json['privacy'] as Map),
+              )
+            : null,
+      );
+
+  final CompanyDetails company;
+
+  /// Null while no policy is published.
+  final PrivacyPolicy? privacy;
+
+  @override
+  List<Object?> get props => [company, privacy];
 }
 
 /// One recorded tick of the terms box, with the exact text that was accepted
@@ -254,6 +360,11 @@ class ReleaseStatus extends Equatable {
 /// App-wide status, read before and after sign-in.
 abstract class AppStatusRepository {
   Future<AppStatus> status();
+}
+
+/// Company details and privacy policy, read before and after sign-in.
+abstract class LegalInfoRepository {
+  Future<LegalInfo> info();
 }
 
 /// The terms versions the signed-in user accepted, newest first.

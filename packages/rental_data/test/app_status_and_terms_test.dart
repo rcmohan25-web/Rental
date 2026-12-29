@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart' show AppException, SettingKeys;
 import 'package:rental_data/rental_data.dart';
 
 /// Release models, fakes and factories.
@@ -198,6 +198,46 @@ void main() {
               .having((a) => a.bookingId, 'booking', mine.first.bookingId),
         ),
       );
+    });
+
+    test('legal info: missing details stay null, never a placeholder', () {
+      final empty = LegalInfo.fromJson(const {
+        'company': {'company_name': null, 'support_phone': ''},
+        'privacy': null,
+      });
+      expect(empty, const LegalInfo());
+      expect(empty.company.hasRegistration, isFalse);
+
+      final full = LegalInfo.fromJson(const {
+        'company': {
+          'company_name': 'Example Pvt. Ltd.',
+          'company_registration_number': '1/2',
+        },
+        'privacy': {
+          'version': '3',
+          'content': 'Text',
+          'published_at': '2026-12-29T00:00:00Z',
+          'reviewed': true,
+        },
+      });
+      expect(full.company.hasRegistration, isTrue);
+      expect(full.privacy!.version, '3');
+      expect(full.privacy!.reviewed, isTrue);
+    });
+
+    test('what the admin saves is what everyone reads', () async {
+      final settings = FakeAdminSettingsRepository();
+      final terms = FakeAdminTermsRepository();
+      final legal = FakeLegalInfoRepository(settings: settings, terms: terms);
+      expect((await legal.info()).company, const CompanyDetails());
+
+      await settings.update(SettingKeys.companyName, 'Example Pvt. Ltd.');
+      await terms.publish(audience: TermsAudience.privacy, body: 'Version two');
+      final info = await legal.info();
+      expect(info.company.name, 'Example Pvt. Ltd.');
+      expect(info.privacy!.version, '2');
+      expect(info.privacy!.body, 'Version two');
+      expect(info.privacy!.reviewed, isFalse);
     });
 
     test('backend factories serve the fakes before initialize', () async {

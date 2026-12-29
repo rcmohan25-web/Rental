@@ -26,6 +26,9 @@ class FakeAdminSettingsRepository implements AdminSettingsRepository {
   final Duration latency;
   final Map<String, Object?> _values;
 
+  /// The current values, for the other fakes.
+  Map<String, Object?> get values => Map<String, Object?>.unmodifiable(_values);
+
   @override
   Future<Map<String, Object?>> getAll() async {
     await Future<void>.delayed(latency);

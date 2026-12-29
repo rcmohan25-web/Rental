@@ -35,7 +35,7 @@ handle loading, empty and error states.
   (`printing`). The PDF is built by `application/terms_pdf.dart` (`pdf` package, built-in fonts; `pdfSafe` maps
   characters outside Latin-1) and always carries the two honesty lines.
 - **About Rental** (`/profile/about`): version (`AppEnv.appVersion`), supported or update required, the honesty rules,
-  "your data in short", support e-mail, open source licences.
+  "your data in short", links to Help and contact and the privacy policy (feature `legal`), open source licences.
 - The app status bars (update required, service notice) live in `apps/mobile/lib/shared/app_status.dart` and are shown
   by the main shell on the four tabs.
 - The mobile number is required (validated with `NepaliPhone`, saved through `set_my_phone`; it cannot be

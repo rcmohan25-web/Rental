@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rental_core/rental_core.dart';
 
@@ -63,19 +64,25 @@ class AboutScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           Text('Your data in short', style: text.titleMedium),
           const SizedBox(height: 8),
-          const Text(
-            'Your ID and face photo are private: only Sapati admins see them, to check your '
-            'identity. Handover ID and face photos of a booking without a dispute are deleted '
-            '30 days after it is completed. Phone numbers and the exact pickup address are '
-            'shared only between the two people of a booking, and only after the payment is '
-            'verified.',
-          ),
+          const Text(HonestyTexts.privacySummary),
           const SizedBox(height: 8),
           const Text(HonestyTexts.deletionKeepsRecords),
           const SizedBox(height: 20),
           Text('Help', style: text.titleMedium),
           const SizedBox(height: 8),
-          const SelectableText('Support: ${AppConstants.supportEmail}'),
+          Wrap(
+            spacing: 8,
+            children: [
+              OutlinedButton(
+                onPressed: () => context.push('/help'),
+                child: const Text('Help and contact'),
+              ),
+              OutlinedButton(
+                onPressed: () => context.push('/privacy'),
+                child: const Text('Privacy policy'),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
             icon: const Icon(Icons.article_outlined),

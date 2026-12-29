@@ -34,7 +34,31 @@ abstract final class SettingKeys {
   /// Admins need a code from an authenticator app on top of the password.
   static const String adminTwoStepRequired = 'admin_two_step_required';
 
+  // Company details, shown to everyone in the app (get_legal_info). Text, may be empty.
+  static const String companyName = 'company_name';
+  static const String companyRegistrationNumber = 'company_registration_number';
+  static const String companyPan = 'company_pan';
+
+  /// The number the Department of Commerce gives a registered platform.
+  static const String companyListingNumber = 'company_listing_number';
+  static const String companyAddress = 'company_address';
+  static const String companyContactPerson = 'company_contact_person';
+  static const String supportEmail = 'support_email';
+  static const String supportPhone = 'support_phone';
+
+  static const List<String> company = [
+    companyName,
+    companyRegistrationNumber,
+    companyPan,
+    companyListingNumber,
+    companyAddress,
+    companyContactPerson,
+    supportEmail,
+    supportPhone,
+  ];
+
   static const List<String> all = [
+    ...company,
     commissionRate,
     depositRate,
     minDepositAmount,

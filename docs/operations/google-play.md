@@ -24,4 +24,5 @@ track first. Keep `rental-<version>-symbols.tar.gz` to read obfuscated crash tra
 | Users can request deletion | Yes, in the app (Profile > Delete account) | `delete-user` |
 
 Third-party services: Supabase (database, storage), Firebase Cloud Messaging (push), Gmail SMTP (e-mail), eSewa (test
-mode), OpenStreetMap tiles, Sentry (optional). Privacy policy URL: to be published on sapati.com with Sapati legal.
+mode), OpenStreetMap tiles, Sentry (optional). Privacy policy: in the app
+(sign-up, Profile). Google also needs a public web address for it, on sapati.com (roadmap 2.3).

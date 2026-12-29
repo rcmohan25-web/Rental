@@ -168,7 +168,7 @@ class _TermsTileState extends ConsumerState<_TermsTile> {
     final t = widget.terms;
     final note = await askReason(
       context,
-      title: 'Record legal review of ${t.audience.wire} terms v${t.version}',
+      title: 'Record legal review of ${_documentName(t)} v${t.version}',
       hint:
           'Who reviewed it and a reference, for example "Sapati legal, memo 12"',
       confirmLabel: 'Record review',
@@ -193,20 +193,21 @@ class _TermsTileState extends ConsumerState<_TermsTile> {
   @override
   Widget build(BuildContext context) {
     final t = widget.terms;
-    final name = t.audience.wire;
+    final name = _documentName(t);
     return ListTile(
       leading: Icon(
         t.reviewed ? Icons.fact_check_outlined : Icons.pending_actions_outlined,
         color: t.reviewed ? BrandColors.success : BrandColors.warning,
       ),
       title: Text(
-        '${name[0].toUpperCase()}${name.substring(1)} terms, version ${t.version}',
+        '${name[0].toUpperCase()}${name.substring(1)}, version ${t.version}',
       ),
       subtitle: Text(
         t.reviewed
             ? 'Reviewed ${Formatters.dateTime(t.reviewedAt!.toLocal())}'
                 '${t.reviewedByName == null ? '' : ' by ${t.reviewedByName}'}: ${t.reviewNote ?? ''}'
-            : 'Not reviewed yet. Shown to users as "${HonestyTexts.termsTemplate}"',
+            : 'Not reviewed yet. Shown to users as "'
+                '${t.audience == TermsAudience.privacy ? HonestyTexts.privacyDraft : HonestyTexts.termsTemplate}"',
       ),
       trailing: t.reviewed
           ? null
@@ -329,3 +330,7 @@ class _AppStatusCardState extends ConsumerState<_AppStatusCard> {
     );
   }
 }
+
+String _documentName(ReleaseTerms t) => t.audience == TermsAudience.privacy
+    ? 'privacy policy'
+    : '${t.audience.wire} terms';

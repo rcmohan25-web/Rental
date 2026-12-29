@@ -26,6 +26,8 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
   these settings with `tools/setup_auth.mjs`.
 - **Two-step sign-in for admins** with an authenticator app. The database refuses an admin session that owes the second
   step; a setting requires it from every admin, and Release checks counts who has not set it up (v2.9).
+- **Alerts that reach a person:** payments, refunds and reports that wait for an admin, failed checks and outages open a GitHub
+  issue assigned to the owner. It closes by itself.
 - **Live tests:** the apps' data layer runs against a real Supabase stack in CI, including one booking from sign-up, ID check and
   payment proof to handover, return and payout.
 
@@ -39,6 +41,7 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 - The in-app text about notifications now says that push and e-mail exist.
 
 ### Fixed
+- The admin panel never sent crash reports, because its deploy workflow did not pass the Sentry address.
 - The weekly backup of the private photo buckets never ran, because its workflow file was not valid YAML.
 - That backup no longer stops at demo records that have no picture. It skips them with a warning and still fails on any other
   download error.

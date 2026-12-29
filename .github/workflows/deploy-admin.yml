@@ -42,6 +42,8 @@ jobs:
           flutter build web --release \
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+            --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN_ADMIN }} \
+            --dart-define=SENTRY_ENVIRONMENT=release \
             --dart-define=APP_VERSION=$version
           test -f build/web/_headers || { echo "::error::web/_headers missing from the build"; exit 1; }
       - name: Deploy to Cloudflare Pages

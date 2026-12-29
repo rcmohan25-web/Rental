@@ -77,13 +77,20 @@ again from `supabase/migrations/20261228010000_build15_trust_chat.sql` section 1
    `SUPABASE_DEV_ANON_KEY`, `SUPABASE_DEMO_URL`, `SUPABASE_DEMO_ANON_KEY`, `RETENTION_CRON_SECRET`. Add
    `BACKUP_PASSPHRASE` (a long random passphrase; keep a copy in your password manager: without it neither
    backup runs, and an existing one cannot be opened).
-3. Run **Actions > Daily operations check > Run workflow**. The summary lists each project's warnings. A "fail" also
-   opens the issue "Daily operations check failed" and GitHub e-mails you (job-failure alert).
+3. **Alerts.** Run **Actions > Daily operations check** and **Actions > Uptime** once by hand (**Run workflow**). From then on:
+   - The issue **Rental needs attention** opens when a check fails, or when a payment proof, an eSewa refund or a report waits
+     for an admin.
+   - The issue **Rental is down** opens when the backend or the admin panel gives no answer three times in a row.
+   - Both are assigned to the owner of the repository, so GitHub e-mails that person. Check that e-mail is on at
+     https://github.com/settings/notifications, and install the GitHub app for a push message. Both close by themselves.
+   - They hold counts and check names only, because the repository is public.
+   - GitHub stops scheduled workflows after 60 days without a commit in a public repository, and e-mails a warning first.
 4. Run **Actions > Backup private buckets > Run workflow**. The artifact `rental-buckets-<id>` holds
    `rental-buckets.tar.gz.gpg`. Restore: `docs/operations/backup-and-restore.md`.
 5. Sentry (optional, free): create an organisation at sentry.io, two Flutter projects (`rental-mobile`,
    `rental-admin`), copy each DSN. Locally add `"SENTRY_DSN": "<mobile dsn>"` to `env/dev.json`; for releases add the
-   GitHub secrets `SENTRY_DSN` (mobile) and `SENTRY_DSN_ADMIN`. No user data is sent (no user, IP, screenshots or
+   GitHub secrets `SENTRY_DSN` (mobile) and `SENTRY_DSN_ADMIN`. In Sentry, keep the default
+   alert rule "notify on new issues", so a new crash sends an e-mail. No user data is sent (no user, IP, screenshots or
    breadcrumbs). Leave empty to keep it off.
 6. The admin panel sends an enforced Content-Security-Policy. How to check it after an upgrade: `docs/security.md`, last
    section.

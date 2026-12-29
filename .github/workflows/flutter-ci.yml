@@ -22,8 +22,8 @@ jobs:
       # GitHub and Dependabot skip a workflow file that is not valid YAML without a clear error.
       - name: Workflow files are valid YAML
         run: python3 -c "import glob, yaml; [yaml.safe_load(open(f)) for f in glob.glob('.github/**/*.yml', recursive=True)]"
-      - name: Test the setup scripts
-        run: node --test tools/setup_auth.test.mjs
+      - name: Test the setup and alert scripts
+        run: node --test tools/setup_auth.test.mjs tools/ops_alerts.test.mjs
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}

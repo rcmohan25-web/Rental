@@ -1,13 +1,13 @@
 # Rental by Sapati: API contract
 
-**Version 2.10** (29 Dec 2026). This is the only API contract in the repository. Section 14 lists what each version changed;
+**Version 2.11** (29 Dec 2026). This is the only API contract in the repository. Section 14 lists what each version changed;
 Appendix A lists every function and is generated from the migrations.
 
 | | |
 | --- | --- |
 | Precedence | `docs/business-rules.md` > this contract > the code |
-| Matches | the 43 migrations in `supabase/migrations/` (up to `20270106010000_company_details_and_privacy.sql`) and `packages/rental_data` |
-| Proof | 1,110 SQL assertions in 17 suites, 0 failures (standalone runner); Appendix A is generated from the migrations |
+| Matches | the 44 migrations in `supabase/migrations/` (up to `20270107010000_complaints.sql`) and `packages/rental_data` |
+| Proof | 1,157 SQL assertions in 18 suites, 0 failures (standalone runner); Appendix A is generated from the migrations |
 
 ## 0. How this contract changes
 
@@ -141,6 +141,7 @@ Workflow: `expires_at`, `receipt_confirmed_at`, `returned_at`, `decline_reason`,
 | `payment_hold_minutes` | whole minutes 5 to 1440 | Time an instant booking waits for its online payment | **30** (approved 5 Dec 2026) |
 | `delivery_address_required` | boolean | A delivery address is needed before paying (`ADDRESS_REQUIRED`); missing = off | **true**  |
 | `admin_two_step_required` | boolean | Every admin needs the second sign-in step; missing = off. Turning it on needs a session that passed it (`TWO_STEP_REQUIRED`) | not set |
+| `complaint_response_days` | whole days 1 to 90 | Deadline of a new complaint; open complaints keep theirs | **15** (draft, a lawyer must confirm it) |
 | `company_name`, `company_registration_number`, `company_pan`, `company_listing_number`, `company_address`, `company_contact_person`, `support_email`, `support_phone` | string ≤ 200, one line, `""` = not filled in | Company details for every reader of `get_legal_info`. The e-mail and the phone are checked for their form | not set |
 
 - Migrations seed only the three approved financial values; the rest come from `supabase/seed/seed.sql` or the admin panel. A missing setting makes the dependent RPC fail with `SETTING_UNAVAILABLE`; it never falls back to 0.
@@ -339,11 +340,20 @@ Masking (`rental_private.mask_contact`): e-mail addresses, links (http, www, com
 | `admin_list_reports(p_status = 'open')` | admin | report rows with reporter, target, resolver, `other_open_reports` | `NOT_ADMIN` |
 | `admin_resolve_report(p_report_id, p_outcome, p_note, p_pause_item = false)` | admin | `{id, status, item_paused}` | `NOT_ADMIN`, `INVALID_VALUE`, `NOTE_REQUIRED`, `INVALID_STATE` |
 
-**Push and e-mail.** A new `notifications` row queues a push (user has a phone, push on, event not muted)
-and, for `booking_renter_accepted`, `booking_payment_verified` and `booking_completed`, an e-mail (e-mail on, event not
-muted). The bell is never filtered.
+**Complaints** always get a number, a deadline and an answer; reports do not. JSON of a complaint: `{id, number, booking_id, item_title, category, description, status, created_at, due_at, answer, closed_at}`. Categories: `payment`, `item`, `person`, `account`, `privacy`, `other`. Statuses: `received` → `in_review` → `resolved` or `rejected` (review may be skipped; closed is final).
 
-Notification events (also `gateway_refund_due`, `chat_message`, `message_reported`, `review_hidden`): `booking_<status>`, `receipt_disagreement`, `return_issue`, `damage_report`, `handover_code_locked`, `payout_paid`, `refund_paid`, `booking_overdue`, `case_escalation_due`, `report_submitted`, `report_reviewed`, `review_received`, `reminder_return_tomorrow`, `reminder_return_today`, `reminder_pickup_today`, `reminder_pay_now`, `reminder_request_expiring`. Apps show a readable fallback for unknown events.
+| RPC | Who | Returns | Errors |
+| --- | --- | --- | --- |
+| `submit_complaint(p_category, p_description, p_booking_id?)` | signed in, **suspended too**; with a booking only its parties | the complaint; the same open text again returns the first one | `INVALID_VALUE`, `NOT_ALLOWED`, `RATE_LIMITED` (5 open) |
+| `list_my_complaints()` | signed in, suspended too | own complaints, newest first | `NOT_AUTHENTICATED` |
+| `admin_list_complaints(p_open = true)` | admin | open: nearest deadline first; closed: newest first. Adds `user_id`, `user_name`, `user_status`, `closed_by_name` | `NOT_ADMIN` |
+| `admin_update_complaint(p_complaint_id, p_status, p_answer?)` | admin | the complaint. `in_review` takes no answer, `resolved` and `rejected` need one (5 to 2000). Audited `update_complaint` | `NOT_ADMIN`, `NOT_FOUND`, `INVALID_STATE`, `NOTE_REQUIRED`, `INVALID_VALUE` |
+
+**Push and e-mail.** A new `notifications` row queues a push (user has a phone, push on, event not muted)
+and, for `booking_renter_accepted`, `booking_payment_verified`, `booking_completed`, `complaint_received` and
+`complaint_answered`, an e-mail (e-mail on, event not muted). The bell is never filtered.
+
+Notification events (also `gateway_refund_due`, `chat_message`, `message_reported`, `review_hidden`): `booking_<status>`, `receipt_disagreement`, `return_issue`, `damage_report`, `handover_code_locked`, `payout_paid`, `refund_paid`, `booking_overdue`, `case_escalation_due`, `report_submitted`, `report_reviewed`, `complaint_received`, `complaint_in_review`, `complaint_answered`, `complaint_submitted` (admins), `review_received`, `reminder_return_tomorrow`, `reminder_return_today`, `reminder_pickup_today`, `reminder_pay_now`, `reminder_request_expiring`. Apps show a readable fallback for unknown events.
 
 ### 5.5a Rental agreement
 
@@ -457,7 +467,7 @@ JPEG, PNG and WebP only, under 5 MiB. Private files are served by short-lived si
 | `INVALID_KEY`, `INVALID_VALUE`, `INVALID_MONEY`, `SETTING_UNAVAILABLE` | bad setting, input or money / setting missing |
 | `GATEWAY_DISABLED`, `GATEWAY_MISMATCH`, `ONLINE_PAYMENT_ONLY` | eSewa off / callback for another transaction / instant booking paid by QR |
 | `ADDRESS_REQUIRED` | no delivery address before paying |
-| `RATE_LIMITED` | more than 20 chat messages a minute |
+| `RATE_LIMITED` | more than 20 chat messages a minute / 5 complaints open already |
 | `AGREEMENT_NOT_READY` | no rental agreement before `payment_verified` |
 | `TWO_STEP_REQUIRED` | an admin without the second step tried to require it |
 | `CONTACT_LOCKED` | reserved, not raised |
@@ -497,15 +507,16 @@ Every interface has a fake (`repositories/fake/`) and a Supabase implementation 
 | v2.8 | 6 Dec 2026 | `rental_agreements`, `get_rental_agreement`, `verify_rental_agreement`, `AGREEMENT_NOT_READY`, `AGREEMENT_IMMUTABLE`, audit action `print_agreement`. Additive. |
 | v2.9 | 29 Dec 2026 | Second sign-in step for admins: `is_admin()` checks it, setting `admin_two_step_required`, `TWO_STEP_REQUIRED`, release check `admin_two_step`. No signature changed; an admin without an authenticator app notices nothing while the setting is off. |
 | v2.10 | 29 Dec 2026 | Company details and privacy policy: eight text settings, terms audience `privacy`, `get_legal_info` (also signed out), release checks `privacy_policy` and `company_details`. Additive. |
+| v2.11 | 29 Dec 2026 | Complaints: table `complaints`, setting `complaint_response_days`, `submit_complaint`, `list_my_complaints`, `admin_list_complaints`, `admin_update_complaint`, four notification events, alert `complaints_open`. Additive. |
 
 ## Appendix A. Generated function reference
 
 <!-- BEGIN GENERATED RPC REFERENCE -->
-Generated by `tools/sql_standalone/rpc_reference.py` from the 43 migrations in `supabase/migrations/`.
+Generated by `tools/sql_standalone/rpc_reference.py` from the 44 migrations in `supabase/migrations/`.
 Do not edit this block by hand: rerun the tool after a migration. Trigger functions and the `btree_gist` extension
 functions are left out. "Executable by" is the EXECUTE privilege; every function also checks the caller itself.
 
-### A.1 Callable by the apps (95)
+### A.1 Callable by the apps (99)
 
 | Function | Arguments | Returns | Security definer | Executable by |
 | --- | --- | --- | --- | --- |
@@ -518,6 +529,7 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `admin_list_audit_log` | `p_action text, p_limit integer, p_before_id bigint` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_bookings` | `p_statuses text[]` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_cases` | `p_queue text` | `jsonb` | yes | authenticated, service_role |
+| `admin_list_complaints` | `p_open boolean` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_gateway_payments` | `p_status text, p_limit integer` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_ledger` | `p_status text` | `jsonb` | yes | authenticated, service_role |
 | `admin_list_message_reports` | `p_status text` | `jsonb` | yes | authenticated, service_role |
@@ -537,6 +549,7 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `admin_run_jobs` | `-` | `jsonb` | yes | authenticated, service_role |
 | `admin_set_legal_name` | `p_user_id uuid, p_legal_name text` | `jsonb` | yes | authenticated, service_role |
 | `admin_set_user_status` | `p_user_id uuid, p_status text, p_reason text` | `jsonb` | yes | authenticated, service_role |
+| `admin_update_complaint` | `p_complaint_id uuid, p_status text, p_answer text` | `jsonb` | yes | authenticated, service_role |
 | `admin_update_setting` | `p_key text, p_value jsonb` | `jsonb` | yes | authenticated, service_role |
 | `admin_verify_payment` | `p_booking_id uuid, p_approve boolean, p_amount_received integer, p_reason text` | `jsonb` | yes | authenticated, service_role |
 | `can_read_handover_item_photo` | `p_name text` | `boolean` | yes | authenticated, service_role |
@@ -576,6 +589,7 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `item_is_public` | `p_item_id uuid` | `boolean` | yes | anon, authenticated, service_role |
 | `item_photo_is_referenced` | `p_path text` | `boolean` | yes | authenticated, service_role |
 | `list_booking_messages` | `p_booking_id uuid, p_before timestamp with time zone, p_limit integer` | `jsonb` | yes | authenticated, service_role |
+| `list_my_complaints` | `-` | `jsonb` | yes | authenticated, service_role |
 | `list_my_earnings` | `-` | `jsonb` | yes | authenticated, service_role |
 | `list_my_notifications` | `p_limit integer, p_before timestamp with time zone` | `jsonb` | yes | authenticated, service_role |
 | `list_renter_inbox` | `-` | `jsonb` | yes | authenticated, service_role |
@@ -598,6 +612,7 @@ functions are left out. "Executable by" is the EXECUTE privilege; every function
 | `set_my_phone` | `p_phone text` | `jsonb` | yes | authenticated, service_role |
 | `settle_booking` | `p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `start_gateway_payment` | `p_booking_id uuid, p_terms_accepted boolean, p_terms_id uuid, p_app_version text, p_idempotency_key uuid` | `jsonb` | yes | authenticated, service_role |
+| `submit_complaint` | `p_category text, p_description text, p_booking_id uuid` | `jsonb` | yes | authenticated, service_role |
 | `submit_kyc` | `p_id_path text, p_face_path text` | `jsonb` | yes | authenticated, service_role |
 | `submit_payment_proof` | `p_booking_id uuid, p_terms_accepted boolean, p_terms_id uuid, p_proof_path text, p_reference text, p_channel text, p_app_version text, p_idempotency_key uuid` | `jsonb` | yes | authenticated, service_role |
 | `submit_report` | `p_item_id uuid, p_user_id uuid, p_reason text` | `jsonb` | yes | authenticated, service_role |

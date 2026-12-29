@@ -31,6 +31,8 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 - **Help and contact, company details and a privacy policy** in the app, open before sign-in too. Admins fill in the
   details under Settings and publish the policy under Terms. Until a legal review is recorded the app calls it a draft
   (v2.10).
+- **Complaints** in the app with a number, a status and a deadline. Admins answer them on a new Complaints page, and the daily
+  check fails when an answer is late. The 15 days are a draft value a lawyer must confirm (v2.11).
 - **Live tests:** the apps' data layer runs against a real Supabase stack in CI, including one booking from sign-up, ID check and
   payment proof to handover, return and payout.
 

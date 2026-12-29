@@ -11,6 +11,7 @@ operational alerts, and one level `ok`, `warn` or `fail`.
 | `gateway_refunds` | warn | eSewa payments marked `refund_due` (refund by hand) |
 | `payments_waiting` | warn | QR payment proofs waiting more than 24 hours |
 | `open_reports` | warn | open listing, user or chat-message reports |
+| `complaints_open` | warn, fail | complaints without an answer; fail when one is past its deadline |
 
 Called by `.github/workflows/ops-check.yml` every day at 03:00 UTC (08:45 in Kathmandu) with the anon key and the
 `x-cron-secret` header (the same `CRON_SECRET` as `purge-identity-photos`). Every alert and every

@@ -15,6 +15,7 @@ export 'fake_booking_repository.dart';
 export 'fake_booking_store.dart';
 export 'fake_borrower_handover_repository.dart';
 export 'fake_borrower_payment_repository.dart';
+export 'fake_complaint_repositories.dart';
 export 'fake_data.dart';
 export 'fake_delivery_repositories.dart';
 export 'fake_engagement_repositories.dart';

@@ -28,6 +28,7 @@ export 'renter_handover_repository.dart';
 
 // Messaging, reviews and safety
 export 'chat_repository.dart';
+export 'complaint_repository.dart';
 export 'notification_repository.dart';
 export 'push_repository.dart';
 export 'review_repository.dart';

@@ -208,6 +208,30 @@ NotificationCopy notificationCopy(AppNotification n) {
         'Chat message reported',
         'A chat message about $item was reported. Check it in Moderation.',
       );
+    case 'complaint_received':
+      return const NotificationCopy(
+        'Complaint received',
+        'Sapati received your complaint. Open it to see its number and the '
+            'date of the answer.',
+        route: '/complaints',
+      );
+    case 'complaint_in_review':
+      return const NotificationCopy(
+        'Complaint in review',
+        'An admin is looking at your complaint.',
+        route: '/complaints',
+      );
+    case 'complaint_answered':
+      return const NotificationCopy(
+        'Complaint answered',
+        'Sapati answered your complaint. Open it to read the answer.',
+        route: '/complaints',
+      );
+    case 'complaint_submitted':
+      return const NotificationCopy(
+        'New complaint',
+        'A user sent a complaint. Answer it in the admin panel, Complaints.',
+      );
     default:
       return NotificationCopy(
         'Update',

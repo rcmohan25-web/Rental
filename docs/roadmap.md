@@ -50,7 +50,7 @@ This table is a reading of news reports, not legal advice. A lawyer has to confi
 | # | In the product | In the company |
 | --- | --- | --- |
 | 1 | **Built for the app, to fill in.** Company name, registration number, address and contact person shown in the app and on the web. Admins fill them in under Settings. Left: the website (2.3) | Register the business and the platform |
-| 2 | Complaint form with a number, a status and a deadline | Name a person who handles complaints |
+| 2 | **Built.** Complaint form with a number, a status and a deadline. The deadline of 15 days is a draft for the lawyer | Name a person who handles complaints |
 | 3 | **Built, wording to approve.** Privacy policy and support contact linked from sign-up, log-in and Profile. The [draft](legal/privacy-policy-draft.md) lists the questions for the lawyer. Left: the store page (2.3) | Have the policy written; decide how long each kind of data is kept |
 | 4 | Final terms for Borrowers, Renters and general use; remove "prototype" labels only after the review is recorded | Legal review, in Nepali and English |
 | 5 | Prohibited and restricted items list, enforced when a listing is created | Decide the list (weapons, drones, vehicles, medicine) |

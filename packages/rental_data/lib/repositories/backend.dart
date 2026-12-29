@@ -34,6 +34,7 @@ abstract final class RentalBackend {
       FakeReportRepository(latency: _fakeLatency);
   static final FakeFavouriteRepository _fakeFavourites =
       FakeFavouriteRepository();
+  static final FakeComplaintStore _fakeComplaints = FakeComplaintStore();
   static final FakeAdminReportRepository _fakeAdminReports =
       FakeAdminReportRepository(latency: _fakeLatency);
 
@@ -327,6 +328,24 @@ abstract final class RentalBackend {
     return client == null
         ? _fakeAppStatus
         : SupabaseAppStatusRepository(client);
+  }
+
+  // Complaints to Sapati.
+  static ComplaintRepository complaints() {
+    final client = _client;
+    return client == null
+        ? FakeComplaintRepository(store: _fakeComplaints, latency: _fakeLatency)
+        : SupabaseComplaintRepository(client);
+  }
+
+  static AdminComplaintRepository adminComplaints() {
+    final client = _client;
+    return client == null
+        ? FakeAdminComplaintRepository(
+            store: _fakeComplaints,
+            latency: _fakeLatency,
+          )
+        : SupabaseAdminComplaintRepository(client);
   }
 
   static LegalInfoRepository legalInfo() {

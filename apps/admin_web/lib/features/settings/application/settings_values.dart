@@ -21,6 +21,7 @@ class SettingSpec {
     this.help,
     this.kind, {
     this.minimum = 0,
+    this.maximum,
   });
 
   final String key;
@@ -30,6 +31,9 @@ class SettingSpec {
 
   /// Smallest allowed number (expiry and legal period must be above 0).
   final num minimum;
+
+  /// Largest allowed whole number, or null.
+  final int? maximum;
 }
 
 /// Shown to everyone in the app (Help and contact), also before sign-in.
@@ -146,6 +150,15 @@ const List<SettingSpec> settingSpecs = [
     minimum: 1,
   ),
   SettingSpec(
+    SettingKeys.complaintResponseDays,
+    'Answer complaints within (days)',
+    'Deadline of a new complaint (1 to 90). 15 is a draft value from summaries '
+        'of the E-Commerce Act 2081. A lawyer must confirm it.',
+    SettingKind.days,
+    minimum: 1,
+    maximum: 90,
+  ),
+  SettingSpec(
     SettingKeys.autoApproveOrders,
     'Auto approve orders',
     'When both IDs are checked, skip the manual order approval.',
@@ -239,6 +252,10 @@ Object parseSettingInput(SettingSpec spec, String text) {
       if (n == null) throw const FormatException('Enter a whole number.');
       if (n < spec.minimum) {
         throw FormatException('Enter ${spec.minimum} or more.');
+      }
+      final max = spec.maximum;
+      if (max != null && n > max) {
+        throw FormatException('Enter $max or less.');
       }
       return n;
     case SettingKind.flag:

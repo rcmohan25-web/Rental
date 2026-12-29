@@ -21,6 +21,7 @@ class FakeAdminSettingsRepository implements AdminSettingsRepository {
           SettingKeys.paymentHoldMinutes: 30,
           SettingKeys.deliveryAddressRequired: true,
           SettingKeys.adminTwoStepRequired: false,
+          SettingKeys.complaintResponseDays: 15,
         };
 
   final Duration latency;

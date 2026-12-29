@@ -30,6 +30,7 @@ const List<_Destination> _destinations = [
     '/settlement',
   ),
   _Destination('Disputes', Icons.gavel_outlined, '/disputes'),
+  _Destination('Complaints', Icons.feedback_outlined, '/complaints'),
   _Destination('Reports', Icons.flag_outlined, '/reports'),
   _Destination('Moderation', Icons.shield_outlined, '/moderation'),
   _Destination('Terms manager', Icons.description_outlined, '/terms'),

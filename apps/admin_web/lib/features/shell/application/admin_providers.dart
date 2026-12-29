@@ -78,6 +78,10 @@ final adminReportRepositoryProvider = Provider<AdminReportRepository>(
   (ref) => RentalBackend.adminReports(),
 );
 
+final adminComplaintRepositoryProvider = Provider<AdminComplaintRepository>(
+  (ref) => RentalBackend.adminComplaints(),
+);
+
 /// Go-live checks, legal review of terms and the two release settings.
 final adminReleaseRepositoryProvider = Provider<AdminReleaseRepository>(
   (ref) => RentalBackend.adminRelease(),

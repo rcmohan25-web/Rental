@@ -10,7 +10,7 @@ flutter pub get
 dart format .
 flutter analyze                    # must say "No issues found!" (infos count)
 for d in packages/rental_core packages/rental_data apps/mobile apps/admin_web; do (cd "$d" && flutter test); done
-python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed   # expect 1,110 assertions, 0 failures
+python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed   # expect 1,157 assertions, 0 failures
 ```
 Everything must be clean before you touch a project.
 
@@ -132,3 +132,14 @@ the migration first: the new panel offers settings the old database refuses.
    `docs/legal/privacy-policy-draft.md`, or the lawyer's text.
 3. **Release checks:** record the legal review only when a lawyer approved that exact version. This removes the draft label.
 4. Open the app signed out: **Help and contact** and **Privacy policy** under the sign-up form show both.
+
+## 10. Complaints
+
+Needs the migration `20270107010000_complaints.sql` (part 2), then the admin panel and the Edge Function
+`deliver-notifications` from the same version. Until the function is deployed again, complaint pushes say only "Update" and
+complaint e-mails are left out; the bell in the app is right at once.
+
+1. **Settings > Answer complaints within (days)** is 15. Ask the lawyer whether that is the right deadline.
+2. Send a complaint in the app: **Profile > Help and contact > Send a complaint**. It shows a number and a date.
+3. Answer it in the admin panel under **Complaints**. The sender gets a notification and reads the answer in the app.
+4. Decide who reads this page every working day. Every open complaint is in the daily check, and a late one fails it.

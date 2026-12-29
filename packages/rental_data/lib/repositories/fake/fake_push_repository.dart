@@ -34,11 +34,16 @@ class FakePushRepository implements PushRepository {
     'reminder_request_expiring',
     'review_received',
     'report_reviewed',
+    'complaint_received',
+    'complaint_in_review',
+    'complaint_answered',
   ];
   static const List<String> knownEmailEvents = [
     'booking_renter_accepted',
     'booking_payment_verified',
     'booking_completed',
+    'complaint_received',
+    'complaint_answered',
   ];
 
   NotificationPreferences _prefs = const NotificationPreferences(

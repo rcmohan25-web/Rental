@@ -71,8 +71,14 @@ const List<(String, List<String>)> notificationEventGroups = [
     ],
   ),
   (
-    'Ratings and reports',
-    ['review_received', 'report_reviewed'],
+    'Ratings, reports and complaints',
+    [
+      'review_received',
+      'report_reviewed',
+      'complaint_received',
+      'complaint_in_review',
+      'complaint_answered',
+    ],
   ),
 ];
 
@@ -99,5 +105,8 @@ String notificationEventLabel(String event) => switch (event) {
       'reminder_return_today' => 'Return due today',
       'review_received' => 'New rating',
       'report_reviewed' => 'Report reviewed',
+      'complaint_received' => 'Complaint received',
+      'complaint_in_review' => 'Complaint in review',
+      'complaint_answered' => 'Complaint answered',
       _ => event,
     };

@@ -14,6 +14,7 @@ export 'supabase_auth_repository.dart';
 export 'supabase_booking_repository.dart';
 export 'supabase_borrower_handover_repository.dart';
 export 'supabase_borrower_payment_repository.dart';
+export 'supabase_complaint_repositories.dart';
 export 'supabase_delivery_repositories.dart';
 export 'supabase_engagement_repositories.dart';
 export 'supabase_gateway_payment_repository.dart';

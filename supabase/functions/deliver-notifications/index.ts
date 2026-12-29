@@ -276,6 +276,14 @@ export function pushText(row: Pick<Delivery, "event" | "role" | "item_title">): 
       return { title: "eSewa payment to refund", body: `An eSewa payment for ${item} could not be used.` };
     case "message_reported":
       return { title: "Chat message reported", body: `A chat message about ${item} was reported.` };
+    case "complaint_received":
+      return { title: "Complaint received", body: "Sapati received your complaint. The app shows its number and the date of the answer." };
+    case "complaint_in_review":
+      return { title: "Complaint in review", body: "An admin is looking at your complaint." };
+    case "complaint_answered":
+      return { title: "Complaint answered", body: "Sapati answered your complaint. Open the app to read the answer." };
+    case "complaint_submitted":
+      return { title: "New complaint", body: "A user sent a complaint. Answer it in the admin panel." };
     default:
       return { title: "Update", body: `There is an update on ${item}.` };
   }
@@ -344,6 +352,12 @@ export function emailText(row: Pick<Delivery, "event" | "role" | "item_title">):
           lines: [`The booking for ${item} is settled.`, "Your earning is due; Sapati records the payout in the app.", footer] }
         : { subject: `Booking completed: ${item}`, heading: "Booking completed",
           lines: [`The booking for ${item} is settled.`, "Your deposit refund is due; Sapati records it in the app.", footer] };
+    case "complaint_received":
+      return { subject: "Sapati received your complaint", heading: "Complaint received",
+        lines: ["We received your complaint.", "Its number and the date of our answer are in the Rental app: Profile > Help and contact > My complaints."] };
+    case "complaint_answered":
+      return { subject: "Sapati answered your complaint", heading: "Complaint answered",
+        lines: ["We answered your complaint.", "Read the answer in the Rental app: Profile > Help and contact > My complaints."] };
     default:
       return null;
   }

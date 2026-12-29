@@ -33,6 +33,7 @@ web/                              index.html (brand loading screen, og:image, no
 | Complaints | `complaints` |
 | Prohibited items | `prohibited_items` |
 | Reports | `reports` |
+| Marketplace Settings | `marketplace`: mode, history, switch |
 | Terms manager, Platform settings | `terms_manager`, `settings` |
 | Analytics, Audit log | `analytics`, `audit_log` |
 | eSewa payments | `payments` (`/payments/esewa`): every attempt, read-only, with "refund due" rows |
@@ -45,7 +46,7 @@ Deployed by `.github/workflows/deploy-admin.yml` on every release tag or by hand
 
 ## Tests
 `flutter test` covers the overview, ID queue, orders and payments, settings values, cases, ledger and users, reports and
-audit log, release checks, eSewa and moderation, agreements, the login screen and the second sign-in step. See `docs/development/testing.md`.
+audit log, release checks, eSewa and moderation, agreements, Marketplace Settings, the login screen and the second sign-in step. See `docs/development/testing.md`.
 
 ## Web hosting and monitoring
 - `web/_headers` sends the security headers. The Content-Security-Policy is enforced (`docs/security.md`, last section).

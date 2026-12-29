@@ -58,3 +58,4 @@ C (Chrome). Use the demo project and the demo accounts.
 | 46 | Change password and change e-mail | Wrong current password refused; both addresses get a code; log in works with the new address only | A | | | | |
 | 47 | Admin sets up two-step sign-in, signs out and in again | QR code scans; the panel opens only after the code; a wrong code is refused | C | | | | |
 | 48 | Admin panel with the browser console open: sign in, open an ID photo, print an agreement | No Content-Security-Policy message | C | | | | |
+| 49 | Marketplace Settings on the demo project: switch to Peer-to-Peer and back, with a second admin window open | Both entries in the history; the second window is refused and loads again | C | | | | |

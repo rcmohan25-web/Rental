@@ -35,6 +35,7 @@ const List<_Destination> _destinations = [
   _Destination('Moderation', Icons.shield_outlined, '/moderation'),
   _Destination('Prohibited items', Icons.block, '/prohibited-items'),
   _Destination('Terms manager', Icons.description_outlined, '/terms'),
+  _Destination('Marketplace Settings', Icons.storefront, '/marketplace'),
   _Destination('Platform settings', Icons.tune, '/settings'),
   _Destination('Analytics', Icons.bar_chart, '/analytics'),
   _Destination('Audit log', Icons.history, '/audit-log'),

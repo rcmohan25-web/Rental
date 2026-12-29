@@ -1,4 +1,4 @@
-@Timeout(Duration(minutes: 1))
+@Timeout(Duration(minutes: 2))
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -75,9 +75,8 @@ void main() {
     final answered = mine
         .watchThread(conversationId)
         .firstWhere((t) => t.messages.length == 2)
-        .timeout(const Duration(seconds: 20));
-    // The live subscription needs a moment before a change reaches it.
-    await Future<void>.delayed(const Duration(seconds: 2));
+        .timeout(const Duration(seconds: 40));
+    // At once, so that the answer may arrive before the subscription is live.
     await theirs.send(
       conversationId,
       'Yes, come at 10.',

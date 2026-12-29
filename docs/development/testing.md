@@ -48,7 +48,7 @@ Files are named after what they cover.
 | | `explore_screen_test`, `item_details_*`, `next_step_test`, `payment_screen_test`, `renter_handover_test` | The Renter's screens |
 | | `owner_listings_test`, `owner_inbox_test`, `owner_handover_test` | The Owner's screens |
 | | `esewa_and_chat_test`, `rental_agreement_test`, `notifications_reviews_account_test`, `app_status_and_terms_test`, `push_settings_test` | The other features |
-| `admin_web` | `overview_test`, `overview_reports_audit_test`, `kyc_queue_test`, `orders_payments_test`, `cases_ledger_users_test`, `settings_values_test`, `release_checks_test`, `esewa_and_moderation_test`, `agreements_and_login_test` | Each admin page |
+| `admin_web` | `overview_test`, `overview_reports_audit_test`, `kyc_queue_test`, `orders_payments_test`, `cases_ledger_users_test`, `settings_values_test`, `release_checks_test`, `marketplace_test`, `esewa_and_moderation_test`, `agreements_and_login_test` | Each admin page |
 | | `two_step_test` | The second sign-in step: code, set-up, "Not now", no answer |
 
 ## SQL suites

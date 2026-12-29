@@ -159,7 +159,7 @@ wildlife, identity papers and uniforms, fake goods. The group **Drones** is ther
 Needs the migration `20270109010000_marketplace_modes.sql`, then the admin panel from the same version. Managed Rental stays
 active and nobody notices a change. Conversations need `20270110010000_peer_to_peer_conversations.sql` too, the admin panel from
 that version, and the Edge Function `deliver-notifications` for the right push text.
-**Do not switch to Peer-to-Peer yet:** its screens are not built.
+**Do not switch to Peer-to-Peer yet:** the app has no screens for it. How to switch: [../admin-guide.md](../admin-guide.md).
 
 Admins who existed before the migration may switch the mode. Give or take the permission in the SQL editor:
 

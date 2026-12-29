@@ -1,7 +1,7 @@
 import '../models/models.dart';
 
 /// The marketplace mode (RPCs `get_marketplace_config`, `admin_get_marketplace_config`,
-/// `admin_set_marketplace_mode`; docs/api-contract.md section 5.12).
+/// `admin_set_marketplace_mode`; docs/api-contract.md section 5.6a).
 abstract class MarketplaceRepository {
   /// The mode for new requests. Needs a signed-in user.
   Future<MarketplaceConfig> config();

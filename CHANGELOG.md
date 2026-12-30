@@ -9,7 +9,7 @@ Nothing yet.
 
 ## 1.1.0 (December 2026)
 
-The first version with both marketplace modes. It is version `1.1.0+2` and needs all 49 database migrations and the Edge Function
+The first version with both marketplace modes. It is version `1.1.0+2` and needs all 50 database migrations and the Edge Function
 `deliver-notifications` of the same version.
 
 ### In short
@@ -102,6 +102,8 @@ The first version with both marketplace modes. It is version `1.1.0+2` and needs
 - The in-app text about notifications now says that push and e-mail exist.
 
 ### Fixed
+- **Push and e-mail that nobody sends are noticed.** On both test projects every message was refused since 5 December, and no check said
+  so. The daily check and the admin panel now do, and a message older than a day is not sent any more (v2.16).
 - **The database backup did not hold enough for a working app:** the trigger that gives new accounts a profile, the access rules of the
   photos, the scheduled jobs and the list of migrations were missing, and after the documented restore no payment could have been
   verified. All data was there.

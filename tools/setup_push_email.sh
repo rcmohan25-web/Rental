@@ -85,7 +85,7 @@ for REF in "${REFS[@]}"; do
   cat <<SQL
 
 -- Supabase dashboard > project $REF > SQL Editor (step 4.2). Run after 'supabase db push --remote'.
--- If a secret already exists, delete it first in Integrations > Vault, or use vault.update_secret.
+DELETE FROM vault.secrets WHERE name IN ('rental_functions_url', 'rental_cron_secret');
 SELECT vault.create_secret('https://$REF.supabase.co/functions/v1', 'rental_functions_url');
 SELECT vault.create_secret('$CRON_SECRET', 'rental_cron_secret');
 SELECT jobname, schedule FROM cron.job WHERE jobname = 'rental-deliver-notifications';

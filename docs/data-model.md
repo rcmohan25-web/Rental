@@ -1,6 +1,6 @@
 # Data model
 
-Matches the 49 migrations and `docs/api-contract.md` v2.15. Column notes list only what is not obvious from the SQL.
+Matches the 50 migrations and `docs/api-contract.md` v2.16. Column notes list only what is not obvious from the SQL.
 
 ```mermaid
 erDiagram
@@ -87,7 +87,7 @@ erDiagram
 - `admin_run_jobs`, `list_my_notifications`, `mark_notifications_read`, `count_unread_notifications`, `submit_review`, `get_booking_reviews`, `get_item_reviews`, `get_user_rating`, `submit_report`, `admin_list_reports`, `admin_resolve_report`, `submit_complaint`, `list_my_complaints`, `admin_list_complaints`, `admin_update_complaint`, `toggle_favourite`, `admin_overview`, `admin_analytics`, `admin_list_audit_log`, `request_account_deletion`, `service_identity_photos_due`, `service_mark_identity_purged` (service role). Jobs in `rental_private`: `run_job`, `run_all_jobs`, `send_reminders`, `flag_escalation_due`, `flag_overdue_bookings` (now notifies admins). New setting key `id_photo_retention_days`.
 - `rental_private.borrower_total(b)` (fee + deposit + delivery fee, used by every exact-amount
   check), `rental_private.payment_is_verified(b)` (manual or eSewa), 7-argument `calculate_money`, `mask_contact`,
-  `release_checks`, `ops_alerts`, `prohibited_match(title)`; jobs `expire_payment_intents` and `release_payment_holds`. All RPCs: contract
+  `release_checks`, `ops_alerts`, `stuck_deliveries`, `prohibited_match(title)`; jobs `expire_payment_intents` and `release_payment_holds`. All RPCs: contract
   sections 5.3 to 5.7 and Appendix A.
 
 ## Indexes for lists and search

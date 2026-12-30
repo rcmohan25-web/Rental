@@ -74,7 +74,7 @@ base64 -w0 rental-upload.jks > rental-upload.jks.b64      # macOS: base64 -i ren
 2. In `CHANGELOG.md`, turn "Unreleased" into a section `## X.Y.Z (date)` with a part `### In short`. That part becomes the release text.
    `node tools/release_version.mjs` checks steps 1 and 2.
 3. `bash tools/release_check.sh` on a machine with Flutter 3.47.3 and PostgreSQL (or `SKIP_SQL=1` and rely on CI). It checks
-   versions, secrets, format, analyze, every Dart test and the SQL assertions (1,457 today).
+   versions, secrets, format, analyze, every Dart test and the SQL assertions (1,466 today).
 4. Merge. Then bring the demo project to the same state: migrations, Edge Functions that changed, admin panel (Actions > Deploy admin
    web > Run workflow).
 

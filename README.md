@@ -2,8 +2,8 @@
 
 # Rental by Sapati
 
-**Rental** is a peer-to-peer item rental service for the Kathmandu Valley (Kathmandu, Lalitpur, Bhaktapur), run by
-**Sapati**. People list things they own, other people rent them for a few days, and Sapati checks identities, holds the
+**Rental** is an item rental marketplace for the Kathmandu Valley (Kathmandu, Lalitpur, Bhaktapur), run by **Sapati**. People
+list things they own and other people rent them for a few days. Sapati checks identities and, in Managed Rental, holds the
 deposit and settles each booking.
 
 - **Android app** for Renters and Owners (`apps/mobile`).
@@ -18,11 +18,22 @@ In the product an **Owner** lends an item and a **Renter** takes it. One account
 | | |
 | --- | --- |
 | Latest published release | `v1.0.0` (5 Dec 2026) |
-| On `main`, not released yet | push and e-mail, eSewa test mode, delivery, auto-accept, chat, rental agreement, new look (`CHANGELOG.md`) |
+| Next release | `1.1.0`: both marketplace modes, push and e-mail, eSewa test mode, delivery, chat, rental agreement, new look (`CHANGELOG.md`). Ready to be tested on phones |
 | Ready for real customers | **Not yet.** eSewa runs in test mode, the QR images are placeholders, the terms are not legally reviewed and there is no production environment |
 | What comes next | `docs/roadmap.md`; the full gate before opening to the public is `docs/launch-checklist.md` |
 
-## How a rental works
+## Two marketplace modes
+One mode is active for everyone, and an admin switches it in the panel. A switch changes only what begins afterwards.
+
+| Mode | What happens |
+| --- | --- |
+| **Managed Rental** (active) | Sapati handles the request, payment, deposit, handover, settlement and disputes, as described below |
+| **Peer-to-Peer** | The Renter writes to the Owner in the app and they agree everything themselves. Sapati handles no money |
+
+Peer-to-Peer stays off until version 1.1.0 is on people's phones and a lawyer has approved its terms
+([admin guide](docs/admin-guide.md#switching-the-marketplace-mode)).
+
+## How a Managed Rental works
 1. Everyone uploads an ID; an admin checks it before any booking reaches payment.
 2. The Renter requests dates. The Owner accepts, or the listing accepts automatically.
 3. The Renter pays the rental fee, the refundable deposit and the Owner's delivery fee in one payment.

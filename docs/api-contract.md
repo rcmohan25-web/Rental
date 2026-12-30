@@ -449,7 +449,7 @@ active mode.
 - **One at a time.** A switch takes the advisory lock 624003 alone; a new request shares it. A request is therefore handled
   completely under one mode, and of two admins with the same version exactly one succeeds.
 - **Permission.** A row in `admin_permissions`, written in SQL only. Existing admins got it with the migration; new admins do not.
-- **Until the app shows Peer-to-Peer** (roadmap, build 6) do not switch a real marketplace: nothing new could begin.
+- **Apps older than 1.1.0** have no Peer-to-Peer screens. Raise the minimum app version before the first switch.
 
 ### 5.6b Peer-to-Peer conversations
 

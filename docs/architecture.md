@@ -128,6 +128,21 @@ One mode is active for the whole marketplace (contract 5.6a). In Peer-to-Peer th
 bookings still finish. Accounts, ID check, listings, search, reports and notifications are the same in both modes.
 
 ```mermaid
+flowchart TB
+    CFG["marketplace_config<br/>one row, versioned"]
+    SHARED["Shared: accounts, ID check, listings, search,<br/>moderation, reports, complaints, notifications"]
+    MAN["Managed Rental<br/>bookings, payments, handover,<br/>settlement, disputes"]
+    P2P["Peer-to-Peer<br/>conversations"]
+    CHAT["booking_messages<br/>one table for both"]
+    CFG -->|"new booking only when managed_rental"| MAN
+    CFG -->|"new conversation only when peer_to_peer"| P2P
+    CFG -->|"every switch"| LOG["audit log"]
+    SHARED --> MAN & P2P
+    MAN --> CHAT
+    P2P --> CHAT
+```
+
+```mermaid
 sequenceDiagram
     autonumber
     actor Re as Renter app

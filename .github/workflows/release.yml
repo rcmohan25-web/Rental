@@ -4,6 +4,7 @@
 #   - the admin web build as a zip;
 #   - SHA-256 checksums;
 # and attach them to a DRAFT GitHub release. A maintainer checks the draft and publishes it by hand.
+# Run by hand, the draft is a TEST BUILD for the phones, made before the tag. Never publish that one.
 #
 # Secrets (Settings > Secrets and variables > Actions; see docs/operations/release-runbook.md):
 #   ANDROID_KEYSTORE_BASE64   base64 of rental-upload.jks
@@ -54,13 +55,10 @@ jobs:
           for d in packages/rental_core packages/rental_data apps/mobile apps/admin_web; do
             (cd "$d" && flutter test)
           done
-      - name: Version matches the tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          version=$(grep -E '^version:' apps/mobile/pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
-          tag="${GITHUB_REF_NAME#v}"
-          echo "pubspec $version, tag $tag"
-          test "$version" = "$tag" || { echo "::error::apps/mobile/pubspec.yaml version ($version) differs from the tag ($tag)"; exit 1; }
+      - name: Versions, changelog and tag agree
+        env:
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+        run: node tools/release_version.mjs ${TAG:+--tag "$TAG"}
 
   apk:
     name: Signed release APK
@@ -194,6 +192,10 @@ jobs:
     needs: [apk, web]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+      - name: Release text from CHANGELOG.md
+        id: text
+        run: echo "version=$(node tools/release_version.mjs --notes notes.md)" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v8
         with:
           path: dist
@@ -204,14 +206,9 @@ jobs:
       - uses: softprops/action-gh-release@v3
         with:
           draft: true
-          name: Rental ${{ github.ref_name }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('Rental {0}', github.ref_name) || format('TEST BUILD {0} of Rental {1}, do not publish', github.run_number, steps.text.outputs.version) }}
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('manual-{0}', github.run_number) }}
-          body: |
-            Rental by Sapati, prototype release. QR payments checked by an admin, eSewa in TEST MODE only (no real
-            money), manual ID checks, no escrow or insurance (docs/honesty-rules.md). The .aab is for a Google Play
-            upload (docs/operations/google-play.md). Install the APK for your phone's CPU (arm64-v8a for almost every phone from the
-            last five years) or the universal APK. Check the file against SHA256SUMS.txt.
-            Release notes: CHANGELOG.md
+          body_path: notes.md
           files: |
             dist/*.apk
             dist/*.aab

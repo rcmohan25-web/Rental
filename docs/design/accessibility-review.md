@@ -4,7 +4,7 @@
 Touch targets follow Android's 48 by 48, which is stricter than AA asks.
 
 **Result: no open serious point.** The review was done with automatic checks, by reading the code and by looking at the main
-screens in Chromium. Nobody has used the app with TalkBack on a phone for this review. That is line 34 of the
+screens in Chromium. Nobody has used the app with TalkBack on a phone for this review. That is line 55 of the
 [release test](../operations/release-test-matrix.md) and must happen before a release.
 
 ## What was checked

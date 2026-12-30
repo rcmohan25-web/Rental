@@ -37,12 +37,12 @@ ledger count every row, also the ones not shown yet. After a decision the list s
 **Marketplace Settings** shows the one mode that is active for everyone, who switched it last, what each mode means and how
 many rentals are still running. The rules: [business-rules.md](business-rules.md), section 13.
 
-**Do not switch a real marketplace to Peer-to-Peer yet.** The app version with its screens is not published, so people could
-not begin anything.
+**Do not switch a real marketplace to Peer-to-Peer yet.** Its terms are only a [draft](legal/peer-to-peer-terms-draft.md) and apps
+older than 1.1.0 have no screens for it.
 
 Before the first switch to Peer-to-Peer:
 1. **Terms manager**: publish the Peer-to-Peer terms the lawyer wrote. Without them the button stays off.
-2. Publish the app version that shows Peer-to-Peer, and give people time to install it.
+2. Publish app version 1.1.0 or newer, and give people time to install it.
 3. **Release checks**: set that version as the minimum app version. Until then the page shows a warning, because older apps
    only show an error.
 

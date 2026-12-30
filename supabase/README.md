@@ -33,6 +33,9 @@ supabase/
 | Operations | `20261230010000` | operations status, bucket manifest |
 | Rental agreement | `20270102010000` | frozen agreements with a fingerprint |
 | Two-step sign-in | `20270105010000` | `is_admin()` asks for the second step, the setting that requires it, a release check |
+| Legal and trust | `20270106010000` to `20270108010000` | company details and privacy policy, complaints, prohibited items |
+| Marketplace modes | `20270109010000`, `20270110010000` | the mode with its version, permission and history; Peer-to-Peer conversations, terms and blocks |
+| Speed | `20270111010000`, `20270112010000` | indexes, shared locks, long lists page by page |
 
 Behaviour notes that are easy to miss: a wrong handover code is **returned**, not raised; `settle_booking` applies the
 late fee; without pg_cron the jobs run only through `admin_run_jobs`; without Vault the secret stays in `rental_private`.

@@ -1,7 +1,7 @@
 # Software requirements
 
-What Rental must do. Based on the Phase 2 specification of 29 Dec 2026 and the product as it is today. How each new part is
-built: [design/marketplace-modes.md](design/marketplace-modes.md). When: [roadmap.md](roadmap.md).
+What Rental must do. Based on the Phase 2 specification of 29 Dec 2026 and the product as it is today. How it is
+built: [architecture.md](architecture.md) and [api-contract.md](api-contract.md). When: [roadmap.md](roadmap.md).
 
 **State:** Built = on `main`. Planned = designed, not built. Open = needs a decision or something from outside the code.
 
@@ -53,7 +53,7 @@ built: [design/marketplace-modes.md](design/marketplace-modes.md). When: [roadma
 | P1 | A Renter contacts the Owner of a listing in the app. One conversation per listing and Renter | Built |
 | P2 | The two may exchange phone numbers and addresses; nothing is masked, and the app says so | Built |
 | P3 | The app offers no checkout, deposit, commission, handover code or settlement in this mode, and says so before the first message | Built |
-| P4 | Each person accepts the Peer-to-Peer terms once per version before contacting or answering | Built; wording open (lawyer) |
+| P4 | Each person accepts the Peer-to-Peer terms once per version before contacting or answering | Built; [draft](legal/peer-to-peer-terms-draft.md) for the lawyer |
 | P5 | Either person can block the other and report a message, the listing or the person | Built |
 | P6 | Limits on new conversations and messages stop mass messaging | Built |
 | P7 | No star ratings from Peer-to-Peer, because nothing proves that a rental took place | Built: there is nothing to rate |
@@ -62,7 +62,7 @@ built: [design/marketplace-modes.md](design/marketplace-modes.md). When: [roadma
 | # | Requirement | State |
 | --- | --- | --- |
 | L1 | Listings with photos, search, filters and sorting, in both modes | Built |
-| L2 | A listing stays published when the mode changes, so it carries the data for both modes, declared value included | Planned |
+| L2 | A listing stays published when the mode changes, so it carries the data for both modes, declared value included | Built |
 | L3 | Moderation, prohibited items, reports and complaints work the same in both modes | Built |
 | A1 | Accounts, ID check, password reset, deletion, two-step sign-in for admins | Built |
 | A2 | Notifications can always be left again, whichever way they were opened | Built |

@@ -142,3 +142,16 @@ roadmap. Rules for cancelling after payment do not exist yet (milestone 2.2).
 - **Protection:** 10 new conversations a day, 20 messages a minute, blocking, and reports of a message, a listing or a person.
   A block also stops new rental requests between the two, but not the chat of a running booking.
 - No star ratings from Peer-to-Peer: nothing proves that a rental took place.
+
+Cases that are easy to get wrong:
+
+| Case | What happens |
+| --- | --- |
+| Switch to Peer-to-Peer with requests waiting | They can still be accepted, declined, paid and settled |
+| Switch back to Managed Rental | Open conversations go on; new ones cannot begin |
+| Auto-accept, delivery fee, deposit | Kept on the listing, hidden in Peer-to-Peer, used again after a switch back |
+| Declared value | Needed to publish in both modes, so a switch never leaves a listing without it |
+| Listing paused or deleted | Its conversations stay usable; no new one begins |
+| Person suspended | Cannot begin or send; others can still read |
+| The mode changes while a listing is open | Nothing is sent. The app says so and shows what is possible now |
+| App older than 1.1.0 in Peer-to-Peer | Browses normally, but a request ends in a general error. So raise the minimum app version before the first switch |

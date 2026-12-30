@@ -13,7 +13,7 @@ Rental is run by Sapati. This policy says which data Rental keeps about you, why
 1. What we keep
 Your account: name, e-mail address and mobile number. If you add them: profile photo, area, delivery address with the pin you place on the map, and payout details.
 Your identity check: a photo of your ID and a photo of your face.
-Your bookings: listings, requests, dates, amounts, payment references and payment screenshots, handover and return photos, damage reports, reviews, reports and chat messages. At handover the Owner also takes a photo of the Renter and of the Renter's original ID.
+Your bookings: listings, requests, dates, amounts, payment references and payment screenshots, handover and return photos, damage reports, reviews, reports and chat messages, people you blocked, and which terms you accepted and when. At handover the Owner also takes a photo of the Renter and of the Renter's original ID.
 Your phone: a push token, if you allow notifications. Rental does not read your phone's location. If crash reports are switched on, they carry no name, e-mail address or phone number.
 
 2. Why we keep it
@@ -22,6 +22,7 @@ To run your account and your bookings, to check that people are who they say the
 3. Who sees it
 The other person of a booking sees your first name, area, profile photo and ratings. After the payment is verified they also see your phone number and verified name. The Owner then sees the delivery address, and the Renter sees the pickup address. The rental agreement of the booking carries these details for both of you.
 Sapati admins see ID photos, handover evidence and payment proofs, because they check them by hand. They can also read booking messages, for example when a message is reported or a case is open.
+In Peer-to-Peer the other person sees your first name and everything you write to them. Nothing in those messages is hidden. Sapati admins can read them too.
 We do not sell your data.
 
 4. Services we use

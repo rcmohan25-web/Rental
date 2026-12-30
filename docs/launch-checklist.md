@@ -21,7 +21,7 @@ project; this list covers everything else.
 
 ### Law and trust
 - [ ] Company and platform are registered
-- [ ] A lawyer approved the terms, privacy policy and refund rules, and answered the deposit question
+- [ ] A lawyer approved the terms, the [Peer-to-Peer terms](legal/peer-to-peer-terms-draft.md) if that mode will be used, the privacy policy and refund rules, and answered the deposit question
 - [ ] The people who wrote the code signed an agreement about it
 - [ ] Contact, complaint route and company details are visible in the app
 - [ ] The prohibited items list is published and enforced
@@ -36,8 +36,9 @@ project; this list covers everything else.
 ### Operation
 - [ ] Two admins are trained: ID check, payments, disputes, incident
 - [ ] Alerts reach a person, also at night
-- [ ] The full [test matrix](operations/release-test-matrix.md) passed on two phones and Chrome
-- [ ] Rollback was practised once ([record](operations/release-runbook.md#8-roll-back))
+- [ ] The full [test list](operations/release-test-matrix.md) passed on two phones and Chrome
+- [ ] Version 1.1.0 or newer is published, and its first week was [watched](operations/release-runbook.md#8-watch-the-first-week)
+- [ ] Rollback was practised once ([record](operations/release-runbook.md#9-roll-back))
 
 ## Before opening to everyone
 - [ ] The pilot ran for the agreed time without an open serious problem

@@ -10,7 +10,7 @@
 | Restore | The newest backup gives a working product again | `restore-test.yml`, weekly |
 | Edge Functions | Signature and callback helpers of eSewa | `deno test`, by hand |
 | Device | The app starts and every tab opens, on in-memory data | by hand |
-| Manual | The whole flow on two phones and Chrome | [release test matrix](../operations/release-test-matrix.md) |
+| Manual | The whole flow on two phones and Chrome | [release test list](../operations/release-test-matrix.md) |
 
 ## Commands
 ```bash
@@ -95,5 +95,9 @@ fills that database with 100,000 accounts and prints the time of every list. Com
 access rule or an index. Many people at once: [load-test.md](../operations/load-test.md). Results so far: [ADR-005](../adr/ADR-005-scalability-strategy.md).
 
 ## Adding tests
+Work on the marketplace modes needs a test for each of these: every function as signed-out, stranger, other party, suspended, admin
+without and with the permission; a booking that goes on while the mode is switched; requests during a switch; the published app's
+calls after a migration; and each screen in both modes, with a mode that changes while it is open.
+
 A new rule gets an SQL test that shows who may **and who may not** use it. A money rule gets a case in the shared fixture
 file first. Update the expected count in the runners when a suite grows.

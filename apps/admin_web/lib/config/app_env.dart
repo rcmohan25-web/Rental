@@ -12,7 +12,7 @@ abstract final class AppEnv {
   /// Shown at the bottom of the side navigation. Release builds pass
   /// --dart-define=APP_VERSION from pubspec.yaml.
   static const String appVersion =
-      String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0+1');
+      String.fromEnvironment('APP_VERSION', defaultValue: '1.1.0+2');
 
   // Sentry (free tier). Empty = crash reporting off. The DSN is not a secret but stays in the
   // git-ignored env file or the release workflow's secrets.

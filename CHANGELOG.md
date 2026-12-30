@@ -5,8 +5,23 @@ refer to `docs/api-contract.md`.
 
 ## Unreleased
 
-Everything here is on `main` but not in the published `v1.0.0`. The next release needs a new version number (for example
-`1.1.0+2`), because the tag `v1.0.0` is already used.
+Nothing yet.
+
+## 1.1.0 (December 2026)
+
+The first version with both marketplace modes. It is version `1.1.0+2` and needs all 49 database migrations and the Edge Function
+`deliver-notifications` of the same version.
+
+### In short
+- **Two ways to rent.** Sapati runs one of them for everyone. In Managed Rental nothing changes for you. In Peer-to-Peer you write to
+  the Owner of an item and agree everything yourselves. Managed Rental is active now.
+- **New words:** the Owner lends an item, the Renter takes it.
+- **Messages:** chat about a booking, block and report people, and get push notifications and e-mails.
+- **Delivery** to an address you pin on the map, and **Auto-accept** for Owners.
+- **eSewa** in test mode, next to payment by QR.
+- **Your account:** forgot password, change password, change e-mail, help and contact, complaints with a number and a date.
+- **Rental agreement** as a PDF for both sides.
+- **Shorter forms, better search, larger and clearer text**, and errors that say what to do.
 
 ### Added
 - **Push notifications and e-mail** for booking events, with settings per event (contract v2.3).
@@ -53,6 +68,9 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
   ([results](docs/operations/load-test.md)).
 - **Weekly restore test:** the newest backups are restored into an empty Supabase and checked, photos included. If that fails, an issue
   tells the owner.
+- **Release from one place:** a script checks that apps, changelog and tag have the same version and writes the release text. A test build
+  for the phones is made before the tag, and the test list covers both modes.
+- **Draft Peer-to-Peer terms** with the questions for the lawyer.
 - **Steps for the production project** and a check that finds test or demo data in it. The workflows are ready for its secrets.
 
 ### Changed

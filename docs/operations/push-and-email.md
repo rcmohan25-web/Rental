@@ -12,7 +12,7 @@ password.
   pg_net. The function sends pushes through Firebase Cloud Messaging and e-mails through Gmail (port 465).
 - Sign-in e-mails (confirm sign-up, password reset) are sent by Supabase Auth through the same Gmail account
   (custom SMTP, part 4).
-- Rental Admin > Overview has a **Push and e-mail** card: "Sending" when set up, counts for the last 24 hours, and the
+- Rental Admin > Overview has a **Push and e-mail** card: "Set up", or "Not sending" when messages have waited for more than an hour, counts for the last 24 hours, and the
   newest errors.
 
 ## 1. Firebase (once)
@@ -101,10 +101,28 @@ The texts are in `supabase/templates/` and the subjects in `supabase/config.toml
 
 ## 6. Test it
 1. Run the app on a phone with the Firebase values in `env/dev.json`; sign in; allow notifications.
-2. Admin panel > Overview > Push and e-mail shows "Sending" and "Registered phones: 1".
+2. Admin panel > Overview > Push and e-mail shows "Set up" and "Registered phones: 1".
 3. Make something happen for that user (for example verify a payment). Lock the phone: the push arrives within about a
    minute. Tapping it opens the booking.
 4. The e-mail for "payment verified" reaches the user's address.
 5. If not: the Overview card shows the error; `supabase functions logs deliver-notifications` has details.
+
+## 7. Nothing arrives
+The daily check reports `delivery_stuck` when messages waited for more than an hour. After a day a message is given up, so nobody gets
+old news after a repair. See what the function answered:
+
+```sql
+SELECT status_code, left(content::text, 100), count(*), max(created) FROM net._http_response GROUP BY 1, 2;
+SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'rental_functions_url';
+```
+
+| Answer | Cause | Repair |
+| --- | --- | --- |
+| 401 `NOT_ALLOWED` | The cron secret in Vault is not the function's `CRON_SECRET`, or the address is another project's | `vault.update_secret` (part 4) with this project's address and the right secret |
+| 404 | The function is not deployed, or the address is wrong | Part 3 |
+| 200, but `last_error` is set in `notification_deliveries` | Firebase or Gmail refused | The secrets of part 3 |
+| No rows | pg_cron or pg_net does not run, or a Vault entry is missing | Part 4 |
+
+Both test projects had the first fault until 30 Dec 2026: the values were wrong from the start and nothing said so.
 
 Honesty: push and e-mail are real; payments, payouts and refunds stay manual (labels unchanged).

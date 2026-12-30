@@ -7,7 +7,7 @@ Helper scripts.
 | `release_check.sh` | Release preflight: versions agree, no secret tracked, format, analyze, all Dart tests, all SQL suites. Run before tagging. |
 | `release_version.mjs` | One version in both apps, their defaults, `CHANGELOG.md` and the tag; writes the text of the GitHub release. Used by `release.yml` and `release_check.sh`. Tested by `release_version.test.mjs`, which also checks this repository. |
 | `check_backend_keys.dart` | Stops a release whose Supabase address or key is missing or wrong. Used by `release.yml` and `deploy-admin.yml`. |
-| `sql_standalone/run_standalone.py` | Runs every migration and pgTAP suite on plain PostgreSQL without Docker (1,457 assertions); also the fast job of `db-ci.yml`. See its README. |
+| `sql_standalone/run_standalone.py` | Runs every migration and pgTAP suite on plain PostgreSQL without Docker (1,466 assertions); also the fast job of `db-ci.yml`. See its README. |
 | `sql_standalone/speed_check.py` | Times every list on a large made-up database on your machine. |
 | `load_test.mjs` | Hundreds of people at once on the local stack, against the speed goals of `docs/operations/load-test.md`. Refuses every project with real accounts. Tested by `load_test.test.mjs`. |
 | `backup/db_address.mjs` | First step of the backup: hides every part of the database password in the public log and passes the address on in a form all tools can read. Tested by `extras.test.mjs`. |

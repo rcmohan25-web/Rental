@@ -10,7 +10,7 @@ flutter pub get
 dart format .
 flutter analyze                    # must say "No issues found!" (infos count)
 for d in packages/rental_core packages/rental_data apps/mobile apps/admin_web; do (cd "$d" && flutter test); done
-python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed   # expect 1,457 assertions, 0 failures
+python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed   # expect 1,466 assertions, 0 failures
 ```
 Everything must be clean before you touch a project.
 

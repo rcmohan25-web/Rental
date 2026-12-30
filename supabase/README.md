@@ -5,7 +5,7 @@ The database, its tests and the Edge Functions. Contract: `docs/api-contract.md`
 ```
 supabase/
   config.toml                    supabase init (seed path: seed/seed.sql)
-  migrations/                    49 files, YYYYMMDDHHMMSS_area_description.sql, never edited after merge
+  migrations/                    50 files, YYYYMMDDHHMMSS_area_description.sql, never edited after merge
   functions/                     Edge Functions, each with a README: delete-user, purge-identity-photos,
                                  deliver-notifications, esewa, ops-check, backup-manifest
   functions/_shared/             helpers shared by the functions
@@ -36,6 +36,7 @@ supabase/
 | Legal and trust | `20270106010000` to `20270108010000` | company details and privacy policy, complaints, prohibited items |
 | Marketplace modes | `20270109010000`, `20270110010000` | the mode with its version, permission and history; Peer-to-Peer conversations, terms and blocks |
 | Speed | `20270111010000`, `20270112010000` | indexes, shared locks, long lists page by page |
+| Stuck messages | `20270113010000` | an alert when push and e-mail are not sent; old messages are given up |
 
 Behaviour notes that are easy to miss: a wrong handover code is **returned**, not raised; `settle_booking` applies the
 late fee; without pg_cron the jobs run only through `admin_run_jobs`; without Vault the secret stays in `rental_private`.
@@ -45,7 +46,7 @@ late fee; without pg_cron the jobs run only through `admin_run_jobs`; without Va
 | Suite | Assertions | | Suite | Assertions |
 | --- | --- | --- | --- | --- |
 | `core_schema` | 101 | | `phone_and_retry_safety` | 54 |
-| `integrity_rules` | 85 | | `push_and_email` | 48 |
+| `integrity_rules` | 85 | | `push_and_email` | 57 |
 | `catalogue_and_settings` | 40 | | `esewa_gateway` | 49 |
 | `request_to_payment` | 74 | | `auto_accept_and_delivery` | 69 |
 | `handover_to_settlement` | 129 | | `trust_and_chat` | 64 |
@@ -60,7 +61,7 @@ late fee; without pg_cron the jobs run only through `admin_run_jobs`; without Va
 | Where | Command | Expected |
 | --- | --- | --- |
 | Supabase Docker stack (reference, real pgTAP) | `python -B supabase/tests/run_local_regression.py fresh` | the counts above |
-| Plain PostgreSQL, no Docker | `python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed` | 1,457 assertions, 0 failures |
+| Plain PostgreSQL, no Docker | `python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed` | 1,466 assertions, 0 failures |
 | Concurrency | `python -B supabase/tests/check_concurrent_overlap.py <database>` | one accept wins, one idempotent settlement |
 | CI | `.github/workflows/db-ci.yml` on every PR touching `supabase/` | both jobs green |
 

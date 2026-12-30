@@ -1,6 +1,6 @@
 -- Device tokens, notification preferences, the delivery outbox and its service functions.
 -- Test-only values, never configuration.
--- assertions: 48
+-- assertions: 57
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
@@ -143,9 +143,30 @@ SELECT throws_ok($$SELECT public.admin_delivery_status()$$,'P0001','NOT_ALLOWED'
 RESET ROLE;
 SELECT pg_temp.as_user('c1200000-0000-0000-0000-000000000003');
 SET LOCAL ROLE authenticated;
-SELECT ok(public.admin_delivery_status() ?& ARRAY['pg_net','vault_configured','devices','last_24h','last_errors'],
+SELECT ok(public.admin_delivery_status() ?& ARRAY['pg_net','vault_configured','stuck','devices','last_24h','last_errors'],
  'the admin status has every part');
 RESET ROLE;
+
+-- ---------------------------------------------------------------- stuck and old messages
+CREATE FUNCTION pg_temp.stuck_alert() RETURNS TEXT LANGUAGE sql AS $$
+  SELECT a->>'level' FROM jsonb_array_elements(rental_private.ops_alerts()) a WHERE a->>'key'='delivery_stuck'; $$;
+SELECT is(rental_private.stuck_deliveries(),0,'nothing is stuck when all is sent');
+SELECT is(pg_temp.stuck_alert(),NULL,'and there is no alert');
+CREATE TEMP TABLE d1 AS SELECT min(id) AS id FROM public.notification_deliveries;
+UPDATE public.notification_deliveries SET status='pending',attempts=0,created_at=NOW()-INTERVAL '30 minutes' WHERE id=(SELECT id FROM d1);
+SELECT is(rental_private.stuck_deliveries(),0,'half an hour is not stuck yet');
+UPDATE public.notification_deliveries SET created_at=NOW()-INTERVAL '2 hours' WHERE id=(SELECT id FROM d1);
+SELECT is(pg_temp.stuck_alert(),'fail','two hours without sending fails the daily check');
+SELECT rental_private.run_notification_delivery();
+SELECT is((SELECT status FROM public.notification_deliveries WHERE id=(SELECT id FROM d1)),'pending','it can still be sent');
+UPDATE public.notification_deliveries SET created_at=NOW()-INTERVAL '25 hours' WHERE id=(SELECT id FROM d1);
+SELECT rental_private.run_notification_delivery();
+SELECT is((SELECT status||': '||last_error FROM public.notification_deliveries WHERE id=(SELECT id FROM d1)),
+ 'skipped: too old to send','after a day it is not sent any more');
+SELECT is(pg_temp.stuck_alert(),'fail','and the next daily check still says so');
+UPDATE public.notification_deliveries SET created_at=NOW()-INTERVAL '3 days' WHERE id=(SELECT id FROM d1);
+SELECT is(rental_private.stuck_deliveries(),0,'an old, closed case is not reported again');
+SELECT ok(NOT has_function_privilege('authenticated','rental_private.stuck_deliveries()','EXECUTE'),'the count is private');
 
 -- ---------------------------------------------------------------- account deletion
 SELECT pg_temp.as_user('c1200000-0000-0000-0000-000000000002');

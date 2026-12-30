@@ -1,11 +1,16 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rental_admin/app.dart';
+import 'package:rental_admin/features/overview/application/overview_providers.dart';
 import 'package:rental_admin/features/shell/application/admin_providers.dart';
 import 'package:rental_data/rental_data.dart';
 
-ProviderScope _app(FakeIdentityStore store) => ProviderScope(
+ProviderScope _app(FakeIdentityStore store, {AdminDeliveryStatus? delivery}) =>
+    ProviderScope(
       overrides: [
+        if (delivery != null)
+          adminDeliveryStatusProvider.overrideWith((ref) async => delivery),
         adminAuthRepositoryProvider.overrideWithValue(
           FakeAuthRepository(store: store),
         ),
@@ -29,6 +34,32 @@ void main() {
     // surface, so check the first heading (the scheduled checks card is further down).
     expect(find.text('Needs work'), findsOneWidget);
   });
+
+  for (final (stuck, label) in [(0, 'Set up'), (26, 'Not sending')]) {
+    testWidgets('the card for push and e-mail says "$label"', (tester) async {
+      tester.view.physicalSize = const Size(1400, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final store = FakeIdentityStore(currentUserId: FakeIdentityStore.adminId);
+      await tester.pumpWidget(
+        _app(
+          store,
+          delivery: AdminDeliveryStatus.fromJson({
+            'pg_net': true,
+            'vault_configured': true,
+            'stuck': stuck,
+          }),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(label), findsOneWidget);
+      expect(
+        find.textContaining('could not be sent for more than an hour'),
+        stuck > 0 ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 
   testWidgets('a signed-out visitor sees the login page', (tester) async {
     await tester.pumpWidget(_app(FakeIdentityStore()));

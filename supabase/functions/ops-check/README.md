@@ -8,6 +8,7 @@ operational alerts, and one level `ok`, `warn` or `fail`.
 | `job_failures` | fail | a scheduled job raised an error in the last 24 hours (job-failure alert) |
 | `jobs_stalled` | warn | expiry, overdue or reminder job has not run for 3 hours (pg_cron stopped, project paused) |
 | `delivery_failures` | warn | 5 or more push or e-mail deliveries failed for good in 24 hours |
+| `delivery_stuck` | fail | push or e-mail messages waited for more than an hour, or were given up after a day |
 | `gateway_refunds` | warn | eSewa payments marked `refund_due` (refund by hand) |
 | `payments_waiting` | warn | QR payment proofs waiting more than 24 hours |
 | `open_reports` | warn | open listing, user or chat-message reports |

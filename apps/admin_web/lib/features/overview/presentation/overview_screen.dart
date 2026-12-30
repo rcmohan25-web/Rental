@@ -369,8 +369,14 @@ class _DeliveryCard extends ConsumerWidget {
                     ),
                   ),
                   StatusChip(
-                    label: s.ready ? 'Sending' : 'Not set up',
-                    tone: s.ready ? StatusTone.success : StatusTone.warning,
+                    label: !s.ready
+                        ? 'Not set up'
+                        : s.stuck > 0
+                            ? 'Not sending'
+                            : 'Set up',
+                    tone: s.ready && s.stuck == 0
+                        ? StatusTone.success
+                        : StatusTone.warning,
                   ),
                 ],
               ),
@@ -382,6 +388,15 @@ class _DeliveryCard extends ConsumerWidget {
                 '${s.count('email', 'sent')}, failed '
                 '${s.count('email', 'failed')}.',
               ),
+              if (s.stuck > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: FormError(
+                    '${s.stuck} message(s) could not be sent for more than an '
+                    'hour. Check the address and the cron secret in Vault '
+                    '(docs/operations/push-and-email.md, part 7).',
+                  ),
+                ),
               if (!s.ready) ...[
                 const SizedBox(height: 8),
                 Text(

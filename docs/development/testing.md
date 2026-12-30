@@ -18,7 +18,7 @@ dart format --output=none --set-exit-if-changed apps packages
 flutter analyze
 for d in packages/rental_core packages/rental_data apps/mobile apps/admin_web; do (cd "$d" && flutter test); done
 
-# Database: plain PostgreSQL, no Docker (49 migrations, 1,457 assertions)
+# Database: plain PostgreSQL, no Docker (50 migrations, 1,466 assertions)
 python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed
 # Database: the full Supabase stack with real pgTAP
 python -B supabase/tests/run_local_regression.py fresh

@@ -16,7 +16,7 @@ Every feature is in exactly one group: the system does it, a person does it, or 
 | Handover code | Derived six-digit code, hash stored, secret in Vault, five attempts then locked, single use |
 | Money records | Two ledger lines per completed booking; late fee and damage deduction move money only within the deposit |
 | Admin | ID queue, orders, payments, settlement and ledger, disputes, users (suspend, reactivate), terms manager, settings, reports, analytics, audit log of every admin change, release checks |
-| Quality | 1,457 SQL assertions (74 of them attacks run as real client roles), Dart unit, widget and integration tests, CI on every change, signed release builds |
+| Quality | 1,466 SQL assertions (74 of them attacks run as real client roles), Dart unit, widget and integration tests, CI on every change, signed release builds |
 
 ## Built, but a person does it (manual for now)
 

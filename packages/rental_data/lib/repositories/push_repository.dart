@@ -68,12 +68,14 @@ class AdminDeliveryStatus extends Equatable {
     required this.devices,
     required this.last24h,
     required this.lastErrors,
+    this.stuck = 0,
   });
 
   factory AdminDeliveryStatus.fromJson(Map<String, dynamic> json) =>
       AdminDeliveryStatus(
         pgNet: json['pg_net'] as bool? ?? false,
         vaultConfigured: json['vault_configured'] as bool? ?? false,
+        stuck: (json['stuck'] as num?)?.toInt() ?? 0,
         devices: (json['devices'] as num?)?.toInt() ?? 0,
         last24h: {
           for (final e in ((json['last_24h'] as Map?) ?? const {}).entries)
@@ -91,6 +93,9 @@ class AdminDeliveryStatus extends Equatable {
   /// The function URL and cron secret are in Vault.
   final bool vaultConfigured;
 
+  /// Messages that could not be sent for more than an hour.
+  final int stuck;
+
   /// Registered phones.
   final int devices;
 
@@ -107,7 +112,7 @@ class AdminDeliveryStatus extends Equatable {
 
   @override
   List<Object?> get props =>
-      [pgNet, vaultConfigured, devices, last24h, lastErrors];
+      [pgNet, vaultConfigured, stuck, devices, last24h, lastErrors];
 }
 
 /// Device tokens and notification preferences: RPCs

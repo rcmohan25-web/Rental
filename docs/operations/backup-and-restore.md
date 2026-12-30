@@ -42,13 +42,14 @@ Never into a project that is in use. To go back in a project on the paid plan, u
    nothing:
    ```bash
    psql --single-transaction --variable ON_ERROR_STOP=1 \
-     --file backup/roles.sql --file backup/schema.sql \
+     --file backup/schema.sql \
      --command 'SET session_replication_role = replica' \
      --file backup/data.sql \
      --command 'SET session_replication_role = origin' \
      --file backup/extras.sql --file tools/backup/after_restore.sql \
      --dbname "postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres"
    ```
+   Leave `roles.sql` out: it only holds settings of Supabase's own roles, which every project has and nobody may change.
    `after_restore.sql` makes a new secret for the handover codes and gives every open booking a new code. Renters see the new code in
    the app.
 3. Restore the photos:
@@ -76,6 +77,6 @@ More than that, or any on a project with real customers, means that files were l
 | Date | Backup | Restored into | Result |
 | --- | --- | --- | --- |
 | 30 Dec 2026 | Made-up data of the demo scenario: 266 rows, 2 photos | Local Supabase | All checks passed, 20 seconds |
-| | First run of `restore-test.yml` on the real demo backup | GitHub runner | Open: possible once the workflow is on `main` |
+| 30 Dec 2026 | rental-demo: 18,784 rows, 26 photos | Supabase on a GitHub runner | All checks passed, 54 seconds ([log](https://github.com/rcmohan25-web/rental/actions/runs/52690963847)). A first try stopped at `roles.sql`, which is left out since then |
 
 Every three months, a person also restores by hand into a new hosted project, so that somebody knows how. Not done yet.

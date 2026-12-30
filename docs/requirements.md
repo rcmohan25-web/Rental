@@ -77,7 +77,7 @@ built: [design/marketplace-modes.md](design/marketplace-modes.md). When: [roadma
 | Q2 | Speed goals per function | 95 of 100 calls: reading and search 300 ms, sending 800 ms, a notification on an open phone 2 s ([load-test.md](operations/load-test.md)) | Met on a test machine; the panel's analytics take longer |
 | Q3 | Rules and permissions hold in the database, whatever the app sends | SQL tests as real client roles | Built, extended per build |
 | Q4 | Development and production are separate: data, keys, sign-in, storage | [ADR-004](adr/ADR-004-supabase-environment-strategy.md) | [Steps](operations/production-setup.md) written. Open: paid plan |
-| Q5 | Daily backups and a restore that was tried | Weekly restore test, photos included ([backup-and-restore.md](operations/backup-and-restore.md)) | The restore works on made-up data. Daily backups wait for the paid plan |
+| Q5 | Daily backups and a restore that was tried | Weekly restore test, photos included ([backup-and-restore.md](operations/backup-and-restore.md)) | The restore of rental-demo works, 30 Dec 2026. Daily backups wait for the paid plan |
 | Q6 | The published app keeps working after a database change | Changes add first and remove in a later release | Built, kept per build |
 | Q7 | Every screen has loading, empty, error and success states, and meets WCAG 2.1 AA contrast and touch sizes | Every screen checked in tests and the [accessibility review](design/accessibility-review.md) | Built; TalkBack on a phone is part of the release test |
 | Q8 | An availability target | Proposal: 99.5% of a month ([production-setup.md](operations/production-setup.md)) | Open: the owner decides |

@@ -201,7 +201,7 @@ jobs:
       - name: Checksums
         working-directory: dist
         run: sha256sum *.apk *.aab *.zip *.tar.gz > SHA256SUMS.txt && cat SHA256SUMS.txt
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           draft: true
           name: Rental ${{ github.ref_name }}

@@ -38,7 +38,7 @@ Check the values without building: `SUPABASE_URL=... SUPABASE_ANON_KEY=... dart 
 | `SUPABASE_DEV_URL`, `SUPABASE_DEV_ANON_KEY`, `SUPABASE_DEMO_URL`, `SUPABASE_DEMO_ANON_KEY` | both projects | keep-alive, retention, operations check, bucket backup |
 | `RETENTION_CRON_SECRET` | same value as the Edge Function secret `CRON_SECRET` | retention, operations check, bucket backup |
 | `SUPABASE_PROD_URL`, `SUPABASE_PROD_ANON_KEY`, `PROD_CRON_SECRET` | rental-prod, all three together; not set today | retention, operations check, bucket backup |
-| `SUPABASE_DB_URL` | session pooler connection string of rental-demo (later rental-prod) | database backup |
+| `SUPABASE_DB_URL` | session pooler connection string of rental-demo (later rental-prod). Give the database a password of letters and numbers only | database backup |
 | `BACKUP_PASSPHRASE` | long random passphrase, also kept in the password manager | both backups and the restore test; without it they stop |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | token with "Cloudflare Pages: Edit" | admin deploy |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | the upload key | release |

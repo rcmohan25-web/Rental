@@ -9,7 +9,7 @@ Helper scripts.
 | `sql_standalone/run_standalone.py` | Runs every migration and pgTAP suite on plain PostgreSQL without Docker (1,457 assertions); also the fast job of `db-ci.yml`. See its README. |
 | `sql_standalone/speed_check.py` | Times every list on a large made-up database on your machine. |
 | `load_test.mjs` | Hundreds of people at once on the local stack, against the speed goals of `docs/operations/load-test.md`. Refuses every project with real accounts. Tested by `load_test.test.mjs`. |
-| `backup/extras.sql` | Writes what `supabase db dump` leaves out. Used by `backup-db.yml`. |
+| `backup/extras.mjs`, `backup/extras.sql` | Writes what `supabase db dump` leaves out, without ever printing the address of the database. Used by `backup-db.yml`. Tested by `extras.test.mjs`. |
 | `backup/after_restore.sql`, `backup/restore_photos.mjs` | The last steps of a restore: new handover secret and codes, private photos. |
 | `backup/restore_test.mjs` | Restores a backup into an empty local Supabase and checks that the product works with it. Used every week by `restore-test.yml`. Tested by `restore_test.test.mjs`. |
 | `check_production.sql` | Finds test and demo data in a project. Every line must say ok before real customers. |

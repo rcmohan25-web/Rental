@@ -2,7 +2,7 @@
 -- be missing after a restore: our triggers on auth and storage tables (without them a new account has no profile), the
 -- access rules of the photos, the scheduled jobs and the list of applied migrations.
 --
---   psql -X -q -At -v ON_ERROR_STOP=1 -f tools/backup/extras.sql -o backup/extras.sql "$DB_URL"
+--   DB_URL=... node tools/backup/extras.mjs backup/extras.sql
 --
 -- Only reads. The result is SQL that is run after schema.sql and data.sql (docs/operations/backup-and-restore.md).
 -- Without a search path every name is written with its schema.

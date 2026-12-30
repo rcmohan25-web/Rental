@@ -39,7 +39,7 @@ jobs:
           supabase db dump --db-url "$DB_URL" -f backup/roles.sql --role-only
           supabase db dump --db-url "$DB_URL" -f backup/schema.sql
           supabase db dump --db-url "$DB_URL" -f backup/data.sql --use-copy --data-only
-          psql -X -q -At -v ON_ERROR_STOP=1 -f tools/backup/extras.sql -o backup/extras.sql "$DB_URL"
+          node tools/backup/extras.mjs backup/extras.sql   # never psql "$DB_URL": an error would print the password
           date -u +"%Y-%m-%dT%H:%M:%SZ" > backup/taken_at.txt
       - name: Check the dump
         run: |

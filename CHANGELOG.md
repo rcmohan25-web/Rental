@@ -119,6 +119,7 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 - Dependabot stopped on one invalid workflow file. CI now checks that every workflow file is valid YAML.
 
 ### Security
+- The weekly backup can no longer print a part of the database address in its public log when a step fails.
 - The admin panel's Content-Security-Policy is enforced instead of only reporting.
 - The weekly database backup is now encrypted before it is stored on GitHub. It needs the secret `BACKUP_PASSPHRASE` and
   stops with an error without it. Earlier backups were unencrypted and have been deleted.

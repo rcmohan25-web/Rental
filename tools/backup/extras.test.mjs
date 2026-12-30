@@ -39,7 +39,7 @@ test('the log hides the password, whole and in parts, also when the address is u
   assert.ok(['longpart1@longpart2$x-Rental', 'longpart1', 'longpart2$x-Rental', 'longpart2'].every((t) => hidden.includes(t)));
   assert.ok(!hidden.includes('Rental'), 'a short word would show itself by being hidden everywhere');
   assert.ok(toHide('postgresql://u:[Secret1]@h:1/d').includes('Secret1'));
-  assert.ok(toHide('just Secret1').includes('Secret1'));
+  assert.deepEqual(toHide('just Secret1'), ['just Secret1', 'just%20Secret1']);
 });
 
 test('the first step of the backup prints nothing but masks and a plain message', () => {

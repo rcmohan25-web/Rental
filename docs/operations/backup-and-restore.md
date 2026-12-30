@@ -77,6 +77,6 @@ More than that, or any on a project with real customers, means that files were l
 | Date | Backup | Restored into | Result |
 | --- | --- | --- | --- |
 | 30 Dec 2026 | Made-up data of the demo scenario: 266 rows, 2 photos | Local Supabase | All checks passed, 20 seconds |
-| | First run of `restore-test.yml` on the real demo backup | GitHub runner | Open: possible once the workflow is on `main` |
+| 30 Dec 2026 | rental-demo: 18,784 rows, 26 photos | Supabase on a GitHub runner | All checks passed, 54 seconds ([log](https://github.com/rcmohan25-web/rental/actions/runs/52690963847)). A first try stopped at `roles.sql`, which is left out since then |
 
 Every three months, a person also restores by hand into a new hosted project, so that somebody knows how. Not done yet.

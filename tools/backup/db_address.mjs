@@ -29,7 +29,7 @@ export function wellWritten({ PGUSER, PGPASSWORD, PGHOST, PGPORT, PGDATABASE }) 
   return `postgresql://${encodeURIComponent(PGUSER)}:${encodeURIComponent(PGPASSWORD)}@${PGHOST}:${PGPORT}/${PGDATABASE}`;
 }
 
-/** Everything the log must hide: what stands where a password may be, encoded and not, and its parts. */
+/** Everything the log must hide: what stands where a password may be, encoded and not, and its long parts. */
 export function toHide(address) {
   // From the first ":" after the user to the last "@"; without them, the whole text.
   const raw = address.trim().match(/^[a-z]+:\/\/[^:]*:(.*)@/s)?.[1] ?? address.trim();
@@ -39,8 +39,10 @@ export function toHide(address) {
   } catch {
     // Not encoded.
   }
-  const all = [address.trim(), raw, plain, encodeURIComponent(plain), ...raw.split(/[^A-Za-z0-9]+/), ...plain.split(/[@:/?#[\]\s]+/)];
-  return [...new Set(all)].filter((text) => text.length >= 4 && !text.includes('\n'));
+  const whole = [address.trim(), raw, plain, encodeURIComponent(plain), raw.replace(/^\[|\]$/g, '')].filter(Boolean);
+  // Only long parts: hiding a short word, such as the name of the project, everywhere would show that it is in the password.
+  const parts = [...raw.split(/[^A-Za-z0-9]+/), ...plain.split(/[@:/?#[\]\s]+/)].filter((part) => part.length >= 8);
+  return [...new Set([...whole, ...parts])].filter((text) => !text.includes('\n'));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { listFiles } from './restore_photos.mjs';
-import { countOf, EXTRAS, rowsInDump } from './restore_test.mjs';
+import { countOf, EXTRAS, publicMessage, rowsInDump } from './restore_test.mjs';
 
 test('counts the rows of each table, also of an empty one', () => {
   const dump = [
@@ -33,4 +33,11 @@ test('lists the photos per bucket and leaves the notes out', () => {
   } finally {
     rmSync(folder, { recursive: true });
   }
+});
+
+test('an error names the place and the table, never a value', () => {
+  const error = (text) => publicMessage(`NOTICE: x\npsql:set/backup/data.sql:12: ERROR:  ${text}\nCONTEXT:  COPY users, line 1: "a@b.test"\n`);
+  assert.equal(error('relation "auth.x" does not exist'), 'relation "auth.x" does not exist (data.sql:12)');
+  assert.equal(error('invalid input syntax for type uuid: "a@b.test"'), 'invalid input syntax for type uuid: "..." (data.sql:12)');
+  assert.equal(publicMessage('a@b.test'), 'unknown reason');
 });

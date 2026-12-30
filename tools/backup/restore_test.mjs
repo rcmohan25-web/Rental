@@ -34,6 +34,17 @@ export function rowsInDump(sql) {
   return rows;
 }
 
+/** What may be shown of a psql error: its place and its message. Names of tables and roles stay, values are hidden. */
+export function publicMessage(stderr) {
+  const line = stderr.split('\n').find((text) => text.includes('ERROR:'));
+  if (!line) return 'unknown reason';
+  const place = line.match(/(\w+\.sql:\d+):/)?.[1];
+  const message = line.replace(/^.*?ERROR:\s*/, '')
+    .replace(/(\b(?:column|constraint|extension|function|policy|publication|relation|role|schema|table|trigger|type) )?"[^"]*"/g,
+      (all, kind) => (kind ? all : '"..."'));
+  return place ? `${message} (${place})` : message;
+}
+
 export const countOf = (text, pattern) => text.match(pattern)?.length ?? 0;
 
 /** What extras.sql must hold, because `supabase db dump` leaves it out. */
@@ -83,6 +94,7 @@ export async function main(folder) {
   for (const [what, pattern] of Object.entries(EXTRAS)) {
     if (!countOf(extras, pattern)) throw new Error(`The backup is not complete: extras.sql has no ${what}.`);
   }
+  if (/^CREATE ROLE /m.test(readFileSync(file('roles'), 'utf8'))) throw new Error('roles.sql has roles of our own now. Restore them too.');
   const failed = [];
   const check = (name, found, expected) => {
     const good = found === expected;
@@ -100,13 +112,12 @@ export async function main(folder) {
     const number = (sql) => Number(value(sql));
 
     try {
-      psql('-o', '/dev/null', '--single-transaction', '-f', file('roles'), '-f', file('schema'),
+      // Not roles.sql: it only holds settings of Supabase's own roles, which every project has and nobody may change.
+      psql('-o', '/dev/null', '--single-transaction', '-f', file('schema'),
         '-c', 'SET session_replication_role = replica', '-f', file('data'),
         '-c', 'SET session_replication_role = origin', '-f', file('extras'), '-f', here('after_restore.sql'));
     } catch (error) {
-      // Only the message itself: the lines around it can hold a row.
-      const message = String(error.stderr).split('\n').find((line) => line.includes('ERROR:'))?.replace(/^.*ERROR:/, '').replace(/".*"/, '"..."');
-      throw new Error(`The restore stopped:${message ?? ' unknown reason'}`);
+      throw new Error(`The restore stopped: ${publicMessage(String(error.stderr))}`);
     }
 
     // ------------------------------------------------------------ the data

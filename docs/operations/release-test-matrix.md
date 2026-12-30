@@ -43,7 +43,7 @@ C (Chrome). Use the demo project and the demo accounts.
 | 31 | Service notice | Blue notice bar; cleared again | C, A | | | | |
 | 32 | Release checks | No red line on the demo project | C | | | | |
 | 33 | Accessibility: large font (Android font size largest) | Screens scroll, nothing cut off on the main flow | A | | | | |
-| 34 | Accessibility: TalkBack on Explore, item, payment | Buttons and status chips are read with their text | A | | | | |
+| 34 | Accessibility: TalkBack on sign-up, Explore, item, payment, a new listing and the delivery address | Buttons, fields, errors and status chips are read with their text; each step of the form is announced; the pin can be set without the map | A | | | | |
 | 35 | Admin on a narrow window | Side navigation becomes a drawer; tables scroll | C | | | | |
 | 36 | eSewa test payment | Booking verified without an admin; a double tap makes one attempt | A, C | | | | |
 | 37 | Cancel on the eSewa page | Booking stays "awaiting payment"; "Check payment status" says cancelled | A | | | | |

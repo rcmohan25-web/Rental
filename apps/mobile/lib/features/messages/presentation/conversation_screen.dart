@@ -58,7 +58,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     } catch (e) {
       if (!mounted) return false;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(friendlyMessageError(e))));
+          .showSnackBar(failureMessage(friendlyMessageError(e)));
       // New terms, a block or a closed account: show what is true now.
       const stale = {
         'TERMS_NOT_ACCEPTED',

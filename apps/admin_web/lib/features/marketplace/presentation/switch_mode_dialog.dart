@@ -21,8 +21,11 @@ String openRentals(int count) => switch (count) {
 
 /// How the dialog ended. In every case the page has to be read again.
 class SwitchResult {
-  const SwitchResult(this.message);
+  const SwitchResult(this.message, {this.switched = false});
   final String message;
+
+  /// False when nothing was changed and [message] says why.
+  final bool switched;
 }
 
 /// Names the effect, asks for a reason and the typed name of the new mode, and switches. It stays open
@@ -84,8 +87,12 @@ class _SwitchModeDialogState extends ConsumerState<SwitchModeDialog> {
             reason: _reason.text.trim(),
           );
       if (mounted) {
-        Navigator.of(context)
-            .pop(SwitchResult('${_target.label} is active now.'));
+        Navigator.of(context).pop(
+          SwitchResult(
+            '${_target.label} is active now.',
+            switched: true,
+          ),
+        );
       }
     } catch (e) {
       if (!mounted) return;
@@ -167,10 +174,7 @@ class _SwitchModeDialogState extends ConsumerState<SwitchModeDialog> {
                 const SizedBox(height: 12),
                 Semantics(
                   liveRegion: true,
-                  child: Text(
-                    _error!,
-                    style: const TextStyle(color: BrandColors.danger),
-                  ),
+                  child: FormError(_error!),
                 ),
               ],
             ],

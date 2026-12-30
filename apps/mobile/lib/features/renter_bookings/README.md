@@ -2,6 +2,8 @@
 
 My bookings, booking detail with the next-step banner, payment screen (QR, proof upload, renter terms tick), contact and handover code cards, receipt confirmation, deposit refund status (with any late fee or deduction), rating prompt, "Terms you accepted" link, "Report a problem with the Owner". Updates live.
 
+In Peer-to-Peer the list says that these bookings continue and that new rentals are arranged in Messages.
+
 Layout
 - `routes.dart`: `/bookings`, `/bookings/:id`, `/bookings/:id/pay`.
 - `application/booking_providers.dart`: `myBookingsProvider` (stream of the newest 50; `myBookingsLimitProvider` makes it longer), `myBookingProvider(id)` (one booking however old; the detail and payment screens use it), payment record, contact, renter terms, handover code and item title providers. The booking status is part of the key of the payment and contact providers, so they refetch when the booking moves on.

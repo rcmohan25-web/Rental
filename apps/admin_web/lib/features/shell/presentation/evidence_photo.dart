@@ -26,35 +26,39 @@ class EvidencePhoto extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InkWell(
-            onTap: url.isEmpty
-                ? null
-                : () => showDialog<void>(
-                      context: context,
-                      builder: (_) => Dialog(
-                        child: InteractiveViewer(
-                          child: Image.network(
-                            url,
-                            errorBuilder: (_, __, ___) => const Padding(
-                              padding: EdgeInsets.all(48),
-                              child: Text('Link expired. Reload the case.'),
+          Semantics(
+            button: true,
+            label: 'Open photo: $label',
+            child: InkWell(
+              onTap: url.isEmpty
+                  ? null
+                  : () => showDialog<void>(
+                        context: context,
+                        builder: (_) => Dialog(
+                          child: InteractiveViewer(
+                            child: Image.network(
+                              url,
+                              errorBuilder: (_, __, ___) => const Padding(
+                                padding: EdgeInsets.all(48),
+                                child: Text('Link expired. Reload the case.'),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: SizedBox(
-                width: size,
-                height: size,
-                child: url.isEmpty
-                    ? _broken()
-                    : Image.network(
-                        url,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => _broken(),
-                      ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: SizedBox(
+                  width: size,
+                  height: size,
+                  child: url.isEmpty
+                      ? _broken()
+                      : Image.network(
+                          url,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => _broken(),
+                        ),
+                ),
               ),
             ),
           ),

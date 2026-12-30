@@ -109,7 +109,7 @@ class _PayoutDialogState extends ConsumerState<_PayoutDialog> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 8),
-              Text(_error!, style: const TextStyle(color: BrandColors.danger)),
+              FormError(_error!),
             ],
             const SizedBox(height: 8),
             const Text(

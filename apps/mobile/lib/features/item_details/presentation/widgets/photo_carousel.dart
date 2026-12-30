@@ -48,7 +48,7 @@ class _PhotoCarouselState extends State<PhotoCarousel> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: i == _page
-                            ? BrandColors.hotPink
+                            ? BrandColors.pinkStrong
                             : Colors.white.withValues(alpha: 0.7),
                       ),
                     ),

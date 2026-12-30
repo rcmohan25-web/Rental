@@ -143,7 +143,7 @@ class _Row extends StatelessWidget {
       trailing: c.unread == 0
           ? null
           : Badge(
-              backgroundColor: BrandColors.hotPink,
+              backgroundColor: BrandColors.pinkStrong,
               label: Text(
                 c.unread > 99 ? '99+' : '${c.unread}',
                 semanticsLabel: '${c.unread} new',
@@ -174,7 +174,7 @@ class _More extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.all(16),
         child: page.loadingMore
-            ? const Center(child: CircularProgressIndicator())
+            ? const InlineLoading(label: 'Loading more')
             : SecondaryButton(
                 label: page.moreFailed
                     ? 'Could not load more. Tap to retry'

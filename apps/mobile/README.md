@@ -54,7 +54,6 @@ Bookings (`/bookings`), Listings (`/listings`), Profile (`/profile`). Full-scree
 - `listingModeProvider`, `marketplaceModeProvider` (`shared/marketplace_mode.dart`): the active marketplace mode. It only decides
   what is shown; the server checks.
 - `BackToExplore` and `backToExploreButton` (`shared/back_to_explore.dart`): for every screen a link or push can open first.
-- `retryLostConnection` (`shared/retry.dart`): which failed reads providers repeat.
 - `MessagesButton`, `NotificationBell`, `showReportDialog`, `FavouriteButton`, `friendlyError`, `onlineProvider` (offline bar).
 - `AppStatusBanners`, `appStatusProvider` (`shared/app_status.dart`): "please update" and service notice bars.
 - Brand images: `shared/brand_assets.dart`; the R mark is `RentalMark` from `rental_core`.

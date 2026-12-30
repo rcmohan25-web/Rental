@@ -70,18 +70,28 @@ class ExploreController extends Notifier<ExploreState> {
     unawaited(_fetch(id, after: current.cursor, previous: current.items));
   }
 
-  /// Search while typing: waits 350 ms after the last key.
-  void setSearch(String text) {
+  /// Search while typing: waits 350 ms after the last key, unless [now].
+  void setSearch(String text, {bool now = false}) {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 350), () {
+    void search() {
       if (_disposed) return;
       final value = text.trim();
+      if (value == (state.query.search ?? '')) return;
       _apply(
         value.isEmpty
             ? state.query.copyWith(clearSearch: true)
             : state.query.copyWith(search: value),
       );
-    });
+    }
+
+    if (now) return search();
+    _debounce = Timer(const Duration(milliseconds: 350), search);
+  }
+
+  /// Everything of one category, without the search and the filters that found nothing.
+  void showCategory(String category) {
+    _debounce?.cancel();
+    _apply(ItemQuery(category: category));
   }
 
   /// Pass null for "All".
@@ -118,7 +128,10 @@ class ExploreController extends Notifier<ExploreState> {
   }
 
   /// Clears search, category and every filter.
-  void clearAll() => _apply(const ItemQuery());
+  void clearAll() {
+    _debounce?.cancel();
+    _apply(const ItemQuery());
+  }
 
   /// Try again after an error.
   void retry() => unawaited(refresh());
@@ -172,6 +185,19 @@ class ExploreController extends Notifier<ExploreState> {
       errorMessage: text,
     );
   }
+}
+
+/// The category somebody may mean with a search word: "camera" and "Musical" have one, "o" has none.
+String? categoryFor(String search) {
+  final word = search.trim().toLowerCase();
+  if (word.length < 3) return null;
+  for (final category in kItemCategories) {
+    final parts = category.toLowerCase().split(' ');
+    if (parts.any((p) => p.startsWith(word) || word.startsWith(p))) {
+      return category;
+    }
+  }
+  return null;
 }
 
 final exploreControllerProvider =

@@ -32,6 +32,11 @@ Future<void> main() async {
   }
   // Crash reports when SENTRY_DSN is set (no personal data).
   await Monitoring.run(
-    () => runApp(const ProviderScope(child: RentalAdminApp())),
+    () => runApp(
+      const ProviderScope(
+        retry: retryLostConnection,
+        child: RentalAdminApp(),
+      ),
+    ),
   );
 }

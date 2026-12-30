@@ -107,7 +107,7 @@ class _CaseDecisionDialogState extends State<_CaseDecisionDialog> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 8),
-              Text(_error!, style: const TextStyle(color: BrandColors.danger)),
+              FormError(_error!),
             ],
           ],
         ),

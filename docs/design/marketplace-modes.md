@@ -69,6 +69,10 @@ sequenceDiagram
 "Asking price per day", a short notice that Sapati does not handle money here, and "Contact Owner". Conversations get a
 Messages list. While the mode is loading or unknown, neither button works. Someone's own listing has no button.
 
+The listing form asks for an asking price and no delivery fee in Peer-to-Peer; a fee saved earlier stays. The Listings tab leads
+to Messages first and hides Auto-accept. The Bookings tab says that running bookings continue and new rentals are arranged in
+Messages.
+
 The page reads the mode each time it opens. When the server answers `MODE_NOT_ACTIVE`, the page says that nothing was sent,
 reads the mode again and shows what is possible now.
 

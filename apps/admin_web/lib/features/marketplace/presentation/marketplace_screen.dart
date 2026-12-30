@@ -26,7 +26,11 @@ class MarketplaceScreen extends ConsumerWidget {
       builder: (_) => SwitchModeDialog(current: data, appsReady: appsReady),
     );
     if (result == null) return;
-    messenger.showSnackBar(SnackBar(content: Text(result.message)));
+    messenger.showSnackBar(
+      result.switched
+          ? successMessage(result.message)
+          : failureMessage(result.message),
+    );
     if (context.mounted) ref.invalidate(marketplaceAdminProvider);
   }
 

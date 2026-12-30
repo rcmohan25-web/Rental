@@ -1,4 +1,4 @@
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'app_exception.dart';
 
 /// How providers repeat a failed read. While Riverpod repeats, a screen shows its loading state, and by
 /// default that lasts 38 seconds, also for an answer that never changes ("not allowed"). So only a lost

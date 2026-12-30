@@ -27,20 +27,18 @@ class _AdminProhibitedItemsScreenState
     try {
       await ref.read(adminProhibitedItemsRepositoryProvider).save(item);
       messenger.showSnackBar(
-        const SnackBar(content: Text('Saved. It applies at once.')),
+        successMessage('Saved. It applies at once.'),
       );
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            adminErrorText(
-              e,
-              overrides: const {
-                'INVALID_VALUE':
-                    'Give the group a name no other group has, and 1 to 60 '
-                        'words of 2 to 40 characters.',
-              },
-            ),
+        failureMessage(
+          adminErrorText(
+            e,
+            overrides: const {
+              'INVALID_VALUE':
+                  'Give the group a name no other group has, and 1 to 60 '
+                      'words of 2 to 40 characters.',
+            },
           ),
         ),
       );
@@ -161,10 +159,14 @@ class _AdminProhibitedItemsScreenState
                     icon: const Icon(Icons.edit_outlined),
                     onPressed: _busy ? null : () => _edit(item),
                   ),
-                  Switch(
-                    value: item.active,
-                    onChanged:
-                        _busy ? null : (on) => _save(item.copyWith(active: on)),
+                  Semantics(
+                    label: '${item.name} cannot be listed',
+                    child: Switch(
+                      value: item.active,
+                      onChanged: _busy
+                          ? null
+                          : (on) => _save(item.copyWith(active: on)),
+                    ),
                   ),
                 ],
               ),
@@ -272,10 +274,7 @@ class _EditDialogState extends State<_EditDialog> {
               ),
               if (_error != null) ...[
                 const SizedBox(height: 12),
-                Text(
-                  _error!,
-                  style: const TextStyle(color: BrandColors.danger),
-                ),
+                FormError(_error!),
               ],
             ],
           ),

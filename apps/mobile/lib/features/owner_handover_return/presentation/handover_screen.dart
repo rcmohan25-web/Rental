@@ -61,10 +61,7 @@ class _HandoverScreenState extends ConsumerState<HandoverScreen> {
       ref.invalidate(handoverCheckProvider(widget.bookingId));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content:
-              Text('Handed over. Record the return when the item is back.'),
-        ),
+        successMessage('Handed over. Record the return when the item is back.'),
       );
       await Navigator.of(context).maybePop();
     } on HandoverCodeRejected catch (e) {
@@ -80,7 +77,7 @@ class _HandoverScreenState extends ConsumerState<HandoverScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyHandoverError(e))));
+            .showSnackBar(failureMessage(friendlyHandoverError(e)));
       }
     } finally {
       if (mounted) setState(() => _busy = false);

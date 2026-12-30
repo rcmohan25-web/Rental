@@ -236,7 +236,7 @@ class _DailyChart extends StatelessWidget {
               spacing: 16,
               children: [
                 _Legend(color: BrandColors.navy, label: 'Requests'),
-                _Legend(color: BrandColors.hotPink, label: 'Paid bookings'),
+                _Legend(color: BrandColors.pinkStrong, label: 'Paid bookings'),
               ],
             ),
             const SizedBox(height: 12),
@@ -265,7 +265,7 @@ class _DailyChart extends StatelessWidget {
                               child: Container(
                                 height: height * p.paid / top,
                                 margin: const EdgeInsets.only(right: 1),
-                                color: BrandColors.hotPink,
+                                color: BrandColors.pinkStrong,
                               ),
                             ),
                           ],

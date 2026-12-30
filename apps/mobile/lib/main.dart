@@ -8,7 +8,6 @@ import 'app.dart';
 import 'config/app_env.dart';
 import 'shared/monitoring.dart';
 import 'shared/push/push_setup.dart';
-import 'shared/retry.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

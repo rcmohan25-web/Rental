@@ -20,6 +20,9 @@ class ExploreScreen extends ConsumerStatefulWidget {
 
 class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   final ScrollController _scroll = ScrollController();
+  late final TextEditingController _search = TextEditingController(
+    text: ref.read(exploreControllerProvider).query.search,
+  );
 
   @override
   void initState() {
@@ -30,6 +33,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   @override
   void dispose() {
     _scroll.dispose();
+    _search.dispose();
     super.dispose();
   }
 
@@ -48,6 +52,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           maxPrice: choice.maxPrice,
           sort: choice.sort,
         );
+  }
+
+  /// Empties the field as well: a word that is still shown but no longer searched for would mislead.
+  void _clear({required bool everything}) {
+    _search.clear();
+    final controller = ref.read(exploreControllerProvider.notifier);
+    everything ? controller.clearAll() : controller.setSearch('', now: true);
   }
 
   @override
@@ -76,12 +87,27 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 bottom: Row(
                   children: [
                     Expanded(
-                      child: TextField(
-                        onChanged: controller.setSearch,
-                        textInputAction: TextInputAction.search,
-                        decoration: const InputDecoration(
-                          hintText: 'Search cameras, tents, guitars...',
-                          prefixIcon: Icon(Icons.search),
+                      child: ValueListenableBuilder(
+                        valueListenable: _search,
+                        builder: (context, text, _) => TextField(
+                          controller: _search,
+                          onChanged: controller.setSearch,
+                          onSubmitted: (v) => controller.setSearch(
+                            v,
+                            now: true,
+                          ),
+                          textInputAction: TextInputAction.search,
+                          decoration: InputDecoration(
+                            hintText: 'Search items',
+                            prefixIcon: const Icon(Icons.search),
+                            suffixIcon: text.text.isEmpty
+                                ? null
+                                : IconButton(
+                                    tooltip: 'Clear search',
+                                    icon: const Icon(Icons.close),
+                                    onPressed: () => _clear(everything: false),
+                                  ),
+                          ),
                         ),
                       ),
                     ),
@@ -92,7 +118,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       child: IconButton.filled(
                         tooltip: 'Filters',
                         style: IconButton.styleFrom(
-                          backgroundColor: BrandColors.hotPink,
+                          backgroundColor: BrandColors.pinkStrong,
                           foregroundColor: Colors.white,
                           minimumSize: const Size(52, 52),
                         ),
@@ -104,26 +130,17 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 ),
               ),
             ),
-            SizedBox(
-              height: 52,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            // As high as the chips, so that large text is not cut off.
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: const Text('All'),
-                      selected: state.query.category == null,
-                      onSelected: (_) => controller.setCategory(null),
-                    ),
-                  ),
-                  for (final category in kItemCategories)
+                  for (final category in [null, ...kItemCategories])
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
-                        label: Text(category),
+                        label: Text(category ?? 'All'),
                         selected: state.query.category == category,
                         onSelected: (_) => controller.setCategory(category),
                       ),
@@ -149,13 +166,37 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       );
     }
     if (state.items.isEmpty) {
+      final search = state.query.search;
+      final category = search == null ? null : categoryFor(search);
+      final suggest = category != null && category != state.query.category;
       return EmptyState(
         title: 'No items found',
-        message: 'Try a different search or clear the filters.',
+        message: [
+          if (search != null) 'No title has "$search" in it.',
+          if (suggest)
+            'There is a category for it.'
+          else
+            'Try another word or fewer filters.',
+        ].join(' '),
         icon: Icons.search_off,
-        action: SecondaryButton(
-          label: 'Clear filters',
-          onPressed: controller.clearAll,
+        action: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (suggest) ...[
+              PrimaryButton(
+                label: 'Show $category',
+                onPressed: () {
+                  _search.clear();
+                  controller.showCategory(category);
+                },
+              ),
+              const SizedBox(height: 8),
+            ],
+            SecondaryButton(
+              label: 'Clear search and filters',
+              onPressed: () => _clear(everything: true),
+            ),
+          ],
         ),
       );
     }
@@ -211,9 +252,6 @@ class _Footer extends StatelessWidget {
         ),
       );
     }
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 16),
-      child: Center(child: CircularProgressIndicator()),
-    );
+    return const InlineLoading(label: 'Loading more');
   }
 }

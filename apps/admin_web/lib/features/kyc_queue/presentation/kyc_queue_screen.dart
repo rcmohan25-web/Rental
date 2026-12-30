@@ -92,22 +92,18 @@ class _PendingCardState extends ConsumerState<_PendingCard> {
       ref.invalidate(pendingKycProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            approve ? 'ID marked as checked.' : 'ID rejected with a reason.',
-          ),
+        successMessage(
+          approve ? 'ID marked as checked.' : 'ID rejected with a reason.',
         ),
       );
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            e is AppException && e.code == 'INVALID_STATE'
-                ? 'Someone already reviewed this ID. Reload the queue.'
-                : 'Could not save. Please try again.',
-          ),
+        failureMessage(
+          e is AppException && e.code == 'INVALID_STATE'
+              ? 'Someone already reviewed this ID. Reload the queue.'
+              : 'Could not save. Please try again.',
         ),
       );
     }
@@ -181,42 +177,46 @@ class _Photo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => showDialog<void>(
-        context: context,
-        builder: (_) => Dialog(
-          child: InteractiveViewer(
-            child: Image.network(
-              url,
-              errorBuilder: (_, __, ___) => const Padding(
-                padding: EdgeInsets.all(48),
-                child: Text('Photo link expired. Reload the queue.'),
-              ),
-            ),
-          ),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 4),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              width: width,
-              height: width * 0.65,
+    return Semantics(
+      button: true,
+      label: 'Open photo: $label',
+      child: InkWell(
+        onTap: () => showDialog<void>(
+          context: context,
+          builder: (_) => Dialog(
+            child: InteractiveViewer(
               child: Image.network(
                 url,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const ColoredBox(
-                  color: BrandColors.border,
-                  child: Center(child: Icon(Icons.broken_image_outlined)),
+                errorBuilder: (_, __, ___) => const Padding(
+                  padding: EdgeInsets.all(48),
+                  child: Text('Photo link expired. Reload the queue.'),
                 ),
               ),
             ),
           ),
-        ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox(
+                width: width,
+                height: width * 0.65,
+                child: Image.network(
+                  url,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const ColoredBox(
+                    color: BrandColors.border,
+                    child: Center(child: Icon(Icons.broken_image_outlined)),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

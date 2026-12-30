@@ -38,5 +38,5 @@ handle loading, empty and error states.
   "your data in short", links to Help and contact and the privacy policy (feature `legal`), open source licences.
 - The app status bars (update required, service notice) live in `apps/mobile/lib/shared/app_status.dart` and are shown
   by the main shell on the four tabs.
-- The mobile number is required (validated with `NepaliPhone`, saved through `set_my_phone`; it cannot be
-  cleared). The gate in `apps/mobile/lib/shared/id_gate.dart` asks for it in a dialog when it is missing.
+- The mobile number is needed before borrowing or lending (validated with `NepaliPhone`, saved through `set_my_phone`).
+  The profile can be saved without one, but a saved number cannot be cleared. The gate in `apps/mobile/lib/shared/id_gate.dart` asks for it in a dialog when it is missing.

@@ -7,20 +7,24 @@
 | Token | Value |
 | --- | --- |
 | Primary (navy) | `#0F1B3D`, white text on it |
-| Button (hot pink) | `#FF3D8B`, white **bold** label, 16 sp or larger |
+| Buttons, badges, selected tab (strong pink) | `#D61F69`, white label |
+| Brand pink (logo and decoration only) | `#FF3D8B` |
+| Edge of an input | `#7D8598` |
+| Success and warning text | `#16724A`, `#8F5600` |
 | Background | `#F7F8FC` |
 | Surface | `#FFFFFF` |
 | Navy gradient (brand surfaces) | `#1B2B5E` to `#0F1B3D`; muted text on navy `#AEB8DA` |
 | Illustrations (onboarding) | `#E8ECFA`, `#C9D2F0`, `#FFD6E7`, success green `#1FA971` |
 
-White on pink is only about 3.3:1, so never small text on pink. Status chips are colour + icon + text. Light theme
+White on the brand pink is only 3.3:1, below the 4.5:1 of WCAG AA, so it never carries text. Until 29 Dec 2026 buttons used
+it; now they use the strong pink (4.9:1). Status chips are colour + icon + text. Light theme
 first. All values live in `packages/rental_core/lib/theme/`. The R mark is one geometry everywhere (512 box, 56 px
 round strokes, white or navy stem and bowl, hot pink leg); in Flutter it is `RentalMark` (`rental_core`). Files marked
 PREVIEW ONLY are design references and are never shipped.
 
 ## UI refresh
 Approved on 5 Dec 2026. Same navy and
-hot pink. Font **Plus Jakarta Sans** (SIL Open Font License, bundled in `packages/rental_core/fonts/` with `OFL.txt`).
+pink. Font **Plus Jakarta Sans** (SIL Open Font License, bundled in `packages/rental_core/fonts/` with `OFL.txt`).
 Tokens in `AppTheme`: `radius` 14, `cardRadius` 20, `headerGradient` (navy to `navyLight`), `softShadow`. Shared widgets
 in `packages/rental_core/lib/widgets/layout_widgets.dart`: `GradientHeader`, `SoftCard`, `SectionTitle`,
 `FloatingNavBar`, `BottomFormPanel`. The admin login no longer uses the hero photo (the file stays in assets).

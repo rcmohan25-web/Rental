@@ -32,10 +32,12 @@
 | Document | Answers |
 | --- | --- |
 | [environments.md](environments.md) | Development, demo and production; every secret and where it lives |
+| [operations/production-setup.md](operations/production-setup.md) | From nothing to the project for real customers |
+| [operations/load-test.md](operations/load-test.md) | How many people Rental can serve at once, the speed goals and the results |
 | [operations/release-runbook.md](operations/release-runbook.md) | Set up a project, release, roll back |
 | [operations/feature-setup.md](operations/feature-setup.md) | Switch on eSewa, delivery, chat, monitoring |
 | [operations/push-and-email.md](operations/push-and-email.md) | Switch on push notifications and e-mail |
-| [operations/backup-and-restore.md](operations/backup-and-restore.md) | Backups and how to restore them |
+| [operations/backup-and-restore.md](operations/backup-and-restore.md) | Backups, the weekly restore test, how to restore |
 | [operations/google-play.md](operations/google-play.md) | Store listing and data safety |
 | [operations/release-test-matrix.md](operations/release-test-matrix.md) | The manual test pass before a release |
 

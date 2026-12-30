@@ -2,7 +2,8 @@
 # more than id_photo_retention_days ago, through the purge-identity-photos Edge Function.
 # Secrets (set the ones you have): SUPABASE_DEV_URL, SUPABASE_DEV_ANON_KEY, SUPABASE_DEMO_URL,
 # SUPABASE_DEMO_ANON_KEY (same as keepalive.yml) and RETENTION_CRON_SECRET (the same value as the
-# CRON_SECRET Edge Function secret of each project, at least 16 characters).
+# CRON_SECRET Edge Function secret of each project, at least 16 characters). Production has its own three:
+# SUPABASE_PROD_URL, SUPABASE_PROD_ANON_KEY, PROD_CRON_SECRET.
 name: Retention job
 
 on:
@@ -21,14 +22,18 @@ jobs:
           DEMO_URL: ${{ secrets.SUPABASE_DEMO_URL }}
           DEMO_KEY: ${{ secrets.SUPABASE_DEMO_ANON_KEY }}
           CRON_SECRET: ${{ secrets.RETENTION_CRON_SECRET }}
+          PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          PROD_KEY: ${{ secrets.SUPABASE_PROD_ANON_KEY }}
+          PROD_CRON_SECRET: ${{ secrets.PROD_CRON_SECRET }}
         run: |
           purge_one() {
-            if [ -z "$2" ] || [ -z "$3" ] || [ -z "$CRON_SECRET" ]; then echo "$1: secrets not set, skipped"; return; fi
+            if [ -z "$2" ] || [ -z "$3" ] || [ -z "$4" ]; then echo "$1: secrets not set, skipped"; return; fi
             body=$(curl -sS -X POST "$2/functions/v1/purge-identity-photos" \
               -H "Authorization: Bearer $3" -H "apikey: $3" \
-              -H "x-cron-secret: $CRON_SECRET" -H "Content-Type: application/json" -d '{}' \
+              -H "x-cron-secret: $4" -H "Content-Type: application/json" -d '{}' \
               -w "\nHTTP %{http_code}" || true)
             echo "$1: $body"
           }
-          purge_one dev "$DEV_URL" "$DEV_KEY"
-          purge_one demo "$DEMO_URL" "$DEMO_KEY"
+          purge_one dev "$DEV_URL" "$DEV_KEY" "$CRON_SECRET"
+          purge_one demo "$DEMO_URL" "$DEMO_KEY" "$CRON_SECRET"
+          purge_one prod "$PROD_URL" "$PROD_KEY" "$PROD_CRON_SECRET"

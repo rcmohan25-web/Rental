@@ -73,16 +73,16 @@ built: [design/marketplace-modes.md](design/marketplace-modes.md). When: [roadma
 
 | # | Requirement | How it is checked | State |
 | --- | --- | --- | --- |
-| Q1 | 100,000 accounts first, 1,000,000 later | Load test on a database with that many rows | Every list measured at 100,000 accounts ([ADR-005](adr/ADR-005-scalability-strategy.md)); load test planned |
-| Q2 | Speed goals per function | Set after the load test. Working target: 95 of 100 database reads under 100 ms at 100,000 accounts | Reached on a test machine by all lists of the app; disputes, analytics and release checks in the panel take longer |
+| Q1 | 100,000 accounts first, 1,000,000 later | Load test on a database with that many rows | Every list measured at 100,000 accounts ([ADR-005](adr/ADR-005-scalability-strategy.md)); 400 and 1,000 people at once on a test machine ([load-test.md](operations/load-test.md)). Left: the same on a hosted project |
+| Q2 | Speed goals per function | 95 of 100 calls: reading and search 300 ms, sending 800 ms, a notification on an open phone 2 s ([load-test.md](operations/load-test.md)) | Met on a test machine; the panel's analytics take longer |
 | Q3 | Rules and permissions hold in the database, whatever the app sends | SQL tests as real client roles | Built, extended per build |
-| Q4 | Development and production are separate: data, keys, sign-in, storage | [ADR-004](adr/ADR-004-supabase-environment-strategy.md) | Open: paid plan |
-| Q5 | Daily backups and a restore that was tried | A restore, photos included | Open: paid plan |
+| Q4 | Development and production are separate: data, keys, sign-in, storage | [ADR-004](adr/ADR-004-supabase-environment-strategy.md) | [Steps](operations/production-setup.md) written. Open: paid plan |
+| Q5 | Daily backups and a restore that was tried | Weekly restore test, photos included ([backup-and-restore.md](operations/backup-and-restore.md)) | The restore works on made-up data. Daily backups wait for the paid plan |
 | Q6 | The published app keeps working after a database change | Changes add first and remove in a later release | Built, kept per build |
 | Q7 | Every screen has loading, empty, error and success states, and meets WCAG 2.1 AA contrast and touch sizes | Every screen checked in tests and the [accessibility review](design/accessibility-review.md) | Built; TalkBack on a phone is part of the release test |
-| Q8 | An availability target | Chosen with the plan and the support hours | Open |
+| Q8 | An availability target | Proposal: 99.5% of a month ([production-setup.md](operations/production-setup.md)) | Open: the owner decides |
 
-"100,000 accounts" does not say how many people use the app at once. The load test assumes a share and states it.
+"100,000 accounts" does not say how many people use the app at once. The load test assumes about 330 and tests 400 and 1,000.
 
 ## 5. Out of scope for Phase 2
 Separate apps per mode, a mode per area or per user, payments inside Peer-to-Peer, microservices.

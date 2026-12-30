@@ -66,6 +66,7 @@ BEGIN
 
         -- Pay with the borrower terms tick (Renter).
         PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_b, 'role', 'authenticated')::TEXT, TRUE);
+        PERFORM public.set_booking_delivery(v_id, 'Lazimpat, Kathmandu (demo)', 27.7223, 85.3240);
         v_path := v_b::TEXT || '/' || v_id::TEXT || '/demo-proof.jpg';
         INSERT INTO storage.objects(bucket_id, name) VALUES ('payment-proof', v_path) ON CONFLICT DO NOTHING;
         PERFORM public.submit_payment_proof(v_id, TRUE, (SELECT terms_document_id FROM public.booking_terms

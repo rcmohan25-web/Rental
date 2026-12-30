@@ -49,6 +49,12 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
   offers **Contact Owner**. New: first message with the terms, Messages list, conversations, block and report, blocked people,
   and switches for message notifications. If the mode changes while a listing is open, the app says that nothing was sent.
 
+- **Load test:** hundreds of people at once on 100,000 accounts, with speed goals. All are met on a test machine
+  ([results](docs/operations/load-test.md)).
+- **Weekly restore test:** the newest backups are restored into an empty Supabase and checked, photos included. If that fails, an issue
+  tells the owner.
+- **Steps for the production project** and a check that finds test or demo data in it. The workflows are ready for its secrets.
+
 ### Changed
 - **Shorter ways through the app.** Sign-up asks for name, e-mail and password; the mobile number is asked for when it is first
   needed. A password is typed once and can be shown. A new listing has three short steps, and leaving it asks before anything is
@@ -78,6 +84,12 @@ Everything here is on `main` but not in the published `v1.0.0`. The next release
 - The in-app text about notifications now says that push and e-mail exist.
 
 ### Fixed
+- **The database backup did not hold enough for a working app:** the trigger that gives new accounts a profile, the access rules of the
+  photos, the scheduled jobs and the list of migrations were missing, and after the documented restore no payment could have been
+  verified. All data was there.
+- The ratings on a listing page read all bookings, which slowed the whole app down with about 1,000 people at once.
+- A lost or refused live connection no longer replaces a loaded list by an error. The app reads again every 30 seconds until it is back.
+- The demo scenario for a new demo project stopped halfway, because it had no delivery address.
 - **Prohibited items in the admin panel** had no "Add group" button and an unreadable title, and the payout dialog had the same fault
   with its screenshot button: a button without a set width pushed everything else aside.
 - After a failed read the admin panel showed a loading circle for up to 38 seconds, like the app before.

@@ -1,8 +1,9 @@
-# Weekly ENCRYPTED backup of the private buckets of the demo project. The free tier has no storage
+# Weekly ENCRYPTED backup of the private buckets of production, or of the demo project until production exists. The free tier has no storage
 # backup. The backup-manifest Edge Function hands out 15-minute links for kyc, handover and payment-proof; this job
 # downloads them, packs them and encrypts the archive with GPG (AES-256, passphrase BACKUP_PASSPHRASE) before it is
 # kept as a private 7-day artifact. ID photos are personal data: without BACKUP_PASSPHRASE nothing is kept.
-# Secrets: SUPABASE_DEMO_URL, SUPABASE_DEMO_ANON_KEY, RETENTION_CRON_SECRET (= CRON_SECRET), BACKUP_PASSPHRASE.
+# Secrets: SUPABASE_DEMO_URL, SUPABASE_DEMO_ANON_KEY, RETENTION_CRON_SECRET (= CRON_SECRET), BACKUP_PASSPHRASE;
+# for production SUPABASE_PROD_URL, SUPABASE_PROD_ANON_KEY and PROD_CRON_SECRET, all three.
 # Restore: docs/operations/backup-and-restore.md, section "Private buckets".
 name: Backup private buckets
 
@@ -18,9 +19,9 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     env:
-      URL: ${{ secrets.SUPABASE_DEMO_URL }}
-      KEY: ${{ secrets.SUPABASE_DEMO_ANON_KEY }}
-      CRON_SECRET: ${{ secrets.RETENTION_CRON_SECRET }}
+      URL: ${{ secrets.SUPABASE_PROD_URL || secrets.SUPABASE_DEMO_URL }}
+      KEY: ${{ secrets.SUPABASE_PROD_URL && secrets.SUPABASE_PROD_ANON_KEY || secrets.SUPABASE_DEMO_ANON_KEY }}
+      CRON_SECRET: ${{ secrets.SUPABASE_PROD_URL && secrets.PROD_CRON_SECRET || secrets.RETENTION_CRON_SECRET }}
       PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
     steps:
       - name: Not configured

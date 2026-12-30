@@ -5,7 +5,7 @@ The database, its tests and the Edge Functions. Contract: `docs/api-contract.md`
 ```
 supabase/
   config.toml                    supabase init (seed path: seed/seed.sql)
-  migrations/                    48 files, YYYYMMDDHHMMSS_area_description.sql, never edited after merge
+  migrations/                    49 files, YYYYMMDDHHMMSS_area_description.sql, never edited after merge
   functions/                     Edge Functions, each with a README: delete-user, purge-identity-photos,
                                  deliver-notifications, esewa, ops-check, backup-manifest
   functions/_shared/             helpers shared by the functions
@@ -61,7 +61,7 @@ late fee; without pg_cron the jobs run only through `admin_run_jobs`; without Va
 | Concurrency | `python -B supabase/tests/check_concurrent_overlap.py <database>` | one accept wins, one idempotent settlement |
 | CI | `.github/workflows/db-ci.yml` on every PR touching `supabase/` | both jobs green |
 
-## Deploy (dev first, then demo; production later)
+## Deploy (dev first, then demo; production: `docs/operations/production-setup.md`)
 `supabase link --project-ref <ref>` then `supabase db push`; Edge Functions and secrets as in their READMEs; the
 whole procedure from an empty project is `docs/operations/release-runbook.md` part 1. Clean test data with
 `tools/cleanup_incomplete_data.sql` (dry run by default).

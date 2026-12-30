@@ -24,7 +24,7 @@ Each build is one or more pull requests, and the next starts when the previous o
 | 6. App in both modes (**done**) | Mode-dependent listing page, Messages, contact, block and report; Notifications can always be left | Both modes pass their widget tests, and every way into Notifications leads out again | P2-04, P2-06 |
 | 7. Speed of the database (**done**) | Indexes, shared locks, policies, every long list page by page ([ADR-005](adr/ADR-005-scalability-strategy.md)) | Measured again at 100,000 accounts, all security tests green | P2-07 |
 | 8. Journeys and design system (**done**) | Shorter sign-up and listing form, the Bookings and Listings tabs in Peer-to-Peer, search, one style for empty, error and success, accessibility | [Accessibility review](design/accessibility-review.md) without open serious points | P2-06 |
-| 9. Production and load test | rental-prod, secrets, backups with a tried restore, alerts, load test, rollback practice | The restore worked and the speed goals are written down | P2-07 |
+| 9. Production and load test (**free parts done**, 30 Dec 2026) | Load test ([results](operations/load-test.md)), weekly restore test, [steps for rental-prod](operations/production-setup.md), rollback practice. Left: buying and setting up rental-prod | The restore worked and the speed goals are written down | P2-07 |
 | 10. Release | Acceptance on two phones and Chrome, all documents, release, monitoring | The [launch checklist](launch-checklist.md) has no open line for a closed pilot | P2-08 |
 
 Build 9 needs a purchase and accounts from the owner. The first switch to Peer-to-Peer needs the new app on people's phones
@@ -77,7 +77,7 @@ Milestones 2.1 and 2.2 depend on papers that take weeks, so **start their paperw
 | 3 | **Done.** Forgot password, change password, change e-mail | A user who forgot the password was locked out |
 | 4 | **Built, to switch on.** E-mail confirmation on, longer minimum password | On in the repository and the local stack. The hosted projects still have confirmation off and a minimum of 6; `tools/setup_auth.mjs` switches them, after the new app version is out |
 | 5 | **Done.** Two-step sign-in for admins | One admin password opened every ID photo. Live and required on rental-demo since 29 Dec 2026 |
-| 6 | Real backups and a tested restore, including photos | Weekly dumps only; the restore has never been tried |
+| 6 | Real backups and a tested restore, including photos | **Restore test built** (weekly, photos included). The first try showed that the dumps lacked four things a working app needs; fixed. Daily backups come with the paid plan |
 | 7 | **Done.** Content-Security-Policy enforced on the admin panel | It only reported |
 | 8 | **Built, one step left.** Supabase, Sentry and uptime alerts that reach a person | Waiting payments and reports only showed in a log. The daily check and a new uptime check now open an issue assigned to the owner. Left: a free Sentry account for crash reports |
 | 9 | **Done.** Dependency updates that pass again | One workflow file was not valid YAML, which stopped Dependabot. It is fixed, and CI now checks every workflow file |

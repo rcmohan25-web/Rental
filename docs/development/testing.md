@@ -6,6 +6,8 @@
 | Widget | Screens and what they allow | `flutter test`, CI |
 | SQL | Every database rule, amount and permission, as real client roles | standalone runner and Supabase stack, CI |
 | Live | The apps' data layer against a real Supabase: accounts and their e-mails, two-step sign-in, one booking from sign-up to payout, a switch of the marketplace mode, one Peer-to-Peer conversation | local stack (`tools/run_live_tests.sh`), CI |
+| Load | Hundreds of people at once on 100,000 accounts, against [speed goals](../operations/load-test.md) | local stack (`tools/load_test.mjs`), by hand |
+| Restore | The newest backup gives a working product again | `restore-test.yml`, weekly |
 | Edge Functions | Signature and callback helpers of eSewa | `deno test`, by hand |
 | Device | The app starts and every tab opens, on in-memory data | by hand |
 | Manual | The whole flow on two phones and Chrome | [release test matrix](../operations/release-test-matrix.md) |
@@ -16,7 +18,7 @@ dart format --output=none --set-exit-if-changed apps packages
 flutter analyze
 for d in packages/rental_core packages/rental_data apps/mobile apps/admin_web; do (cd "$d" && flutter test); done
 
-# Database: plain PostgreSQL, no Docker (48 migrations, 1,457 assertions)
+# Database: plain PostgreSQL, no Docker (49 migrations, 1,457 assertions)
 python3 -B tools/sql_standalone/run_standalone.py --install-shim --seed
 # Database: the full Supabase stack with real pgTAP
 python -B supabase/tests/run_local_regression.py fresh
@@ -24,6 +26,9 @@ python -B supabase/tests/run_local_regression.py fresh
 # The apps' data layer on the local Supabase stack (Docker)
 supabase start
 bash tools/run_live_tests.sh
+
+# The scripts in tools/
+node --test tools/*.test.mjs tools/backup/*.test.mjs
 
 deno test supabase/functions/_shared/esewa_test.ts
 cd apps/mobile && flutter test integration_test/app_smoke_test.dart -d <device id>
@@ -43,6 +48,7 @@ Files are named after what they cover.
 | | `renter_payment_flow_test`, `handover_settlement_test`, `booking_lifecycle_test` | The booking from request to payout on one shared store |
 | | `payments_delivery_chat_test`, `rental_agreement_test`, `handover_photos_test` | eSewa, delivery, auto-accept, chat, moderation, agreement, photos |
 | | `engagement_and_admin_test`, `app_status_and_terms_test`, `push_settings_test` | Notifications, reviews, reports, admin reads, app version, accepted terms, push settings |
+| | `table_changes_test` | A refused live connection shows no error, reads now and then, and connects later |
 | | `prohibited_items_test`, `complaints_test`, `role_words_test`, `marketplace_test`, `conversations_test` | Prohibited items, complaints, old role words, marketplace mode, Peer-to-Peer |
 | `mobile`, `admin_web`, `rental_core` | `accessibility_test` | Every screen from the router: touch size, names, contrast, text twice as large (app), 200% and 400% zoom (panel); shared states and colours. A new screen is checked by itself |
 | `mobile` | `journeys_test` | New listing step by step, leaving the form, the tabs in both modes, search |
@@ -86,7 +92,7 @@ In `supabase/tests/`; each runs in a transaction that is rolled back. The number
 ## Speed
 `python3 -B tools/sql_standalone/run_standalone.py --keep`, then `python3 -B tools/sql_standalone/speed_check.py <database> --seed`
 fills that database with 100,000 accounts and prints the time of every list. Compare before and after a change of a list, an
-access rule or an index. Results so far: [ADR-005](../adr/ADR-005-scalability-strategy.md).
+access rule or an index. Many people at once: [load-test.md](../operations/load-test.md). Results so far: [ADR-005](../adr/ADR-005-scalability-strategy.md).
 
 ## Adding tests
 A new rule gets an SQL test that shows who may **and who may not** use it. A money rule gets a case in the shared fixture

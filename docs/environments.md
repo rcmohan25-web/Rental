@@ -5,7 +5,7 @@
 | **Local** | Development without a backend | In memory | Works, no keys |
 | **rental-dev** | Development against Supabase; may be reset | Invented | Exists |
 | **rental-demo** | Shows the product; the release APK and the admin panel point here | Demo accounts only | Exists |
-| **rental-prod** | Real customers | Real | **Does not exist.** Milestone 2.0 of the [roadmap](roadmap.md) |
+| **rental-prod** | Real customers | Real | **Does not exist.** Steps: [production-setup.md](operations/production-setup.md) |
 
 Rules: changes go to development first, then demo, then production. Demo accounts and demo seeds never go into production.
 Production data is never copied to another environment. Each environment has its own secrets.
@@ -37,8 +37,9 @@ Check the values without building: `SUPABASE_URL=... SUPABASE_ANON_KEY=... dart 
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | the project the release points at (rental-demo today) | release, admin deploy, uptime |
 | `SUPABASE_DEV_URL`, `SUPABASE_DEV_ANON_KEY`, `SUPABASE_DEMO_URL`, `SUPABASE_DEMO_ANON_KEY` | both projects | keep-alive, retention, operations check, bucket backup |
 | `RETENTION_CRON_SECRET` | same value as the Edge Function secret `CRON_SECRET` | retention, operations check, bucket backup |
-| `SUPABASE_DB_URL` | session pooler connection string of rental-demo | database backup |
-| `BACKUP_PASSPHRASE` | long random passphrase, also kept in the password manager | both backups; without it they stop |
+| `SUPABASE_PROD_URL`, `SUPABASE_PROD_ANON_KEY`, `PROD_CRON_SECRET` | rental-prod, all three together; not set today | retention, operations check, bucket backup |
+| `SUPABASE_DB_URL` | session pooler connection string of rental-demo (later rental-prod) | database backup |
+| `BACKUP_PASSPHRASE` | long random passphrase, also kept in the password manager | both backups and the restore test; without it they stop |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | token with "Cloudflare Pages: Edit" | admin deploy |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | the upload key | release |
 | `FIREBASE_*` (four), `SENTRY_DSN`, `SENTRY_DSN_ADMIN` | optional | release; `SENTRY_DSN_ADMIN` also admin deploy |
@@ -55,7 +56,7 @@ Supabase provides `SUPABASE_SERVICE_ROLE_KEY` to the functions. Two Vault entrie
 
 ## Sign-in settings (each Supabase project)
 E-mail confirmation, the e-mail texts and the password length live in `supabase/config.toml` and `supabase/templates/`. The
-local stack reads them there; a hosted project gets them with `node tools/setup_auth.mjs dev|demo`
+local stack reads them there; a hosted project gets them with `node tools/setup_auth.mjs dev|demo|prod`
 (`docs/operations/push-and-email.md`, step 5).
 
 ## If a secret leaks

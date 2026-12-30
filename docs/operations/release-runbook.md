@@ -11,7 +11,7 @@ For whoever holds the signing key and the repository secrets. Follow every part 
 | Admin panel | `.github/workflows/deploy-admin.yml` (same tag, or by hand) | rental-demo, on Cloudflare Pages `rental-admin` |
 | Database | `supabase db push` of `supabase/migrations/` | rental-demo |
 
-The environments are described in `docs/environments.md`; production does not exist yet. Never point the release at dev, and
+The environments are described in `docs/environments.md`; production does not exist yet ([steps](production-setup.md)). Never point the release at dev, and
 never put the service-role key in an app, an env file or a GitHub secret.
 
 ## 1. Demo project from zero (once)
@@ -117,3 +117,17 @@ Open Actions and wait for both to be green.
 | Bad migration | Write a new migration that undoes it (migrations are never edited after merge); restore the backup only for data loss (`backup-and-restore.md`) |
 | Users must stop using an old APK | Release checks > Minimum app version |
 | Something to announce (payment checks paused, maintenance) | Release checks > Service notice; clear it afterwards |
+
+Rolling back the app or the panel never touches the database: every migration must keep the versions before it working
+(requirement Q6). So the app and the panel can go back at once, while the database only goes forward.
+
+The panel can also go back without the Cloudflare login: Actions > Deploy admin web > Run workflow deploys the branch or tag that is
+chosen there.
+
+### Practised
+| Date | What | Result |
+| --- | --- | --- |
+| 30 Dec 2026 | The app's data layer of build 6 (two builds older) against today's database, local Supabase | All 15 live tests passed: going back to it is safe |
+| 30 Dec 2026 | Undoing a migration with a new one, local Supabase | Applied in under a second |
+| | The published panel back one version and forward again | Open: needs the owner's yes, because staff see it |
+| | A phone back to the previous APK | Open: part of the release test in build 10 |

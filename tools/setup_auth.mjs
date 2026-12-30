@@ -1,9 +1,10 @@
 // Gives a hosted Supabase project the sign-in settings of supabase/config.toml: e-mail confirmation, codes instead of
 // links in the e-mails, an 8-character minimum password and authenticator apps for admins.
 //
-//   SUPABASE_ACCESS_TOKEN=sbp_... node tools/setup_auth.mjs dev|demo            shows what would change
-//   SUPABASE_ACCESS_TOKEN=sbp_... node tools/setup_auth.mjs dev|demo --apply    changes it
+//   SUPABASE_ACCESS_TOKEN=sbp_... node tools/setup_auth.mjs dev|demo|prod            shows what would change
+//   SUPABASE_ACCESS_TOKEN=sbp_... node tools/setup_auth.mjs dev|demo|prod --apply    changes it
 //
+// prod needs its project ref too: SUPABASE_PROD_REF=...
 // Create the token at https://supabase.com/dashboard/account/tokens and delete it there afterwards. It is not saved.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -11,6 +12,7 @@ import { pathToFileURL } from 'node:url';
 const REFS = {
   dev: 'hrvquqybchldsdhxyoxl', // rental-dev
   demo: 'ukubtacjfwuqlvmuugjd', // rental-demo
+  prod: process.env.SUPABASE_PROD_REF, // rental-prod, see docs/operations/production-setup.md
 };
 
 const supabaseFolder = new URL('../supabase/', import.meta.url);
@@ -67,7 +69,8 @@ async function main() {
   const [name, flag] = process.argv.slice(2);
   const ref = REFS[name];
   const token = process.env.SUPABASE_ACCESS_TOKEN;
-  if (!ref || (flag && flag !== '--apply')) throw new Error('Usage: node tools/setup_auth.mjs dev|demo [--apply]');
+  if (name === 'prod' && !ref) throw new Error('Set SUPABASE_PROD_REF to the project ref of rental-prod.');
+  if (!ref || (flag && flag !== '--apply')) throw new Error('Usage: node tools/setup_auth.mjs dev|demo|prod [--apply]');
   if (!token) throw new Error('Set SUPABASE_ACCESS_TOKEN (https://supabase.com/dashboard/account/tokens).');
 
   const call = async (method, body) => {

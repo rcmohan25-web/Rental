@@ -206,7 +206,7 @@ RESET ROLE;
 -- ---------------------------------------------------------------- the indexes that keep the times low
 SELECT is((SELECT array_agg(i ORDER BY i) FROM unnest(ARRAY['items_newest','items_price','items_category_newest','items_title_words','bookings_borrower_newest',
  'bookings_lender_newest','bookings_status_newest','bookings_running','bookings_completed','ledger_user_newest','ledger_status_date','profiles_newest',
- 'kyc_waiting']) i WHERE to_regclass('public.' || i) IS NULL),NULL,'every index of the plan is there');
+ 'kyc_waiting','bookings_item']) i WHERE to_regclass('public.' || i) IS NULL),NULL,'every index of the plan is there');
 
 -- ---------------------------------------------------------------- the prohibited items check over all listings
 UPDATE public.items SET title='Old CAR, red' WHERE id='b5100000-0000-0000-0000-000000000001';

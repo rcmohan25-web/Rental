@@ -3,7 +3,8 @@
 # needs attention", assigned to the repository owner; it closes by itself (tools/ops_alerts.mjs). A failed check also fails
 # this workflow.
 # Secrets: SUPABASE_DEV_URL, SUPABASE_DEV_ANON_KEY, SUPABASE_DEMO_URL, SUPABASE_DEMO_ANON_KEY (as keepalive.yml)
-# and RETENTION_CRON_SECRET (the CRON_SECRET Edge Function secret of each project).
+# and RETENTION_CRON_SECRET (the CRON_SECRET Edge Function secret of each project). Production has its own three:
+# SUPABASE_PROD_URL, SUPABASE_PROD_ANON_KEY, PROD_CRON_SECRET.
 name: Daily operations check
 
 on:
@@ -31,4 +32,7 @@ jobs:
           DEMO_URL: ${{ secrets.SUPABASE_DEMO_URL }}
           DEMO_KEY: ${{ secrets.SUPABASE_DEMO_ANON_KEY }}
           CRON_SECRET: ${{ secrets.RETENTION_CRON_SECRET }}
+          PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          PROD_KEY: ${{ secrets.SUPABASE_PROD_ANON_KEY }}
+          PROD_CRON_SECRET: ${{ secrets.PROD_CRON_SECRET }}
         run: node tools/ops_alerts.mjs daily

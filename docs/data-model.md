@@ -1,6 +1,6 @@
 # Data model
 
-Matches the 48 migrations and `docs/api-contract.md` v2.15. Column notes list only what is not obvious from the SQL.
+Matches the 49 migrations and `docs/api-contract.md` v2.15. Column notes list only what is not obvious from the SQL.
 
 ```mermaid
 erDiagram
@@ -100,6 +100,7 @@ to page ([api-contract.md](api-contract.md), section 1.3).
 | Explore: newest, by price, one category | `items_newest`, `items_price`, `items_category_newest` |
 | Search in titles, names and phone numbers | `items_title_words`, `profiles_name_words`, `profile_private_phone_part` (pg_trgm) |
 | Bookings of a Renter, of an Owner, by status | `bookings_borrower_newest`, `bookings_lender_newest`, `bookings_status_newest` |
+| Bookings of one listing (its ratings) | `bookings_item` |
 | Running and closed cases | `bookings_running`, `bookings_completed`, `complaints_closed` |
 | Payments, earnings and payouts | `booking_payments_booking`, `booking_payments_submitted_by`, `payment_intents_status_newest`, `ledger_user_newest`, `ledger_status_date` |
 | Users, IDs, reviews, reports, audit log | `profiles_newest`, `kyc_waiting`, `reviews_newest`, `reviews_reviewer`, `reports_*`, `message_reports_status_newest`, `audit_log_action` |

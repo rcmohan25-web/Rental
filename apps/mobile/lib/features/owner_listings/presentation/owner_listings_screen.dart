@@ -5,6 +5,8 @@ import 'package:rental_core/rental_core.dart';
 import 'package:rental_data/rental_data.dart';
 
 import '../../../shared/id_gate.dart';
+import '../../../shared/marketplace_mode.dart';
+import '../../../shared/messages_button.dart';
 import '../../../shared/notification_bell.dart';
 import '../application/listing_error_messages.dart';
 import '../application/listing_providers.dart';
@@ -19,39 +21,14 @@ class OwnerListingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('My listings'),
-        actions: [
-          const NotificationBell(),
-          // Instant booking.
-          IconButton(
-            tooltip: 'Auto-accept',
-            icon: const Icon(Icons.bolt),
-            onPressed: () => context.push('/listings/auto-accept'),
-          ),
-          IconButton(
-            tooltip: 'Requests inbox',
-            icon: const Icon(Icons.inbox_outlined),
-            onPressed: () => context.push('/inbox'),
-          ),
-          IconButton(
-            tooltip: 'Handovers and returns',
-            icon: const Icon(Icons.handshake_outlined),
-            onPressed: () => context.push('/handover'),
-          ),
-          IconButton(
-            tooltip: 'Earnings',
-            icon: const Icon(Icons.account_balance_wallet_outlined),
-            onPressed: () => context.push('/earnings'),
-          ),
+        actions: const [
+          MessagesButton(),
+          NotificationBell(),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: BrandColors.hotPink,
-        foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
-        label: const Text(
-          'Add listing',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-        ),
+        label: const Text('Add listing'),
         onPressed: () async {
           // The ID gate: an ID must be submitted before the first listing.
           if (!await ensureIdSubmitted(context, ref)) return;
@@ -64,23 +41,71 @@ class OwnerListingsScreen extends ConsumerWidget {
           message: friendlyListingError(e),
           onRetry: () => ref.invalidate(myItemsProvider),
         ),
-        data: (list) => list.isEmpty
-            ? const EmptyState(
-                title: 'No listings yet',
-                message: 'Lend an item you do not use. Tap Add listing.',
-                icon: Icons.inventory_2_outlined,
-              )
-            : RefreshIndicator(
-                onRefresh: () => ref.refresh(myItemsProvider.future),
-                child: ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-                  itemCount: list.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, i) => _ListingCard(item: list[i]),
+        data: (list) => RefreshIndicator(
+          onRefresh: () => ref.refresh(myItemsProvider.future),
+          child: ListView.separated(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+            itemCount: 1 + (list.isEmpty ? 1 : list.length),
+            separatorBuilder: (_, __) => const SizedBox(height: 12),
+            itemBuilder: (context, i) => switch (i) {
+              0 => const _Shortcuts(),
+              _ when list.isEmpty => const EmptyState(
+                  title: 'No listings yet',
+                  message: 'Lend an item you do not use. Tap Add listing.',
+                  icon: Icons.inventory_2_outlined,
                 ),
-              ),
+              _ => _ListingCard(item: list[i - 1]),
+            },
+          ),
+        ),
       ),
+    );
+  }
+}
+
+/// The other pages of an Owner, with words: four icons in a row did not say what they open. Bookings made
+/// in Managed Rental continue in Peer-to-Peer, so their pages stay; auto-accept only matters for new ones.
+class _Shortcuts extends ConsumerWidget {
+  const _Shortcuts();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final direct = ref.watch(marketplaceModeProvider).value?.mode ==
+        MarketplaceMode.peerToPeer;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (direct) ...[
+          const Text(
+            'People now contact you about a listing in Messages. Bookings you '
+            'already have continue under Requests and Handovers.',
+            style: TextStyle(color: BrandColors.textMuted),
+          ),
+          const SizedBox(height: 8),
+        ],
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final (label, icon, path) in [
+              if (direct) ('Messages', Icons.chat_bubble_outline, '/messages'),
+              ('Requests', Icons.inbox_outlined, '/inbox'),
+              ('Handovers', Icons.handshake_outlined, '/handover'),
+              (
+                'Earnings',
+                Icons.account_balance_wallet_outlined,
+                '/earnings',
+              ),
+              if (!direct) ('Auto-accept', Icons.bolt, '/listings/auto-accept'),
+            ])
+              ActionChip(
+                avatar: Icon(icon, color: BrandColors.navy),
+                label: Text(label),
+                onPressed: () => context.push(path),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -101,7 +126,7 @@ class _ListingCard extends ConsumerWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(friendlyListingError(e))));
+          .showSnackBar(failureMessage(friendlyListingError(e)));
     }
   }
 

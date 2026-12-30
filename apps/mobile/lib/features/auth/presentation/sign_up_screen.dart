@@ -9,7 +9,8 @@ import '../application/auth_error_messages.dart';
 import '../application/auth_providers.dart';
 import 'confirm_email_screen.dart';
 
-/// Step 1 of sign-up. Step 2 is the optional ID upload (`/sign-up/id`).
+/// Step 1 of sign-up: only what an account needs. Step 2 is the optional ID upload (`/sign-up/id`). The mobile
+/// number is asked for before the first request, message or listing (`ensureIdSubmitted`).
 class SignUpScreen extends ConsumerStatefulWidget {
   const SignUpScreen({super.key});
 
@@ -21,9 +22,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
-  final _phone = TextEditingController();
   final _password = TextEditingController();
-  final _confirm = TextEditingController();
   bool _busy = false;
   String? _error;
 
@@ -31,9 +30,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   void dispose() {
     _name.dispose();
     _email.dispose();
-    _phone.dispose();
     _password.dispose();
-    _confirm.dispose();
     super.dispose();
   }
 
@@ -48,7 +45,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             email: _email.text,
             password: _password.text,
             fullName: _name.text,
-            phone: _phone.text,
           );
       if (!mounted) return;
       if (result.needsEmailConfirmation) {
@@ -80,72 +76,54 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       ),
       form: Form(
         key: _formKey,
-        child: Column(
-          children: [
-            AppTextField(
-              label: 'Full name',
-              controller: _name,
-              textInputAction: TextInputAction.next,
-              validator: (v) =>
-                  (v ?? '').trim().isEmpty ? 'Enter your name.' : null,
-            ),
-            const SizedBox(height: 12),
-            AppTextField(
-              label: 'E-mail',
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              validator: validateEmail,
-            ),
-            const SizedBox(height: 12),
-            // Required. Shown to the other party only after the
-            // payment is verified.
-            AppTextField(
-              label: 'Mobile number',
-              controller: _phone,
-              keyboardType: TextInputType.phone,
-              textInputAction: TextInputAction.next,
-              helperText: 'Nepali mobile, for example 98XXXXXXXX. Shared '
-                  'only after a payment is verified.',
-              validator: NepaliPhone.validate,
-            ),
-            const SizedBox(height: 12),
-            AppTextField(
-              label: 'Password',
-              controller: _password,
-              obscureText: true,
-              textInputAction: TextInputAction.next,
-              helperText: 'At least 8 characters.',
-              validator: validatePassword,
-            ),
-            const SizedBox(height: 12),
-            AppTextField(
-              label: 'Confirm password',
-              controller: _confirm,
-              obscureText: true,
-              textInputAction: TextInputAction.done,
-              validator: (v) =>
-                  v == _password.text ? null : 'Passwords do not match.',
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                _error!,
-                style: const TextStyle(color: BrandColors.danger),
+        child: AutofillGroup(
+          child: Column(
+            children: [
+              AppTextField(
+                label: 'Full name',
+                controller: _name,
+                autofillHints: const [AutofillHints.name],
+                textInputAction: TextInputAction.next,
+                validator: (v) =>
+                    (v ?? '').trim().isEmpty ? 'Enter your name.' : null,
               ),
+              const SizedBox(height: 12),
+              AppTextField(
+                label: 'E-mail',
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                textInputAction: TextInputAction.next,
+                validator: validateEmail,
+              ),
+              const SizedBox(height: 12),
+              AppTextField(
+                label: 'Password',
+                controller: _password,
+                obscureText: true,
+                autofillHints: const [AutofillHints.newPassword],
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+                helperText: 'At least 8 characters.',
+                validator: validatePassword,
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                FormError(_error!),
+              ],
+              const SizedBox(height: 20),
+              PrimaryButton(
+                label: 'Create account',
+                loading: _busy,
+                onPressed: _submit,
+              ),
+              TextButton(
+                onPressed: () => context.go('/login'),
+                child: const Text('Already have an account? Log in'),
+              ),
+              const LegalLinks(),
             ],
-            const SizedBox(height: 20),
-            PrimaryButton(
-              label: 'Create account',
-              loading: _busy,
-              onPressed: _submit,
-            ),
-            TextButton(
-              onPressed: () => context.go('/login'),
-              child: const Text('Already have an account? Log in'),
-            ),
-            const LegalLinks(),
-          ],
+          ),
         ),
       ),
     );

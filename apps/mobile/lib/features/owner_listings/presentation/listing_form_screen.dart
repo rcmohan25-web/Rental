@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,10 +8,14 @@ import 'package:rental_data/rental_data.dart';
 
 import '../../../shared/id_gate.dart';
 import '../../../shared/image_selector.dart';
+import '../../../shared/marketplace_mode.dart';
 import '../application/listing_error_messages.dart';
 import '../application/listing_providers.dart';
 
 const List<String> _conditions = ['Like new', 'Good', 'Fair'];
+
+/// The parts of the form, in order. A new listing shows one at a time; editing shows them all.
+const List<String> _steps = ['The item', 'Price', 'Place and rules'];
 
 /// Add or edit a listing (1 to 5 photos, declared value, rules, pickup area).
 /// Pass [itemId] to edit.
@@ -47,11 +53,40 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
   bool _saving = false;
   String? _error;
 
+  /// The part of [_steps] on the screen while adding a listing.
+  int _step = 0;
+  final _scroll = ScrollController();
+
+  /// What was entered when the form opened, to know whether leaving loses something.
+  late String _before;
+
   bool get _editing => widget.itemId != null;
+  bool get _lastStep => _editing || _step == _steps.length - 1;
+
+  String get _entered => [
+        for (final c in _fields) c.text,
+        _category,
+        _condition,
+        _area?.wire,
+        for (final p in _photos) p.path ?? identityHashCode(p),
+      ].join('\n');
+
+  List<TextEditingController> get _fields => [
+        _title,
+        _description,
+        _declared,
+        _price,
+        _landmark,
+        _address,
+        _instructions,
+        _deliveryFee,
+        _rules,
+      ];
 
   @override
   void initState() {
     super.initState();
+    _before = _entered;
     if (_editing) {
       _loading = true;
       Future<void>.microtask(_load);
@@ -60,19 +95,10 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
 
   @override
   void dispose() {
-    for (final c in [
-      _title,
-      _description,
-      _declared,
-      _price,
-      _landmark,
-      _address,
-      _instructions,
-      _deliveryFee,
-      _rules,
-    ]) {
+    for (final c in _fields) {
       c.dispose();
     }
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -109,6 +135,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
         _status = item.status;
         if (item.status == ItemStatus.active) _publishedTitle = item.title;
         _loading = false;
+        _before = _entered;
       });
     } catch (e) {
       if (!mounted) return;
@@ -172,7 +199,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
       return null;
     }
     if (publish && _photos.isEmpty) {
-      setState(() => _error = 'Add at least one photo to publish.');
+      _goTo(0, error: 'Add at least one photo to publish.');
       return null;
     }
     return ListingInput(
@@ -207,10 +234,8 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
         final match = await _prohibitedMatch(input.title);
         if (!mounted) return;
         if (match != null) {
-          setState(() {
-            _saving = false;
-            _error = prohibitedItemText(match);
-          });
+          _saving = false;
+          _goTo(0, error: prohibitedItemText(match));
           return;
         }
       }
@@ -223,7 +248,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
       ref.invalidate(myItemsProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(publish ? 'Listing saved.' : 'Draft saved.')),
+        successMessage(publish ? 'Listing saved.' : 'Draft saved.'),
       );
       context.go('/listings');
     } catch (e) {
@@ -232,6 +257,63 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
         _saving = false;
         _error = friendlyListingError(e);
       });
+    }
+  }
+
+  void _goTo(int step, {String? error}) {
+    setState(() {
+      _step = step;
+      _error = error;
+    });
+    // A new part starts at the top; an error is above the buttons, at the end.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      _scroll.jumpTo(error == null ? 0 : _scroll.position.maxScrollExtent);
+    });
+  }
+
+  /// To the next part, once this one is complete. Says at once when the item may not be listed.
+  Future<void> _next() async {
+    if (_saving || !_formKey.currentState!.validate()) return;
+    if (_step == 0) {
+      final match = await _prohibitedMatch(_title.text);
+      if (!mounted) return;
+      if (match != null) {
+        setState(() => _error = prohibitedItemText(match));
+        return;
+      }
+    }
+    _goTo(_step + 1);
+  }
+
+  /// Back one part, or out of the form. Asks first when something would be lost.
+  Future<void> _back() async {
+    if (_saving) return;
+    if (!_editing && _step > 0) return _goTo(_step - 1);
+    if (!_loading && _entered != _before) {
+      final leave = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('Leave without saving?'),
+          content: const Text('What you entered here is lost.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(false),
+              child: const Text('Stay'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(true),
+              child: const Text('Leave'),
+            ),
+          ],
+        ),
+      );
+      if (leave != true || !mounted) return;
+    }
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/listings');
     }
   }
 
@@ -256,29 +338,56 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
   Widget build(BuildContext context) {
     // Keeps the list loaded while the form is open.
     ref.watch(prohibitedItemsProvider);
-    return Scaffold(
-      appBar: AppBar(title: Text(_editing ? 'Edit listing' : 'Add listing')),
-      body: _loading
-          ? const LoadingView(message: 'Loading listing')
-          : SafeArea(
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  _buildPhotos(),
-                  const SizedBox(height: 16),
-                  Form(key: _formKey, child: _buildFields()),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      _error!,
-                      style: const TextStyle(color: BrandColors.danger),
+    // Unknown counts as Managed Rental: that form has every field.
+    final direct = ref.watch(marketplaceModeProvider).value?.mode ==
+        MarketplaceMode.peerToPeer;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_back());
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: BackButton(onPressed: _back),
+          title: Text(_editing ? 'Edit listing' : 'Add listing'),
+        ),
+        body: _loading
+            ? const LoadingView(message: 'Loading listing')
+            : SafeArea(
+                child: SingleChildScrollView(
+                  controller: _scroll,
+                  padding: const EdgeInsets.all(16),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < _steps.length; i++)
+                          if (_editing || i == _step) ...[
+                            if (!_editing)
+                              _StepHeader(step: i)
+                            else
+                              SectionTitle(_steps[i]),
+                            const SizedBox(height: 8),
+                            ...switch (i) {
+                              0 => _itemFields(),
+                              1 => _priceFields(direct: direct),
+                              _ => _placeFields(),
+                            },
+                            if (_editing) const SizedBox(height: 16),
+                          ],
+                        if (_error != null) ...[
+                          const SizedBox(height: 12),
+                          FormError(_error!),
+                        ],
+                        const SizedBox(height: 20),
+                        _buildButtons(),
+                      ],
                     ),
-                  ],
-                  const SizedBox(height: 20),
-                  _buildButtons(),
-                ],
+                  ),
+                ),
               ),
-            ),
+      ),
     );
   }
 
@@ -306,15 +415,19 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
                   ),
                 ),
               if (_photos.length < AppConstants.maxListingPhotos)
-                InkWell(
-                  onTap: _addPhoto,
-                  child: Container(
-                    width: 96,
-                    decoration: BoxDecoration(
-                      border: Border.all(color: BrandColors.border),
-                      borderRadius: BorderRadius.circular(8),
+                Semantics(
+                  button: true,
+                  label: 'Add a photo',
+                  child: InkWell(
+                    onTap: _addPhoto,
+                    child: Container(
+                      width: 96,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: BrandColors.inputBorder),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(Icons.add_a_photo_outlined),
                     ),
-                    child: const Icon(Icons.add_a_photo_outlined),
                   ),
                 ),
             ],
@@ -324,9 +437,9 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
     );
   }
 
-  Widget _buildFields() {
-    return Column(
-      children: [
+  List<Widget> _itemFields() => [
+        _buildPhotos(),
+        const SizedBox(height: 16),
         AppTextField(
           label: 'Title',
           controller: _title,
@@ -342,6 +455,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
           ),
         ),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: _category,
           decoration: const InputDecoration(labelText: 'Category'),
           items: [
@@ -353,6 +467,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
         ),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: _condition,
           decoration: const InputDecoration(labelText: 'Condition'),
           items: [
@@ -364,15 +479,20 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
         ),
         const SizedBox(height: 12),
         AppTextField(
-          label: 'Description',
+          label: 'Description (optional)',
           controller: _description,
           maxLines: 4,
         ),
-        const SizedBox(height: 12),
+      ];
+
+  List<Widget> _priceFields({required bool direct}) => [
         AppTextField(
-          label: 'Price per day (NPR)',
+          label: direct ? 'Asking price per day (NPR)' : 'Price per day (NPR)',
           controller: _price,
           keyboardType: TextInputType.number,
+          helperText: direct
+              ? 'You and the Renter agree on the final price yourselves.'
+              : null,
           validator: _wholeNpr,
         ),
         const SizedBox(height: 12),
@@ -380,12 +500,37 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
           label: 'Declared value (NPR)',
           controller: _declared,
           keyboardType: TextInputType.number,
-          helperText: 'What the item is worth. The refundable deposit is a '
-              'share of it, set by Sapati.',
+          helperText: direct
+              ? 'What the item is worth. Not used while people arrange '
+                  'directly; needed if Sapati arranges rentals again.'
+              : 'What the item is worth. The refundable deposit is a '
+                  'share of it, set by Sapati.',
           validator: _wholeNpr,
         ),
-        const SizedBox(height: 12),
+        // In Peer-to-Peer the two agree on how the item changes hands. A saved fee is kept.
+        if (!direct) ...[
+          const SizedBox(height: 12),
+          AppTextField(
+            label: 'Delivery fee (NPR)',
+            controller: _deliveryFee,
+            keyboardType: TextInputType.number,
+            helperText: 'You bring the item to the Renter and collect it at '
+                'the end. The Renter pays this on top; all of it is yours '
+                '(0 for free delivery).',
+            validator: (v) {
+              if ((v ?? '').trim().isEmpty) return null;
+              final n = parseNpr(v!);
+              return n == null || n < 0 || n > Money.maxDeliveryFee
+                  ? 'Enter 0 to 100,000 NPR.'
+                  : null;
+            },
+          ),
+        ],
+      ];
+
+  List<Widget> _placeFields() => [
         DropdownButtonFormField<Area>(
+          isExpanded: true,
           initialValue: _area,
           decoration: const InputDecoration(labelText: 'Area'),
           items: [
@@ -404,32 +549,17 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
         ),
         const SizedBox(height: 12),
         AppTextField(
-          label: 'Delivery fee (NPR)',
-          controller: _deliveryFee,
-          keyboardType: TextInputType.number,
-          helperText: 'You bring the item to the Renter and collect it at '
-              'the end. The Renter pays this on top; all of it is yours '
-              '(0 for free delivery).',
-          validator: (v) {
-            if ((v ?? '').trim().isEmpty) return null;
-            final n = parseNpr(v!);
-            return n == null || n < 0 || n > Money.maxDeliveryFee
-                ? 'Enter 0 to 100,000 NPR.'
-                : null;
-          },
-        ),
-        const SizedBox(height: 12),
-        AppTextField(
           label: 'Rules (optional)',
           controller: _rules,
           maxLines: 3,
         ),
-      ],
-    );
-  }
+      ];
 
   Widget _buildButtons() {
     final active = _status == ItemStatus.active;
+    if (!_lastStep) {
+      return PrimaryButton(label: 'Continue', onPressed: _next);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -450,6 +580,42 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
       ],
     );
   }
+}
+
+/// "Step 1 of 3" with a bar, and the name of the step.
+class _StepHeader extends StatelessWidget {
+  const _StepHeader({required this.step});
+
+  final int step;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+        child: Semantics(
+          header: true,
+          // Read out when the next part appears.
+          liveRegion: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Step ${step + 1} of ${_steps.length}',
+                style: const TextStyle(color: BrandColors.textMuted),
+              ),
+              Text(_steps[step], style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              ExcludeSemantics(
+                child: LinearProgressIndicator(
+                  value: (step + 1) / _steps.length,
+                  minHeight: 6,
+                  borderRadius: BorderRadius.circular(3),
+                  color: BrandColors.pinkStrong,
+                  backgroundColor: BrandColors.border,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
 }
 
 class _PhotoTile extends StatelessWidget {
@@ -485,7 +651,6 @@ class _PhotoTile extends StatelessWidget {
           right: 0,
           child: IconButton(
             tooltip: 'Remove photo',
-            visualDensity: VisualDensity.compact,
             style: IconButton.styleFrom(backgroundColor: Colors.black54),
             icon: const Icon(Icons.close, size: 16, color: Colors.white),
             onPressed: onRemove,

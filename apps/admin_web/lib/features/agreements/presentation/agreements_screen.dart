@@ -89,7 +89,7 @@ class _AgreementsScreenState extends ConsumerState<AgreementsScreen> {
     } on Object {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('The PDF could not be created.')),
+        failureMessage('The PDF could not be created.'),
       );
     }
   }
@@ -153,7 +153,7 @@ class _AgreementsScreenState extends ConsumerState<AgreementsScreen> {
         ),
         if (_error != null) ...[
           const SizedBox(height: 12),
-          Text(_error!, style: const TextStyle(color: BrandColors.danger)),
+          FormError(_error!),
         ],
         if (a != null) ...[
           const SizedBox(height: 20),

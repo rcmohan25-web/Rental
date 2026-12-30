@@ -39,7 +39,7 @@ class _AcceptTermsSheetState extends ConsumerState<_AcceptTermsSheet> {
           16 + MediaQuery.viewInsetsOf(context).bottom,
         ),
         child: terms.when(
-          loading: () => const SizedBox(height: 160, child: LoadingView()),
+          loading: () => const InlineLoading(),
           error: (e, _) => ErrorState(
             message: friendlyInboxError(e),
             onRetry: () => ref.invalidate(ownerTermsProvider(widget.bookingId)),

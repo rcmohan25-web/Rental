@@ -34,7 +34,7 @@ class VerifyIdScreen extends ConsumerWidget {
                 IdUploadForm(
                   onSubmitted: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('ID submitted.')),
+                      successMessage('ID submitted.'),
                     );
                     context.pop();
                   },

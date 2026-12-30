@@ -40,13 +40,11 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       final result =
           await ref.read(accountRepositoryProvider).deleteMyAccount();
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            result.warnings.isEmpty
-                ? 'Your account is deleted.'
-                : 'Your account is deleted. Sapati finishes removing a few '
-                    'files.',
-          ),
+        successMessage(
+          result.warnings.isEmpty
+              ? 'Your account is deleted.'
+              : 'Your account is deleted. Sapati finishes removing a few '
+                  'files.',
         ),
       );
       // The auth repository reports the sign-out and the router leaves this screen.
@@ -101,7 +99,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),
-            Text(_error!, style: const TextStyle(color: BrandColors.danger)),
+            FormError(_error!),
           ],
           const SizedBox(height: 16),
           PrimaryButton(

@@ -47,30 +47,26 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       ref.invalidate(adminReportsProvider);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              decision.pauseItem
-                  ? 'Report closed and the listing paused.'
-                  : 'Report closed. The reporter is told it was reviewed.',
-            ),
+          successMessage(
+            decision.pauseItem
+                ? 'Report closed and the listing paused.'
+                : 'Report closed. The reporter is told it was reviewed.',
           ),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              adminErrorText(
-                e,
-                overrides: const {
-                  'INVALID_STATE':
-                      'Another admin already closed this report. Reload.',
-                  'INVALID_VALUE':
-                      'Only a listing report marked "actioned" can pause the '
-                          'listing.',
-                },
-              ),
+          failureMessage(
+            adminErrorText(
+              e,
+              overrides: const {
+                'INVALID_STATE':
+                    'Another admin already closed this report. Reload.',
+                'INVALID_VALUE':
+                    'Only a listing report marked "actioned" can pause the '
+                        'listing.',
+              },
             ),
           ),
         );
@@ -247,11 +243,7 @@ class _ReportCard extends StatelessWidget {
                   busy
                       ? const Padding(
                           padding: EdgeInsets.all(8),
-                          child: SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
+                          child: InlineLoading(label: 'Saving'),
                         )
                       : FilledButton(
                           onPressed: onDecide,

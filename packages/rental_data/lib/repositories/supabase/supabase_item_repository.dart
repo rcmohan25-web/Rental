@@ -25,8 +25,10 @@ class SupabaseItemRepository implements ItemRepository {
       guarded(() async {
         var request = _client.from('public_items').select();
 
-        final search = _cleanPattern(query.search ?? '');
-        if (search.isNotEmpty) request = request.ilike('title', '%$search%');
+        // Every word must be in the title, in any order.
+        for (final word in _cleanPattern(query.search ?? '').split(' ')) {
+          if (word.isNotEmpty) request = request.ilike('title', '%$word%');
+        }
         if (query.category != null) {
           request = request.eq('category', query.category!);
         }

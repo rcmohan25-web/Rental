@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rental_core/rental_core.dart';
 
 import '../../application/message_errors.dart';
 import '../../application/messages_providers.dart';
@@ -43,11 +44,11 @@ Future<bool> setPersonBlocked(
         .setBlocked(userId, blocked: blocked);
     if (context.mounted) ref.invalidate(blockedPeopleProvider);
     messenger.showSnackBar(
-      SnackBar(content: Text('$name is ${blocked ? 'blocked' : 'unblocked'}.')),
+      successMessage('$name is ${blocked ? 'blocked' : 'unblocked'}.'),
     );
     return true;
   } catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text(friendlyMessageError(e))));
+    messenger.showSnackBar(failureMessage(friendlyMessageError(e)));
     return false;
   }
 }

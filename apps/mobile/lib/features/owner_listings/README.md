@@ -6,8 +6,8 @@ Layout
 - `routes.dart`: `/listings` (Listings tab), `/listings/new`, `/listings/:id/edit`.
 - `application/listing_providers.dart`: `listingRepositoryProvider`, `myItemsProvider`.
 - `application/listing_error_messages.dart`: friendly text for contract error codes, `parseNpr`.
-- `presentation/owner_listings_screen.dart`: the Owner's items with status chips, Pause, Publish, Edit, Delete, and the Add listing button.
-- `presentation/listing_form_screen.dart`: the form. "Publish" saves as active, "Save as draft" as draft. The exact address is private.
+- `presentation/owner_listings_screen.dart`: the Owner's items with status chips, Pause, Publish, Edit, Delete, the Add listing button, and named shortcuts to Requests, Handovers, Earnings and Auto-accept (Messages instead of Auto-accept in Peer-to-Peer).
+- `presentation/listing_form_screen.dart`: the form. A new listing has three steps (the item, price, place and rules); editing shows everything on one page. Leaving with unsaved changes asks first. In Peer-to-Peer it asks for an asking price and leaves out the delivery fee. "Publish" saves as active, "Save as draft" as draft. The exact address is private.
 - `presentation/prohibited_items_screen.dart`: `/listings/prohibited`, what cannot be listed.
 
 Prohibited items: before publishing, the form checks the title against the list and names the word. The database checks it

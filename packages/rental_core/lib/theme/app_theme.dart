@@ -27,6 +27,10 @@ abstract final class AppTheme {
     BoxShadow(color: BrandColors.shadow, blurRadius: 18, offset: Offset(0, 6)),
   ];
 
+  /// A button is as wide as its label. Full width breaks a page that puts it in a row; [PrimaryButton] and
+  /// [SecondaryButton] ask for it themselves.
+  static const Size _button = Size(64, 48);
+
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
       seedColor: BrandColors.navy,
@@ -34,13 +38,14 @@ abstract final class AppTheme {
     ).copyWith(
       primary: BrandColors.navy,
       onPrimary: Colors.white,
-      secondary: BrandColors.hotPink,
+      secondary: BrandColors.pinkStrong,
       onSecondary: Colors.white,
       surface: BrandColors.surface,
       onSurface: BrandColors.textPrimary,
       error: BrandColors.danger,
       onError: Colors.white,
-      outline: BrandColors.border,
+      outline: BrandColors.inputBorder,
+      outlineVariant: BrandColors.border,
     );
 
     final shape = RoundedRectangleBorder(
@@ -85,14 +90,13 @@ abstract final class AppTheme {
           color: Colors.white,
         ),
       ),
-      // Pink buttons: white bold labels at 16 sp or larger (contrast rule).
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: BrandColors.hotPink,
+          backgroundColor: BrandColors.pinkStrong,
           foregroundColor: Colors.white,
           disabledBackgroundColor: BrandColors.border,
           disabledForegroundColor: BrandColors.textMuted,
-          minimumSize: const Size.fromHeight(54),
+          minimumSize: _button,
           textStyle: const TextStyle(
             fontFamily: fontFamily,
             fontSize: 16,
@@ -104,9 +108,9 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: BrandColors.hotPink,
+          backgroundColor: BrandColors.pinkStrong,
           foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(54),
+          minimumSize: _button,
           textStyle: const TextStyle(
             fontFamily: fontFamily,
             fontSize: 16,
@@ -118,7 +122,7 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: BrandColors.navy,
-          minimumSize: const Size.fromHeight(54),
+          minimumSize: _button,
           textStyle: const TextStyle(
             fontFamily: fontFamily,
             fontSize: 16,
@@ -131,6 +135,7 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: BrandColors.navy,
+          minimumSize: const Size(48, 48),
           textStyle: const TextStyle(
             fontFamily: fontFamily,
             fontSize: 16,
@@ -147,11 +152,11 @@ abstract final class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
-          borderSide: const BorderSide(color: BrandColors.border),
+          borderSide: const BorderSide(color: BrandColors.inputBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
-          borderSide: const BorderSide(color: BrandColors.border),
+          borderSide: const BorderSide(color: BrandColors.inputBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
@@ -188,10 +193,23 @@ abstract final class AppTheme {
         color: BrandColors.border,
         space: 1,
       ),
+      badgeTheme: const BadgeThemeData(
+        backgroundColor: BrandColors.pinkStrong,
+        textColor: Colors.white,
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: BrandColors.pinkStrong,
+        foregroundColor: Colors.white,
+        extendedTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
       listTileTheme: const ListTileThemeData(iconColor: BrandColors.navy),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: BrandColors.navy,
-        indicatorColor: BrandColors.hotPink,
+        indicatorColor: BrandColors.pinkStrong,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         height: 68,

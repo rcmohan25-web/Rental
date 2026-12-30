@@ -37,20 +37,22 @@ Files are named after what they cover.
 | `rental_core` | `money_test` | Every case in `shared/fixtures/money_cases.json`: fee, deposit with the minimum, commission, delivery fee, late fee |
 | | `backend_keys_test`, `startup_blocked_test` | A release refuses to start without usable keys |
 | | `list_page_test` | A page of a long list, its "Show more", long tables |
-| | `phone_test`, `terms_checkbox_test`, `theme_test`, `layout_widgets_test`, `rental_mark_test`, `constants_and_widgets_test` | Phone rule, shared widgets, brand colours and contrast |
+| | `phone_test`, `terms_checkbox_test`, `theme_test`, `layout_widgets_test`, `rental_mark_test`, `retry_test`, `constants_and_widgets_test` | Phone rule, which failed reads are repeated, shared widgets, brand colours and contrast |
 | `rental_data` | `models_test`, `min_deposit_models_test`, `owner_and_json_test` | Reading and writing database rows |
 | | `fake_repositories_test`, `identity_fakes_test`, `listing_fakes_test` | Request, ID and listing rules |
 | | `renter_payment_flow_test`, `handover_settlement_test`, `booking_lifecycle_test` | The booking from request to payout on one shared store |
 | | `payments_delivery_chat_test`, `rental_agreement_test`, `handover_photos_test` | eSewa, delivery, auto-accept, chat, moderation, agreement, photos |
 | | `engagement_and_admin_test`, `app_status_and_terms_test`, `push_settings_test` | Notifications, reviews, reports, admin reads, app version, accepted terms, push settings |
 | | `prohibited_items_test`, `complaints_test`, `role_words_test`, `marketplace_test`, `conversations_test` | Prohibited items, complaints, old role words, marketplace mode, Peer-to-Peer |
-| `mobile` | `account_access_test` | Forgot password, e-mail confirmation, change password and e-mail |
+| `mobile`, `admin_web`, `rental_core` | `accessibility_test` | Every screen from the router: touch size, names, contrast, text twice as large (app), 200% and 400% zoom (panel); shared states and colours. A new screen is checked by itself |
+| `mobile` | `journeys_test` | New listing step by step, leaving the form, the tabs in both modes, search |
+| | `account_access_test` | Forgot password, e-mail confirmation, change password and e-mail |
 | | `auth_redirect_test`, `profile_kyc_test`, `app_start_test`, `branding_test` | Sign-in guard, profile and ID, start-up |
 | | `explore_screen_test`, `item_details_screen_test`, `deposit_minimum_test`, `next_step_test`, `payment_screen_test`, `renter_handover_test` | The Renter's screens |
 | | `owner_listings_test`, `owner_inbox_test`, `owner_handover_test` | The Owner's screens |
 | | `marketplace_mode_test` | The whole app in both modes: listing, first message, terms, Messages, block, report, a mode that changes meanwhile |
 | | `long_lists_test` | Old bookings, handovers, earnings and notifications stay in reach |
-| | `notifications_back_test`, `retry_test` | Every way into Notifications leads out again; which failed reads are repeated |
+| | `notifications_back_test` | Every way into Notifications leads out again; which failed reads are repeated |
 | | `esewa_and_chat_test`, `rental_agreement_test`, `notifications_reviews_account_test`, `app_status_and_terms_test`, `push_settings_test` | The other features |
 | `admin_web` | `overview_test`, `overview_reports_audit_test`, `kyc_queue_test`, `orders_payments_test`, `cases_ledger_users_test`, `settings_values_test`, `release_checks_test`, `marketplace_test`, `esewa_and_moderation_test`, `agreements_and_login_test` | Each admin page |
 | | `long_lists_test` | Order, next page, failed page, sums of the ledger, audit log to its first entry |

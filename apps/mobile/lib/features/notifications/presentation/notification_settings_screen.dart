@@ -42,7 +42,7 @@ class _NotificationSettingsScreenState
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyError(e))));
+            .showSnackBar(failureMessage(friendlyError(e)));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -55,8 +55,8 @@ class _NotificationSettingsScreenState
     return Scaffold(
       appBar: AppBar(title: const Text('Push and e-mail')),
       body: loaded.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => _Error(
+        loading: () => const LoadingView(message: 'Loading your settings'),
+        error: (e, _) => ErrorState(
           message: friendlyError(e),
           onRetry: () => ref.invalidate(notificationPreferencesProvider),
         ),
@@ -177,30 +177,6 @@ class _Body extends StatelessWidget {
         ],
         const SizedBox(height: 24),
       ],
-    );
-  }
-}
-
-class _Error extends StatelessWidget {
-  const _Error({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            SecondaryButton(label: 'Try again', onPressed: onRetry),
-          ],
-        ),
-      ),
     );
   }
 }

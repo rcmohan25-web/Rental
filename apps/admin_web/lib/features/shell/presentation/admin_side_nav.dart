@@ -87,7 +87,7 @@ class AdminSideNav extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: BrandColors.hotPink,
+                      color: BrandColors.pinkStrong,
                     ),
                   ),
                 ),

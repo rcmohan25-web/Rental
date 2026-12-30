@@ -33,19 +33,17 @@ class _ReceiptCardState extends ConsumerState<ReceiptCard> {
       ref.invalidate(receiptProvider(_key));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              ok
-                  ? 'Thanks. Enjoy the item and return it on time.'
-                  : 'Reported. Sapati will look at it.',
-            ),
+          successMessage(
+            ok
+                ? 'Thanks. Enjoy the item and return it on time.'
+                : 'Reported. Sapati will look at it.',
           ),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyBookingError(e))));
+            .showSnackBar(failureMessage(friendlyBookingError(e)));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -76,8 +74,11 @@ class _ReceiptCardState extends ConsumerState<ReceiptCard> {
             ),
             const SizedBox(height: 8),
             receipt.when(
-              loading: () => const SizedBox(height: 48, child: LoadingView()),
-              error: (e, _) => Text(friendlyBookingError(e)),
+              loading: () => const InlineLoading(),
+              error: (e, _) => InlineError(
+                message: friendlyBookingError(e),
+                onRetry: () => ref.invalidate(receiptProvider(_key)),
+              ),
               data: (r) {
                 if (r != null) {
                   return Column(
@@ -198,8 +199,11 @@ class RefundCard extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: view.when(
-          loading: () => const SizedBox(height: 48, child: LoadingView()),
-          error: (e, _) => Text(friendlyBookingError(e)),
+          loading: () => const InlineLoading(),
+          error: (e, _) => InlineError(
+            message: friendlyBookingError(e),
+            onRetry: () => ref.invalidate(settlementProvider(key)),
+          ),
           data: (s) {
             final refund = s.refund;
             final deducted = s.deductionAmount ?? 0;

@@ -23,8 +23,11 @@ class RenterDeliveryCard extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: delivery.when(
-          loading: () => const SizedBox(height: 48, child: LoadingView()),
-          error: (e, _) => Text(friendlyBookingError(e)),
+          loading: () => const InlineLoading(),
+          error: (e, _) => InlineError(
+            message: friendlyBookingError(e),
+            onRetry: () => ref.invalidate(bookingDeliveryProvider(key)),
+          ),
           data: (d) {
             final a = d.address;
             return Column(
@@ -95,8 +98,11 @@ class OwnerDeliveryCard extends ConsumerWidget {
     final collecting = booking.status == BookingStatus.handedOver ||
         booking.status == BookingStatus.disputed;
     return delivery.when(
-      loading: () => const SizedBox(height: 48, child: LoadingView()),
-      error: (e, _) => Text(friendlyBookingError(e)),
+      loading: () => const InlineLoading(),
+      error: (e, _) => InlineError(
+        message: friendlyBookingError(e),
+        onRetry: () => ref.invalidate(bookingDeliveryProvider(key)),
+      ),
       data: (d) {
         final a = d.address;
         return Column(

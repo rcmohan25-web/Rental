@@ -105,7 +105,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     height: 8,
                     decoration: BoxDecoration(
                       color: i == _index
-                          ? BrandColors.hotPink
+                          ? BrandColors.pinkStrong
                           : BrandColors.border,
                       borderRadius: BorderRadius.circular(4),
                     ),

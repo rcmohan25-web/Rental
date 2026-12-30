@@ -28,11 +28,11 @@ class FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
     required String fullName,
-    required String phone,
+    String? phone,
   }) async {
     await Future<void>.delayed(latency);
-    final cleanPhone = NepaliPhone.normalize(phone);
-    if (cleanPhone == null) {
+    final cleanPhone = phone == null ? null : NepaliPhone.normalize(phone);
+    if (phone != null && cleanPhone == null) {
       throw const AppException(
         'Enter a Nepali mobile number, for example 98XXXXXXXX.',
         code: 'INVALID_PHONE',

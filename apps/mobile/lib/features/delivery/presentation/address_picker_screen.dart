@@ -1,4 +1,5 @@
 import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,13 @@ import 'package:rental_data/rental_data.dart';
 import '../../item_details/application/booking_error_messages.dart';
 import '../application/delivery_providers.dart';
 import 'widgets/delivery_map.dart';
+
+/// The middle of each area, for a pin without the map.
+const Map<Area, (double, double)> _centres = {
+  Area.kathmandu: (kathmanduLat, kathmanduLng),
+  Area.lalitpur: (27.6644, 85.3188),
+  Area.bhaktapur: (27.6710, 85.4298),
+};
 
 /// The delivery address with a pin on the map. With [bookingId] it sets that booking's
 /// delivery address (and can save it as the default); without it, it edits the saved address (Profile).
@@ -77,7 +85,9 @@ class _AddressPickerScreenState extends ConsumerState<AddressPickerScreen> {
       return;
     }
     if (!_pinned || !DeliveryAddress.pinIsValid(_lat, _lng)) {
-      setState(() => _error = 'Please tap the map on your door.');
+      setState(
+        () => _error = 'Please tap the map on your door, or choose an area.',
+      );
       return;
     }
     setState(() {
@@ -105,7 +115,7 @@ class _AddressPickerScreenState extends ConsumerState<AddressPickerScreen> {
       ref.invalidate(myAddressProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Delivery address saved.')),
+        successMessage('Delivery address saved.'),
       );
       context.pop();
     } catch (e) {
@@ -140,6 +150,28 @@ class _AddressPickerScreenState extends ConsumerState<AddressPickerScreen> {
                       _pinned = true;
                       _error = null;
                     }),
+                  ),
+                  const SizedBox(height: 8),
+                  // Somebody who cannot see or tap the map precisely still gets a pin.
+                  const Text('Or put the pin in the middle of:'),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final MapEntry(key: area, value: (lat, lng))
+                          in _centres.entries)
+                        ActionChip(
+                          label: Text(area.label),
+                          onPressed: () {
+                            setState(() {
+                              _lat = lat;
+                              _lng = lng;
+                              _pinned = true;
+                              _error = null;
+                            });
+                            _map.move(LatLng(lat, lng), 13);
+                          },
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -177,10 +209,7 @@ class _AddressPickerScreenState extends ConsumerState<AddressPickerScreen> {
                     ),
                   if (_error != null) ...[
                     const SizedBox(height: 8),
-                    Text(
-                      _error!,
-                      style: const TextStyle(color: BrandColors.danger),
-                    ),
+                    FormError(_error!),
                   ],
                   const SizedBox(height: 16),
                   PrimaryButton(

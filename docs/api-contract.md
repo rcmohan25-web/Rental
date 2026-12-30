@@ -200,8 +200,8 @@ Workflow: `expires_at`, `receipt_confirmed_at`, `returned_at`, `decline_reason`,
 
 **Phone numbers.** Nepali mobile only: optional `+977`, `00977` or `977`, spaces, dashes and brackets
 ignored, then ten digits starting with 96, 97 or 98; stored as the ten digits (`rental_private.normalize_phone`, the same
-rule as `NepaliPhone` in `rental_core`). One account per number (partial unique index). The sign-up form sends the number
-as user metadata `phone`; `handle_new_user` keeps it when valid and free, and never blocks the sign-up otherwise.
+rule as `NepaliPhone` in `rental_core`). One account per number (partial unique index). A sign-up may send the number
+as user metadata `phone` (installed apps up to 1.0.0 do, newer ones ask later); `handle_new_user` keeps it when valid and free, and never blocks the sign-up otherwise.
 
 "Verified" always means checked by an admin. No automatic face matching.
 

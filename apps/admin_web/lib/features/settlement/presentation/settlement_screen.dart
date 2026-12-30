@@ -102,15 +102,13 @@ class _ReadyListState extends ConsumerState<_ReadyList> {
       refreshLedger(ref);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Settled. Earning and refund are due in the ledger.'),
-          ),
+          successMessage('Settled. Earning and refund are due in the ledger.'),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(adminErrorText(e))));
+            .showSnackBar(failureMessage(adminErrorText(e)));
       }
     } finally {
       if (mounted) setState(() => _busy.remove(c.booking.id));
@@ -238,23 +236,21 @@ class _LedgerListState extends ConsumerState<_LedgerList> {
       refreshLedger(ref);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Recorded. ${row.userName} is notified.')),
+          successMessage('Recorded. ${row.userName} is notified.'),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              adminErrorText(
-                e,
-                overrides: const {
-                  'INVALID_STATE':
-                      'This row is not due any more (already recorded). '
-                          'Reload the list.',
-                  'REASON_REQUIRED': 'Enter the transfer reference.',
-                },
-              ),
+          failureMessage(
+            adminErrorText(
+              e,
+              overrides: const {
+                'INVALID_STATE':
+                    'This row is not due any more (already recorded). '
+                        'Reload the list.',
+                'REASON_REQUIRED': 'Enter the transfer reference.',
+              },
             ),
           ),
         );

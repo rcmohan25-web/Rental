@@ -51,6 +51,7 @@ Every feature is in exactly one group: the system does it, a person does it, or 
 | The Messages list is live only for the first unread message of a conversation | A second message shows after opening or pulling down; an open conversation is fully live | Pull to refresh |
 | Chat masking is pattern based | Numbers written in words or images slip through | Reports, admin hiding, terms forbid off-platform deals |
 | Lost admin phone | The panel cannot reset the second step | The project owner does it in the SQL editor (`docs/security.md`) |
+| Accessibility was checked by tests, not by people | A screen reader user may meet something the tests cannot see | TalkBack pass before each release ([review](design/accessibility-review.md)) |
 | English only, Android only | Nepali speakers and iPhone users not served | Plain-language texts |
 | Release check warnings are expected | Terms not yet reviewed by Sapati legal; pg_cron and Vault warnings on a local machine | Shown honestly on the Release checks screen |
 

@@ -6,7 +6,6 @@ import 'package:rental_core/rental_core.dart';
 import '../../../shared/auth_brand_top.dart';
 import '../application/auth_error_messages.dart';
 import '../application/auth_providers.dart';
-import 'new_password_fields.dart';
 
 enum _Step { email, code, password }
 
@@ -25,7 +24,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _email = TextEditingController();
   final _code = TextEditingController();
   final _password = TextEditingController();
-  final _repeat = TextEditingController();
   _Step _step = _Step.email;
   bool _busy = false;
   String? _error;
@@ -35,7 +33,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     _email.dispose();
     _code.dispose();
     _password.dispose();
-    _repeat.dispose();
     super.dispose();
   }
 
@@ -61,7 +58,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           await auth.setNewPassword(_password.text);
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Your new password is saved.')),
+            successMessage('Your new password is saved.'),
           );
           context.go('/explore');
           return;
@@ -130,15 +127,19 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     helperText: 'No e-mail? Look in the spam folder.',
                     validator: validateCode,
                   ),
-                _Step.password =>
-                  NewPasswordFields(password: _password, repeat: _repeat),
+                _Step.password => AppTextField(
+                    label: 'New password',
+                    controller: _password,
+                    obscureText: true,
+                    autofillHints: const [AutofillHints.newPassword],
+                    textInputAction: TextInputAction.done,
+                    helperText: 'At least 8 characters.',
+                    validator: validatePassword,
+                  ),
               },
               if (_error != null) ...[
                 const SizedBox(height: 12),
-                Text(
-                  _error!,
-                  style: const TextStyle(color: BrandColors.danger),
-                ),
+                FormError(_error!),
               ],
               const SizedBox(height: 20),
               PrimaryButton(label: button, loading: _busy, onPressed: _submit),

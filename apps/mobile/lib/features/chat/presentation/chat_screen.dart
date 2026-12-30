@@ -35,7 +35,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyBookingError(e))));
+            .showSnackBar(failureMessage(friendlyBookingError(e)));
       }
       return false;
     }

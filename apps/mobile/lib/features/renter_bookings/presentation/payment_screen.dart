@@ -112,9 +112,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Payment proof sent. An admin will check it.'),
-        ),
+        successMessage('Payment proof sent. An admin will check it.'),
       );
       context.go('/bookings/${widget.bookingId}');
     } catch (e) {
@@ -364,7 +362,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           ),
           const SizedBox(height: 16),
           terms.when(
-            loading: () => const SizedBox(height: 56, child: LoadingView()),
+            loading: () => const InlineLoading(),
             error: (e, _) => ErrorState(
               message: friendlyBookingError(e),
               onRetry: () => ref.invalidate(renterTermsProvider(b.id)),
@@ -378,7 +376,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),
-            Text(_error!, style: const TextStyle(color: BrandColors.danger)),
+            FormError(_error!),
           ],
           const SizedBox(height: 16),
           PrimaryButton(

@@ -91,8 +91,8 @@ class _RequestCard extends ConsumerStatefulWidget {
 class _RequestCardState extends ConsumerState<_RequestCard> {
   bool _busy = false;
 
-  void _toast(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _toast(SnackBar message) =>
+      ScaffoldMessenger.of(context).showSnackBar(message);
 
   Future<void> _accept() async {
     final booking = widget.request.booking;
@@ -110,11 +110,15 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
             appVersion: AppEnv.appVersion,
           );
       ref.invalidate(incomingRequestsProvider);
-      if (mounted) _toast('Request accepted. Sapati checks both IDs next.');
+      if (mounted) {
+        _toast(
+          successMessage('Request accepted. Sapati checks both IDs next.'),
+        );
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
-      _toast(friendlyInboxError(e));
+      _toast(failureMessage(friendlyInboxError(e)));
     }
   }
 
@@ -134,7 +138,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
-      _toast(friendlyInboxError(e));
+      _toast(failureMessage(friendlyInboxError(e)));
     }
   }
 
@@ -149,17 +153,12 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    r.itemTitle,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-                StatusChip(label: b.status.label, tone: b.status.tone),
-              ],
+            Text(
+              r.itemTitle,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
+            const SizedBox(height: 4),
+            StatusChip(label: b.status.label, tone: b.status.tone),
             const SizedBox(height: 4),
             Text(
               r.renterFirstName.isEmpty

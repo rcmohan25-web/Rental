@@ -24,7 +24,7 @@ class MessagesButton extends ConsumerWidget {
       onPressed: () => context.push('/messages'),
       icon: Badge(
         isLabelVisible: unread > 0,
-        backgroundColor: BrandColors.hotPink,
+        backgroundColor: BrandColors.pinkStrong,
         label: Text(unread > 99 ? '99+' : '$unread'),
         child: const Icon(Icons.chat_bubble_outline),
       ),

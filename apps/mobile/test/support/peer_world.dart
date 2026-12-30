@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,8 +13,8 @@ import 'package:rental/features/notifications/application/notification_providers
 import 'package:rental/features/profile_kyc/application/profile_providers.dart';
 import 'package:rental/router/mobile_router.dart';
 import 'package:rental/shared/marketplace_mode.dart';
-import 'package:rental/shared/retry.dart';
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart'
+    show AppException, retryLostConnection;
 import 'package:rental_data/rental_data.dart';
 
 /// Short frames: the fakes answer through timers and streams.
@@ -29,16 +30,26 @@ class PeerWorld {
     this.me = FakeData.renterId,
     MarketplaceMode mode = MarketplaceMode.peerToPeer,
     ConversationRepository? conversations,
+    this.auth,
+    this.more = const [],
+    this.size = const Size(800, 2400),
   }) {
     this.mode = mode;
     talks = conversations ?? this.conversations;
   }
 
   final String me;
+
+  /// Other repositories than the usual in-memory ones.
+  final List<Override> more;
+  final Size size;
+
+  /// Who is signed in; [me] when left out.
+  final AuthRepository? auth;
   final store = FakeBookingStore();
   final terms = FakeAdminTermsRepository();
   final items = FakeItemRepository(
-    items: [for (final i in FakeData.items) _noPhotos(i)],
+    items: [for (final i in FakeData.items) noPhotos(i)],
   );
   late final marketplace = _Marketplace(store);
   late final conversations = FakeConversationRepository(
@@ -54,6 +65,8 @@ class PeerWorld {
   set mode(MarketplaceMode mode) => store.marketplace =
       MarketplaceConfig(mode: mode, version: store.marketplace.version + 1);
 
+  GoRouter get router => _router;
+
   String get location =>
       _router.routerDelegate.currentConfiguration.last.matchedLocation;
 
@@ -61,7 +74,7 @@ class PeerWorld {
         key: ValueKey(this),
         retry: retryLostConnection,
         overrides: [
-          authRepositoryProvider.overrideWithValue(_SignedIn(me)),
+          authRepositoryProvider.overrideWithValue(auth ?? _SignedIn(me)),
           profileRepositoryProvider.overrideWithValue(_Profiles(me)),
           itemRepositoryProvider.overrideWithValue(items),
           settingsRepositoryProvider
@@ -77,6 +90,7 @@ class PeerWorld {
           conversationRepositoryProvider.overrideWithValue(talks),
           notificationRepositoryProvider
               .overrideWithValue(FakeNotificationRepository(store: store)),
+          ...more,
         ],
         child: const RentalApp(),
       );
@@ -84,7 +98,7 @@ class PeerWorld {
   Future<void> start(WidgetTester tester) async {
     if (_running) return;
     _running = true;
-    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(app());
@@ -174,6 +188,9 @@ class _SignedIn extends Fake implements AuthRepository {
   final String currentUserId;
 
   @override
+  String get currentEmail => 'test@example.test';
+
+  @override
   Stream<String?> watchUserId() => const Stream.empty();
 }
 
@@ -193,7 +210,7 @@ class _Profiles extends Fake implements ProfileRepository {
       );
 }
 
-Item _noPhotos(Item item) => Item(
+Item noPhotos(Item item) => Item(
       id: item.id,
       ownerId: item.ownerId,
       ownerFirstName: item.ownerFirstName,

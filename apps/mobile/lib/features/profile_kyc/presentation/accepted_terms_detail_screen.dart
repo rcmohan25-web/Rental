@@ -36,9 +36,7 @@ class _AcceptedTermsDetailScreenState extends State<AcceptedTermsDetailScreen> {
     } on Object {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('The PDF could not be created. Please try again.'),
-          ),
+          failureMessage('The PDF could not be created. Please try again.'),
         );
       }
     } finally {

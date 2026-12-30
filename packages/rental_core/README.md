@@ -7,6 +7,9 @@ Import everything with `import 'package:rental_core/rental_core.dart';`.
 | --- | --- |
 | `lib/theme/` | `BrandColors` and the one Material 3 theme (light first) |
 | `lib/widgets/` | `PrimaryButton`, `AppTextField`, `StatusChip`, `ItemCard`, `EmptyState`, `ErrorState`, `LoadingView`, `AdminDataTable`, `RentalMark` (the brand R, animatable) |
+| `lib/widgets/feedback.dart` | `FormError`, `InlineError`, `InlineLoading`, `successMessage`, `failureMessage`. With `LoadingView`, `EmptyState` and `ErrorState` the only way both apps show these states (a test checks it) |
+| `lib/errors/retry.dart` | `retryLostConnection`: which failed reads both apps repeat |
+| `test/support/accessibility.dart` | The check both apps run on every screen: touch size, names, contrast, content that does not fit |
 | `lib/widgets/terms_checkbox.dart` | `TermsCheckbox`: "I have read and accept" with the honesty line; used by the Owner accept sheet and the payment screen |
 | `lib/lists/list_page.dart`, `lib/widgets/paged_list_view.dart` | `ListPage`: a part of a long list and where it goes on; `PagedListView`, `MoreRows`: "First 50 shown. There are more." and **Show more** |
 | `lib/money/money.dart` | `Money`: days, fee, deposit with the minimum, commission, earning, total, late days and late fee (approved rule); basis-point conversion. Mirrors SQL, checked on `shared/fixtures/money_cases.json` |
@@ -16,11 +19,12 @@ Import everything with `import 'package:rental_core/rental_core.dart';`.
 | `lib/constants/` | `AppConstants`, `HonestyTexts`, `SettingKeys`, `PaymentChannel` (eSewa, Khalti, bank and their QR assets) |
 
 Tests: `money_test.dart`, `list_page_test.dart`, `terms_checkbox_test.dart`, `theme_test.dart`, `constants_and_widgets_test.dart`,
-`backend_keys_test.dart`, `startup_blocked_test.dart`, `rental_mark_test.dart`, `layout_widgets_test.dart` (`cd packages/rental_core && flutter test`).
+`backend_keys_test.dart`, `startup_blocked_test.dart`, `rental_mark_test.dart`, `layout_widgets_test.dart`, `accessibility_test.dart`, `retry_test.dart` (`cd packages/rental_core && flutter test`).
 
 ## Brand rules (`docs/brand/README.md`)
-- Navy `#0F1B3D` with white text; buttons hot pink `#FF3D8B` with **white bold labels, 16 sp or larger**.
-- Never small text on pink (white on pink is about 3.3:1). Status chips are colour **plus** icon plus text.
+- Navy `#0F1B3D` with white text; buttons, badges and the selected tab strong pink `#D61F69` with white labels (4.9:1).
+- The brand pink `#FF3D8B` is for the logo and decoration only, never behind or as text (3.3:1).
+- Buttons are as wide as their label. `PrimaryButton` and `SecondaryButton` fill the width, so give them one in a row. Status chips are colour **plus** icon plus text.
 - No colour literals outside `lib/theme/`.
 
 ## Money rule

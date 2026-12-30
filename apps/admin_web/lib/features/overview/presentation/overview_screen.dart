@@ -112,19 +112,17 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
           result.values.where((v) => v > 0).fold<int>(0, (a, b) => a + b);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              failed > 0
-                  ? '$failed check(s) failed. See the job list below.'
-                  : 'Checks done. $changed change(s) or notice(s).',
-            ),
-          ),
+          failed > 0
+              ? failureMessage(
+                  '$failed check(s) failed. See the job list below.',
+                )
+              : successMessage('Checks done. $changed change(s) or notice(s).'),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(adminErrorText(e))));
+            .showSnackBar(failureMessage(adminErrorText(e)));
       }
     } finally {
       if (mounted) setState(() => _running = false);
@@ -330,11 +328,7 @@ class _JobsCard extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: running ? null : onRunNow,
                 icon: running
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const InlineLoading(label: 'Checks are running')
                     : const Icon(Icons.play_arrow),
                 label: const Text('Run checks now'),
               ),
@@ -358,8 +352,11 @@ class _DeliveryCard extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: status.when(
-          loading: () => const LinearProgressIndicator(),
-          error: (e, _) => Text(adminErrorText(e)),
+          loading: () => const InlineLoading(),
+          error: (e, _) => InlineError(
+            message: adminErrorText(e),
+            onRetry: () => ref.invalidate(adminDeliveryStatusProvider),
+          ),
           data: (s) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -399,10 +396,7 @@ class _DeliveryCard extends ConsumerWidget {
               for (final error in s.lastErrors.take(3))
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    error,
-                    style: const TextStyle(color: BrandColors.danger),
-                  ),
+                  child: FormError(error),
                 ),
             ],
           ),

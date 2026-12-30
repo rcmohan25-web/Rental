@@ -61,7 +61,7 @@ class WelcomeScreen extends StatelessWidget {
                           'Lend what you don’t.',
                           textAlign: TextAlign.center,
                           style: text.headlineSmall?.copyWith(
-                            color: BrandColors.hotPink,
+                            color: BrandColors.pinkStrong,
                             fontWeight: FontWeight.w800,
                           ),
                         ),

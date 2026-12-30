@@ -97,26 +97,28 @@ class _PaymentCardState extends ConsumerState<_PaymentCard> {
     super.dispose();
   }
 
-  void _toast(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _toast(SnackBar message) =>
+      ScaffoldMessenger.of(context).showSnackBar(message);
 
   Future<void> _run(Future<void> Function() action, String done) async {
     setState(() => _busy = true);
     try {
       await action();
       ref.invalidate(pendingPaymentsProvider);
-      if (mounted) _toast(done);
+      if (mounted) _toast(successMessage(done));
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
-      _toast(adminErrorText(e));
+      _toast(failureMessage(adminErrorText(e)));
     }
   }
 
   Future<void> _verify() async {
     final amount = int.tryParse(_amount.text.replaceAll(',', '').trim());
     if (amount == null || amount < 0) {
-      _toast('Enter the amount received as a whole number of NPR.');
+      _toast(
+        failureMessage('Enter the amount received as a whole number of NPR.'),
+      );
       return;
     }
     await _run(
@@ -162,32 +164,36 @@ class _PaymentCardState extends ConsumerState<_PaymentCard> {
               style: const TextStyle(color: BrandColors.textMuted),
             ),
             const SizedBox(height: 12),
-            InkWell(
-              onTap: () => showDialog<void>(
-                context: context,
-                builder: (_) => Dialog(
-                  child: InteractiveViewer(
-                    child: Image.network(
-                      p.proofUrl,
-                      errorBuilder: (_, __, ___) => const Padding(
-                        padding: EdgeInsets.all(48),
-                        child: Text('Link expired. Reload the list.'),
+            Semantics(
+              button: true,
+              label: 'Open the payment screenshot',
+              child: InkWell(
+                onTap: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => Dialog(
+                    child: InteractiveViewer(
+                      child: Image.network(
+                        p.proofUrl,
+                        errorBuilder: (_, __, ___) => const Padding(
+                          padding: EdgeInsets.all(48),
+                          child: Text('Link expired. Reload the list.'),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: 240,
-                  height: 320,
-                  child: Image.network(
-                    p.proofUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const ColoredBox(
-                      color: BrandColors.border,
-                      child: Center(child: Icon(Icons.broken_image_outlined)),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    width: 240,
+                    height: 320,
+                    child: Image.network(
+                      p.proofUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const ColoredBox(
+                        color: BrandColors.border,
+                        child: Center(child: Icon(Icons.broken_image_outlined)),
+                      ),
                     ),
                   ),
                 ),

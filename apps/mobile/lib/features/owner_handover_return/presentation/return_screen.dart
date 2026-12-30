@@ -48,10 +48,8 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
       if (!mounted) return;
       if (_noIssues!) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Return recorded. Sapati settles it and your earning becomes due.',
-            ),
+          successMessage(
+            'Return recorded. Sapati settles it and your earning becomes due.',
           ),
         );
         await Navigator.of(context).maybePop();
@@ -86,7 +84,7 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyHandoverError(e))));
+            .showSnackBar(failureMessage(friendlyHandoverError(e)));
       }
     } finally {
       if (mounted) setState(() => _busy = false);

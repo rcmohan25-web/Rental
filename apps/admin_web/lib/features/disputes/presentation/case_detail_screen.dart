@@ -58,17 +58,19 @@ class _CaseBodyState extends ConsumerState<_CaseBody> {
   AdminCaseDetail get d => widget.detail;
   Booking get b => d.booking;
 
-  void _toast(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _toast(SnackBar message) =>
+      ScaffoldMessenger.of(context).showSnackBar(message);
 
   Future<void> _run(Future<void> Function() action, String done) async {
     setState(() => _busy = true);
     try {
       await action();
       refreshCases(ref, bookingId: b.id);
-      if (mounted) _toast(done);
+      if (mounted) _toast(successMessage(done));
     } catch (e) {
-      if (mounted) _toast(adminErrorText(e, overrides: _caseErrors));
+      if (mounted) {
+        _toast(failureMessage(adminErrorText(e, overrides: _caseErrors)));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

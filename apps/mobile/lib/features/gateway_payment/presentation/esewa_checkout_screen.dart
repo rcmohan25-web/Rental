@@ -107,10 +107,8 @@ class _EsewaCheckoutScreenState extends ConsumerState<EsewaCheckoutScreen> {
       ref.invalidate(latestGatewayPaymentProvider(widget.bookingId));
       if (result.result.isPaid) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Paid with eSewa (test mode). Your booking is '
-                'confirmed.'),
-          ),
+          successMessage('Paid with eSewa (test mode). Your booking is '
+              'confirmed.'),
         );
         context.go('/bookings/${widget.bookingId}');
         return;
@@ -273,7 +271,7 @@ class _EsewaCheckoutScreenState extends ConsumerState<EsewaCheckoutScreen> {
             ],
             const SizedBox(height: 16),
             terms.when(
-              loading: () => const SizedBox(height: 56, child: LoadingView()),
+              loading: () => const InlineLoading(),
               error: (e, _) => ErrorState(
                 message: friendlyBookingError(e),
                 onRetry: () => ref.invalidate(renterTermsProvider(b.id)),
@@ -288,10 +286,7 @@ class _EsewaCheckoutScreenState extends ConsumerState<EsewaCheckoutScreen> {
             ),
             if (_message != null) ...[
               const SizedBox(height: 8),
-              Text(
-                _message!,
-                style: const TextStyle(color: BrandColors.danger),
-              ),
+              FormError(_message!),
             ],
             const SizedBox(height: 16),
             if (_stage == _Stage.checking)

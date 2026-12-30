@@ -65,17 +65,15 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
       ref.invalidate(adminUsersProvider(_query));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              suspend ? 'Account suspended.' : 'Account reactivated.',
-            ),
+          successMessage(
+            suspend ? 'Account suspended.' : 'Account reactivated.',
           ),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(adminErrorText(e))));
+            .showSnackBar(failureMessage(adminErrorText(e)));
       }
     } finally {
       if (mounted) setState(() => _busy.remove(user.id));
@@ -98,12 +96,12 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
           .setLegalName(u.id, name.trim().isEmpty ? null : name);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Legal name saved.')),
+        successMessage('Legal name saved.'),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(adminErrorText(e))));
+          .showSnackBar(failureMessage(adminErrorText(e)));
     }
   }
 
@@ -218,11 +216,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                               u.status == AccountStatus.deleted)
                             const SizedBox.shrink()
                           else if (_busy.contains(u.id))
-                            const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
+                            const InlineLoading(label: 'Saving')
                           else if (u.status == AccountStatus.active)
                             TextButton(
                               onPressed: () =>

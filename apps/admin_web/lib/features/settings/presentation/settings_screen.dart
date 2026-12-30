@@ -109,13 +109,11 @@ class _SettingRowState extends ConsumerState<_SettingRow> {
       if (!mounted) return;
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            widget.spec.kind == SettingKind.flag ||
-                    widget.spec.kind == SettingKind.text
-                ? 'Saved.'
-                : 'Saved. ${HonestyTexts.appliesToNewRequests}',
-          ),
+        successMessage(
+          widget.spec.kind == SettingKind.flag ||
+                  widget.spec.kind == SettingKind.text
+              ? 'Saved.'
+              : 'Saved. ${HonestyTexts.appliesToNewRequests}',
         ),
       );
     } catch (e) {
@@ -172,7 +170,9 @@ class _SettingRowState extends ConsumerState<_SettingRow> {
                     style: const TextStyle(color: BrandColors.textMuted),
                   ),
                   const SizedBox(height: 8),
-                  Row(
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
                     children: [
                       SizedBox(
                         width: isText ? 420 : 200,
@@ -184,7 +184,6 @@ class _SettingRowState extends ConsumerState<_SettingRow> {
                               : TextInputType.number,
                         ),
                       ),
-                      const SizedBox(width: 12),
                       SizedBox(
                         width: 140,
                         child: PrimaryButton(
@@ -211,6 +210,6 @@ class _ErrorText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 6),
-        child: Text(text, style: const TextStyle(color: BrandColors.danger)),
+        child: FormError(text),
       );
 }

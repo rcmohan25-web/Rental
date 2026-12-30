@@ -26,11 +26,11 @@ class SupabaseAuthRepository implements AuthRepository {
     required String email,
     required String password,
     required String fullName,
-    required String phone,
+    String? phone,
   }) =>
       guarded(() async {
-        final cleanPhone = NepaliPhone.normalize(phone);
-        if (cleanPhone == null) {
+        final cleanPhone = phone == null ? null : NepaliPhone.normalize(phone);
+        if (phone != null && cleanPhone == null) {
           throw const AppException(
             'Enter a Nepali mobile number, for example 98XXXXXXXX.',
             code: 'INVALID_PHONE',
@@ -41,7 +41,10 @@ class SupabaseAuthRepository implements AuthRepository {
         final response = await _client.auth.signUp(
           email: email.trim(),
           password: password,
-          data: {'display_name': fullName.trim(), 'phone': cleanPhone},
+          data: {
+            'display_name': fullName.trim(),
+            if (cleanPhone != null) 'phone': cleanPhone,
+          },
         );
         return SignUpResult(needsEmailConfirmation: response.session == null);
       });

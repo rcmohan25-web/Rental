@@ -49,22 +49,18 @@ Future<void> showReportDialog(
       await repo.reportUser(userId: userId!, reason: reason);
     }
     messenger.showSnackBar(
-      const SnackBar(
-        content: Text('Thank you. Sapati will review your report.'),
-      ),
+      successMessage('Thank you. Sapati will review your report.'),
     );
   } catch (e) {
     messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          friendlyError(
-            e,
-            overrides: const {
-              'NOT_ALLOWED': 'You cannot report your own listing or yourself.',
-              'INVALID_VALUE':
-                  'Please describe the problem in 5 to 500 characters.',
-            },
-          ),
+      failureMessage(
+        friendlyError(
+          e,
+          overrides: const {
+            'NOT_ALLOWED': 'You cannot report your own listing or yourself.',
+            'INVALID_VALUE':
+                'Please describe the problem in 5 to 500 characters.',
+          },
         ),
       ),
     );

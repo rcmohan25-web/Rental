@@ -66,7 +66,7 @@ class _EvidencePickerState extends ConsumerState<EvidencePicker> {
       slot.failed = true;
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyHandoverError(e))));
+            .showSnackBar(failureMessage(friendlyHandoverError(e)));
       }
     }
     if (mounted) setState(() {});
@@ -86,7 +86,7 @@ class _EvidencePickerState extends ConsumerState<EvidencePicker> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyHandoverError(e))));
+            .showSnackBar(failureMessage(friendlyHandoverError(e)));
       }
     } finally {
       if (mounted) setState(() => _picking = false);
@@ -141,13 +141,7 @@ class _EvidencePickerState extends ConsumerState<EvidencePicker> {
                                   ),
                                   onPressed: () => _upload(slot),
                                 )
-                              : const SizedBox(
-                                  width: 24,
-                                  height: 24,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                ),
+                              : const InlineLoading(label: 'Uploading'),
                     ),
                   ),
                   Positioned(

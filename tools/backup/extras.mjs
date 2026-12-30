@@ -7,20 +7,7 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-/** The variables psql reads, from an address. The password may hold any character, encoded or not. */
-export function connection(address) {
-  const parts = address.trim().match(/^postgres(?:ql)?:\/\/([^:/@]+):(.*)@([^@:/?#]+)(?::(\d+))?\/([^/?#]+)/s);
-  // The address itself is never part of a message.
-  if (!parts) throw new Error('DB_URL is not a full address: postgresql://user:password@host:port/database');
-  const [, user, password, host, port = '5432', database] = parts;
-  let plain = password;
-  try {
-    plain = decodeURIComponent(password);
-  } catch {
-    // A "%" that encodes nothing: the password was pasted as it is.
-  }
-  return { PGUSER: decodeURIComponent(user), PGPASSWORD: plain, PGHOST: host, PGPORT: port, PGDATABASE: database };
-}
+import { connection } from './db_address.mjs';
 
 /** Whether [text] holds no part of the password. */
 export const isSafe = (text, password) => password.split(/[@:/?#\s]+/).every((part) => part.length < 3 || !text.includes(part));

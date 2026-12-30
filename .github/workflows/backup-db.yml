@@ -19,16 +19,23 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     env:
-      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
     steps:
       - name: Require the secrets
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           if [ -z "$DB_URL" ] || [ -z "$PASSPHRASE" ]; then
             echo "::error::No database backup was taken. Set the SUPABASE_DB_URL and BACKUP_PASSPHRASE secrets."
             exit 1
           fi
       - uses: actions/checkout@v7
+      # The log is public, and tools print the address with the password when they cannot read it. This hides every part of it
+      # and gives the later steps DB_URL in a form that every tool can read.
+      - name: Hide and check the database address
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: node tools/backup/db_address.mjs
       - uses: supabase/setup-cli@v3
         with:
           version: latest

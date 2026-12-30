@@ -1,11 +1,16 @@
 // node --test tools/backup/extras.test.mjs
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { connection, isSafe } from './extras.mjs';
+import { connection, toHide, wellWritten } from './db_address.mjs';
+import { isSafe } from './extras.mjs';
 
+const address = fileURLToPath(new URL('db_address.mjs', import.meta.url));
 const script = fileURLToPath(new URL('extras.mjs', import.meta.url));
 
 test('takes an address apart, whatever the password holds', () => {
@@ -16,6 +21,33 @@ test('takes an address apart, whatever the password holds', () => {
       PGUSER: 'postgres.ref', PGPASSWORD: password, PGHOST: 'pooler.test', PGPORT: '6543', PGDATABASE: 'postgres',
     });
   }
+});
+
+test('writes the address so that every tool can read it', () => {
+  for (const password of ['simple1', 'a@b.c$d-', '100%x', 'a:b/c?d#e', 'x[y]z']) {
+    const parts = connection(`postgresql://postgres.ref:${password}@pooler.test:5432/postgres`);
+    assert.equal(decodeURIComponent(new URL(wellWritten(parts)).password), password);
+  }
+});
+
+test('refuses the square brackets of the template', () => {
+  assert.throws(() => connection('postgresql://u:[Secret1]@h:1/d'), (e) => /square brackets/.test(e.message) && !e.message.includes('Secret'));
+});
+
+test('the log hides the password, whole and in parts, also when the address is unusable', () => {
+  assert.ok(['part1@part2$x', 'part1', 'part2$x', 'part2'].every((t) => toHide('postgresql://u:part1@part2$x@h:1/d').includes(t)));
+  assert.ok(toHide('postgresql://u:[Secret1]@h:1/d').includes('Secret1'));
+  assert.ok(toHide('just Secret1').includes('Secret1'));
+});
+
+test('the first step of the backup prints nothing but masks and a plain message', () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'env-')), 'env');
+  for (const [url, status] of [['postgresql://u:Secr@t99#x@h:1/d', 0], ['postgresql://u:[Secret1]@h:1/d', 1], ['', 1]]) {
+    const run = spawnSync(process.execPath, [address], { env: { ...process.env, DB_URL: url, GITHUB_ENV: file }, encoding: 'utf8' });
+    assert.equal(run.status, status, url);
+    assert.doesNotMatch(run.stdout.replace(/^::add-mask::.*$/gm, '') + run.stderr, /Secr|t99/);
+  }
+  assert.equal(readFileSync(file, 'utf8'), 'DB_URL=postgresql://u:Secr%40t99%23x@h:1/d\n');
 });
 
 test('notices a password in a message, also a part of it', () => {

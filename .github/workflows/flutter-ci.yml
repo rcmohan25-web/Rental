@@ -65,7 +65,7 @@ jobs:
       # The NDK Gradle asks for (flutter.ndkVersion of Flutter 3.47.3). Cached between runs and installed with
       # retries, so a corrupted download no longer fails the build. Bump together with FLUTTER_VERSION.
       - name: Cache Android NDK
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /usr/local/lib/android/sdk/ndk/28.2.13676358
           key: android-ndk-28.2.13676358

@@ -10,12 +10,8 @@ step() { printf '\n== %s\n' "$1"; }
 fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 
 step "Versions agree"
-mobile=$(grep -E '^version:' apps/mobile/pubspec.yaml | awk '{print $2}')
-admin=$(grep -E '^version:' apps/admin_web/pubspec.yaml | awk '{print $2}')
-default=$(grep -oE "defaultValue: '[^']+'" apps/mobile/lib/config/app_env.dart | head -1 | cut -d"'" -f2)
-echo "mobile $mobile, admin $admin, AppEnv default $default"
-[ "$mobile" = "$admin" ] || fail "apps/mobile and apps/admin_web versions differ"
-[ "$mobile" = "$default" ] || fail "AppEnv.appVersion default differs from pubspec.yaml"
+mobile=$(node tools/release_version.mjs) || fail "see above"
+echo "version $mobile"
 if [ -f supabase/seed/seed.sql ]; then
   min=$(grep -oE "min_app_version', '\"[0-9.]+\"'" supabase/seed/seed.sql | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)
   echo "seed min_app_version ${min:-unset}"

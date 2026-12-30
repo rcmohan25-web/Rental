@@ -11,7 +11,7 @@ the dates: each milestone removes a reason why the next one would be unsafe. Not
 
 ## Phase 2: two marketplace modes and production readiness
 
-Requirements: [requirements.md](requirements.md). Design: [design/marketplace-modes.md](design/marketplace-modes.md).
+Requirements: [requirements.md](requirements.md). How it is built: [architecture.md](architecture.md) and [api-contract.md](api-contract.md).
 Each build is one or more pull requests, and the next starts when the previous one is merged.
 
 | Build | Contents | Done when | Specification |
@@ -25,7 +25,7 @@ Each build is one or more pull requests, and the next starts when the previous o
 | 7. Speed of the database (**done**) | Indexes, shared locks, policies, every long list page by page ([ADR-005](adr/ADR-005-scalability-strategy.md)) | Measured again at 100,000 accounts, all security tests green | P2-07 |
 | 8. Journeys and design system (**done**) | Shorter sign-up and listing form, the Bookings and Listings tabs in Peer-to-Peer, search, one style for empty, error and success, accessibility | [Accessibility review](design/accessibility-review.md) without open serious points | P2-06 |
 | 9. Production and load test (**free parts done**, 30 Dec 2026) | Load test ([results](operations/load-test.md)), weekly restore test, [steps for rental-prod](operations/production-setup.md), rollback practice. Left: buying and setting up rental-prod | The restore worked and the speed goals are written down | P2-07 |
-| 10. Release | Acceptance on two phones and Chrome, all documents, release, monitoring | The [launch checklist](launch-checklist.md) has no open line for a closed pilot | P2-08 |
+| 10. Release (**1.1.0 prepared**) | Version, release notes, all documents, one [test list](operations/release-test-matrix.md) for both modes, draft Peer-to-Peer terms. Left: the test on two phones and Chrome, the release, watching it for a week, the lawyer | The [launch checklist](launch-checklist.md) has no open line for a closed pilot | P2-08 |
 
 Build 9 needs a purchase and accounts from the owner. The first switch to Peer-to-Peer needs the new app on people's phones
 and Peer-to-Peer terms from the lawyer.
@@ -51,7 +51,8 @@ and Peer-to-Peer terms from the lawyer.
 | Testing | Update: isolation, concurrency and load tests | 3, 9 |
 | Environments, release runbook, backup and restore | Update for production | 9 |
 | README, launch checklist | Update | 2, 10 |
-| `design/marketplace-modes.md` | Remove once everything in it is built and in the contract | 10 |
+| Phase 2 design (`design/marketplace-modes.md`) | Removed: everything in it is built and described in the contract, business rules and architecture | 10 |
+| Peer-to-Peer terms | New draft for the lawyer | 10 |
 
 ## Earlier milestones
 

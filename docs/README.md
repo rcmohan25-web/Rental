@@ -9,6 +9,7 @@
 | [business-rules.md](business-rules.md) | Prices, deposits, late fees, who may do what |
 | [honesty-rules.md](honesty-rules.md) | What the product may and may not claim |
 | [limitations.md](limitations.md) | What is automatic, what a person does, what is missing |
+| [legal/peer-to-peer-terms-draft.md](legal/peer-to-peer-terms-draft.md) | Draft Peer-to-Peer terms with questions for the lawyer. Not approved |
 | [legal/privacy-policy-draft.md](legal/privacy-policy-draft.md) | Draft privacy policy with questions for the lawyer. Not approved |
 | [user-guide.md](user-guide.md) | How Renters and Owners use it |
 | [admin-guide.md](admin-guide.md) | How Sapati staff use the panel; switching the marketplace mode |
@@ -18,7 +19,6 @@
 | Document | Answers |
 | --- | --- |
 | [architecture.md](architecture.md) | How the parts fit together |
-| [design/marketplace-modes.md](design/marketplace-modes.md) | Approved Phase 2 design. Everything in it is built |
 | [design/accessibility-review.md](design/accessibility-review.md) | What was checked for people who see, hear or tap less well, and what is left |
 | [adr/](adr/README.md) | Why the important choices were made |
 | [api-contract.md](api-contract.md) | Every function, table and error code. The only contract |
@@ -39,6 +39,6 @@
 | [operations/push-and-email.md](operations/push-and-email.md) | Switch on push notifications and e-mail |
 | [operations/backup-and-restore.md](operations/backup-and-restore.md) | Backups, the weekly restore test, how to restore |
 | [operations/google-play.md](operations/google-play.md) | Store listing and data safety |
-| [operations/release-test-matrix.md](operations/release-test-matrix.md) | The manual test pass before a release |
+| [operations/release-test-matrix.md](operations/release-test-matrix.md) | The manual test pass before a release, both modes |
 
 Every feature also has a README in `apps/*/lib/features/<feature>/`. The history is in [../CHANGELOG.md](../CHANGELOG.md).

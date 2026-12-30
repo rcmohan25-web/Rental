@@ -1,7 +1,8 @@
 # Release runbook
 
 For whoever holds the signing key and the repository secrets. Follow every part the first time; later releases need only parts
-4 to 8. Replace `X.Y.Z` with the new version. Commands run from the repository root unless a folder is named.
+4 to 8, and part 9 when something goes wrong. Replace `X.Y.Z` with the new version. Commands run from the repository root
+unless a folder is named.
 
 ## 0. What a release is
 
@@ -66,55 +67,72 @@ base64 -w0 rental-upload.jks > rental-upload.jks.b64      # macOS: base64 -i ren
   Both are git-ignored. Without them, release builds are signed with the debug key: fine on your own phone, never
   to be shared (the release workflow refuses to publish such an APK).
 
-## 4. Before every release
+## 4. Prepare
 
-1. `bash tools/release_check.sh` on a machine with Flutter 3.47.3 and PostgreSQL (or `SKIP_SQL=1` and rely on CI).
-   It checks versions, secrets, format, analyze, every Dart test and the SQL assertions (1,457 today).
-2. Every row of `release-test-matrix.md` has a result on two phones and Chrome, and `CHANGELOG.md` has a section for the version.
-3. The version is the same in `apps/mobile/pubspec.yaml`, `apps/admin_web/pubspec.yaml` and the `APP_VERSION`
-   defaults (the preflight checks this). For a new version: bump all three (for example `1.1.0+2`; the number after `+` must grow
-   for every APK so Android accepts the update).
-   Does the first version with the Peer-to-Peer screens get another number than 1.1.0? Then change `firstPeerToPeerVersion` in
-   `apps/admin_web/lib/features/marketplace/application/marketplace_providers.dart` to that version.
-4. If the release changes the database in a way older apps cannot handle, plan to raise **Minimum app version** in
-   Release checks right after the new APK is published.
+1. Give the version a new number: both `pubspec.yaml` files and the `APP_VERSION` default in both `lib/config/app_env.dart`, for example
+   `1.2.0+3`. The number after `+` must grow for every version people get, or Android refuses the update.
+2. In `CHANGELOG.md`, turn "Unreleased" into a section `## X.Y.Z (date)` with a part `### In short`. That part becomes the release text.
+   `node tools/release_version.mjs` checks steps 1 and 2.
+3. `bash tools/release_check.sh` on a machine with Flutter 3.47.3 and PostgreSQL (or `SKIP_SQL=1` and rely on CI). It checks
+   versions, secrets, format, analyze, every Dart test and the SQL assertions (1,457 today).
+4. Merge. Then bring the demo project to the same state: migrations, Edge Functions that changed, admin panel (Actions > Deploy admin
+   web > Run workflow).
 
-## 5. Tag and build
+## 5. Test build on the phones
 
-```bash
-git checkout main && git pull
-git tag -a vX.Y.Z -m "Rental X.Y.Z"
-git push origin vX.Y.Z
-```
+1. Actions > Release > Run workflow on `main`. After about 15 minutes there is a draft "TEST BUILD N of Rental X.Y.Z, do not
+   publish" under Releases. Only people with write access see a draft, but its files are signed like the real ones.
+2. Install it (part 7) and go through the [release test list](release-test-matrix.md) in the release issue.
+3. Something fails? Fix it, merge, and make a new test build. It can keep its number while nobody else has it.
+4. Delete the draft when the real release is out.
 
-`release.yml` runs: analyze and tests, then the signed APKs (`--obfuscate`, symbols kept), the admin web zip, the
-checksums and a **draft** release named "Rental vX.Y.Z". `deploy-admin.yml` deploys the admin panel from the same tag.
-Open Actions and wait for both to be green.
+## 6. Tag and publish
 
-## 6. Check and publish
-
-1. Draft release: assets `rental-X.Y.Z.apk`, `rental-X.Y.Z-arm64-v8a.apk`, `-armeabi-v7a`, `-x86_64`,
-   `rental-X.Y.Z-symbols.tar.gz`, `rental-admin-web-X.Y.Z.zip`, `SHA256SUMS.txt`, `signatures.txt`.
-   `signatures.txt` must show `CN=Sapati` (never `CN=Android Debug`).
-2. Paste the version's section of `CHANGELOG.md` into the release text, then **Publish release**.
-3. Admin panel: open the Cloudflare Pages URL (for example `https://rental-admin.pages.dev`, or `admin.sapati.com`
-   once the custom domain is added in Cloudflare), sign in as the admin, side navigation shows the new version.
-4. Release checks: no red line.
+1. ```bash
+   git checkout main && git pull
+   git tag -a vX.Y.Z -m "Rental X.Y.Z"
+   git push origin vX.Y.Z
+   ```
+   `release.yml` tests and builds everything again and makes a **draft** "Rental vX.Y.Z"; `deploy-admin.yml` deploys the admin panel
+   from the same tag. Wait for both to be green.
+2. The draft has nine files: `rental-X.Y.Z.apk`, `-arm64-v8a.apk`, `-armeabi-v7a.apk`, `-x86_64.apk`, `.aab`, `-symbols.tar.gz`,
+   `rental-admin-web-X.Y.Z.zip`, `SHA256SUMS.txt`, `signatures.txt`. `signatures.txt` must show `CN=Sapati`, never
+   `CN=Android Debug`.
+3. Open **that draft**, press Edit, then **Publish release**. Do not use "Draft a new release": that makes a second, empty release for
+   the same tag. This happened with v1.0.0, whose files are still in a draft.
+4. Open the release page in a private window: all nine files are there.
+5. Admin panel: the side navigation shows the new version, and Release checks has no red line.
 
 ## 7. Install on a phone
 
-1. On each phone: download `rental-X.Y.Z-arm64-v8a.apk` (or the universal APK) from the release page.
+1. Download `rental-X.Y.Z-arm64-v8a.apk` for nearly every phone, or `rental-X.Y.Z.apk`, which fits every phone.
+   **Take the same kind as last time.** Android sees the first kind as a higher version, so it does not go from there to the second.
 2. Allow "Install unknown apps" for the browser when Android asks, install, then turn that permission off again.
-3. Open Rental, sign in with the demo account for that phone, Profile > About shows the new version and "This version is supported".
-4. Check the SHA-256 when installing from a copied file: `sha256sum rental-X.Y.Z.apk` against `SHA256SUMS.txt`.
+3. Open Rental: Profile > About shows the new version and "This version is supported".
+4. Check a copied file: `sha256sum <file>` against `SHA256SUMS.txt`.
 
-## 8. Roll back
+## 8. Watch the first week
+
+| When | Look at | Act when |
+| --- | --- | --- |
+| First hour | Sign in on a phone; Release checks; Supabase > Logs of the Edge Functions | Anything red: part 9 |
+| Every day | GitHub issue "Rental needs attention"; Overview > scheduled checks; complaints and reports | An issue is open, or a check is late |
+| Every day | Sentry, when it is set up; Supabase > Reports: errors, slow calls, connections | A new error, or more than 150 open connections on the free plan |
+| After a week | Which versions people have: accepted terms and device tokens store it | Most have it: raise **Minimum app version** if older apps cannot follow |
+
+Write the result into the release issue and close it.
+
+**The first switch to Peer-to-Peer** is a separate step, after that week: minimum app version at 1.1.0 or newer, the approved terms
+published, and then [the switch](../admin-guide.md#switching-the-marketplace-mode).
+
+## 9. Roll back
 
 | Problem | Action |
 | --- | --- |
-| Bad APK | Delete the release (or mark it pre-release), reinstall the previous APK (uninstall first if the version code is lower) |
+| Bad APK | Mark the release as pre-release. People uninstall and install the version before; nothing is lost, because everything is on the server, but they sign in again. Better: publish a fixed version with a higher number |
 | Bad admin deploy | Cloudflare Pages > rental-admin > Deployments > the previous one > "Rollback to this deployment" |
 | Bad migration | Write a new migration that undoes it (migrations are never edited after merge); restore the backup only for data loss (`backup-and-restore.md`) |
+| Peer-to-Peer goes wrong | Switch back to Managed Rental. Open conversations stay |
 | Users must stop using an old APK | Release checks > Minimum app version |
 | Something to announce (payment checks paused, maintenance) | Release checks > Service notice; clear it afterwards |
 
@@ -130,4 +148,4 @@ chosen there.
 | 30 Dec 2026 | The app's data layer of build 6 (two builds older) against today's database, local Supabase | All 15 live tests passed: going back to it is safe |
 | 30 Dec 2026 | Undoing a migration with a new one, local Supabase | Applied in under a second |
 | | The published panel back one version and forward again | Open: needs the owner's yes, because staff see it |
-| | A phone back to the previous APK | Open: part of the release test in build 10 |
+| | A phone back to the previous APK | Open: line 62 of the test list, after 1.1.0 is published |

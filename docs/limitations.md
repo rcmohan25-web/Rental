@@ -44,7 +44,7 @@ Every feature is in exactly one group: the system does it, a person does it, or 
 | E-mail sender | A Gmail account (custom SMTP for Auth, port 465 for booking e-mails): about 500 a day, may land in spam | A sapati.com domain with a provider such as Resend is on the roadmap |
 | eSewa runs in test mode only | No real money moves online; a real merchant account is needed for live use | QR with an admin check stays for real payments |
 | Agreement signatures are on paper | The PDF has signature lines; nothing is signed inside the app | Fingerprint check of a printed copy; the accepted terms apply either way |
-| Peer-to-Peer waits for a release and for its terms | Installed apps have no screens for it, and a lawyer has not written the terms | Managed Rental stays active until both are there ([admin-guide.md](admin-guide.md)) |
+| Peer-to-Peer waits for its terms and for phones with 1.1.0 | Older apps have no screens for it, and no lawyer has approved the terms ([draft](legal/peer-to-peer-terms-draft.md)) | Managed Rental stays active until both are there ([admin-guide.md](admin-guide.md)) |
 | A conversation shows its newest 200 messages | Older ones are kept but not shown | Enough for one rental |
 | An Owner sees at most 1,000 own listings | Older ones are not shown | Far more than anyone has today |
 | "My bookings" follows at most 1,000 bookings | "Show more" ends there | A booking still opens from its notification |

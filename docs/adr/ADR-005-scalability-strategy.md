@@ -81,4 +81,12 @@ Measured by `tools/sql_standalone/speed_check.py` on the same machine and data, 
 - Analytics did not get faster (460 to 660 ms before, 600 to 800 ms after, in repeated runs). It is one admin page that is
   seldom opened, so it was left alone.
 - The indexes take 208 MB instead of 136 MB at this size.
-- These times are for one reader on a test machine. The load test (6) is still open.
+- These times are for one reader on a test machine.
+
+## Result of 6 (build 9, 30 Dec 2026)
+The load test ran on the full Supabase stack on a test machine: 100,000 accounts, 400 people at once (the assumed busiest hour) and
+1,000. It found one more missing index, `bookings_item`; with it every goal is met for both. Goals, numbers and what the test does
+not show: [load-test.md](../operations/load-test.md).
+
+No cache server, read replica or microservice is needed for 100,000 accounts. The machine size is decided after the same test on a
+hosted project; start with the machine included in the Pro plan, because it can be made bigger at any time.

@@ -1,9 +1,10 @@
-# Weekly backup of the demo database (the free tier has none): roles, schema and data from the Supabase CLI, then a check
-# of the files. The archive holds accounts and personal data, so it is encrypted (GPG, AES-256) before it is stored for
-# 30 days: any signed-in GitHub user can download the artifacts of a public repository.
+# Weekly backup of the demo database (the free tier has none): roles, schema and data from the Supabase CLI, what the CLI
+# leaves out (tools/backup/extras.sql), then a check of the files. The archive holds accounts and personal data, so it is
+# encrypted (GPG, AES-256) before it is stored for 30 days: any signed-in GitHub user can
+# download the artifacts of a public repository.
 # Secrets: BACKUP_PASSPHRASE (long and random, also in the password manager) and SUPABASE_DB_URL (the session pooler
 # connection string). Without either one nothing is dumped or stored.
-# Restore: docs/operations/backup-and-restore.md
+# Restore: docs/operations/backup-and-restore.md. Tested every week by restore-test.yml.
 name: Backup database
 
 on:
@@ -27,6 +28,7 @@ jobs:
             echo "::error::No database backup was taken. Set the SUPABASE_DB_URL and BACKUP_PASSPHRASE secrets."
             exit 1
           fi
+      - uses: actions/checkout@v7
       - uses: supabase/setup-cli@v3
         with:
           version: latest
@@ -37,17 +39,21 @@ jobs:
           supabase db dump --db-url "$DB_URL" -f backup/roles.sql --role-only
           supabase db dump --db-url "$DB_URL" -f backup/schema.sql
           supabase db dump --db-url "$DB_URL" -f backup/data.sql --use-copy --data-only
+          psql -X -q -At -v ON_ERROR_STOP=1 -f tools/backup/extras.sql -o backup/extras.sql "$DB_URL"
           date -u +"%Y-%m-%dT%H:%M:%SZ" > backup/taken_at.txt
       - name: Check the dump
         run: |
           set -euo pipefail
-          for f in roles schema data; do
+          for f in roles schema data extras; do
             test -s "backup/$f.sql" || { echo "::error::backup/$f.sql is empty"; exit 1; }
           done
           grep -q 'CREATE TABLE IF NOT EXISTS "public"."bookings"\|CREATE TABLE "public"."bookings"\|CREATE TABLE public.bookings' backup/schema.sql \
             || { echo "::error::bookings table missing from schema.sql"; exit 1; }
           grep -q 'rental_private' backup/schema.sql || { echo "::error::rental_private schema missing"; exit 1; }
           grep -q '"public"."bookings"\|public.bookings' backup/data.sql || { echo "::error::no booking data section"; exit 1; }
+          for part in 'CREATE TRIGGER' 'CREATE POLICY' 'cron.schedule' 'INSERT INTO supabase_migrations'; do
+            grep -q "$part" backup/extras.sql || { echo "::error::no $part in extras.sql"; exit 1; }
+          done
           grep -q '"auth"."users"\|auth.users' backup/data.sql || echo "::warning::auth.users not in data.sql; see backup-and-restore.md"
           wc -c backup/*.sql
       - name: Pack and encrypt

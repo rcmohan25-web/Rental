@@ -1,0 +1,60 @@
+# Restores the newest backups (database and private photos) into an empty Supabase on this runner and checks that the product
+# would work with them: every row, the access rules, the scheduled jobs, sign-in, photos. A backup that was never restored is
+# only a hope. If it does not work, the issue "The backup cannot be restored" is opened and assigned to the repository owner.
+# The log is public: the script prints counts and names of checks only. The decrypted files stay on the runner, which GitHub
+# deletes after the run.
+# Secret: BACKUP_PASSPHRASE. Script: tools/backup/restore_test.mjs. Steps by hand: docs/operations/backup-and-restore.md
+name: Restore test
+
+on:
+  schedule:
+    - cron: "0 22 * * 6"   # Saturday 22:00 UTC, after both backups
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+concurrency: restore-test
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - name: Get the newest backups
+        env:
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "$PASSPHRASE" ]; then echo "::error::Set the BACKUP_PASSPHRASE secret."; exit 1; fi
+          mkdir set
+          for pair in backup-db.yml:rental-db-backup backup-buckets.yml:rental-buckets; do
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/${pair%%:*}/runs?status=success&branch=main&per_page=1" \
+              --jq '.workflow_runs[0] | select((now - (.created_at | fromdate)) < 8 * 86400) | .id')
+            if [ -z "$run" ]; then echo "::error::${pair%%:*} has no successful run in the last 8 days."; exit 1; fi
+            gh run download "$run" --name "${pair##*:}-$run" --dir set
+          done
+          for file in set/*.gpg; do
+            gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" --decrypt "$file" 2>/dev/null | tar xz -C set
+            rm "$file"
+          done
+      # Outgoing connections use ports 32768 to 60999 and the stack listens on 54320 to 54329.
+      - name: Keep the stack's ports free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+      - name: Restore and check
+        id: restore
+        run: node tools/backup/restore_test.mjs set
+      - name: Tell the owner
+        if: always()
+        env:
+          RESTORE_OUTCOME: ${{ steps.restore.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node tools/ops_alerts.mjs restore

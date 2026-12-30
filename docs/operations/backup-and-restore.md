@@ -1,73 +1,81 @@
 # Backup and restore
 
-The Supabase free tier keeps no backups, so `.github/workflows/backup-db.yml` takes one every
-Saturday at 20:00 UTC (Sunday morning in Nepal) and on demand (Actions > Backup database > Run workflow).
+| What | How often | Kept | Made by |
+| --- | --- | --- | --- |
+| Database | Saturday 20:00 UTC (Sunday 01:45 in Nepal) | 30 days | `backup-db.yml` |
+| Private photos: ID, handover, payment proof | Saturday 20:30 UTC | 7 days | `backup-buckets.yml` |
+| **Test: both are restored and checked** | Saturday 22:00 UTC | | `restore-test.yml` |
 
-## What is backed up
+All three also run on demand (Actions > the workflow > Run workflow). They cover rental-demo until production exists. If the
+restore test does not succeed, the issue "The backup cannot be restored" is opened and assigned to the owner.
 
-The demo database, as three files from the Supabase CLI (`supabase db dump`), following Supabase's guide "Backup and
-restore using the CLI":
+On the paid plan Supabase itself also keeps a copy of the **database** for each of the last 7 days (dashboard > Database > Backups).
+It [does not contain the photos](https://supabase.com/docs/guides/platform/backups), so the photo backup stays necessary.
 
+## What is in a database backup
 | File | Contains |
 | --- | --- |
-| `roles.sql` | Custom database roles |
-| `schema.sql` | Every schema the project created: `public`, `rental_private` (job log, plain code secret if Vault is off), triggers, functions, policies, grants |
-| `data.sql` | Table data as `COPY`, including `auth.users` (accounts) and `storage.objects` (file **metadata**) |
+| `roles.sql`, `schema.sql`, `data.sql` | From the Supabase CLI: roles; our tables, functions and access rules; all rows, accounts included |
+| `extras.sql` | What that CLI leaves out: the trigger that gives a new account its profile, the access rules of the photos, the scheduled jobs, the list of applied migrations (`tools/backup/extras.sql`) |
 | `taken_at.txt` | Time of the dump (UTC) |
 
-The workflow checks that the files are not empty and contain the bookings table, the `rental_private` schema and booking
-data, encrypts the archive (GPG, AES-256, secret `BACKUP_PASSPHRASE`) and keeps `rental-backup.tar.gz.gpg` as an artifact for
-30 days. Without the passphrase the workflow stops with an error, because artifacts of a public repository can be downloaded by
-any signed-in GitHub user. Keep the passphrase in the password manager too: without it no backup can be opened.
+**Backups made before `extras.sql` existed** (all up to 29 Dec 2026) hold all data but do not give a working app: new accounts would
+have no profile, nobody could upload a photo, no job would run and no payment could be verified. To use one, make `extras.sql` from
+another project with the same migrations.
 
-**Not in the backup:** the files in Storage, the Vault secret value, Edge Function secrets and Auth settings. The private
-buckets have their own backup (last section); item photos can be uploaded again; open handover codes can be reset by an admin.
-Real customers need the automatic backups of the paid Supabase plan: `docs/roadmap.md`, milestone 2.0.
+Both archives are encrypted (GPG, AES-256, secret `BACKUP_PASSPHRASE`), because any signed-in GitHub user can download the artifacts of
+a public repository. Without the passphrase the workflows stop. Keep it in the password manager too: without it no backup can
+be opened.
 
-## Restore (into a new, empty project)
+**Not in any backup:** public photos (listings, profile pictures; people can upload them again), Vault, the secrets of the Edge
+Functions, the sign-in settings.
 
-1. Create a new free project (for example `rental-restore-test`), enable **pg_cron**.
-2. Download the artifact, decrypt and unpack it (folder `backup/`):
-   `gpg --decrypt rental-backup.tar.gz.gpg > rental-backup.tar.gz && tar xzf rental-backup.tar.gz`. Delete both copies when you
-   are done: they hold personal data.
-3. Restore in one transaction with the new project's **Session pooler** connection string:
+## Restore into a new, empty project
+Never into a project that is in use. To go back in a project on the paid plan, use its own backup in the dashboard.
+
+1. Create the project. Download both artifacts, then decrypt and unpack them:
+   ```bash
+   gpg --decrypt rental-backup.tar.gz.gpg | tar xz      # folder backup/
+   gpg --decrypt rental-buckets.tar.gz.gpg | tar xz     # folder buckets/
+   ```
+2. Restore the database in one transaction, with the **Session pooler** address of the new project. Either all of it arrives or
+   nothing:
    ```bash
    psql --single-transaction --variable ON_ERROR_STOP=1 \
      --file backup/roles.sql --file backup/schema.sql \
      --command 'SET session_replication_role = replica' \
      --file backup/data.sql \
+     --command 'SET session_replication_role = origin' \
+     --file backup/extras.sql --file tools/backup/after_restore.sql \
      --dbname "postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres"
    ```
-   (`session_replication_role = replica` stops triggers and foreign-key checks while the data loads, as in Supabase's guide.)
-4. Recreate what is not in the dump: every Edge Function and its secrets (`docs/environments.md`); the pg_cron schedules (run the last `DO` block of
-   `20261210010000_phase4_jobs_and_notifications.sql` again); the handover secret: run
-   `20261217020000_phase5_vault_move_fix.sql` again (it copies the restored plain secret into Vault), or reset
-   open handover codes from the admin Disputes screen.
-5. Point a debug build of the app at the restored project (`env/restore.json`, git-ignored) and check: sign in as
-   `borrower@sapati.test`, My bookings shows the same bookings; the admin panel Release checks has no red line.
+   `after_restore.sql` makes a new secret for the handover codes and gives every open booking a new code. Renters see the new code in
+   the app.
+3. Restore the photos:
+   `SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=... node tools/backup/restore_photos.mjs buckets`
+4. Set up what is in no backup: Edge Functions and their secrets, the two Vault entries, the sign-in settings
+   ([production-setup.md](production-setup.md), part 2, steps 3 to 6).
+5. Check: sign in with an old account, look at its bookings; Release checks in the panel has no red line.
+6. Point the app at the project (GitHub secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY`) and publish a release. Installed apps keep the
+   old address, so a restore into a new project always needs an update of the app.
+7. Delete the decrypted files. They hold ID photos and accounts.
 
-## Restore test record
+## The restore test
+`node tools/backup/restore_test.mjs <folder>` does steps 2 and 3 in an empty Supabase on your machine (Docker, Supabase CLI, psql; stop
+other local stacks first) and deletes it afterwards. The folder holds `backup/` and `buckets/`. It checks that
 
-No restore has been tested yet. Do one before real customers, and again every three months.
+- every table has as many rows as the backup;
+- access rules, scheduled jobs and the list of migrations are complete;
+- an old account can sign in and read its profile, and a new one gets a profile;
+- open handover codes work;
+- every private photo comes back unchanged, and the database lists none that is in no backup.
 
-| Date | Backup (run id) | Restored into | Rows checked (profiles, items, bookings, ledger) | App sign-in works | Who | Result |
-| --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | |
+On the demo project 20 photos are missing on purpose: `supabase/seed/demo_scenario.sql` creates the rows without pictures.
+More than that, or any on a project with real customers, means that files were lost.
 
-## Private buckets
+| Date | Backup | Restored into | Result |
+| --- | --- | --- | --- |
+| 30 Dec 2026 | Made-up data of the demo scenario: 266 rows, 2 photos | Local Supabase | All checks passed, 20 seconds |
+| | First run of `restore-test.yml` on the real demo backup | GitHub runner | Open: possible once the workflow is on `main` |
 
-`.github/workflows/backup-buckets.yml` (weekly, after the database backup) downloads every file of `kyc`, `handover`
-and `payment-proof` of the demo project through the `backup-manifest` Edge Function and keeps them as
-`rental-buckets.tar.gz.gpg` (AES-256, passphrase `BACKUP_PASSPHRASE`) for 7 days.
-
-The run shows a warning when the database lists files that Storage does not have, and `missing.txt` in the archive names them.
-On the demo project 20 are expected: `supabase/seed/demo_scenario.sql` creates the rows without pictures. More than that, or
-any on a project with real customers, means files were lost: look into it.
-
-Restore into a project:
-```bash
-gpg --decrypt rental-buckets.tar.gz.gpg > buckets.tar.gz && tar xzf buckets.tar.gz
-# upload keeping the paths (Supabase CLI v3)
-for b in kyc handover payment-proof; do supabase storage cp -r "buckets/$b" "ss:///$b" --experimental; done
-```
-Restore the database first so the paths in the tables match. Delete the decrypted copy afterwards (ID photos).
+Every three months, a person also restores by hand into a new hosted project, so that somebody knows how. Not done yet.

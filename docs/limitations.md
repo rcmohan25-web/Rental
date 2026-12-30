@@ -35,11 +35,12 @@ Every feature is in exactly one group: the system does it, a person does it, or 
 
 | Limitation | Effect | Mitigation now |
 | --- | --- | --- |
-| Free Supabase tier | Project pauses after about a week idle; 500 MB database, 1 GB storage (check current limits); no automatic backups | Keep-alive workflow; image compression; weekly encrypted backup. The restore has not been tested |
+| Free Supabase tier | Project pauses after about a week idle; 500 MB database, 1 GB storage (check current limits); no automatic backups | Keep-alive workflow; image compression; weekly encrypted backup with a weekly restore test |
 | QR images are placeholders | The three files in `apps/mobile/assets/payment_qr/` are the same sample image, not Sapati's accounts | Must be replaced before anyone pays |
 | Password reset for admins | The admin panel has no "forgot password" | Another project owner resets it in the Supabase dashboard |
+| Supabase's free plan accepts 200 open apps at once | The 201st gets no live updates | The app reads again every 30 seconds until there is room; Pro includes 500 |
 | No cancellation after payment | Both sides must contact Sapati | Handled by hand |
-| Backups exclude the Vault secret and public photos | Item photos and avatars would be lost in a full project loss | Private buckets are backed up weekly (encrypted); item photos can be re-uploaded; open codes can be reset |
+| Backups exclude the Vault secret and public photos | Item photos and avatars would be lost in a full project loss | Private buckets are backed up weekly (encrypted); item photos can be re-uploaded; a restore gives open bookings a new code |
 | E-mail sender | A Gmail account (custom SMTP for Auth, port 465 for booking e-mails): about 500 a day, may land in spam | A sapati.com domain with a provider such as Resend is on the roadmap |
 | eSewa runs in test mode only | No real money moves online; a real merchant account is needed for live use | QR with an admin check stays for real payments |
 | Agreement signatures are on paper | The PDF has signature lines; nothing is signed inside the app | Fingerprint check of a printed copy; the accepted terms apply either way |

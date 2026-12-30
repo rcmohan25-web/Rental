@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { dailyReport, isUp, syncIssue } from './ops_alerts.mjs';
+import { dailyReport, isUp, restore, syncIssue } from './ops_alerts.mjs';
 
 const answer = (over = {}) => ({ level: 'ok', checks: [], alerts: [], ...over });
 
@@ -103,4 +103,11 @@ test('one lost request is not an outage, three are', async () => {
   assert.equal(await isUp({ url: 'https://x' }, { fetch: site([0, 503, 200]), wait: 0 }), null);
   assert.equal(await isUp({ url: 'https://x' }, { fetch: site([0, 503, 503]), wait: 0 }), 'HTTP 503');
   assert.equal(await isUp({ url: 'https://x' }, { fetch: site([0, 0, 0]), wait: 0 }), 'no answer');
+});
+
+test('a restore test that failed or never ran opens an issue, a good one closes it', () => {
+  assert.equal(restore({ RESTORE_OUTCOME: 'success' }).issue, null);
+  for (const outcome of ['failure', 'skipped', 'cancelled', undefined]) {
+    assert.match(restore({ RESTORE_OUTCOME: outcome, RUN_URL: 'https://x.test/1' }).issue, /x\.test\/1/);
+  }
 });

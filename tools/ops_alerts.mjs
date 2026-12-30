@@ -1,8 +1,9 @@
 // Tells a person when Rental needs one: a GitHub issue, assigned to the repository owner, so GitHub e-mails them. The issue
-// changes with the problem and closes by itself. Used by ops-check.yml and uptime.yml.
+// changes with the problem and closes by itself. Used by ops-check.yml, uptime.yml and restore-test.yml.
 //
 //   node tools/ops_alerts.mjs daily     asks the ops-check function of each project what waits for an admin or failed
 //   node tools/ops_alerts.mjs uptime    asks whether the app's backend and the admin panel answer
+//   node tools/ops_alerts.mjs restore   says whether the weekly restore test worked (RESTORE_OUTCOME, RUN_URL)
 //
 // The issues and the logs may be public: no personal data and no answer body goes into them, only check names and counts.
 import { appendFileSync } from 'node:fs';
@@ -94,6 +95,7 @@ async function daily(env) {
   const report = dailyReport({
     dev: await askProject(env.DEV_URL, env.DEV_KEY, env.CRON_SECRET),
     demo: await askProject(env.DEMO_URL, env.DEMO_KEY, env.CRON_SECRET),
+    prod: await askProject(env.PROD_URL, env.PROD_KEY, env.PROD_CRON_SECRET),
   });
   return { ...report, title: 'Rental needs attention' };
 }
@@ -118,9 +120,20 @@ async function uptime(env) {
   };
 }
 
+export function restore({ RESTORE_OUTCOME: outcome, RUN_URL: run }) {
+  const good = outcome === 'success';
+  return {
+    title: 'The backup cannot be restored',
+    summary: good ? 'The newest backup can be restored.' : 'The restore test did not succeed.',
+    issue: good ? null : `The weekly restore test did not succeed: no backup of the last days is known to work. [Log](${run}), ` +
+      'steps in docs/operations/backup-and-restore.md.',
+    failed: false, // The step before it failed already.
+  };
+}
+
 async function main() {
-  const check = { daily, uptime }[process.argv[2]];
-  if (!check) throw new Error('Usage: node tools/ops_alerts.mjs daily|uptime');
+  const check = { daily, uptime, restore }[process.argv[2]];
+  if (!check) throw new Error('Usage: node tools/ops_alerts.mjs daily|uptime|restore');
   const { title, summary, issue, failed } = await check(process.env);
   console.log(summary);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);

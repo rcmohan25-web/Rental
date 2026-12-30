@@ -4,11 +4,13 @@ The gate before real customers. Every line needs a name, a date and proof (a lin
 work are in [roadmap.md](roadmap.md). The admin panel's **Release checks** covers the technical settings of one Supabase
 project; this list covers everything else.
 
-**State on 29 Dec 2026: not ready.** No line has been proven yet.
+**State on 30 Dec 2026: not ready.** The technical steps for production are in
+[production-setup.md](operations/production-setup.md).
 
 ## Before a closed pilot
 ### Data and access
 - [ ] Production project exists, separate from demo, with no demo accounts or demo data
+- [ ] `tools/check_production.sql` says ok on every line
 - [ ] A release build without backend keys refuses to start
 - [ ] Password reset and e-mail confirmation work
 - [ ] Two-step sign-in is required for admins and every admin set it up (Release checks shows it)
@@ -35,7 +37,7 @@ project; this list covers everything else.
 - [ ] Two admins are trained: ID check, payments, disputes, incident
 - [ ] Alerts reach a person, also at night
 - [ ] The full [test matrix](operations/release-test-matrix.md) passed on two phones and Chrome
-- [ ] Rollback was practised once
+- [ ] Rollback was practised once ([record](operations/release-runbook.md#8-roll-back))
 
 ## Before opening to everyone
 - [ ] The pilot ran for the agreed time without an open serious problem

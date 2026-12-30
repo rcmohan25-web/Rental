@@ -52,12 +52,12 @@ class _TermsManagerScreenState extends ConsumerState<TermsManagerScreen> {
       ref.invalidate(adminTermsProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('New version published.')),
+        successMessage('New version published.'),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(adminErrorText(e))));
+          .showSnackBar(failureMessage(adminErrorText(e)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -63,7 +63,7 @@ class DeliveryMap extends StatelessWidget {
                   child: const Icon(
                     Icons.location_on,
                     size: 44,
-                    color: BrandColors.hotPink,
+                    color: BrandColors.pinkStrong,
                   ),
                 ),
               ],
@@ -105,7 +105,7 @@ Future<void> openGoogleMapsDirections(
   final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
   if (!ok) {
     messenger.showSnackBar(
-      const SnackBar(content: Text('Google Maps could not be opened.')),
+      failureMessage('Google Maps could not be opened.'),
     );
   }
 }

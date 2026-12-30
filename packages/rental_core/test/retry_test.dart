@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rental/shared/retry.dart';
-import 'package:rental_core/rental_core.dart' show AppException;
+import 'package:rental_core/rental_core.dart';
 
 void main() {
   test('only a lost connection is read again, twice', () {

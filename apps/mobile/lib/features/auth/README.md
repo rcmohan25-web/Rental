@@ -6,13 +6,12 @@ Layout
 - `routes.dart`: `/splash`, `/welcome`, `/onboarding`, `/login`, `/forgot-password`, `/sign-up`, `/confirm-email`, `/sign-up/id`.
 - `application/auth_providers.dart`: `authRepositoryProvider`, `AuthRefresh` (re-runs the router redirect on sign-in or sign-out) and `mobileRedirect` (the auth guard).
 - `application/auth_error_messages.dart`: friendly text for auth error codes and the form validators.
-- `presentation/`: the screens (`splash_screen.dart` holds the animation) and `new_password_fields.dart`, shared with **Change password**.
+- `presentation/`: the screens (`splash_screen.dart` holds the animation). A password is typed once and can be shown (`AppTextField`), so nothing asks for it twice.
 
 How the guard works: signed-out users can only open splash, welcome, onboarding, login, forgot password, sign-up and confirm e-mail. Signed-in users are moved from splash, welcome and login to `/explore`. `/sign-up` is not redirected so the optional ID step is not skipped.
 
-The sign-up form asks for a **mobile number** (required, Nepali mobile, checked with `NepaliPhone`). It is
-sent as user metadata `phone`; the database keeps it when no other account uses it. A taken number does not stop the
-sign-up: the phone gate asks for another one before the first request, listing or accept.
+The sign-up form asks for name, e-mail and password only. The **mobile number** is asked for when it is first needed: before
+the first request, message or published listing (`ensureIdSubmitted`, `shared/id_gate.dart`), or in Profile.
 
 **Codes, not links.** Every e-mail carries a six-digit code to type into the app (texts in `supabase/templates/`). The app
 needs no web page or deep link, it works when the e-mail is read on another device, and mail scanners cannot use up a code.

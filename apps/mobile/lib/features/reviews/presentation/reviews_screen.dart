@@ -52,7 +52,7 @@ class _ReviewsScreenState extends ConsumerState<ReviewsScreen> {
       ref.invalidate(bookingReviewsProvider(widget.bookingId));
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Thank you!')));
+            .showSnackBar(successMessage('Thank you!'));
       }
     } catch (e) {
       if (mounted) {
@@ -147,7 +147,7 @@ class _ReviewsScreenState extends ConsumerState<ReviewsScreen> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 8),
-              Text(_error!, style: const TextStyle(color: BrandColors.danger)),
+              FormError(_error!),
             ],
             const SizedBox(height: 12),
             PrimaryButton(

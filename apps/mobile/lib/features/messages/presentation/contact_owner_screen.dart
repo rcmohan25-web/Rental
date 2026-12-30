@@ -58,7 +58,7 @@ class _ContactOwnerScreenState extends ConsumerState<ContactOwnerScreen> {
         setState(() => _modeChanged = true);
       } else {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyMessageError(e))));
+            .showSnackBar(failureMessage(friendlyMessageError(e)));
       }
       return false;
     }

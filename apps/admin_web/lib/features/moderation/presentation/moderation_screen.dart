@@ -88,7 +88,7 @@ class _ReviewsTabState extends ConsumerState<_ReviewsTab> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(adminErrorText(e))));
+          .showSnackBar(failureMessage(adminErrorText(e)));
     }
   }
 
@@ -191,7 +191,7 @@ class _ReportsTabState extends ConsumerState<_ReportsTab> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(adminErrorText(e))));
+          .showSnackBar(failureMessage(adminErrorText(e)));
     }
   }
 

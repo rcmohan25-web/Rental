@@ -79,7 +79,7 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Profile saved.')));
+          .showSnackBar(successMessage('Profile saved.'));
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -100,7 +100,7 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
         ProfilePhotoCard(profile: widget.profile),
         const SizedBox(height: 12),
         kyc.when(
-          loading: () => const SizedBox(height: 96, child: LoadingView()),
+          loading: () => const InlineLoading(),
           error: (e, _) => ErrorState(
             message: 'Could not load your ID status.',
             onRetry: () => ref.invalidate(myKycStatusProvider),
@@ -129,12 +129,18 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
                 label: 'Mobile number',
                 controller: _phone,
                 keyboardType: TextInputType.phone,
-                helperText: 'Required. Shared with the other person of a '
-                    'booking only after payment is verified.',
-                validator: NepaliPhone.validate,
+                helperText: 'Needed before you borrow or lend. Shared with the '
+                    'other person of a booking only after payment is verified.',
+                autofillHints: const [AutofillHints.telephoneNumber],
+                // Nobody has to add it here, but a saved number cannot be emptied.
+                validator: (v) =>
+                    (v ?? '').trim().isEmpty && widget.profile.phone == null
+                        ? null
+                        : NepaliPhone.validate(v),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<Area>(
+                isExpanded: true,
                 initialValue: _area,
                 decoration: const InputDecoration(labelText: 'Area'),
                 items: [
@@ -145,10 +151,7 @@ class _ProfileBodyState extends ConsumerState<_ProfileBody> {
               ),
               if (_error != null) ...[
                 const SizedBox(height: 8),
-                Text(
-                  _error!,
-                  style: const TextStyle(color: BrandColors.danger),
-                ),
+                FormError(_error!),
               ],
               const SizedBox(height: 16),
               PrimaryButton(label: 'Save', loading: _saving, onPressed: _save),

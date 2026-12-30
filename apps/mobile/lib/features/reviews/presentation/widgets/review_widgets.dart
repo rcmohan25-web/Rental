@@ -80,9 +80,11 @@ class ItemRatingSection extends ConsumerWidget {
               children: [
                 StarsView(rating: average),
                 const SizedBox(width: 8),
-                Text(
-                  '${average.toStringAsFixed(1)} of 5 '
-                  '(${r.summary.count} rating${r.summary.count == 1 ? '' : 's'})',
+                Expanded(
+                  child: Text(
+                    '${average.toStringAsFixed(1)} of 5 '
+                    '(${r.summary.count} rating${r.summary.count == 1 ? '' : 's'})',
+                  ),
                 ),
               ],
             ),
@@ -101,12 +103,14 @@ class ItemRatingSection extends ConsumerWidget {
                       children: [
                         StarsView(rating: review.rating.toDouble(), size: 14),
                         const SizedBox(width: 6),
-                        Text(
-                          '${review.reviewerFirstName}, '
-                          '${Formatters.date(review.createdAt.toLocal())}',
-                          style: const TextStyle(
-                            color: BrandColors.textMuted,
-                            fontSize: 13,
+                        Expanded(
+                          child: Text(
+                            '${review.reviewerFirstName}, '
+                            '${Formatters.date(review.createdAt.toLocal())}',
+                            style: const TextStyle(
+                              color: BrandColors.textMuted,
+                              fontSize: 13,
+                            ),
                           ),
                         ),
                       ],

@@ -32,10 +32,10 @@ class _ProfilePhotoCardState extends ConsumerState<ProfilePhotoCard> {
       await ref.read(trustRepositoryProvider).uploadAvatar(photo);
       ref.invalidate(userTrustProvider(widget.profile.id));
       messenger.showSnackBar(
-        const SnackBar(content: Text('Profile photo saved.')),
+        successMessage('Profile photo saved.'),
       );
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(friendlyBookingError(e))));
+      messenger.showSnackBar(failureMessage(friendlyBookingError(e)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -47,7 +47,7 @@ class _ProfilePhotoCardState extends ConsumerState<ProfilePhotoCard> {
       await ref.read(trustRepositoryProvider).removeAvatar();
       ref.invalidate(userTrustProvider(widget.profile.id));
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(friendlyBookingError(e))));
+      messenger.showSnackBar(failureMessage(friendlyBookingError(e)));
     }
   }
 

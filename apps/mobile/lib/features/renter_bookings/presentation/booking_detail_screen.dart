@@ -60,7 +60,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(friendlyBookingError(e))));
+          .showSnackBar(failureMessage(friendlyBookingError(e)));
     } finally {
       if (mounted) setState(() => _cancelling = false);
     }

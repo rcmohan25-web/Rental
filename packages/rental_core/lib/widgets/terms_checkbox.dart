@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../constants/honesty_texts.dart';
 import '../theme/brand_colors.dart';
+import 'feedback.dart';
 
 /// Reusable "I have read and accept" checkbox. Used for the renter terms
 /// (before payment) and the owner terms (right after Accept).
@@ -55,14 +56,11 @@ class TermsCheckbox extends StatelessWidget {
           ),
         const Text(
           HonestyTexts.tickIsAcceptance,
-          style: TextStyle(fontSize: 12, color: BrandColors.textMuted),
+          style: TextStyle(fontSize: 13, color: BrandColors.textMuted),
         ),
         if (errorText != null) ...[
           const SizedBox(height: 4),
-          Text(
-            errorText!,
-            style: const TextStyle(fontSize: 13, color: BrandColors.danger),
-          ),
+          FormError(errorText!),
         ],
       ],
     );

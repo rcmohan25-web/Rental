@@ -30,7 +30,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyError(e))));
+            .showSnackBar(failureMessage(friendlyError(e)));
       }
     } finally {
       if (mounted) setState(() => _marking = false);
@@ -119,7 +119,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               ? Icons.notifications_active
                               : Icons.notifications_none,
                           color: n.isUnread
-                              ? BrandColors.hotPink
+                              ? BrandColors.pinkStrong
                               : BrandColors.textMuted,
                         ),
                         title: Text(

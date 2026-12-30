@@ -86,10 +86,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
           ),
           if (message != null) ...[
             const SizedBox(height: 12),
-            Text(
-              message,
-              style: const TextStyle(color: BrandColors.danger),
-            ),
+            FormError(message),
           ],
           const SizedBox(height: 20),
           PrimaryButton(

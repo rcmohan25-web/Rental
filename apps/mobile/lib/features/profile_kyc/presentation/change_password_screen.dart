@@ -5,7 +5,6 @@ import 'package:rental_core/rental_core.dart';
 
 import '../../auth/application/auth_error_messages.dart';
 import '../../auth/application/auth_providers.dart';
-import '../../auth/presentation/new_password_fields.dart';
 
 /// Shown when the "Current password" field is wrong (the login text would name the e-mail too).
 const Map<String, String> wrongCurrentPassword = {
@@ -25,7 +24,6 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _current = TextEditingController();
   final _password = TextEditingController();
-  final _repeat = TextEditingController();
   bool _busy = false;
   String? _error;
 
@@ -33,7 +31,6 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   void dispose() {
     _current.dispose();
     _password.dispose();
-    _repeat.dispose();
     super.dispose();
   }
 
@@ -50,7 +47,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Your new password is saved.')),
+        successMessage('Your new password is saved.'),
       );
       context.go('/profile');
     } catch (e) {
@@ -82,10 +79,18 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   (v ?? '').isEmpty ? 'Enter your current password.' : null,
             ),
             const SizedBox(height: 12),
-            NewPasswordFields(password: _password, repeat: _repeat),
+            AppTextField(
+              label: 'New password',
+              controller: _password,
+              obscureText: true,
+              autofillHints: const [AutofillHints.newPassword],
+              textInputAction: TextInputAction.done,
+              helperText: 'At least 8 characters.',
+              validator: validatePassword,
+            ),
             if (_error != null) ...[
               const SizedBox(height: 12),
-              Text(_error!, style: const TextStyle(color: BrandColors.danger)),
+              FormError(_error!),
             ],
             const SizedBox(height: 20),
             PrimaryButton(

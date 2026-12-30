@@ -28,12 +28,10 @@ class _FavouriteButtonState extends ConsumerState<FavouriteButton> {
         ..invalidate(favouriteIdsProvider)
         ..invalidate(favouriteItemsProvider);
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(saved ? 'Saved to your list.' : 'Removed from saved.'),
-        ),
+        successMessage(saved ? 'Saved to your list.' : 'Removed from saved.'),
       );
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(friendlyError(e))));
+      messenger.showSnackBar(failureMessage(friendlyError(e)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -50,7 +48,7 @@ class _FavouriteButtonState extends ConsumerState<FavouriteButton> {
       onPressed: _busy ? null : _toggle,
       icon: Icon(
         saved ? Icons.favorite : Icons.favorite_border,
-        color: saved ? BrandColors.hotPink : null,
+        color: saved ? BrandColors.pinkStrong : null,
       ),
     );
   }

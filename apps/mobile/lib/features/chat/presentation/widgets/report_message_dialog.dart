@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rental_core/rental_core.dart';
 
 import '../../../item_details/application/booking_error_messages.dart';
 
@@ -17,10 +18,10 @@ Future<void> reportMessage(
   try {
     await report(reason);
     messenger.showSnackBar(
-      const SnackBar(content: Text('Reported. Sapati will check it.')),
+      successMessage('Reported. Sapati will check it.'),
     );
   } catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text(friendlyBookingError(e))));
+    messenger.showSnackBar(failureMessage(friendlyBookingError(e)));
   }
 }
 

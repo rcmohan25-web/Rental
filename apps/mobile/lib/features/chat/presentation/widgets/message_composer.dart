@@ -73,7 +73,7 @@ class _MessageComposerState extends State<MessageComposer> {
           IconButton(
             tooltip: 'Send',
             onPressed: _sending ? null : _send,
-            icon: const Icon(Icons.send, color: BrandColors.hotPink),
+            icon: const Icon(Icons.send, color: BrandColors.pinkStrong),
           ),
         ],
       ),

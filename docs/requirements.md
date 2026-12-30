@@ -79,7 +79,7 @@ built: [design/marketplace-modes.md](design/marketplace-modes.md). When: [roadma
 | Q4 | Development and production are separate: data, keys, sign-in, storage | [ADR-004](adr/ADR-004-supabase-environment-strategy.md) | Open: paid plan |
 | Q5 | Daily backups and a restore that was tried | A restore, photos included | Open: paid plan |
 | Q6 | The published app keeps working after a database change | Changes add first and remove in a later release | Built, kept per build |
-| Q7 | Every screen has loading, empty, error and success states, and meets WCAG 2.1 AA contrast and touch sizes | Widget tests and an accessibility review | Partly |
+| Q7 | Every screen has loading, empty, error and success states, and meets WCAG 2.1 AA contrast and touch sizes | Every screen checked in tests and the [accessibility review](design/accessibility-review.md) | Built; TalkBack on a phone is part of the release test |
 | Q8 | An availability target | Chosen with the plan and the support hours | Open |
 
 "100,000 accounts" does not say how many people use the app at once. The load test assumes a share and states it.

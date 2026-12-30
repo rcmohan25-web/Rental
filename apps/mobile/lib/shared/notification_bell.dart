@@ -17,7 +17,7 @@ class NotificationBell extends ConsumerWidget {
       onPressed: () => context.push('/notifications'),
       icon: Badge(
         isLabelVisible: unread > 0,
-        backgroundColor: BrandColors.hotPink,
+        backgroundColor: BrandColors.pinkStrong,
         label: Text(unread > 99 ? '99+' : '$unread'),
         child: const Icon(Icons.notifications_none),
       ),
